@@ -51,4 +51,9 @@ return [
     'masquer_prix_publics' => (bool) env('MARQUE_MASQUER_PRIX_PUBLICS', false),
     'mascotte' => (bool) env('MARQUE_MASCOTTE', true),
 
+    // « Suivre mes eleves » (/enseigner) : un apprenant ouvre lui-meme un espace
+    // enseignant. Vide = ouvert sur PrePla, ferme sur une marque blanche (un seul
+    // centre par instance : un eleve n'y suit pas d'autres eleves).
+    'ouverture_espaces' => env('MARQUE_OUVERTURE_ESPACES'),
+
 ];

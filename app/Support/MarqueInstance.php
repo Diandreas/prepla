@@ -86,6 +86,7 @@ class MarqueInstance
             'masquer_prix_publics' => (bool) config('marque.masquer_prix_publics'),
             'mascotte' => (bool) config('marque.mascotte', true),
             'personnalisee' => self::personnalisee(),
+            'ouverture_espaces' => self::ouvertureEspaces(),
         ];
     }
 
@@ -100,6 +101,17 @@ class MarqueInstance
         }
 
         return url('/'.ltrim($image ?? 'og/prepla.png', '/'));
+    }
+
+    /** Un apprenant peut-il ouvrir lui-meme un espace enseignant (/enseigner) ? */
+    public static function ouvertureEspaces(): bool
+    {
+        $valeur = config('marque.ouverture_espaces');
+        if ($valeur === null || $valeur === '') {
+            return ! self::personnalisee();
+        }
+
+        return filter_var($valeur, FILTER_VALIDATE_BOOL);
     }
 
     /** PrePla garde son fichier statique ; une autre marque, la route dynamique. */

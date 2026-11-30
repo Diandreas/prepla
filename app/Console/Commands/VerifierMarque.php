@@ -35,6 +35,7 @@ class VerifierMarque extends Command
             ['Masquer Kids', $i['masquer_kids'] ? 'oui' : 'non'],
             ['Masquer prix publics', $i['masquer_prix_publics'] ? 'oui' : 'non'],
             ['Mascotte', $i['mascotte'] ? 'oui' : 'non'],
+            ['Ouverture d espaces (/enseigner)', $i['ouverture_espaces'] ? 'oui' : 'non'],
             ['Manifeste', MarqueInstance::urlDuManifeste()],
         ]);
 

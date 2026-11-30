@@ -561,7 +561,7 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                 {/* Le temps est toujours compte (reprise comprise) ; en essai, il
                     n'est simplement pas affiche. */}
                 <div className="ml-auto">
-                    <ExerciseTimer key={generation} onTimeUpdate={handleTimeUpdate} decalage={tempsDejaPasse.current} masque={essai} />
+                    <ExerciseTimer key={generation} onTimeUpdate={handleTimeUpdate} decalage={tempsDejaPasse.current} masque={essai} limite={(exercise as { chrono?: { total: number } }).chrono?.total} />
                 </div>
             </div>
 

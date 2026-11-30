@@ -143,7 +143,8 @@ export function AppSidebar() {
         // Un professeur n'avait aucun moyen de trouver l'espace enseignant : la
         // creation d'un centre etait reservee au super-administrateur et aucun lien
         // n'y menait. On l'offre a qui n'appartient encore a aucun espace.
-        ...(!centerRole && role !== 'super_admin'
+        // Fermé sur une marque blanche : un élève du centre n'y suit pas d'autres élèves.
+        ...(!centerRole && role !== 'super_admin' && instance.ouverture_espaces
             ? [{
                 title: t('sidebar.teach', 'Suivre mes eleves'),
                 url: '/enseigner',
@@ -152,7 +153,7 @@ export function AppSidebar() {
             : []),
         // Un responsable peut ouvrir un AUTRE espace — un second etablissement :
         // sans ce lien, il devait se creer un second compte.
-        ...(centerRole === 'center_admin'
+        ...(centerRole === 'center_admin' && instance.ouverture_espaces
             ? [{
                 title: tc('Ouvrir un autre espace'),
                 url: '/enseigner',

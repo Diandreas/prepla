@@ -23,6 +23,7 @@ class TeacherSpaceController extends Controller
 {
     public function show(Request $request): Response
     {
+        abort_unless(\App\Support\MarqueInstance::ouvertureEspaces(), 404);
         $user = $request->user();
 
         return Inertia::render('teach/open', [
@@ -47,6 +48,7 @@ class TeacherSpaceController extends Controller
 
     public function store(Request $request)
     {
+        abort_unless(\App\Support\MarqueInstance::ouvertureEspaces(), 404);
         $user = $request->user();
 
         // Un responsable ou un enseignant peut ouvrir un AUTRE espace — un second

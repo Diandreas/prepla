@@ -183,3 +183,17 @@ test('l ecran hors ligne et les apercus de liens portent la marque de l instance
         ->toContain('/marques/fsz/icone-512.png')
         ->not->toContain('/og/prepla.png');
 });
+
+test('sur une marque blanche, un eleve ne peut pas ouvrir un espace enseignant', function () {
+    $u = apprenantMarque();
+    $this->actingAs($u)->get('/enseigner')->assertOk();
+
+    marqueFsz();
+    $this->actingAs($u)->get('/enseigner')->assertNotFound();
+    $this->actingAs($u)->post('/enseigner', ['name' => 'Mon espace', 'classroom_name' => 'Classe A'])->assertNotFound();
+    $this->actingAs($u)->get('/dashboard')
+        ->assertInertia(fn (Assert $page) => $page->where('instance.ouverture_espaces', false));
+
+    config(['marque.ouverture_espaces' => 'true']);
+    $this->actingAs($u)->get('/enseigner')->assertOk();
+});

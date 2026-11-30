@@ -336,6 +336,12 @@ class NodeStartController extends Controller
                 ->with('error', "Les exercices de cette etape etaient inutilisables. Reessaie dans un instant.");
         }
 
+        // Le chrono de chaque exercice, tire du temps officiel de l'epreuve.
+        $exercises->each(function ($exercise) {
+            $exercise->loadMissing('exerciseType.section');
+            $exercise->setAttribute('chrono', \App\Support\TempsReglementaire::pour($exercise));
+        });
+
         // 6. Rendre la vue du "Player" (Moteur d'exercices)
         return Inertia::render('exercises/player', [
             'sessionToken' => $this->jetonDeSeance($user->id),

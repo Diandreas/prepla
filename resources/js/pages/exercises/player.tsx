@@ -617,6 +617,8 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
     // Frozen snapshot of the mistakes list when entering review mode, so the
     // review never grows while you retry (which used to loop forever).
     const [reviewQueue, setReviewQueue] = useState<PlayerQuestion[]>([]);
+    // Message quand l'envoi de fin de séance a échoué (affiché près du bouton).
+    const [submitError, setSubmitError] = useState<string | null>(null);
     const [isVerifying, setIsVerifying] = useState(false);
     const [isDictionaryOpen, setIsDictionaryOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
@@ -681,7 +683,13 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
         passage: exercise?.content?.passage ?? '',
     }), [exercise]);
 
+    // Chrono tiré du temps officiel de l'épreuve (app/Support/TempsReglementaire.php) :
+    // la première question d'un exercice inclut le temps de lire le texte.
+    const chrono = (exercise as { chrono?: { lecture: number; par_question: number } } | undefined)?.chrono;
     const TIME_PER_QUESTION = useMemo(() => {
+        if (chrono && chrono.par_question > 0) {
+            return chrono.par_question + (currentQuestionIndex === 0 && !isReviewMode ? chrono.lecture : 0);
+        }
         const writingTypes = ['essay-editor', 'short-writing', 'graph-description', 'academic-discussion', 'synthesis', 'integrated-task', 'guided-writing'];
         const speakingTypes = ['speaking-recorder', 'role-play', 'listen-repeat'];
         const longTypes = ['gapped-text', 'insert-text', 'table-completion', 'flow-chart-completion', 'summary-completion', 'form-completion', 'diagram-labeling', 'multiple-matching', 'complete-the-words'];
@@ -693,7 +701,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
         if (longTypes.includes(componentKey)) return 180;
         if (hasPassage) return 120;
         return 75;
-    }, [componentKey, exercise]);
+    }, [componentKey, exercise, chrono, currentQuestionIndex, isReviewMode]);
 
     const questions = isReviewMode ? reviewQueue : (exercise?.questions ?? []);
     const question = questions[currentQuestionIndex];
@@ -1095,6 +1103,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
             const answersByExercise = assessmentAnswers(answers, exercises);
 
             setSubmitting(true);
+            setSubmitError(null);
             playSound('complete');
             router.post(route('exercise.submit_session', node.id), {
                 answers_by_exercise: answersByExercise,
@@ -1106,7 +1115,24 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                 session_token: sessionToken ?? '',
             }, {
                 forceFormData: true,
-                // A successful submit leaves the page; any failure hands the session back for a retry.
+                // Un refus du serveur revenait sur cette page en la rechargeant : la
+                // séance reprenait à la dernière question, sans aucun message, et
+                // « Terminer » renvoyait au même endroit. On garde l'état et on dit
+                // pourquoi l'envoi a échoué, avec la possibilité de réessayer.
+                preserveState: true,
+                preserveScroll: true,
+                onSuccess: (page) => {
+                    if (page.component === 'exercises/player') {
+                        const erreur = (page.props as { flash?: { error?: string } }).flash?.error;
+                        setSubmitError(erreur || 'La séance n’a pas pu être enregistrée. Réessaie dans un instant.');
+                        setIsChecked(true);
+                    }
+                },
+                onError: (errors) => {
+                    const premiere = Object.values(errors)[0];
+                    setSubmitError(premiere ? `La séance n’a pas pu être enregistrée : ${premiere}` : 'La séance n’a pas pu être enregistrée. Réessaie dans un instant.');
+                    setIsChecked(true);
+                },
                 onFinish: () => {
                     setSubmitting(false);
                     advancingRef.current = false;
@@ -1952,6 +1978,12 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                             </div>
                         </div>
                     ), document.body)}
+
+                    {submitError && (
+                        <p role="alert" className="w-full rounded-xl border border-red-300 bg-red-50 px-4 py-2 text-[0.875rem] text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100">
+                            {submitError}
+                        </p>
+                    )}
 
                     {/* Action principale */}
                     <button

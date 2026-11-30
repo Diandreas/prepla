@@ -33,6 +33,7 @@ l'instance.
 | `MARQUE_EXAMENS` | vide = tous | Slugs des examens proposés (onboarding, profil, pratique, examens blancs, espaces centre), ex. `goethe,telc`. |
 | `MARQUE_MASQUER_KIDS` | `false` | Retire l'entrée « Kids » du menu, et les adresses `/kids…` répondent 404. |
 | `MARQUE_MASQUER_PRIX_PUBLICS` | `false` | Retire la section tarifs de la landing. |
+| `MARQUE_OUVERTURE_ESPACES` | vide | « Suivre mes élèves » (`/enseigner`) : un apprenant ouvre lui-même un espace enseignant. Vide = oui sur PrePla, non sur une marque blanche (404 et lien retiré du menu). |
 | `MARQUE_MASCOTTE` | `true` | `false` : le renard n'est plus affiché (pages d'erreur comprises : le logo carré le remplace). |
 
 Penser aussi à `APP_NAME` et `MAIL_FROM_NAME` (expéditeur des e-mails) et à `APP_URL`.

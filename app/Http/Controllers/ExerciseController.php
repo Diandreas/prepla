@@ -105,7 +105,10 @@ class ExerciseController extends Controller
             // same question ids (q1/q2/q3) don't overwrite each other. The old flat
             // 'answers' map is still accepted for backward compatibility.
             'answers_by_exercise' => 'nullable|array',
-            'answers' => 'required_without:answers_by_exercise|array',
+            // Une seance sans aucune reponse (toutes passees, ou des enregistrements
+            // trop lourds) etait refusee sans message : l'eleve restait bloque sur
+            // la derniere question. Elle est maintenant corrigee comme vide.
+            'answers' => 'nullable|array',
             'time_spent' => 'nullable|integer|min:0',
             'exercise_ids' => 'nullable|array',
             'exercise_ids.*' => 'integer|exists:exercises,id',
@@ -619,6 +622,8 @@ class ExerciseController extends Controller
             $exercise->questions = $jouables;
             $exercise->syncOriginalAttribute('questions');
         }
+
+        $exercise->setAttribute('chrono', \App\Support\TempsReglementaire::pour($exercise));
 
         return Inertia::render('exercise/show', [
             'exercise' => $exercise,

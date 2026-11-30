@@ -11,9 +11,13 @@ interface ExerciseTimerProps {
     // Le temps est compte mais pas affiche (essai sans compte : un chronometre
     // qui monte ajoute de la pression sans rien apporter au visiteur).
     masque?: boolean;
+    // Chrono qui monte, affiché comme un compte à rebours vers ce temps (secondes) :
+    // le temps réglementaire de l'exercice. Une fois dépassé, il ne bloque rien et
+    // affiche le dépassement en rouge.
+    limite?: number;
 }
 
-export function ExerciseTimer({ onTimeUpdate, onExpire, timeLimit, decalage = 0, masque = false }: ExerciseTimerProps) {
+export function ExerciseTimer({ onTimeUpdate, onExpire, timeLimit, decalage = 0, masque = false, limite }: ExerciseTimerProps) {
     const isCountdown = !!timeLimit;
     const [seconds, setSeconds] = useState(isCountdown ? timeLimit! : 0);
     const expiredRef = useRef(false);
@@ -65,21 +69,23 @@ export function ExerciseTimer({ onTimeUpdate, onExpire, timeLimit, decalage = 0,
         }
     }, [seconds, isCountdown, timeLimit, onTimeUpdate, onExpire]);
 
-    const display = isCountdown ? seconds : seconds + decalage;
+    const avecLimite = !isCountdown && !!limite && limite > 0;
+    const restant = avecLimite ? limite! - (seconds + decalage) : 0;
+    const display = isCountdown ? seconds : avecLimite ? Math.abs(restant) : seconds + decalage;
     const mins = Math.floor(display / 60);
     const secs = display % 60;
 
     // Warning thresholds for countdown
-    const isWarning = isCountdown && seconds <= timeLimit! * 0.2 && seconds > 0;
-    const isCritical = isCountdown && seconds <= 10 && seconds > 0;
-    const isExpired = isCountdown && seconds === 0;
+    const isWarning = (isCountdown && seconds <= timeLimit! * 0.2 && seconds > 0) || (avecLimite && restant <= limite! * 0.2 && restant > 0);
+    const isCritical = (isCountdown && seconds <= 10 && seconds > 0) || (avecLimite && restant <= 30 && restant > 0);
+    const isExpired = (isCountdown && seconds === 0) || (avecLimite && restant <= 0);
 
     if (masque) return null;
 
     return (
         <div
             role="timer"
-            aria-label={isCountdown ? 'Temps restant' : 'Temps passé'}
+            aria-label={avecLimite ? (restant > 0 ? 'Temps réglementaire restant' : 'Temps réglementaire dépassé') : isCountdown ? 'Temps restant' : 'Temps passé'}
             className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[0.8125rem] font-semibold tabular-nums transition-all duration-300 ${
                 isExpired
                     ? 'bg-red-100 text-red-600 dark:bg-red-900/30'
@@ -105,7 +111,8 @@ export function ExerciseTimer({ onTimeUpdate, onExpire, timeLimit, decalage = 0,
                 }}
             />
             <span>
-                {isCountdown && <span className="mr-0.5 text-xs opacity-60">−</span>}
+                {avecLimite && restant <= 0 && <span className="mr-1 text-xs">Temps écoulé +</span>}
+                {(isCountdown || (avecLimite && restant > 0)) && <span className="mr-0.5 text-xs opacity-60">−</span>}
                 {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}
             </span>
         </div>

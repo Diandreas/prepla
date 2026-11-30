@@ -110,6 +110,8 @@ class ChapterSynthesisController extends Controller
         }
         $synthesisExercise->questions = $jouables;
         $synthesisExercise->syncOriginalAttribute('questions');
+        $synthesisExercise->loadMissing('exerciseType.section');
+        $synthesisExercise->setAttribute('chrono', \App\Support\TempsReglementaire::pour($synthesisExercise));
 
         return Inertia::render('exercises/player', [
             'node' => $virtualNode->load('exam.language'),

@@ -80,6 +80,8 @@ export interface Instance {
     mascotte: boolean;
     /** Vrai quand l'instance n'est pas PrePla. */
     personnalisee: boolean;
+    /** « Suivre mes élèves » : un apprenant ouvre lui-même un espace enseignant. */
+    ouverture_espaces: boolean;
 }
 
 export interface ThemeDeMarque {

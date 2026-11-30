@@ -23,6 +23,7 @@ export const INSTANCE_PREPLA: Instance = {
     masquer_prix_publics: false,
     mascotte: true,
     personnalisee: false,
+    ouverture_espaces: true,
 };
 
 let courante: Instance = INSTANCE_PREPLA;
