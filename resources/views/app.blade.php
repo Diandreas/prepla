@@ -22,6 +22,7 @@
              les tient ensuite a jour d'une page a l'autre). --}}
         @php($marquePage = $page['props']['marque'] ?? null)
         <title inertia>{{ \App\Support\Referencement::pour()['titre'] }} — {{ ($marquePage['masquer_prepla'] ?? false) ? $marquePage['nom'] : config('marque.nom') }}</title>
+        @include('partials.fond-instance')
         @include('partials.marque-centre', ['marque' => $marquePage])
 
         @include('partials.meta')

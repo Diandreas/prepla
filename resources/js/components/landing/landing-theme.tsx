@@ -1,3 +1,5 @@
+import { instanceCourante } from '@/lib/instance';
+import { contraste } from '@/lib/marque-centre.js';
 import { createContext, useContext, useEffect, useState } from 'react';
 
 type Theme = 'dark' | 'light';
@@ -44,7 +46,7 @@ export function useTokens() {
     const { theme } = useLandingTheme();
     const dark = theme === 'dark';
 
-    return {
+    const base = {
         theme,
         dark,
         // Backgrounds — aligned with the logo: deep navy / crisp blue-white (no beige)
@@ -82,5 +84,36 @@ export function useTokens() {
         // Grid
         gridColor: dark ? '#3B82E0' : '#1A2B48',
         gridOpacity: dark ? 0.05 : 0.04,
+    };
+
+    // Marque blanche : le bleu marine et l'orange de PrePla juraient avec les
+    // couleurs de l'instance (FSZ : rouge, or, noir). Fonds neutres (noir doux,
+    // blanc casse) et couleurs de la marque à la place du bleu et de l'orange.
+    const instance = instanceCourante();
+    if (!instance.personnalisee) return base;
+    const primaire = instance.couleurs.primaire;
+    const secondaire = instance.couleurs.secondaire;
+    const lisibleSurClair = (c: string) => (contraste(c, '#ffffff') >= 4.5 ? c : '#1a1a1a');
+
+    return {
+        ...base,
+        bg:        dark ? '#121212' : '#f7f6f4',
+        bgAlt:     dark ? '#0a0a0a' : '#eeece8',
+        text:      dark ? '#f2f1ef' : '#1a1a1a',
+        textMid:   dark ? 'rgba(242,241,239,0.74)' : 'rgba(26,26,26,0.74)',
+        textDim:   dark ? 'rgba(242,241,239,0.6)' : 'rgba(26,26,26,0.66)',
+        ink:  '#1a1a1a',
+        sky:  primaire,
+        gold: secondaire,
+        essai:    secondaire,
+        surEssai: '#121212',
+        accent:   dark ? secondaire : lisibleSurClair(primaire),
+        lien:     dark ? secondaire : lisibleSurClair(primaire),
+        glowSky:  dark ? `${primaire}29` : `${primaire}1a`,
+        glowGold: dark ? `${secondaire}1a` : `${secondaire}12`,
+        navBg:       dark ? 'rgba(18,18,18,0.95)' : 'rgba(247,246,244,0.95)',
+        navBgScroll: dark ? 'rgba(10,10,10,0.97)' : 'rgba(238,236,232,0.97)',
+        navBorder:   dark ? 'rgba(255,255,255,0.08)' : 'rgba(26,26,26,0.08)',
+        gridColor: dark ? primaire : '#1a1a1a',
     };
 }
