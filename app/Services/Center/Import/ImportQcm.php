@@ -159,7 +159,7 @@ class ImportQcm
                     'exam_id' => $l['exam_id'],
                     'center_id' => $centre->id,
                     'creator_id' => $auteur->id,
-                    'content' => [],
+                    'content' => ['competence' => $l['competence']],
                     'questions' => $questions,
                     'difficulty' => $l['niveau'],
                     'is_ai_generated' => false,
@@ -174,10 +174,24 @@ class ImportQcm
 
     private function typeQcm(Exam $examen, string $competence): ?ExerciseType
     {
-        return ExerciseType::where('component_key', 'mcq')
+        $type = ExerciseType::where('component_key', 'mcq')
             ->where('skill_type', $competence)
             ->whereHas('section', fn ($q) => $q->where('exam_id', $examen->id))
             ->orderBy('id')->first();
+
+        // Les examens d'allemand (Goethe, telc, ÖSD, TestDaF) n'ont pas d'epreuve de
+        // grammaire ni de vocabulaire : un QCM de grammaire etait donc refuse et
+        // l'import « ne marchait pas ». On le range alors avec les QCM de lecture
+        // de l'examen ; la competence reste notee dans le contenu de l'exercice.
+        if (! $type && in_array($competence, ['grammar', 'vocabulary'], true)) {
+            $type = ExerciseType::where('component_key', 'mcq')
+                ->whereIn('skill_type', ['reading', 'listening'])
+                ->whereHas('section', fn ($q) => $q->where('exam_id', $examen->id))
+                ->orderByRaw("case when skill_type = 'reading' then 0 else 1 end")
+                ->orderBy('id')->first();
+        }
+
+        return $type;
     }
 
     private function texte(mixed $v): string

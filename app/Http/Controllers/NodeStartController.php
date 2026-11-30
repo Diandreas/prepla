@@ -430,7 +430,8 @@ class NodeStartController extends Controller
             // player reads content.audio_url first; without this only per-question
             // audio was pre-built and the passage still hit live TTS at click time.
             $content = $exercise->content ?? [];
-            if (is_array($content) && ! $this->audioAvailable($content['audio_url'] ?? null)) {
+            if (is_array($content) && (! $this->audioAvailable($content['audio_url'] ?? null)
+                || $this->dialogueAUneSeuleVoix($content['audio_url'] ?? null, $content['audio_text'] ?? $content['passage'] ?? null))) {
                 $contentText = $content['audio_text'] ?? $content['passage'] ?? null;
                 if (is_string($contentText) && trim($contentText) !== '') {
                     try {
@@ -480,6 +481,24 @@ class NodeStartController extends Controller
                 $exercise->save();
             }
         }
+    }
+
+    /**
+     * Un dialogue synthetise avant les voix par locuteur : une seule voix lisait
+     * tout, etiquettes « A: » / « B: » comprises. Seuls nos propres fichiers de
+     * synthese (tts/…) sont refaits, jamais un son depose par un centre.
+     */
+    private function dialogueAUneSeuleVoix(mixed $url, mixed $texte): bool
+    {
+        if (! is_string($url) || ! is_string($texte)
+            || (! str_contains($url, '/storage/tts/') && ! str_contains($url, '/storage/exercise-audio/'))) {
+            return false;
+        }
+        if (str_contains($url, '/tts/dg-dialogue-') || str_contains($url, '/tts/el-')) {
+            return false;
+        }
+
+        return app(\App\Services\TTS\ElevenLabsTtsService::class)->estUnDialogue($texte);
     }
 
     /** A stored audio link is only worth keeping while its file is still on the public disk. */

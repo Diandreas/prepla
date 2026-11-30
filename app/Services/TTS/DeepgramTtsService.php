@@ -31,10 +31,28 @@ class DeepgramTtsService
     /**
      * Generate speech from text. Returns the public URL of the cached audio file.
      */
+    /**
+     * Une voix par locuteur dans un dialogue. Retour des centres : « c'est une
+     * seule personne qui parle, qui dit A… puis B… » — la voix lisait aussi les
+     * etiquettes « A: » / « B: ». Voix Aura-2 natives, une feminine et une
+     * masculine par langue, pour que l'on distingue bien qui parle.
+     *
+     * @var array<string, list<string>>
+     */
+    public const VOIX_DIALOGUE = [
+        'de' => ['aura-2-viktoria-de', 'aura-2-julius-de'],
+        'fr' => ['aura-2-agathe-fr', 'aura-2-hector-fr'],
+        'en' => ['aura-2-thalia-en', 'aura-2-apollo-en'],
+    ];
+
     public function speak(string $text, string $lang = 'en', ?string $voice = null): ?string
     {
         if (empty($this->apiKey) || empty(trim($text))) {
             return null;
+        }
+
+        if ($voice === null && ($dialogue = $this->parlerDialogue($text, $lang)) !== null) {
+            return $dialogue;
         }
 
         // Cache key based on text hash + lang
@@ -96,6 +114,82 @@ class DeepgramTtsService
         }
 
         return null;
+    }
+
+    /** La langue courte (de, fr, en) d'un code ou d'un nom de langue. */
+    public static function langueCourte(string $lang): string
+    {
+        return match (strtolower($lang)) {
+            'de', 'german', 'allemand', 'deutsch' => 'de',
+            'fr', 'french', 'francais', 'français' => 'fr',
+            default => 'en',
+        };
+    }
+
+    /**
+     * Un dialogue (« A: … / B: … », ou tirets) rendu avec une voix par locuteur,
+     * sans lire les etiquettes. Null si le texte n'est pas un dialogue, ou si une
+     * replique echoue : l'appelant retombe alors sur une seule voix.
+     */
+    public function parlerDialogue(string $texte, string $lang): ?string
+    {
+        $decoupe = app(ElevenLabsTtsService::class);
+        if (! $decoupe->estUnDialogue($texte)) {
+            return null;
+        }
+
+        $langue = self::langueCourte($lang);
+        $voix = self::VOIX_DIALOGUE[$langue];
+        $nom = 'tts/dg-dialogue-'.md5($texte.$langue.implode(',', $voix)).'.mp3';
+        if (Storage::disk('public')->exists($nom)) {
+            return Storage::url($nom);
+        }
+
+        $audio = '';
+        foreach ($decoupe->repliques($texte) as $replique) {
+            $morceau = $this->synthese($replique['texte'], $voix[$replique['locuteur'] % count($voix)])
+                // Une voix refusee par l'API : la replique reste dite, par la voix par defaut.
+                ?? $this->synthese($replique['texte'], $this->voices[$langue] ?? 'aura-2-thalia-en');
+            if ($morceau === null) {
+                return null;
+            }
+            $audio .= $morceau;
+        }
+        if ($audio === '') {
+            return null;
+        }
+
+        Storage::disk('public')->makeDirectory('tts');
+        Storage::disk('public')->put($nom, $audio);
+
+        return Storage::url($nom);
+    }
+
+    /** Le MP3 d'un texte (decoupe si long) dans une voix, ou null. */
+    private function synthese(string $texte, string $modele): ?string
+    {
+        $audio = '';
+        try {
+            foreach ($this->decouper($texte) as $morceau) {
+                $response = Http::withHeaders([
+                    'Authorization' => "Token {$this->apiKey}",
+                    'Content-Type' => 'application/json',
+                ])->timeout(120)->post("{$this->baseUrl}?model={$modele}&encoding=mp3", ['text' => $morceau]);
+
+                if (! $response->successful() || strlen($response->body()) < 100) {
+                    Log::warning('Deepgram TTS (dialogue) refuse', ['status' => $response->status(), 'voix' => $modele]);
+
+                    return null;
+                }
+                $audio .= $response->body();
+            }
+        } catch (\Throwable $e) {
+            Log::error('Deepgram TTS (dialogue) exception', ['error' => $e->getMessage()]);
+
+            return null;
+        }
+
+        return $audio === '' ? null : $audio;
     }
 
     /** La limite de l'API, avec une marge pour la ponctuation de fin. */

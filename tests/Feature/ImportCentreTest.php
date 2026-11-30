@@ -346,3 +346,24 @@ it("affiche la page d'import avec les classes et examens du centre", function ()
             ->where('examens.0.slug', 'delf')
             ->where('peutImporterExercices', true));
 });
+
+it('importe un QCM de grammaire pour un examen d allemand, sans epreuve de grammaire', function () {
+    $c = importCentre();
+    $de = Language::firstOrCreate(['slug' => 'german'], ['name' => 'Allemand', 'native_name' => 'Deutsch', 'flag' => 'de', 'is_active' => true]);
+    $goethe = Exam::create(['slug' => 'goethe', 'language_id' => $de->id, 'name' => 'Goethe-Zertifikat']);
+    $lesen = ExamSection::create(['exam_id' => $goethe->id, 'slug' => 'lesen', 'name' => 'Lesen', 'skill_type' => 'reading']);
+    $type = ExerciseType::create(['section_id' => $lesen->id, 'slug' => 'mcq-goethe', 'name' => 'QCM', 'skill_type' => 'reading', 'component_key' => 'mcq']);
+    $c['centre']->examensProposes()->syncWithoutDetaching([$goethe->id]);
+
+    $fichier = UploadedFile::fake()->createWithContent('qcm.csv', implode("\n", [
+        'question;options;bonne_reponse;competence;niveau;examen;explication',
+        'Ich ___ müde.;bin | bist | ist;A;grammaire;A1;goethe;Erste Person.',
+    ]));
+
+    $res = $this->actingAs($c['resp'])->post(route('center.import.exercices'), ['fichier' => $fichier])->assertOk();
+
+    expect($res->json('bilan.crees'))->toBe(1);
+    $exercice = Exercise::where('center_id', $c['centre']->id)->first();
+    expect($exercice->exercise_type_id)->toBe($type->id)
+        ->and($exercice->content['competence'])->toBe('grammar');
+});

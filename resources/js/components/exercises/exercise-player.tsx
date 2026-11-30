@@ -1,4 +1,5 @@
 import { nomDuSiteCourant } from '@/lib/marque-courante';
+import { amplifier, memeOrigine } from '@/lib/audio-fort';
 import type { FormDataConvertible } from '@inertiajs/core';
 import { router, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
@@ -94,6 +95,8 @@ function AudioPlayer({ src }: { src: string }) {
             el.pause();
             setPlaying(false);
         } else {
+            // Voix trop basses : compresseur + gain, seulement pour un son du site.
+            if (memeOrigine(src)) amplifier(el);
             el.currentTime = 0;
             el.play().catch(() => setPlaying(false));
             setPlaying(true);
@@ -107,6 +110,7 @@ function AudioPlayer({ src }: { src: string }) {
             <audio
                 ref={audioRef}
                 src={src}
+                crossOrigin={memeOrigine(src) ? undefined : 'anonymous'}
                 onTimeUpdate={(e) => {
                     const el = e.currentTarget;
                     setAvance(el.duration > 0 ? Math.min(1, el.currentTime / el.duration) : 0);

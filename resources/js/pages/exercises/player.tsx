@@ -14,6 +14,7 @@ import { getCachedTtsUrl, rememberTtsUrl, prefetchExercisesAudio } from '@/lib/t
 import { evaluateAnswer, expectedAnswerText, isBlankAnswer, isSkippedAnswer, needsServerEvaluation, optionList } from '@/lib/scoring';
 import { AlertCircle, BookOpen, Check, ChevronDown, ChevronRight, Headphones, Info, Loader2, MessageSquare, Mic, PenLine, Play, Plus, Puzzle, Search, Volume1, Volume2, VolumeX, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { amplifier, memeOrigine } from '@/lib/audio-fort';
 
 // Read the freshest CSRF token. The XSRF-TOKEN cookie tracks the live session,
 // whereas the <meta> tag is frozen at page load and goes stale on a long-running
@@ -681,6 +682,11 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
         skill_type: exercise?.exercise_type?.skill_type ?? '',
         type_name: exercise?.exercise_type?.name ?? '',
         passage: exercise?.content?.passage ?? '',
+        // Le son de l'exercice d'origine : en révision, la question revient seule,
+        // et le lecteur jouait le son du DERNIER exercice de la séance, sans aucun
+        // rapport avec la question affichée.
+        content_audio_text: exercise?.content?.audio_text ?? '',
+        content_audio_url: exercise?.content?.audio_url ?? '',
     }), [exercise]);
 
     // Chrono tiré du temps officiel de l'épreuve (app/Support/TempsReglementaire.php) :
@@ -728,11 +734,14 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
     const Component = componentMap[activeComponentKey] ?? Mcq;
 
     // Listening audio source (transcript that stays hidden) — see isListening above.
-    const listeningAudioText: string =
-        exercise?.content?.audio_text || question?.audio_text || exercise?.content?.passage || '';
+    const revue = question as (PlayerQuestion & { content_audio_text?: string; content_audio_url?: string; passage?: string }) | undefined;
+    const listeningAudioText: string = isReviewMode
+        ? (revue?.content_audio_text || revue?.audio_text || (typeof revue?.passage === 'string' ? revue.passage : '') || '')
+        : (exercise?.content?.audio_text || question?.audio_text || exercise?.content?.passage || '');
     // Pre-generated audio file (built before the exercise loads) → instant play.
-    const listeningAudioUrl: string | undefined =
-        question?.audio_url || exercise?.content?.audio_url || undefined;
+    const listeningAudioUrl: string | undefined = isReviewMode
+        ? (revue?.audio_url || revue?.content_audio_url || undefined)
+        : (question?.audio_url || exercise?.content?.audio_url || undefined);
 
     // Reset the play counter each time we move to a new question, and stop any
     // audio still playing so it doesn't bleed into the next question.
@@ -792,6 +801,8 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
             audio = new Audio();
             currentAudioRef.current = audio;
         }
+        // Compresseur + gain : des voix trop basses étaient inaudibles (lib/audio-fort).
+        amplifier(audio);
         audio.pause();
         if (!audio.src) {
             audio.src = SILENT_CLIP;
@@ -820,6 +831,8 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
             // Un seul lecteur, réutilisé : c'est lui qui a reçu le droit de jouer.
             const audio = player;
             audio.pause();
+            // Un son d'un autre site passe par la chaîne Web Audio : il doit être demandé en CORS.
+            audio.crossOrigin = memeOrigine(url) ? null : 'anonymous';
             audio.src = url;
             const done = () => { ttsBusyRef.current = false; setPlayingTts(null); };
             const failed = () => { done(); unavailable(); };
@@ -870,6 +883,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
             setPlayingTts('passage');
             // Lecteur unique, débloqué dans le clic (voir unlockedPlayer).
             const audio = unlockedPlayer();
+            audio.crossOrigin = memeOrigine(url) ? null : 'anonymous';
             audio.src = url;
             // Le fallback TTS ne doit partir qu'UNE fois : sur un fichier en échec
             // (ex. 404 du symlink storage), onerror ET le rejet de play() se

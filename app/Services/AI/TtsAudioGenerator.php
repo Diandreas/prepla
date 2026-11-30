@@ -43,6 +43,14 @@ class TtsAudioGenerator
             return null;
         }
 
+        // Un dialogue recoit une voix par locuteur, sans lire « A: » / « B: ».
+        if (preg_match('/-(de|fr|en)$/', $voice, $l)) {
+            $dialogue = app(\App\Services\TTS\DeepgramTtsService::class)->parlerDialogue($text, $l[1]);
+            if ($dialogue !== null) {
+                return $dialogue;
+            }
+        }
+
         $model = $model ?? $voice;     // Deepgram utilise model=aura-asteria-en pour Aura-1
         $hash = hash('sha256', $voice . '|' . $text);
         $filename = self::DIRECTORY . '/' . $hash . '.mp3';
