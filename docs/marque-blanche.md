@@ -54,12 +54,12 @@ MARQUE_NOM="Fliessende Sprache Zentrum"
 MARQUE_NOM_COURT="FSZ"
 MARQUE_SLOGAN="Deutsch lernen, Prüfungen bestehen"
 MARQUE_LOGO=/marques/fszentrum/logo.png
-MARQUE_LOGO_CARRE=/marques/fszentrum/logo-512.png
+MARQUE_LOGO_CARRE=/marques/fszentrum/icone-512.png
 MARQUE_FAVICON=/marques/fszentrum/icone-192.png
 MARQUE_ICONE_192=/marques/fszentrum/icone-192.png
 MARQUE_ICONE_512=/marques/fszentrum/icone-512.png
-MARQUE_ICONE_MASKABLE=/marques/fszentrum/icone-maskable-512.png
-MARQUE_ICONE_APPLE=/marques/fszentrum/apple-touch-icon-180.png
+MARQUE_ICONE_MASKABLE=/marques/fszentrum/icone-512.png
+MARQUE_ICONE_APPLE=/marques/fszentrum/icone-180.png
 # Couleurs À CONFIRMER avec le centre :
 MARQUE_COULEUR_PRIMAIRE=#C8102E
 MARQUE_COULEUR_SECONDAIRE=#1A1A1A

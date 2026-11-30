@@ -15,7 +15,7 @@ export function PwaInstallPrompt() {
         >
             <div className="overflow-hidden rounded-2xl border border-border bg-background shadow-2xl">
                 <div className="bg-gradient-to-r from-amber-500/10 to-transparent px-4 py-3 flex items-center gap-3">
-                    <img src="/icons/pwa-192-v4.png" alt="" width={40} height={40} className="rounded-xl" />
+                    <img src={instanceCourante().logo_carre} alt="" width={40} height={40} className="rounded-xl" />
                     <div className="flex-1 min-w-0">
                         <p className="text-sm font-bold leading-tight">Installer {instanceCourante().nom}</p>
                         <p className="text-xs text-muted-foreground">Plein écran, accès rapide et rappels de pratique</p>
