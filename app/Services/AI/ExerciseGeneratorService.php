@@ -1410,6 +1410,16 @@ class ExerciseGeneratorService
         // « Français », meme pour un apprenant hispanophone.
         $nativeLang = $this->langueMaternelle($lessonContext);
         $langueExplications = $this->langueDesExplications($difficulty, $language, $lessonContext);
+        // Consignes des debutants : dans la langue de l'eleve, sauf sur une instance
+        // « tout en langue cible » (MARQUE_TOUT_EN_LANGUE_CIBLE), ou elles restent
+        // dans la langue de l'examen, sans traduction melee aux phrases.
+        $toutEnLangueCible = \App\Support\MarqueInstance::toutEnLangueCible();
+        $consigneSynthese = $toutEnLangueCible
+            ? "Instructions in {$language}, short and simple, as in the real exam"
+            : "Instructions in {$nativeLang} for A0/A1/A2 students";
+        $consignesDebutant = $toutEnLangueCible
+            ? "- Instructions/questions in simple {$language}, as in the real exam (no {$nativeLang} words in them)\n- Example sentences in {$language} only; translations go in the explanation, never inside the sentence"
+            : "- Instructions/questions in {$nativeLang}\n- Example sentences in {$language} with {$nativeLang} translations";
         $libellesVraiFaux = $this->libellesVraiFaux($exerciseType, $exam, $partieExamen);
 
         // Lesson-aware context: when an exercise is generated AFTER a lesson, it MUST test
@@ -1433,7 +1443,7 @@ This exercise MUST mix questions covering DIFFERENT concepts from the list above
 - Each of the 5 questions should test a DIFFERENT concept from the list (one per concept)
 - Questions must require RECALL from long-term memory (not just re-reading a passage)
 - Difficulty matches the chapter level
-- Instructions in {$nativeLang} for A0/A1/A2 students
+- {$consigneSynthese}
 - This is a high-stakes test of mastery — write clear, fair, distinct questions
 
 Output 5 questions. Each question's `text` should clearly indicate which concept
@@ -1458,8 +1468,7 @@ literally findable by copying a word from the passage 1-2 sentences earlier.
 The student must apply REASONING from the lesson, not visual recall.
 
 For beginners (A0/A1/A2 native: {$nativeLang}):
-- Instructions/questions in {$nativeLang}
-- Example sentences in {$language} with {$nativeLang} translations
+{$consignesDebutant}
 - Each gap-fill should isolate ONE concept point at a time
 DIRECTIVE;
             }
@@ -1488,7 +1497,10 @@ DIRECTIVE;
         // hints) go in the student's native language, while the examiner's actual
         // spoken lines (what gets read aloud via TTS) stay in the target language —
         // that's the whole point of a listening/speaking exercise.
-        $isBeginnerLevel = in_array($difficulty, ['A0', 'A1', 'A2'], true);
+        // Une instance peut tout demander dans la langue de l'examen, comme a
+        // l'examen reel (MARQUE_TOUT_EN_LANGUE_CIBLE) : plus de consigne en francais.
+        $isBeginnerLevel = in_array($difficulty, ['A0', 'A1', 'A2'], true)
+            && ! \App\Support\MarqueInstance::toutEnLangueCible();
         $scenarioLang = $isBeginnerLevel ? $nativeLang : $language;
         $speakingDirective = $isBeginnerLevel
             ? "\n\nBEGINNER SPEAKING ({$difficulty}): the student does not read {$language} fluently yet.\n- \"scenario\", \"role\", and every candidate \"prompt\" (hint) MUST be written in {$nativeLang}, so the student understands WHAT to do.\n- Only the examiner's spoken \"text\" lines (read aloud via TTS) stay in {$language}, and must use SIMPLE, SHORT, high-frequency {$difficulty}-level sentences.\n- Never require the student to have read a {$language} instruction to know how to respond — the instruction itself must be in {$nativeLang}."
@@ -1709,7 +1721,12 @@ TARGET THIS WEAKNESS: the learner keeps getting «{$faiblesse}» wrong. "
         $levelGuard = "\n\nLEVEL: Keep vocabulary, grammar and topics appropriate for CEFR {$difficulty}. Do not use structures or rare vocabulary clearly above {$difficulty}."
             // La difficulte a l'interieur du niveau, selon les derniers resultats
             // de l'apprenant (voir PalierDeDifficulte).
-            .($palier !== null ? \App\Services\Content\PalierDeDifficulte::consigne($palier, $difficulty) : '');
+            .($palier !== null ? \App\Services\Content\PalierDeDifficulte::consigne($palier, $difficulty) : '')
+            // Retour d'un centre : la grammaire C2 etait trop facile. Aux niveaux
+            // avances, on exige des structures vraiment avancees et des pieges fins.
+            .(in_array(strtoupper((string) $difficulty), ['C1', 'C2'], true)
+                ? "\nADVANCED LEVEL ({$difficulty}): do NOT test basic grammar (articles, simple tenses, basic word order, common prepositions). Each grammar item must target an advanced structure of the target language (for German: Konjunktiv I in indirect speech, Konjunktiv II Vergangenheit, Partizipialattribute, Nominalstil, Passiv-Ersatzformen, Funktionsverbgefüge, Modalpartikeln, complex connectors such as 'wohingegen', 'insofern als', 'zumal'). Distractors must be plausible and nearly correct (register, nuance, collocation), so that only a learner truly at {$difficulty} finds the answer. Exactly one option must be correct."
+                : '');
 
         // LE NOMBRE D'ITEMS DE L'EPREUVE REMPLACE CELUI DU GABARIT.
         //
@@ -1744,10 +1761,23 @@ TARGET THIS WEAKNESS: the learner keeps getting «{$faiblesse}» wrong. "
             $directiveDesItems = "\n\nITEM COUNT: EXACTLY {$items} elements to place or reorder, as the real exam part has.";
         }
 
+        // Retours d'un centre d'allemand : des mots francais au milieu de phrases
+        // allemandes, des accents oublies, un « Guten Morgen » a dire sans savoir
+        // a quel moment de la journee, des sons sans rapport avec les questions.
+        $directiveDeQualite = "\n\nLANGUAGE QUALITY — mandatory, check before answering:\n"
+            ."- Never mix languages inside a sentence: a {$language} sentence contains only {$language} words. No {$nativeLang} word may slip into {$language} content.\n"
+            ."- Spell every word correctly with all its diacritics and capitalisation (German: ä, ö, ü, ß and capitalised nouns; French: é, è, ê, à, ç…). Proofread every field.\n"
+            ."- Every speaking, listen-and-repeat or greeting item states its SITUATION OF USE: who speaks to whom, where, at what moment of the day, and why "
+            ."(e.g. a greeting says it is 8 a.m. and the student arrives at the language course). Never ask to say or recognise a phrase without its context.\n"
+            ."- Any audio_text, dialogue or passage must be exactly what the questions are about; never a text unrelated to the questions.\n"
+            ."- A dialogue is written one line per turn, each starting with the speaker's name and a colon (\"Anna: …\", \"Herr Weber: …\").\n"
+            ."- Every multiple-choice question has EXACTLY ONE defensible correct option. Re-read each wrong option: if it could also be accepted (synonym, equally polite form, also true in the text), rewrite it so it is clearly wrong.\n"
+            .(\App\Support\MarqueInstance::toutEnLangueCible() ? "- Titles, instructions and scenarios are ALL in {$language}, at every level, exactly as in the real exam. Only the explanations use {$langueExplications}.\n" : '');
+
         return <<<PROMPT
 Generate a {$exerciseType->name} exercise for the {$exam->name} exam at CEFR {$difficulty} level.
 The exercise must be entirely in {$language} ({$languageNative}) — this is a {$language} language exam.
-Skill tested: {$skillType}.{$directiveDeLaPartie}{$directiveFaiblesse}{$directiveDuCentre}{$directiveDesPoints}{$lessonDirective}{$grammarDirective}{$gapFillBan}{$comprehensionGuard}{$levelGuard}{$listeningDirective}{$speakingDirective}{$instructionDirective}{$trueFalseDirective}{$explanationDirective}{$directiveDesItems}
+Skill tested: {$skillType}.{$directiveDeLaPartie}{$directiveFaiblesse}{$directiveDuCentre}{$directiveDesPoints}{$lessonDirective}{$grammarDirective}{$gapFillBan}{$comprehensionGuard}{$levelGuard}{$listeningDirective}{$speakingDirective}{$instructionDirective}{$trueFalseDirective}{$explanationDirective}{$directiveDesItems}{$directiveDeQualite}
 
 Return JSON with exactly this structure:
 {

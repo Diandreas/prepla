@@ -103,6 +103,17 @@ class MarqueInstance
         return url('/'.ltrim($image ?? 'og/prepla.png', '/'));
     }
 
+    /** Titres et consignes des exercices dans la langue de l'examen, a tous les niveaux ? */
+    public static function toutEnLangueCible(): bool
+    {
+        $valeur = config('marque.tout_en_langue_cible');
+        if ($valeur === null || $valeur === '') {
+            return self::personnalisee();
+        }
+
+        return filter_var($valeur, FILTER_VALIDATE_BOOL);
+    }
+
     /** Un apprenant peut-il ouvrir lui-meme un espace enseignant (/enseigner) ? */
     public static function ouvertureEspaces(): bool
     {

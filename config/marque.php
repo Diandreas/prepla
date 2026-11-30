@@ -56,4 +56,10 @@ return [
     // centre par instance : un eleve n'y suit pas d'autres eleves).
     'ouverture_espaces' => env('MARQUE_OUVERTURE_ESPACES'),
 
+    // Titres et consignes des exercices generes dans la langue de l'examen, meme
+    // aux niveaux A1-A2 (comme a l'examen reel). Les explications gardent la
+    // langue de l'eleve. Vide = non sur PrePla, oui sur une marque blanche
+    // (retour du centre FSZ : « entierement en allemand »).
+    'tout_en_langue_cible' => env('MARQUE_TOUT_EN_LANGUE_CIBLE'),
+
 ];

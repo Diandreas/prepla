@@ -360,7 +360,8 @@ class NextLessonGenerator
                 "Only the {$context['language']} example words/phrases themselves should be in {$context['language']}, and they MUST be followed by their {$context['native_language']} translation. ".
                 "Example format for vocabulary: \"**hello** (en {$context['language']}) = bonjour (en {$context['native_language']})\". ".
                 "DO NOT write paragraphs in {$context['language']}. A beginner cannot read them.";
-            $titleLang = $context['native_language'];
+            // Une instance « tout en langue cible » garde les titres dans la langue de l'examen.
+            $titleLang = \App\Support\MarqueInstance::toutEnLangueCible() ? $context['language'] : $context['native_language'];
             $quizLang = $context['native_language'];
         } elseif ($isIntermediate) {
             $languagePolicy = "The student is intermediate ({$upperLevel}). Write explanations 70% in {$context['native_language']} and 30% in {$context['language']}. ".
