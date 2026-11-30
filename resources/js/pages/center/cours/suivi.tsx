@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { CheckCircle2 } from 'lucide-react';
 
 interface Cellule { finie: boolean; blocs_faits: number; score: number | null }
@@ -13,7 +13,7 @@ interface Production {
 }
 interface Props {
     parcours: { id: number; titre: string; classe: string | null };
-    seances: { id: number; titre: string; nb_blocs: number }[];
+    seances: { id: number; titre: string; nb_blocs: number; faite_le: string | null; en_retard: boolean }[];
     eleves: Eleve[];
     productions: Production[];
 }
@@ -32,6 +32,28 @@ export default function Suivi({ parcours, seances, eleves, productions }: Props)
                     <h1 className="mt-2 text-2xl font-bold tracking-tight">{t('Suivi du parcours')}</h1>
                     {parcours.classe && <p className="text-sm text-muted-foreground">{parcours.classe}</p>}
                 </div>
+
+                {/* L'enseignant coche les séances faites en classe : le responsable les suit. */}
+                {seances.length > 0 && (
+                    <section className="space-y-2 rounded-lg border p-3">
+                        <h2 className="text-sm font-semibold">{t('Séances faites en classe')}</h2>
+                        <ul className="flex flex-wrap gap-2">
+                            {seances.map((s) => (
+                                <li key={s.id}>
+                                    <label className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-sm ${s.faite_le ? 'border-emerald-600/40 bg-emerald-50 dark:bg-emerald-950/40' : s.en_retard ? 'border-red-500/50' : ''}`}>
+                                        <input
+                                            type="checkbox"
+                                            checked={s.faite_le !== null}
+                                            onChange={(e) => router.post(`/center/cours/seances/${s.id}/faite`, { faite: e.target.checked }, { preserveScroll: true })}
+                                        />
+                                        {s.titre}
+                                        {s.en_retard && <span className="text-xs text-red-600">{t('en retard')}</span>}
+                                    </label>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
 
                 {eleves.length === 0 ? (
                     <p className="text-sm text-muted-foreground">{t('Aucun élève dans cette classe.')}</p>

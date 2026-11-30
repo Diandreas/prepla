@@ -98,6 +98,10 @@ export function AppSidebar() {
                     ...(centerRole === 'center_admin' && menus?.personnalisation
                         ? [{ title: tc('Personnalisation'), url: '/center/personnalisation', icon: () => <SidebarIcon name="settings" /> }]
                         : []),
+                    // Le responsable suit ses enseignants : séances faites et non faites.
+                    ...(centerRole === 'center_admin'
+                        ? [{ title: tc('Suivi des enseignants'), url: '/center/cours/enseignants', icon: () => <SidebarIcon name="statistics" /> }]
+                        : []),
                     ...(centerRole === 'center_admin' && menus?.acces
                         ? [{ title: tc('Accès vendus'), url: '/center/acces', icon: () => <SidebarIcon name="tasks" /> }]
                         : []),

@@ -20,6 +20,7 @@ class CourseSession extends Model
     protected $fillable = [
         'course_module_id', 'position', 'titre', 'description', 'statut', 'obligatoire', 'blocs_ordre_impose',
         'duree_minutes', 'deblocage', 'seuil_quiz', 'deblocage_at', 'debut_at', 'limite_at',
+        'faite_at', 'faite_par',
     ];
 
     protected function casts(): array
@@ -33,6 +34,7 @@ class CourseSession extends Model
             'deblocage_at' => 'datetime',
             'debut_at' => 'datetime',
             'limite_at' => 'datetime',
+            'faite_at' => 'datetime',
         ];
     }
 
@@ -44,6 +46,20 @@ class CourseSession extends Model
     public function blocks(): HasMany
     {
         return $this->hasMany(CourseBlock::class)->orderBy('position')->orderBy('id');
+    }
+
+    /** L'enseignant qui a coche la seance « faite en classe ». */
+    public function faitePar(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'faite_par');
+    }
+
+    /** Prevue (debut ou date limite passes) mais pas encore faite en classe. */
+    public function enRetard(): bool
+    {
+        $prevue = $this->debut_at ?? $this->limite_at;
+
+        return $this->faite_at === null && $prevue !== null && $prevue->isPast();
     }
 
     public function estPubliee(): bool

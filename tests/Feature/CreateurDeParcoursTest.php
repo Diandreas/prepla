@@ -408,3 +408,37 @@ it('ouvre a l’eleve l’exercice d’un bloc publie de son parcours, jamais ce
         ->and($service->exerciceDansSesDevoirs($m['eleve'], $cache->id))->toBeFalse()
         ->and($service->exerciceDansSesDevoirs($m['eleveAutreClasse'], $publie->id))->toBeFalse();
 });
+
+// ── Suivi des enseignants (retour FSZ) ──────────────────────────────────
+
+it('l enseignant coche une seance faite et le responsable suit les seances faites, a faire et en retard', function () {
+    $this->withoutVite();
+    $m = cdpMonde();
+    [, [$s1, $s2, $s3]] = cdpParcours($m, [
+        ['debut_at' => now()->subDays(3)],
+        ['debut_at' => now()->subDay()],
+        ['debut_at' => now()->addWeek()],
+    ]);
+
+    $this->actingAs($m['prof'])->post("/center/cours/seances/{$s1->id}/faite", ['faite' => true])->assertRedirect();
+    expect($s1->fresh()->faite_at)->not->toBeNull()->and($s1->fresh()->faite_par)->toBe($m['prof']->id);
+
+    // Un enseignant d'une autre classe ne coche pas les seances de celle-ci.
+    $this->actingAs($m['autreProf'])->post("/center/cours/seances/{$s2->id}/faite", ['faite' => true])->assertForbidden();
+
+    $this->actingAs($m['responsable'])->get('/center/cours/enseignants')
+        ->assertInertia(fn (Assert $page) => $page->component('center/cours/enseignants')
+            ->where('classes.0.classe', 'A2 matin')
+            ->where('classes.1.classe', 'B1 soir')
+            ->where('classes.1.total', 3)
+            ->where('classes.1.faites', 1)
+            ->where('classes.1.en_retard', 1)
+            ->where('classes.1.seances.1.en_retard', true)
+            ->where('classes.1.seances.2.en_retard', false));
+
+    // Reserve au responsable.
+    $this->actingAs($m['prof'])->get('/center/cours/enseignants')->assertForbidden();
+
+    $this->actingAs($m['prof'])->post("/center/cours/seances/{$s1->id}/faite", ['faite' => false]);
+    expect($s1->fresh()->faite_at)->toBeNull();
+});

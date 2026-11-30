@@ -27,6 +27,9 @@ Route::post('cours/modules/{module}/seances', [C::class, 'ajouterSeance'])->name
 Route::patch('cours/seances/{seance}', [C::class, 'modifierSeance'])->name('cours.seances.update');
 Route::delete('cours/seances/{seance}', [C::class, 'supprimerSeance'])->name('cours.seances.destroy');
 Route::post('cours/seances/{seance}/dupliquer', [C::class, 'dupliquerSeance'])->name('cours.seances.dupliquer');
+// L'enseignant coche une seance « faite en classe » ; le responsable suit les enseignants.
+Route::post('cours/seances/{seance}/faite', [C::class, 'marquerFaite'])->name('cours.seances.faite');
+Route::get('cours/enseignants', [C::class, 'suiviEnseignants'])->name('cours.enseignants');
 Route::get('cours/seances/{seance}/apercu', [C::class, 'apercu'])->name('cours.seances.apercu');
 Route::post('cours/seances/{seance}/blocs', [C::class, 'ajouterBloc'])->name('cours.blocs.store');
 

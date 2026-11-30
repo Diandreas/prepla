@@ -253,6 +253,57 @@ class CoursCentreController extends Controller
         return $this->arbreJson($parcours);
     }
 
+    /** « Faite en classe » : cochee ou decochee par un enseignant de la classe. */
+    public function marquerFaite(Request $request, CourseSession $seance): RedirectResponse
+    {
+        $this->autoriser($request, $seance->module->path);
+        $faite = $request->validate(['faite' => ['required', 'boolean']])['faite'];
+        $seance->update($faite
+            ? ['faite_at' => now(), 'faite_par' => $request->user()->id]
+            : ['faite_at' => null, 'faite_par' => null]);
+
+        return back();
+    }
+
+    /**
+     * Le responsable suit ses enseignants : pour chaque classe, le parcours publie,
+     * les seances faites et non faites, et celles en retard (date passee, pas faites).
+     */
+    public function suiviEnseignants(Request $request): Response
+    {
+        $centre = $this->centre($request);
+        abort_unless($request->user()->centerRole() === 'center_admin', 403);
+
+        $classes = Classroom::where('center_id', $centre->id)->with('teachers:users.id,users.name')->orderBy('name')->get();
+        $parcours = CoursePath::where('center_id', $centre->id)->whereNotNull('classroom_id')
+            ->with(['modules.sessions.faitePar:id,name'])->orderBy('titre')->get()->groupBy('classroom_id');
+
+        $lignes = $classes->map(function (Classroom $classe) use ($parcours) {
+            $seances = ($parcours[$classe->id] ?? collect())->flatMap(fn (CoursePath $p) => $p->modules->sortBy('position')
+                ->flatMap(fn ($m) => $m->sessions->sortBy('position')->map(fn ($s) => ['parcours' => $p->titre, 's' => $s])));
+
+            return [
+                'classe' => $classe->name,
+                'enseignants' => $classe->teachers->pluck('name')->values(),
+                'total' => $seances->count(),
+                'faites' => $seances->filter(fn ($x) => $x['s']->faite_at !== null)->count(),
+                'en_retard' => $seances->filter(fn ($x) => $x['s']->enRetard())->count(),
+                'derniere' => $seances->pluck('s')->whereNotNull('faite_at')->sortByDesc('faite_at')->first()?->faite_at?->toIso8601String(),
+                'seances' => $seances->map(fn ($x) => [
+                    'id' => $x['s']->id,
+                    'parcours' => $x['parcours'],
+                    'titre' => $x['s']->titre,
+                    'prevue' => ($x['s']->debut_at ?? $x['s']->limite_at)?->toIso8601String(),
+                    'faite_le' => $x['s']->faite_at?->toIso8601String(),
+                    'faite_par' => $x['s']->faitePar?->name,
+                    'en_retard' => $x['s']->enRetard(),
+                ])->values(),
+            ];
+        })->values();
+
+        return Inertia::render('center/cours/enseignants', ['classes' => $lignes]);
+    }
+
     public function supprimerSeance(Request $request, CourseSession $seance): JsonResponse
     {
         $parcours = $seance->module->path;
@@ -416,7 +467,8 @@ class CoursCentreController extends Controller
 
         return Inertia::render('center/cours/suivi', [
             'parcours' => ['id' => $parcours->id, 'titre' => $parcours->titre, 'classe' => $parcours->classroom?->name],
-            'seances' => $seances->map(fn ($s) => ['id' => $s->id, 'titre' => $s->titre, 'nb_blocs' => $s->blocks->count()])->values(),
+            'seances' => $seances->map(fn ($s) => ['id' => $s->id, 'titre' => $s->titre, 'nb_blocs' => $s->blocks->count(),
+                'faite_le' => $s->faite_at?->toIso8601String(), 'en_retard' => $s->enRetard()])->values(),
             'eleves' => $lignes,
             'productions' => $productions,
         ]);
