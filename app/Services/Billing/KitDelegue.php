@@ -36,7 +36,8 @@ class KitDelegue
             // Le QR code mene directement au paiement apres l'inscription.
             'lien_qr' => $lien.'?abonnement=1',
             'marque' => $marque,
-            'reduction' => (int) $delegue->reduction,
+            // Le pourcentage reellement affiche : celui des deux prix.
+            'reduction' => $barre > 0 && $reduit < $barre ? (int) round(($barre - $reduit) * 100 / $barre) : 0,
             'prix_normal' => $barre,
             'prix_reduit' => $reduit,
             'message' => $message,

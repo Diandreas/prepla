@@ -20,7 +20,9 @@ class KitDuDelegue extends Command
         {--telephone=}
         {--salle= : sa salle, son ecole ou sa ville}
         {--taux=20 : sa commission, en %}
-        {--reduction=10 : la reduction de ses etudiants, en %}';
+        {--reduction=10 : la reduction de ses etudiants, en %}
+        {--prix= : prix fixe du mois avec son code, en FCFA (ex. 6500)}
+        {--prix-barre= : prix affiche barre a cote (ex. 7500)}';
 
     protected $description = "Cree un delegue avec son code promo et affiche son kit (lien, message, image et video).";
 
@@ -35,7 +37,16 @@ class KitDuDelegue extends Command
 
         $delegue = Delegue::where('code', $code)->first();
         if ($delegue) {
-            $this->line("Le code {$code} existe deja ({$delegue->nom}) : rien n'est modifie.");
+            $prix = array_filter([
+                'prix_mensuel' => $this->option('prix') ? (int) $this->option('prix') : null,
+                'prix_barre' => $this->option('prix-barre') ? (int) $this->option('prix-barre') : null,
+            ]);
+            if ($prix) {
+                $delegue->update($prix);
+                $this->info("Le code {$code} existe deja ({$delegue->nom}) : prix mis a jour.");
+            } else {
+                $this->line("Le code {$code} existe deja ({$delegue->nom}) : rien n'est modifie.");
+            }
         } else {
             if (! $this->option('nom')) {
                 $this->error('Nouveau code : donne son nom avec --nom="Prenom Nom".');
@@ -57,6 +68,8 @@ class KitDuDelegue extends Command
                 'taux' => $taux,
                 'reduction' => $reduction,
                 'actif' => true,
+                'prix_mensuel' => $this->option('prix') ? (int) $this->option('prix') : null,
+                'prix_barre' => $this->option('prix-barre') ? (int) $this->option('prix-barre') : null,
             ]);
             $this->info("Delegue {$delegue->nom} cree, code {$code} ({$taux} % de commission, {$reduction} % de reduction).");
         }

@@ -215,3 +215,10 @@ test('la page du kit est reservee a l equipe', function () {
             ->where('kit.code', 'DAV')
             ->where('kit.lien_qr', route('delegue.lien', 'DAV').'?abonnement=1'));
 });
+
+test('delegue:kit accepte un prix fixe et un prix barre', function () {
+    $this->artisan('delegue:kit', ['code' => 'DAV', '--nom' => 'David', '--prix' => 6500, '--prix-barre' => 7500])
+        ->expectsOutputToContain('6 500 FCFA le mois au lieu de 7 500 FCFA')
+        ->assertSuccessful();
+    expect(\App\Services\Billing\KitDelegue::pour(Delegue::where('code', 'DAV')->first())['reduction'])->toBe(13);
+});
