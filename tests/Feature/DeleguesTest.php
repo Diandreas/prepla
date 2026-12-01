@@ -184,3 +184,34 @@ test('sans offre, le prix barre reste le prix normal', function () {
     expect(App\Services\Billing\Delegues::prixBarres($paul)['mensuel'])->toBe(6500)
         ->and(App\Services\Billing\Delegues::prix($paul)['mensuel'])->toBe(6500);
 });
+
+test('la commande delegue:kit cree le delegue et donne son lien, son prix et son message', function () {
+    config(['prepla.mobile_money.prix.mensuel' => 6500]);
+
+    $this->artisan('delegue:kit', ['code' => 'dav', '--nom' => 'David'])
+        ->expectsOutputToContain('Delegue David cree, code DAV')
+        ->expectsOutputToContain('/d/DAV')
+        ->expectsOutputToContain('5 900 FCFA le mois au lieu de 6 500 FCFA')
+        ->assertSuccessful();
+
+    $d = Delegue::where('code', 'DAV')->firstOrFail();
+    expect($d->nom)->toBe('David')->and($d->taux)->toBe(20)->and($d->reduction)->toBe(10);
+
+    // Relancee, elle ne cree rien et redonne le kit.
+    $this->artisan('delegue:kit', ['code' => 'DAV'])->expectsOutputToContain("existe deja")->assertSuccessful();
+    expect(Delegue::count())->toBe(1);
+
+    // Un nouveau code sans nom est refuse.
+    $this->artisan('delegue:kit', ['code' => 'XYZ'])->assertFailed();
+});
+
+test('la page du kit est reservee a l equipe', function () {
+    $d = dlDelegue(['code' => 'DAV', 'nom' => 'David']);
+
+    $this->actingAs(dlEtudiant())->get(route('admin.delegues.kit', $d))->assertForbidden();
+    $this->actingAs(dlAdmin())->get(route('admin.delegues.kit', $d))
+        ->assertOk()
+        ->assertInertia(fn ($p) => $p->component('admin/delegue-kit')
+            ->where('kit.code', 'DAV')
+            ->where('kit.lien_qr', route('delegue.lien', 'DAV').'?abonnement=1'));
+});

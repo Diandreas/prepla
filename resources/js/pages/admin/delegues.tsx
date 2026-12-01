@@ -1,4 +1,4 @@
-import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { Badge } from '@/components/ui/badge';
@@ -170,6 +170,7 @@ export default function Delegues({ delegues, totaux }: { delegues: Delegue[]; to
                                             </button>
                                         </div>
                                         <div className="flex flex-wrap gap-2">
+                                            <Button variant="outline" size="sm" asChild><Link href={route('admin.delegues.kit', d.id)}>Kit</Link></Button>
                                             <Button variant="outline" size="sm" onClick={() => setEdition(edition === d.id ? null : d.id)}>Modifier</Button>
                                             <Button size="sm" disabled={d.bilan.du <= 0} onClick={() => verser(d)}>Marquer versé</Button>
                                         </div>

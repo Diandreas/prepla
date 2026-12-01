@@ -69,6 +69,15 @@ class DelegueController extends Controller
         return back()->with('success', "Délégué {$delegue->nom} mis à jour.");
     }
 
+    /** Le kit du delegue : image de statut et video, fabriquees dans le navigateur. */
+    public function kit(Delegue $delegue)
+    {
+        return \Inertia\Inertia::render('admin/delegue-kit', [
+            'kit' => \App\Services\Billing\KitDelegue::pour($delegue),
+            'logo' => \App\Support\MarqueInstance::pourFront()['logo_carre'] ?? null,
+        ]);
+    }
+
     /** Tout ce qui est du a ce delegue est marque verse, aujourd'hui. */
     public function verser(Delegue $delegue)
     {

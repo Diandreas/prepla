@@ -27,6 +27,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', EnsureSuperAdmin::class])->prefix('admin')->name('admin.')->group(function () {
     Route::get('delegues', [DeleguesAdmin::class, 'index'])->name('delegues.index');
     Route::post('delegues', [DeleguesAdmin::class, 'store'])->name('delegues.store');
+    Route::get('delegues/{delegue}/kit', [DeleguesAdmin::class, 'kit'])->name('delegues.kit');
     Route::put('delegues/{delegue}', [DeleguesAdmin::class, 'update'])->name('delegues.update');
     Route::post('delegues/{delegue}/verser', [DeleguesAdmin::class, 'verser'])->name('delegues.verser');
 });
