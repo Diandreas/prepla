@@ -1,5 +1,5 @@
 {
-  "packageId": "cloud.mirlab.prepla",
+  "packageId": "prepla.mirlab",
   "host": "prepla.mirlab.cloud",
   "name": "PrepLa",
   "launcherName": "PrePla",
@@ -12,12 +12,12 @@
   "navigationDividerColorDark": "#000000",
   "backgroundColor": "#061A3A",
   "enableNotifications": true,
-  "startUrl": "/dashboard",
+  "startUrl": "/dashboard?source=twa",
   "iconUrl": "https://prepla.mirlab.cloud/icons/pwa-512-v4.png",
   "maskableIconUrl": "https://prepla.mirlab.cloud/icons/pwa-maskable-512-v4.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
-    "path": "C:\\Users\\Ncomp\\Documents\\PrePla-Android-Keys\\prepla-upload-v2.keystore",
+    "path": "E:\\prepla-upload-v2.keystore",
     "alias": "prepla-upload"
   },
   "appVersionName": "1.0.0",

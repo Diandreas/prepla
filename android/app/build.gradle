@@ -21,9 +21,9 @@ plugins {
 }
 
 def twaManifest = [
-    applicationId: 'cloud.mirlab.prepla',
+    applicationId: 'prepla.mirlab',
     hostName: 'prepla.mirlab.cloud', // The domain being opened in the TWA.
-    launchUrl: '/dashboard', // The start path for the TWA. Must be relative to the domain.
+    launchUrl: '/dashboard?source=twa', // The start path for the TWA. Must be relative to the domain.
     name: 'PrepLa', // The application name.
     launcherName: 'PrePla', // The name shown on the Android Launcher.
     themeColor: '#0B2D63', // The color used for the status bar.
@@ -52,9 +52,9 @@ def twaManifest = [
 
 android {
     compileSdkVersion 36
-    namespace "cloud.mirlab.prepla"
+    namespace "prepla.mirlab"
     defaultConfig {
-        applicationId "cloud.mirlab.prepla"
+        applicationId "prepla.mirlab"
         minSdkVersion 21
         targetSdkVersion 36
         versionCode 1
