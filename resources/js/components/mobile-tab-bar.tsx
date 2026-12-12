@@ -21,16 +21,22 @@ const LEARNER_TABS: Tab[] = [
 // propose aussi l'entrainement PrePla, il garde les Outils IA comme
 // l'apprenant libre (et comme son menu lateral) ; « Mes mots » reste a un
 // geste depuis l'accueil.
-const STUDENT_TABS: Tab[] = [
+const STUDENT_BASE_TABS: Tab[] = [
     { labelKey: 'sidebar.home', href: '/dashboard', icon: 'home' },
     { labelKey: 'sidebar.practice', href: '/practice', icon: 'puzzle' },
     { labelKey: 'sidebar.my_assignments', label: 'Mes devoirs', href: '/devoirs', icon: 'tasks', isCenter: true },
     { labelKey: 'sidebar.ai_tools', label: 'Outils IA', href: '/ai-tools', icon: 'sparkles' },
     { labelKey: 'sidebar.results', href: '/results', icon: 'statistics' },
 ];
+// Contenu « libre » : les cours publies par le centre (/mes-cours, ou se font
+// les seances) n'etaient joignables que par le menu lateral. Ils prennent la
+// place de « Résultats », qui reste dans le menu et a un geste depuis l'accueil.
+const STUDENT_TABS: Tab[] = STUDENT_BASE_TABS.map((tab) =>
+    tab.href === '/results' ? { labelKey: 'sidebar.my_courses', label: 'Mes cours', href: '/mes-cours', icon: 'book' } : tab,
+);
 // Parcours créé par le centre : « Mon parcours » à la place de « Pratiquer », et
 // « Mes mots » à la place des Outils IA, qui lui sont fermés.
-const STUDENT_CENTRE_TABS: Tab[] = STUDENT_TABS.map((tab) =>
+const STUDENT_CENTRE_TABS: Tab[] = STUDENT_BASE_TABS.map((tab) =>
     tab.href === '/practice'
         ? { labelKey: 'sidebar.my_path', label: 'Mon parcours', href: '/mon-parcours', icon: 'puzzle', aussi: ['/mes-cours'] }
         : tab.href === '/ai-tools'

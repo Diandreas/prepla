@@ -680,7 +680,7 @@ function LecteurQuiz({ bloc, etat, envoyer, apercu }: { bloc: BlocEleve; etat: E
             {apercu && <p className="text-xs text-muted-foreground">{t('courses.preview_quiz', 'En aperçu, le quiz n’est pas corrigé.')}</p>}
             {(resultat || etat.score !== null) && (
                 <p
-                    className={`rounded-lg px-3 py-2 text-sm font-medium ${resultat?.reussi || etat.fait ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-amber-50 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200'}`}
+                    className={`rounded-lg px-3 py-2 text-sm font-medium ${(resultat ? resultat.reussi : etat.fait) ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-amber-50 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200'}`}
                     role="status"
                 >
                     {resultat

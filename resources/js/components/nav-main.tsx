@@ -15,7 +15,7 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
     // Une seule entree allumee : celle dont l'adresse correspond le plus longuement,
     // comme la barre d'onglets (sinon « Tableau de bord » /center restait allume sur /center/classes).
     const actif = ongletActif(
-        items.map((item) => ({ labelKey: item.title, href: item.url, icon: '', aussi: item.aussiActifSur })),
+        items.map((item) => ({ labelKey: item.title, href: item.url, icon: '', aussi: [item.url, ...(item.aussiActifSur ?? [])] })),
         page.url,
     );
     return (
