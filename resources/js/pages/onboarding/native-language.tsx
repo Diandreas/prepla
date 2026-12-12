@@ -1,4 +1,3 @@
-import { Illustration } from '@/components/illustration';
 import { router } from '@inertiajs/react';
 import OnboardingLayout, { choiceClass, OnboardingCta, OnboardingTitle } from '@/layouts/onboarding-layout';
 import * as Flags from 'country-flag-icons/react/3x2';
@@ -49,8 +48,8 @@ export default function NativeLanguage({ currentNativeLanguage, langueDeLExamen 
                 </OnboardingCta>
             }
         >
-            <Illustration src="/illustrations/onboarding/bonjour.webp" alt="" size={88} className="mt-1 mb-3 ml-0" />
             <OnboardingTitle
+                mascotte="/illustrations/prepla-guide/welcome.webp"
                 title="Quelle est ta langue maternelle ?"
                 hint="Tes leçons seront expliquées dans cette langue."
             />

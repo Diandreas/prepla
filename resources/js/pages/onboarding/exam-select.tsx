@@ -182,7 +182,7 @@ export default function ExamSelect({ languages }: Props) {
         >
             {ecran === 'langue' && (
                 <>
-                    <OnboardingTitle title="Quelle langue veux-tu préparer ?" hint="Tu pourras en ajouter une autre plus tard." />
+                    <OnboardingTitle mascotte="/illustrations/onboarding/bonjour.webp" title="Quelle langue veux-tu préparer ?" hint="Tu pourras en ajouter une autre plus tard." />
                     <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-3">
                         {languages.map((lang) => {
                             const isSelected = selectedLanguage?.id === lang.id;
@@ -206,6 +206,7 @@ export default function ExamSelect({ languages }: Props) {
             {ecran === 'examen' && selectedLanguage && (
                 <>
                     <OnboardingTitle
+                        mascotte="/illustrations/onboarding/objectif.webp"
                         title={`Quel examen ${article(langueMin)}${langueMin} ?`}
                         hint="Ton parcours se construit sur ses épreuves."
                     />
@@ -256,7 +257,7 @@ export default function ExamSelect({ languages }: Props) {
 
             {ecran === 'raison' && selectedLanguage && (
                 <>
-                    <OnboardingTitle title={`Pourquoi apprends-tu ${avecArticle(selectedLanguage)} ?`} hint="On te conseille l’examen qui y répond." />
+                    <OnboardingTitle mascotte="/illustrations/prepla-guide/reflechit.webp" title={`Pourquoi apprends-tu ${avecArticle(selectedLanguage)} ?`} hint="On te conseille l’examen qui y répond." />
                     <div className="grid grid-cols-2 gap-2.5">
                         {RAISONS.map((r) => (
                             <button

@@ -1,5 +1,4 @@
 import { router, usePage } from '@inertiajs/react';
-import { Illustration } from '@/components/illustration';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import OnboardingLayout, { choiceClass, OnboardingCta, OnboardingTitle } from '@/layouts/onboarding-layout';
@@ -131,6 +130,7 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
             {ecran === 'niveau' ? (
                 <>
                     <OnboardingTitle
+                        mascotte="/illustrations/prepla-guide/reflechit.webp"
                         title="Quel est ton niveau actuel ?"
                         hint={exam ? `Pour le ${exam.name}. Choisis ce qui te ressemble le plus.` : 'Choisis ce qui te ressemble le plus.'}
                     />
@@ -156,15 +156,13 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
                 </>
             ) : (
                 <>
-                    {/* L'illustration n'apparait qu'a partir de sm : sur telephone, l'ecran doit tenir sans defiler. */}
-                    <Illustration src="/illustrations/onboarding/objectif.webp" alt="" size={96} className="mb-3 ml-0 hidden sm:inline-block" />
                     {exam && (
                         <div className="mb-3 inline-flex items-center gap-2 self-start rounded-full bg-muted px-3 py-1.5 text-[13px] font-semibold">
                             <FlagImg flag={exam.language.flag} size={20} />
                             {exam.name}
                         </div>
                     )}
-                    <OnboardingTitle title="Ton objectif" hint="Facultatif : on répartit ton travail jusqu’au jour J." />
+                    <OnboardingTitle mascotte="/illustrations/onboarding/objectif.webp" title="Ton objectif" hint="Facultatif : on répartit ton travail jusqu’au jour J." />
                     <div className="space-y-5">
                         {exam?.max_score && (
                             <div className="space-y-2">

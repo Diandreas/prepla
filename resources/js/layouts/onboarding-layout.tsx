@@ -131,11 +131,23 @@ export default function OnboardingLayout({
 }
 
 /** Titre d'ecran : une question, une ligne d'aide. */
-export function OnboardingTitle({ title, hint, className }: { title: ReactNode; hint?: ReactNode; className?: string }) {
+/**
+ * Titre d'une etape. `mascotte` : une pose du renard (chemin d'image) posee a
+ * gauche du titre. 64 px de large, sur la hauteur du titre : elle donne une
+ * presence a chaque etape sans ajouter de scroll. Une instance en marque
+ * blanche sans mascotte retombe sur le titre seul.
+ */
+export function OnboardingTitle({ title, hint, mascotte, className }: { title: ReactNode; hint?: ReactNode; mascotte?: string; className?: string }) {
+    const avecMascotte = Boolean(mascotte) && instanceCourante().mascotte;
     return (
-        <div className={cn('mb-4', className)}>
-            <h1 className="text-[22px] leading-tight font-bold tracking-tight text-foreground">{title}</h1>
-            {hint && <p className="mt-1.5 text-[15px] leading-snug text-muted-foreground">{hint}</p>}
+        <div className={cn('mb-4', avecMascotte && 'flex items-center gap-3', className)}>
+            {avecMascotte && (
+                <img src={mascotte} alt="" aria-hidden width={72} height={72} decoding="async" className="renard-entree h-[72px] w-[72px] shrink-0 object-contain" />
+            )}
+            <div className="min-w-0">
+                <h1 className="text-[22px] leading-tight font-bold tracking-tight text-foreground">{title}</h1>
+                {hint && <p className="mt-1.5 text-[15px] leading-snug text-muted-foreground">{hint}</p>}
+            </div>
         </div>
     );
 }

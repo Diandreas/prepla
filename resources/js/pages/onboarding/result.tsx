@@ -1,8 +1,8 @@
 import { router } from '@inertiajs/react';
 import OnboardingLayout, { OnboardingCta } from '@/layouts/onboarding-layout';
 import PushNotificationToggle from '@/components/push-notification-toggle';
-import { Illustration } from '@/components/illustration';
 import { Renard } from '@/components/renard';
+import { instanceCourante } from '@/lib/instance';
 import { useEffect, useState } from 'react';
 import * as Flags from 'country-flag-icons/react/3x2';
 import type { UserProfile } from '@/types';
@@ -173,32 +173,48 @@ export default function Result({ profile, exam, program: initialProgram }: Props
             }
         >
             {/* Le resume tient en un ecran : niveau, objectif, analyse. Le detail se deplie. */}
-            {/* Illustration reservee aux ecrans larges : sur telephone, le resume doit tenir en un ecran. */}
-            <Illustration src="/illustrations/onboarding/niveau-revele.webp" alt="" size={104} className="mb-2 ml-0 hidden sm:inline-block" />
-            <div className="flex items-center gap-4 pt-1">
-                <div className={`flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-2xl text-white animate-in zoom-in-75 duration-500 ${color}`}>
-                    {level === 'A0' ? (
-                        <CustomIcon name="rocket" className="h-9 w-9" style={{ filter: 'brightness(0) invert(1)' }} />
-                    ) : (
-                        <span className="text-3xl font-black tracking-tight">{level}</span>
-                    )}
-                </div>
-                <div className="min-w-0">
-                    <h1 className="text-[22px] leading-tight font-bold tracking-tight">
-                        {level === 'A0' ? 'Parfait point de départ !' : profile.level_source === 'tested' ? 'Ton niveau estimé' : 'Ton point de départ'}
-                    </h1>
-                    {profile.target_exam && (
-                        <p className="mt-1 inline-flex flex-wrap items-center gap-1.5 text-[14px] text-muted-foreground">
-                            <FlagImg flag={profile.target_exam.language.flag} size={18} />
-                            {profile.target_exam.name}
-                            {profile.target_score ? ` · score visé ${profile.target_score}` : ''}
-                        </p>
-                    )}
-                </div>
+            {/* Le renard porte le resultat : c'est lui qui annonce le niveau. Sans
+                mascotte (marque blanche), on garde la tuile de couleur. */}
+            <div className="flex flex-col items-center pt-1 text-center">
+                {instanceCourante().mascotte ? (
+                    <div className="relative">
+                        <img
+                            src={level === 'A0' ? '/illustrations/prepla-guide/encourage.webp' : '/illustrations/onboarding/niveau-revele.webp'}
+                            alt={level === 'A0' ? 'Le renard PrePla t’encourage' : 'Le renard PrePla révèle ton niveau'}
+                            width={140}
+                            height={140}
+                            decoding="async"
+                            className="renard-entree h-[140px] w-[140px] object-contain"
+                        />
+                        {level !== 'A0' && (
+                            <span className={`absolute -right-3 bottom-2 rounded-xl px-2.5 py-1 text-xl font-bold text-white shadow-sm ring-4 ring-background ${color}`}>
+                                {level}
+                            </span>
+                        )}
+                    </div>
+                ) : (
+                    <div className={`flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-2xl text-white animate-in zoom-in-75 duration-500 ${color}`}>
+                        {level === 'A0' ? (
+                            <CustomIcon name="rocket" className="h-9 w-9" style={{ filter: 'brightness(0) invert(1)' }} />
+                        ) : (
+                            <span className="text-3xl font-bold tracking-tight">{level}</span>
+                        )}
+                    </div>
+                )}
+                <h1 className="mt-2 text-[22px] leading-tight font-bold tracking-tight">
+                    {level === 'A0' ? 'Parfait point de départ !' : profile.level_source === 'tested' ? 'Ton niveau estimé' : 'Ton point de départ'}
+                </h1>
+                {profile.target_exam && (
+                    <p className="mt-1 inline-flex flex-wrap items-center justify-center gap-1.5 text-[14px] text-muted-foreground">
+                        <FlagImg flag={profile.target_exam.language.flag} size={18} />
+                        {profile.target_exam.name}
+                        {profile.target_score ? ` · score visé ${profile.target_score}` : ''}
+                    </p>
+                )}
             </div>
 
             {level === 'A0' ? (
-                <p className="mt-3 text-[15px] leading-snug text-muted-foreground">
+                <p className="mt-3 text-center text-[15px] leading-snug text-muted-foreground">
                     Tu pars de zéro en {nomLangue(profile.target_exam?.language.name)} : c'est exactement là que commence la vraie progression.
                 </p>
             ) : (
