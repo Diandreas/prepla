@@ -17,7 +17,7 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
     const instance = instanceCourante();
 
     return (
-        <div className="flex min-h-[100svh] flex-col bg-white text-foreground dark:bg-background sm:items-center sm:justify-center sm:bg-muted/40 sm:py-10 dark:sm:bg-background">
+        <div className="flex min-h-[100svh] flex-col bg-white text-foreground dark:bg-background sm:items-center sm:justify-center sm:py-10">
             <div className="mx-auto flex w-full max-w-md flex-col px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] sm:rounded-2xl sm:border sm:border-border sm:bg-white sm:px-8 sm:py-8 sm:shadow-sm dark:sm:bg-card">
                 <Link href={route('home')} className="mb-2 inline-flex h-11 items-center gap-2 self-start" aria-label={instance.nom}>
                     <img src={instance.logo} alt="" width={28} height={28} className="object-contain" />

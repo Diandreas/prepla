@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { Illustration } from '@/components/illustration';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -69,6 +69,13 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
     }, [examDate]);
 
     const [ecran, setEcran] = useState<'niveau' | 'objectif'>('niveau');
+    const errors = (usePage().props.errors ?? {}) as Record<string, string | undefined>;
+    // La date doit etre posterieure a aujourd'hui (validation serveur « after:today »).
+    const demain = useMemo(() => {
+        const d = new Date();
+        d.setDate(d.getDate() + 1);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }, []);
     const [submitting, setSubmitting] = useState(false);
 
     function handleSubmit() {
@@ -81,7 +88,7 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
                 exam_date: examDate || null,
                 current_level: currentLevel,
             },
-            { onFinish: () => setSubmitting(false) },
+            { preserveState: true, preserveScroll: true, onFinish: () => setSubmitting(false) },
         );
     }
 
@@ -174,7 +181,9 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
                                     value={targetScore}
                                     onChange={(e) => setTargetScore(e.target.value)}
                                     className="h-12 rounded-xl bg-white text-base md:text-base dark:bg-card"
+                                    aria-invalid={!!errors.target_score}
                                 />
+                                {errors.target_score && <p className="text-[13px] font-medium text-destructive">{errors.target_score}</p>}
                                 {targetScore && (
                                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                                         <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${scorePercentage}%` }} />
@@ -191,10 +200,13 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
                                 id="exam-date"
                                 type="date"
                                 lang="fr-FR"
+                                min={demain}
+                                aria-invalid={!!errors.exam_date}
                                 value={examDate}
                                 onChange={(e) => setExamDate(e.target.value)}
                                 className="h-12 rounded-xl bg-white text-base md:text-base dark:bg-card"
                             />
+                            {errors.exam_date && <p className="text-[13px] font-medium text-destructive">{errors.exam_date}</p>}
                             <p className={`text-[13px] ${daysRemaining !== null ? 'font-medium text-primary' : 'text-muted-foreground'}`}>
                                 {daysRemaining === null
                                     ? 'Pas encore de date ? Laisse vide.'

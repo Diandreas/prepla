@@ -15,7 +15,7 @@ interface Props {
 // réellement prise en charge.
 const NATIVE_LANGUAGES = [
     { code: 'fr', name: 'Français',   nativeName: 'Français',   flag: 'FR', value: 'Français' },
-    { code: 'en', name: 'English',    nativeName: 'English',    flag: 'GB', value: 'English' },
+    { code: 'en', name: 'Anglais',    nativeName: 'English',    flag: 'GB', value: 'English' },
     { code: 'de', name: 'Allemand',   nativeName: 'Deutsch',    flag: 'DE', value: 'Allemand' },
 ];
 

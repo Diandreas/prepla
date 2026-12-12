@@ -309,6 +309,12 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
             questions: JSON.stringify(allMcq),
             essay_text: essayText,
             essay_time_used: 300 - essayRemaining,
+        }, {
+            // En cas de refus du serveur, on rend la main au lieu de laisser le chargement tourner.
+            onError: () => {
+                submittingRef.current = false;
+                setSection('C');
+            },
         });
     }, [answers, essayText, essayRemaining, sectionA, sectionB]);
 

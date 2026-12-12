@@ -287,7 +287,7 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                                             <li key={area.skill} className="px-3.5 py-2.5">
                                                 <div className="flex items-center justify-between gap-2">
                                                     <span className="flex items-center gap-2 text-[15px] font-semibold">
-                                                        <CustomIcon name={skillIcons[area.skill] ?? 'book'} className="h-4 w-4" />
+                                                        <CustomIcon name={skillIcons[area.skill] ?? 'book'} className="h-4 w-4 dark:invert" />
                                                         {skillLabels[area.skill] ?? area.skill}
                                                     </span>
                                                     <span className={`rounded-full px-2 py-0.5 text-[12px] font-medium ${priorityBadge[area.priority] ?? ''}`}>{area.priority}</span>
@@ -305,7 +305,7 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                                         {Object.entries(program.weekly_plan).map(([skill, count]) => (
                                             <div key={skill} className="flex items-center gap-2.5 rounded-xl bg-muted px-3 py-2.5">
-                                                <CustomIcon name={skillIcons[skill] ?? 'book'} className="h-5 w-5 shrink-0" />
+                                                <CustomIcon name={skillIcons[skill] ?? 'book'} className="h-5 w-5 shrink-0 dark:invert" />
                                                 <span className="min-w-0">
                                                     <span className="block text-lg leading-none font-bold">{count}</span>
                                                     <span className="block text-[12px] text-muted-foreground">{skillLabels[skill] ?? skill}</span>

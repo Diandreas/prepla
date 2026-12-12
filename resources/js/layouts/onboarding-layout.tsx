@@ -1,6 +1,6 @@
 import { instanceCourante } from '@/lib/instance';
 import { cn } from '@/lib/utils';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { ButtonHTMLAttributes, PropsWithChildren, ReactNode } from 'react';
 
 /*
@@ -62,6 +62,10 @@ export default function OnboardingLayout({
     fill = false,
     children,
 }: PropsWithChildren<OnboardingLayoutProps>) {
+    // Un message depose par le serveur avant une redirection (ex. « le test de niveau
+    // n'est pas encore disponible dans cette langue ») doit etre lu, sinon l'eleve
+    // est renvoye a l'etape precedente sans comprendre pourquoi.
+    const flashError = (usePage().props as { flash?: { error?: string | null } }).flash?.error;
     const ratio = Math.min(1, Math.max(0, (step - 1 + Math.min(1, Math.max(0, progress))) / totalSteps));
 
     return (
@@ -108,11 +112,16 @@ export default function OnboardingLayout({
                         fill && 'min-h-0 sm:min-h-[420px]',
                     )}
                 >
+                    {flashError && (
+                        <div role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-[14px] leading-snug font-medium text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200">
+                            {flashError}
+                        </div>
+                    )}
                     {children}
                 </main>
 
                 {footer && (
-                    <footer className="sticky bottom-0 z-20 bg-white sm:static dark:bg-background">
+                    <footer className="sticky bottom-0 z-20 bg-white dark:bg-background">
                         <div className="mx-auto w-full max-w-lg px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>
                     </footer>
                 )}
