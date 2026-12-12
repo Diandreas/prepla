@@ -171,7 +171,7 @@
 }
 
 .surface-card {
-    border-color: rgba(26, 43, 72, 0.09);
+    border-color: rgba(26, 43, 72, 0.12);
     border-radius: 1.15rem;
     /* Fond plein et ombre legere : le degrade et l'ombre de 28 px chargeaient
        les ecrans qui empilent beaucoup de cartes. */

@@ -246,7 +246,7 @@
        #4A90E2 (--sky) reste la couleur de marque, sans texte pose dessus. */
     /* Fond neutre  #F5F7FA → hsl(216, 33%, 97%) (le gris perle tirait au vert) */
 
-    --background: hsl(216, 33%, 97%);       /* Gris neutre */
+    --background: hsl(0, 0%, 100%);         /* Blanc : fond propre, les cartes se detachent par leur filet */
     --foreground: hsl(218, 47%, 19%);       /* Oxford Blue */
     --card: hsl(0, 0%, 100%);
     --card-foreground: hsl(218, 47%, 19%);
@@ -256,9 +256,9 @@
     --primary-foreground: hsl(0, 0%, 100%);
     /* En clair, le primaire est deja assez contraste pour un petit texte. */
     --primary-texte: var(--primary);
-    --secondary: hsl(218, 30%, 94%);
+    --secondary: hsl(216, 28%, 95%);
     --secondary-foreground: hsl(218, 47%, 19%);
-    --muted: hsl(218, 20%, 92%);
+    --muted: hsl(216, 25%, 95%);
     --muted-foreground: hsl(218, 20%, 45%);
     --accent: hsl(37, 91%, 55%);            /* Gold        */
     --accent-foreground: hsl(0, 0%, 100%);
