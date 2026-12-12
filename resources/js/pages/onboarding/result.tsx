@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import OnboardingLayout, { OnboardingCta } from '@/layouts/onboarding-layout';
 import PushNotificationToggle from '@/components/push-notification-toggle';
+import { Illustration } from '@/components/illustration';
 import { Renard } from '@/components/renard';
 import { useEffect, useState } from 'react';
 import * as Flags from 'country-flag-icons/react/3x2';
@@ -107,6 +108,13 @@ const priorityBadge: Record<string, string> = {
 
 const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
+/** « en anglais » et non « en English » : certaines langues sont nommees dans leur langue en base. */
+function nomLangue(nom?: string): string {
+    if (!nom) return 'cette langue';
+    const n = nom.toLocaleLowerCase('fr');
+    return ({ english: 'anglais', deutsch: 'allemand', 'español': 'espagnol', italiano: 'italien' } as Record<string, string>)[n] ?? n;
+}
+
 export default function Result({ profile, exam, program: initialProgram }: Props) {
     const level = profile.current_level ?? 'B1';
     const color = levelColor[level] ?? levelColor['B1'];
@@ -165,6 +173,8 @@ export default function Result({ profile, exam, program: initialProgram }: Props
             }
         >
             {/* Le resume tient en un ecran : niveau, objectif, analyse. Le detail se deplie. */}
+            {/* Illustration reservee aux ecrans larges : sur telephone, le resume doit tenir en un ecran. */}
+            <Illustration src="/illustrations/onboarding/niveau-revele.webp" alt="" size={104} className="mb-2 ml-0 hidden sm:inline-block" />
             <div className="flex items-center gap-4 pt-1">
                 <div className={`flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-2xl text-white animate-in zoom-in-75 duration-500 ${color}`}>
                     {level === 'A0' ? (
@@ -189,7 +199,7 @@ export default function Result({ profile, exam, program: initialProgram }: Props
 
             {level === 'A0' ? (
                 <p className="mt-3 text-[15px] leading-snug text-muted-foreground">
-                    Tu pars de zéro en {profile.target_exam?.language.name || 'cette langue'} : c'est exactement là que commence la vraie progression.
+                    Tu pars de zéro en {nomLangue(profile.target_exam?.language.name)} : c'est exactement là que commence la vraie progression.
                 </p>
             ) : (
                 <div className="mt-4" aria-label="Échelle des niveaux">

@@ -465,6 +465,9 @@
     "open_link": "Open the link",
     "finish_step_first": "Complete this step to continue",
     "skip_step": "Skip this step",
+    "skip_to_path": "Skip and go back to the path",
+    "step_actions": "Step actions",
+    "in_progress": "In progress",
     "flip_hint": "Tap a card to see the translation."
   },
   "live": {

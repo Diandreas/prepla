@@ -49,7 +49,8 @@ export default function AppSidebarLayout({
             {/* Branded hourglass loader during page transitions (silent if instant) */}
             <NavigationOverlay />
 
-            <PwaInstallPrompt />
+            {/* En seance plein ecran, l'invite d'installation masquerait l'etape et sa barre d'action */}
+            {!focusMode && <PwaInstallPrompt />}
         </AppShell>
     );
 }

@@ -1,7 +1,7 @@
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
-    ArrowLeft, BookA, CheckCircle2, ChevronRight, Circle, Clock, File, FileText, Headphones, Link2, ListChecks, Lock, Mic, PenLine, Play, PlayCircle, StickyNote, Target, Video,
+    ArrowLeft, BookA, CheckCircle2, ChevronRight, Circle, CircleDot, Clock, File, FileText, Headphones, Link2, ListChecks, Lock, Mic, PenLine, Play, PlayCircle, StickyNote, Target, Video,
     type LucideIcon,
 } from 'lucide-react';
 import type { TFunction } from 'i18next';
@@ -105,6 +105,9 @@ function LigneSeance({ s }: { s: SeanceDuParcours }) {
         <>
             {s.finie ? (
                 <CheckCircle2 className="size-5 shrink-0 text-emerald-600" aria-label={t('courses.done', 'Fait')} />
+            ) : s.ouverte && s.blocs_faits > 0 ? (
+                // Seance commencee : un point au centre distingue « en cours » de « pas commencee ».
+                <CircleDot className="size-5 shrink-0 text-primary" aria-label={t('courses.in_progress', 'En cours')} />
             ) : s.ouverte ? (
                 <Circle className="size-5 shrink-0 text-primary" aria-hidden="true" />
             ) : (
@@ -173,7 +176,7 @@ export default function Parcours({ parcours }: { parcours: ParcoursEleve }) {
                     {parcours.description && <p className="line-clamp-2 text-sm text-muted-foreground">{parcours.description}</p>}
                     <div className="mt-2 flex items-center gap-3">
                         <div
-                            className="h-1.5 flex-1 overflow-hidden rounded-full bg-primary/15"
+                            className="h-1.5 flex-1 overflow-hidden rounded-full bg-primary/15 dark:bg-foreground/20"
                             role="progressbar"
                             aria-valuenow={pct}
                             aria-valuemin={0}

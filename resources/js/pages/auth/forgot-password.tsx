@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/auth-layout';
+import { AUTH_BUTTON, AUTH_INPUT } from '@/layouts/auth/auth-fields';
 
 export default function ForgotPassword({ status }: { status?: string }) {
     const { data, setData, post, processing, errors } = useForm({
@@ -21,42 +22,40 @@ export default function ForgotPassword({ status }: { status?: string }) {
     };
 
     return (
-        <AuthLayout title="Mot de passe oublié" description="Entrez votre adresse e-mail pour recevoir un lien de réinitialisation">
+        <AuthLayout title="Mot de passe oublié" description="Indique ton e-mail : on t’envoie un lien pour en choisir un nouveau.">
             <Head title="Mot de passe oublié" />
 
-            {status && <div className="mb-4 text-center text-sm font-medium text-green-600">{status}</div>}
+            {status && <div className="rounded-xl bg-green-50 px-3.5 py-2.5 text-center text-sm font-medium text-green-700 dark:bg-green-950/30 dark:text-green-300">{status}</div>}
 
-            <div className="space-y-6">
-                <form onSubmit={submit}>
-                    <div className="grid gap-2">
-                        <Label htmlFor="email">Adresse e-mail</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            name="email"
-                            autoComplete="off"
-                            value={data.email}
-                            autoFocus
-                            onChange={(e) => setData('email', e.target.value)}
-                            placeholder="email@exemple.com"
-                        />
-
-                        <InputError message={errors.email} />
-                    </div>
-
-                    <div className="my-6 flex items-center justify-start">
-                        <Button className="w-full" disabled={processing}>
-                            {processing && <img src="/icons/loader.png" className="animate-spin" width={16} height={16} style={{ objectFit: 'contain' }} />}
-                            Envoyer le lien de réinitialisation
-                        </Button>
-                    </div>
-                </form>
-
-                <div className="text-muted-foreground space-x-1 text-center text-sm">
-                    <span>Ou, retourner à la</span>
-                    <TextLink href={route('login')}>connexion</TextLink>
+            <form onSubmit={submit} className="flex flex-col gap-4">
+                <div className="grid gap-1.5">
+                    <Label htmlFor="email" className="text-[14px]">Adresse e-mail</Label>
+                    <Input
+                        id="email"
+                        type="email"
+                        name="email"
+                        autoComplete="email"
+                        inputMode="email"
+                        value={data.email}
+                        autoFocus
+                        onChange={(e) => setData('email', e.target.value)}
+                        placeholder="email@exemple.com"
+                        className={AUTH_INPUT}
+                    />
+                    <InputError message={errors.email} />
                 </div>
-            </div>
+
+                <Button className={AUTH_BUTTON} disabled={processing} data-cta>
+                    {processing && <img src="/icons/loader.png" alt="" className="animate-spin" width={16} height={16} style={{ objectFit: 'contain' }} />}
+                    Envoyer le lien
+                </Button>
+
+                <p className="text-center text-[15px] text-muted-foreground">
+                    <TextLink href={route('login')} className="inline-flex min-h-11 items-center font-semibold">
+                        Retour à la connexion
+                    </TextLink>
+                </p>
+            </form>
         </AuthLayout>
     );
 }

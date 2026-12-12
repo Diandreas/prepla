@@ -25,7 +25,7 @@ export default function MesCours({ parcours }: { parcours: ParcoursEleve[] }) {
                                 </span>
                                 <span className="mt-1 flex items-center gap-3">
                                     <span
-                                        className="h-1.5 flex-1 overflow-hidden rounded-full bg-primary/15"
+                                        className="h-1.5 flex-1 overflow-hidden rounded-full bg-primary/15 dark:bg-foreground/20"
                                         role="progressbar"
                                         aria-valuenow={pct}
                                         aria-valuemin={0}

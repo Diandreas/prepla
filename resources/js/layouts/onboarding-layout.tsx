@@ -104,15 +104,15 @@ export default function OnboardingLayout({
                 <main
                     key={screenKey}
                     className={cn(
-                        'mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-2 pb-4 animate-in fade-in slide-in-from-bottom-1 duration-300',
-                        fill && 'min-h-0',
+                        'mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-2 pb-4 sm:flex-none sm:pt-10 sm:pb-6 animate-in fade-in slide-in-from-bottom-1 duration-300',
+                        fill && 'min-h-0 sm:min-h-[420px]',
                     )}
                 >
                     {children}
                 </main>
 
                 {footer && (
-                    <footer className="sticky bottom-0 z-20 bg-white dark:bg-background">
+                    <footer className="sticky bottom-0 z-20 bg-white sm:static dark:bg-background">
                         <div className="mx-auto w-full max-w-lg px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>
                     </footer>
                 )}

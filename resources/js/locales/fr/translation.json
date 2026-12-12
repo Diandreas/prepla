@@ -465,6 +465,9 @@
     "open_link": "Ouvrir le lien",
     "finish_step_first": "Terminez cette étape pour continuer",
     "skip_step": "Passer cette étape",
+    "skip_to_path": "Passer et revenir au parcours",
+    "step_actions": "Actions de l’étape",
+    "in_progress": "En cours",
     "flip_hint": "Touchez une carte pour voir la traduction."
   },
   "achievements": {

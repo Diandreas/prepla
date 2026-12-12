@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react';
+import { Illustration } from '@/components/illustration';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import OnboardingLayout, { choiceClass, OnboardingCta, OnboardingTitle } from '@/layouts/onboarding-layout';
@@ -124,7 +125,7 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
                 <>
                     <OnboardingTitle
                         title="Quel est ton niveau actuel ?"
-                        hint={exam ? `En ${exam.language.name.toLocaleLowerCase('fr')}, pour le ${exam.name}.` : 'Choisis ce qui te ressemble le plus.'}
+                        hint={exam ? `Pour le ${exam.name}. Choisis ce qui te ressemble le plus.` : 'Choisis ce qui te ressemble le plus.'}
                     />
                     <div className="grid grid-cols-2 gap-2">
                         {ligne('TEST', 'Je ne sais pas, fais-moi passer le test', 'Une dizaine de minutes, et on situe ton niveau.')}
@@ -148,6 +149,8 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
                 </>
             ) : (
                 <>
+                    {/* L'illustration n'apparait qu'a partir de sm : sur telephone, l'ecran doit tenir sans defiler. */}
+                    <Illustration src="/illustrations/onboarding/objectif.webp" alt="" size={96} className="mb-3 ml-0 hidden sm:inline-block" />
                     {exam && (
                         <div className="mb-3 inline-flex items-center gap-2 self-start rounded-full bg-muted px-3 py-1.5 text-[13px] font-semibold">
                             <FlagImg flag={exam.language.flag} size={20} />
@@ -170,7 +173,7 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
                                     placeholder={`ex. ${Math.round(exam.max_score * 0.7)}`}
                                     value={targetScore}
                                     onChange={(e) => setTargetScore(e.target.value)}
-                                    className="h-12 rounded-xl text-base md:text-base"
+                                    className="h-12 rounded-xl bg-white text-base md:text-base dark:bg-card"
                                 />
                                 {targetScore && (
                                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
@@ -190,7 +193,7 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
                                 lang="fr-FR"
                                 value={examDate}
                                 onChange={(e) => setExamDate(e.target.value)}
-                                className="h-12 rounded-xl text-base md:text-base"
+                                className="h-12 rounded-xl bg-white text-base md:text-base dark:bg-card"
                             />
                             <p className={`text-[13px] ${daysRemaining !== null ? 'font-medium text-primary' : 'text-muted-foreground'}`}>
                                 {daysRemaining === null

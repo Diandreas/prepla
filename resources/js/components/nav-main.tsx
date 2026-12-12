@@ -1,3 +1,4 @@
+import { ongletActif } from '@/components/mobile-tab-bar';
 import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { type NavItem } from '@/types';
@@ -11,6 +12,12 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
     // destinations chaudes sont deja prechargees par la barre d'onglets.
     const isMobile = useIsMobile();
     const prefetch = isMobile ? 'hover' : (['mount', 'hover'] as const);
+    // Une seule entree allumee : celle dont l'adresse correspond le plus longuement,
+    // comme la barre d'onglets (sinon « Tableau de bord » /center restait allume sur /center/classes).
+    const actif = ongletActif(
+        items.map((item) => ({ labelKey: item.title, href: item.url, icon: '', aussi: item.aussiActifSur })),
+        page.url,
+    );
     return (
         <SidebarGroup className="px-2 py-0">
             <SidebarGroupLabel className="text-[0.65rem] font-bold tracking-widest uppercase opacity-50 mb-1">
@@ -18,10 +25,7 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
             </SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => {
-                    const url = page.url.split('?')[0];
-                    const isActive = [item.url, ...(item.aussiActifSur ?? [])].some(
-                        (u) => u === url || url.startsWith(u + '/'),
-                    );
+                    const isActive = item.url === actif;
                     return (
                         <SidebarMenuItem key={item.title}>
                             <SidebarMenuButton

@@ -30,6 +30,8 @@
 
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
+    /* Le bleu primaire employe comme couleur de petit texte (voir --primary-texte). */
+    --color-primary-texte: var(--primary-texte);
 
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
@@ -252,6 +254,8 @@
     --popover-foreground: hsl(218, 47%, 19%);
     --primary: hsl(215, 71%, 42%);          /* #1F5FB8     */
     --primary-foreground: hsl(0, 0%, 100%);
+    /* En clair, le primaire est deja assez contraste pour un petit texte. */
+    --primary-texte: var(--primary);
     --secondary: hsl(218, 30%, 94%);
     --secondary-foreground: hsl(218, 47%, 19%);
     --muted: hsl(218, 20%, 92%);
@@ -312,6 +316,10 @@
        fond sombre (assez pour un contour ou un gros texte). */
     --primary: hsl(214, 72%, 48%);
     --primary-foreground: hsl(0, 0%, 100%);
+    /* Petit texte bleu sur fond sombre : le primaire n'y fait que 3,5:1. On
+       l'eclaircit vers le blanc (environ 6:1), a partir du --primary courant pour
+       suivre la couleur d'un centre en marque blanche. */
+    --primary-texte: color-mix(in oklab, var(--primary) 60%, white);
     --secondary: hsl(218, 35%, 22%);
     --secondary-foreground: hsl(210, 40%, 90%);
     --muted: hsl(218, 30%, 20%);

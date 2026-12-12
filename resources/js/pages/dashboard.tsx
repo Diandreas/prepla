@@ -182,10 +182,10 @@ function CenterAssignmentsBanner({ assignments }: { assignments: CenterAssignmen
         <div className="mx-auto w-full max-w-3xl px-4 pt-4">
             <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
                 <div className="mb-3 flex items-center justify-between gap-3">
-                    <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-primary">
+                    <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-primary-texte">
                         <Icon name="tasks" size={16} /> Mes devoirs
                     </h2>
-                    <Link href={route('devoirs.index')} className="-my-3 -mr-2 inline-flex min-h-11 items-center px-2 text-xs font-bold text-primary hover:underline">Tout voir</Link>
+                    <Link href={route('devoirs.index')} className="-my-3 -mr-2 inline-flex min-h-11 items-center px-2 text-xs font-bold text-primary-texte hover:underline">Tout voir</Link>
                 </div>
                 {assignments.length === 0 ? (
                     <p className="text-sm text-muted-foreground">Aucun devoir en cours. 🎉</p>
@@ -575,9 +575,8 @@ export default function Dashboard() {
                             <span style={{ color: SKY }}>{stats.progress_percent}%</span>
                         </div>
                         <div className="h-3 w-full bg-muted rounded-full overflow-hidden">
-                            <div className="h-full rounded-full transition-all duration-1000 relative" style={{ width: `${stats.progress_percent}%`, background: `linear-gradient(to right, ${SKY}, #3478c8)` }}>
-                                <div className="absolute inset-0 bg-white/20" style={{ animation: 'pulse 2s infinite' }} />
-                            </div>
+                            {/* Pas de pulsation infinie : la barre reste calme (aucune animation en boucle sur l'accueil). */}
+                            <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${stats.progress_percent}%`, background: `linear-gradient(to right, ${SKY}, #3478c8)` }} />
                         </div>
                         <p className="mt-1.5 text-xs font-bold text-muted-foreground">{stats.completed_nodes} / {stats.total_nodes} étapes complétées</p>
                     </div>

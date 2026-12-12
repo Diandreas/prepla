@@ -451,7 +451,7 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
 
             {section === 'B' && !ecoute && (
                 /* Le texte defile dans son propre cadre : la question, les choix et le bouton restent visibles. */
-                <div className="mb-4 max-h-[26svh] overflow-y-auto overscroll-contain rounded-xl bg-muted px-3.5 py-3 text-[15px] leading-relaxed text-foreground" tabIndex={0} aria-label="Texte à lire">
+                <div className="mb-4 max-h-[24svh] overflow-y-auto overscroll-contain rounded-xl bg-muted px-3.5 py-3 text-[15px] leading-relaxed text-foreground" tabIndex={0} aria-label="Texte à lire">
                     {sectionB.passage}
                 </div>
             )}

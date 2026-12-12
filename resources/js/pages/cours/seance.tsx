@@ -239,6 +239,7 @@ function BarreAction({
     const flecheSuivant = dernier ? <Check aria-hidden="true" /> : <ArrowRight aria-hidden="true" />;
     // Bouton « passer » en icone, pour les blocs a lien encore non faits.
     let passer = false;
+    const libellePasser = dernier ? t('courses.skip_to_path', 'Passer et revenir au parcours') : t('courses.skip_step', 'Passer cette étape');
 
     let bouton: ReactNode;
     const boutonSuivant = (secondaire = false, raison?: string) => (
@@ -319,7 +320,7 @@ function BarreAction({
     }
 
     return (
-        <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/90 backdrop-blur-xl" aria-label={t('courses.steps', 'Étapes de la séance')}>
+        <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/90 backdrop-blur-xl" aria-label={t('courses.step_actions', 'Actions de l’étape')}>
             {erreur && (
                 <p className="mx-auto max-w-[720px] px-4 pt-2 text-sm text-destructive" role="alert">
                     {erreur}
@@ -344,9 +345,10 @@ function BarreAction({
                         size="icon"
                         className="size-12 shrink-0 rounded-xl [&_svg]:size-5"
                         onClick={suivant}
-                        aria-label={t('courses.skip_step', 'Passer cette étape')}
-                        title={t('courses.skip_step', 'Passer cette étape')}
+                        aria-label={libellePasser}
+                        title={libellePasser}
                     >
+                        {/* Au dernier bloc, passer ramene au parcours : le libelle le dit. */}
                         <ArrowRight aria-hidden="true" />
                     </Button>
                 )}
@@ -438,22 +440,32 @@ function LecteurBloc({ bloc, etat, envoyer, apercu }: { bloc: BlocEleve; etat: E
                     </div>
                 </>
             );
-        case 'lien':
-            return c.url ? (
-                <a
-                    href={c.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => envoyer(bloc, { action: 'terminer' })}
-                    className="flex min-h-11 items-center gap-3 rounded-xl bg-muted/50 px-3 py-2 text-[15px] transition-colors hover:bg-muted"
-                >
+        case 'lien': {
+            if (!c.url) return null;
+            const apercuLien = (
+                <>
                     <ExternalLink className="size-5 shrink-0 text-primary" aria-hidden="true" />
                     <span className="min-w-0">
                         <span className="block truncate font-medium">{c.libelle || c.url}</span>
                         {c.libelle && <span className="block truncate text-xs text-muted-foreground">{c.url}</span>}
                     </span>
+                </>
+            );
+            // Tant que le bloc n'est pas fait, « Ouvrir le lien » de la barre du bas est la seule cible :
+            // la carte ne fait que presenter le lien. Une fois fait, elle permet de le rouvrir.
+            return etat.fait ? (
+                <a
+                    href={c.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-11 items-center gap-3 rounded-xl bg-muted/50 px-3 py-2 text-[15px] transition-colors hover:bg-muted"
+                >
+                    {apercuLien}
                 </a>
-            ) : null;
+            ) : (
+                <div className="flex min-h-11 items-center gap-3 rounded-xl bg-muted/50 px-3 py-2 text-[15px]">{apercuLien}</div>
+            );
+        }
         case 'consigne':
             return <blockquote className="whitespace-pre-line border-l-[3px] border-primary/50 pl-3 text-[15px] leading-relaxed">{c.texte}</blockquote>;
         case 'live': {

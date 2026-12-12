@@ -31,6 +31,23 @@ function article(langue: string): string {
     return /^[aeiouyàâéèêëîïôöûü]/i.test(langue.trim()) ? 'd’' : 'de ';
 }
 
+/** Le nom de la langue en francais, quelle que soit la graphie en base (« English »). */
+const NOMS_FR: Record<string, string> = {
+    english: 'anglais', french: 'français', german: 'allemand', spanish: 'espagnol', italian: 'italien', chinese: 'chinois',
+};
+function nomFr(langue: LanguageWithExams): string {
+    return NOMS_FR[langue.slug] ?? langue.name.toLocaleLowerCase('fr');
+}
+function nomFrMajuscule(langue: LanguageWithExams): string {
+    const n = nomFr(langue);
+    return n.charAt(0).toLocaleUpperCase('fr') + n.slice(1);
+}
+/** « l’anglais », « le chinois ». */
+function avecArticle(langue: LanguageWithExams): string {
+    const n = nomFr(langue);
+    return /^[aeiouyàâéèêëîïôöûüh]/i.test(n) ? `l’${n}` : `le ${n}`;
+}
+
 /*
  * « JE NE SAIS PAS QUEL EXAMEN PASSER »
  *
@@ -88,16 +105,6 @@ function examenConseille(langue: LanguageWithExams, raison: Raison): ExamRecord 
     return langue.exams[0] ?? null;
 }
 
-/** Pastille de l'examen : ses initiales, faute de logo officiel. */
-function ExamMark({ name }: { name: string }) {
-    const sigle = name.replace(/[^A-Za-zÀ-ÿ0-9 ]/g, ' ').trim().split(/\s+/)[0].slice(0, 5).toUpperCase();
-    return (
-        <span className="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 px-1.5 text-[12px] font-bold tracking-tight text-primary">
-            {sigle}
-        </span>
-    );
-}
-
 type Ecran = 'langue' | 'examen' | 'raison';
 
 export default function ExamSelect({ languages }: Props) {
@@ -146,7 +153,7 @@ export default function ExamSelect({ languages }: Props) {
               ? () => setEcran('langue')
               : undefined;
 
-    const langueMin = selectedLanguage?.name.toLocaleLowerCase('fr') ?? '';
+    const langueMin = selectedLanguage ? nomFr(selectedLanguage) : '';
 
     const footer =
         ecran === 'langue' ? (
@@ -188,7 +195,7 @@ export default function ExamSelect({ languages }: Props) {
                                     className={choiceClass(isSelected, 'flex min-h-[84px] flex-col items-center justify-center gap-2 px-1 py-3 text-center')}
                                 >
                                     <FlagImage flag={lang.flag} />
-                                    <span className="text-[14px] leading-tight font-semibold">{lang.name}</span>
+                                    <span className="text-[14px] leading-tight font-semibold">{nomFrMajuscule(lang)}</span>
                                 </button>
                             );
                         })}
@@ -199,7 +206,7 @@ export default function ExamSelect({ languages }: Props) {
             {ecran === 'examen' && selectedLanguage && (
                 <>
                     <OnboardingTitle
-                        title={`Quel examen ${article(selectedLanguage.name)}${langueMin} ?`}
+                        title={`Quel examen ${article(langueMin)}${langueMin} ?`}
                         hint="Ton parcours se construit sur ses épreuves."
                     />
                     <div className="grid grid-cols-2 gap-2.5">
@@ -214,18 +221,15 @@ export default function ExamSelect({ languages }: Props) {
                                         setIndecis(false);
                                         setSelectedExamId(exam.id);
                                     }}
-                                    className={choiceClass(isSelected, 'flex min-h-16 items-center gap-2.5 px-2.5 py-2.5')}
+                                    className={choiceClass(isSelected, 'flex min-h-16 flex-col justify-center px-3 py-2.5')}
                                 >
-                                    <ExamMark name={exam.name} />
-                                    <span className="min-w-0 flex-1">
-                                        <span className="block truncate text-[15px] leading-tight font-semibold">{exam.name}</span>
-                                        {exam.levels && exam.levels.length > 0 && (
-                                            <span className="mt-0.5 block text-[12px] text-muted-foreground tabular-nums">
-                                                {exam.levels[0]}
-                                                {exam.levels.length > 1 ? ` → ${exam.levels[exam.levels.length - 1]}` : ''}
-                                            </span>
-                                        )}
-                                    </span>
+                                    <span className="block text-[15px] leading-tight font-semibold">{exam.name}</span>
+                                    {exam.levels && exam.levels.length > 0 && (
+                                        <span className="mt-1 block text-[12px] leading-snug text-muted-foreground tabular-nums">
+                                            {exam.levels[0]}
+                                            {exam.levels.length > 1 ? ` → ${exam.levels[exam.levels.length - 1]}` : ''}
+                                        </span>
+                                    )}
                                 </button>
                             );
                         })}
@@ -252,7 +256,7 @@ export default function ExamSelect({ languages }: Props) {
 
             {ecran === 'raison' && selectedLanguage && (
                 <>
-                    <OnboardingTitle title={`Pourquoi apprends-tu ${langueMin} ?`} hint="On te conseille l’examen qui y répond." />
+                    <OnboardingTitle title={`Pourquoi apprends-tu ${avecArticle(selectedLanguage)} ?`} hint="On te conseille l’examen qui y répond." />
                     <div className="grid grid-cols-2 gap-2.5">
                         {RAISONS.map((r) => (
                             <button
