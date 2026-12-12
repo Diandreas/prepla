@@ -162,3 +162,10 @@ Comptes Gmail gratuits : les réunions Meet de groupe sont limitées à 60 minut
 - **Écoute dès A0** : une séance de parcours de débutant (A0 à A2) a toujours une écoute (`NodeStartController::avecUneEcoute`), sauf si l'élève a coupé le son.
 - **Mobile** : accueil (cartes en défilement horizontal), onboarding (boutons collés en bas), tableau de bord et « Pratiquer » resserrés.
 - **Déploiement** : compiler sur le PC (`npm run build`), envoyer `public/build`, ne plus compiler sur le VPS (panne du 8 décembre). `/root/deploy2.sh` compile encore sur le VPS : ne pas l'utiliser tel quel.
+- **Déployé le 2026-12-12 vers 16 h 45 UTC** (commit `0b1aa9a`) sur prepla.mirlab.cloud ET app.fszentrum.com, build compilé sur le PC (`/root/deploy-site.sh <utilisateur> <dossier> <nom>` sur le VPS ; il attend l'archive `/tmp/build-0b1aa9a.tgz`, à adapter). Sauvegardes : `storage/backups/avant-langues-20261212-*.sqlite` sur chaque site.
+- Seules les trois nouvelles langues ont été seedées (les examens déjà en ligne n'ont pas été retouchés). Les 6 anciennes structures vides de SIELE ont reçu la structure officielle.
+- Exercices de démarrage créés en base pour DELE, SIELE, CILS, CELI, HSK sur les deux sites (126 par site) : l'essai sans compte les propose.
+- Son espagnol et chinois refait avec la bonne voix (24 fichiers, 36 exercices).
+- **En cours sur PrePla** : `/root/contenus-langues.sh`, journal `/tmp/contenus-langues.log` : `garnir-vivier` pour les 5 examens (1 446 exercices visés), puis `fabriquer-medias --son`. Plusieurs heures. Quand `FIN-CONTENUS` apparaît, compter par examen et regarder les échecs. FSZ n'a pas encore ces exercices générés (seulement les exercices de démarrage).
+- **À refaire bientôt** : le HSK 3.0 est lancé le 2026-12-13 ; `config/exams/hsk.php` décrit le HSK 2.0.
+- Anciennes sections génériques (reading/listening/writing/speaking) de DELE, SIELE, HSK : toujours en base avec leurs 192 anciens exercices (144 tentatives) ; masquées dans Pratiquer par la structure du niveau.
