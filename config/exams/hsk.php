@@ -1,45 +1,85 @@
 <?php
 
 /**
- * HSK - 汉语水平考试 (Hanyu Shuiping Kaoshi) - Chinese Testing International (CTI)
+ * HSK - 中文水平考试 (Zhongwen Shuiping Kaoshi) - Chinese Testing International (CTI)
  * Source : chinesetest.cn
  *
- * Level-based : HSK 1 a HSK 6 (HSK « 2.0 », en vigueur depuis 2010).
+ * CE FICHIER DECRIT LE HSK 3.0 (« nouveau HSK »).
+ * CTI a annonce le 2026-09-09 (notice « HSK 3.0 will be officially launched
+ * worldwide on December 13, 2026! », chinesetest.cn/news/51336883) que le
+ * HSK 3.0 ouvre au monde entier le 2026-12-13. Il suit la norme
+ * 《国际中文教育中文水平等级标准》 (GF0025-2021) : trois paliers, neuf niveaux —
+ * 初等 1-3 (communication de base au quotidien), 中等 4-6 (etudes, travail,
+ * vie courante), 高等 7-9 (registres specialises, professionnels,
+ * academiques). Le syllabus officiel « 中文水平考试 HSK 考试大纲 » (publie
+ * 2025-11, en vigueur 2026-07) donne taches, themes, vocabulaire, caracteres
+ * et grammaire par niveau, mais PAS la forme des epreuves : celle-ci a ete
+ * lue dans les sujets types officiels (样卷) et sur les pages de niveau de
+ * chinesetest.cn (voir `verifications`).
+ *
+ * FIN DU HSK 2.0. Aucun document officiel lu ne dit quand le HSK 2.0 cesse.
+ * Le calendrier CTI 2026 (« 2026年考试日期 ») ne distingue pas les versions :
+ * il annonce une session « HSK（一—六级）、HSK口语 » le 7 novembre puis celle du
+ * 13 decembre, qui est l'ouverture du 3.0. Des sites tiers affirment que le
+ * 7 novembre 2026 etait la derniere session 2.0 du calendrier CTI : non
+ * verifie dans un texte de CTI.
  *
  * CORRESPONDANCE AVEC LE CECR — A LIRE AVANT D'UTILISER CES CLES.
- * L'application raisonne en niveaux CECR : les paliers ci-dessous sont donc
- * ranges sous A1..C2, et le vrai nom HSK est dans `name`. Cette
- * correspondance HSK 1 = A1 … HSK 6 = C2 est celle que donnent les syllabus
- * officiels du HSK 2.0 (« 对应于…《欧洲语言共同参考框架（CEF）》A1 级 »,
- * etc.). Elle est largement contestee : on estime couramment qu'un HSK 6 se
- * situe plutot vers le B2-C1, et aucune page actuelle de CTI ne la reprend.
- * Elle sert ici de rangement, pas d'equivalence a annoncer a l'apprenant.
+ * L'application raisonne en niveaux CECR : les niveaux 1 a 6 du HSK 3.0 sont
+ * donc ranges sous A1..C2 (niveau 1 = A1, 2 = A2, 3 = B1, 4 = B2, 5 = C1,
+ * 6 = C2), et le vrai nom est dans `name`. Ce n'est PAS une equivalence :
+ * aucune page actuelle de CTI ne rattache le HSK 3.0 au CECR, et l'ancienne
+ * correspondance HSK 6 = C2 (syllabus du HSK 2.0) etait deja largement
+ * contestee. C'est un rangement, rien qu'on puisse annoncer a l'apprenant
+ * (« ton HSK 4 vaut un B2 » serait faux).
  *
- * HSK 3.0 — CE FICHIER VA DEVOIR CHANGER.
- * CTI annonce (notice « 3.0版HSK将于12月13日正式开考 ») que le HSK 3.0, a neuf
- * niveaux, ouvre au monde entier le 2026-12-13, et les pages de niveau de
- * chinesetest.cn affichent deja les nouvelles structures (HSK 1 : 40 items en
- * 35 min ; HSK 2 : 60 items avec une partie ecrite, sur 300 ; HSK 3 : 70 items
- * en 78 min…). Au HSK 3.0, l'oral est obligatoire avec l'ecrit pour les
- * niveaux 3 a 6. Aucun document officiel lu ne dit quand cesse le HSK 2.0.
- * Les structures 3.0 partie par partie n'ont pas pu etre lues (syllabus
- * download.chinesetest.cn inaccessibles) : ce fichier decrit donc le HSK 2.0,
- * tel que ses syllabus officiels le definissent.
+ * NIVEAUX 7-9 : NON PROPOSES. C'est UN examen unique, sur ordinateur
+ * seulement, qui classe le candidat « sous le niveau 7 », 7, 8 ou 9 (modele
+ * IRT, chaque competence notee de 0 a 100, pas de total). 91 items, environ
+ * 200 minutes, cinq epreuves (page chinesetest.cn/HSK/7-9 et HSK（七—九级）样卷) :
+ *  - 听力 : 40 items, environ 33 min — partie 1, 10 items vrai/faux sur
+ *    l'original ; parties 2 et 3, 12 et 18 items (QCM ou reponse breve) ;
+ *  - 阅读 : 40 items, 50 min — 21 QCM, 5 paragraphes a remettre en ordre,
+ *    14 reponses de dix caracteres au plus ;
+ *  - 写作 : 2 taches, 55 min — decrire et analyser un graphique (200
+ *    caracteres au moins, 15 min), dissertation sur un theme (40 min) ;
+ *  - 翻译 : 4 taches, environ 42 min — deux textes a traduire par ecrit vers
+ *    le chinois (35 min), deux interpretations orales ;
+ *  - 口语 : 5 taches, environ 20 min — 应用读说, trois questions sur un
+ *    document entendu, une prise de position.
+ * Il n'a pas de cle ici : l'application n'a pas de palier au-dessus de C2, et
+ * le ranger sous C2 effacerait le vrai niveau 6. Pas de section « traduction »
+ * pour la meme raison : seul cet examen en comporte.
  *
- * Reussite (lue) : HSK 1 et 2, ecoute + lecture, 100 points chacune, 120 sur
- * 200 pour reussir ; HSK 3 a 6, ecoute + lecture + ecriture, 180 sur 300. Le
- * `pass_mark` ci-dessous est celui des niveaux 3 a 6.
+ * REUSSITE (lue sur les pages de niveau). Niveau 1 : ecoute + lecture, 200
+ * points, 120 pour reussir. Niveaux 2 a 4 : ecoute + lecture + ecriture, 300
+ * points, 180 pour reussir. Niveaux 5 et 6 : 300 points, mais la page ne
+ * publie AUCUN seuil de reussite. Le `pass_mark` ci-dessous est celui des
+ * niveaux 2 a 4.
  *
- * Les durees totales incluent 5 minutes pour remplir les informations
- * personnelles, et le temps de report des reponses apres l'ecoute (3 minutes
- * aux niveaux 1-2, 5 aux niveaux 3-6). Les durees par section ont ete
- * reconstituees a partir de tableaux mal extraits du PDF ; elles retombent
- * bien sur le total publie.
+ * DUREES. Le sujet type annonce « 全部考试约 N 分钟（含考生填写个人信息时间
+ * 5 分钟）» : 40, 60, 83, 85, 110 et 125 minutes du niveau 1 au niveau 6.
+ * La page de niveau annonce 5 minutes de moins (35, 55, 78, 80, 105, 120) :
+ * elle ne compte pas le remplissage des informations personnelles. Ce n'est
+ * pas une contradiction ; `total_duration` reprend le chiffre du sujet type,
+ * comme le faisait ce fichier pour le HSK 2.0. Apres l'ecoute, 3 minutes
+ * (niveaux 1-2) ou 5 minutes (niveaux 3-6) servent a reporter les reponses :
+ * elles ne sont pas dans le `time_limit` de l'ecoute. Le nombre d'ecoutes de
+ * chaque enregistrement n'est ecrit nulle part dans ce qui a ete lu (la
+ * consigne est dans l'audio) : aucune partie ne le declare.
  *
- * L'ORAL (HSKK) est un examen distinct, avec ses trois niveaux (初级 pour
- * HSK 1-2, 中级 pour HSK 3-4, 高级 pour HSK 5-6), 100 points, 60 pour
- * reussir. Il figure ici comme section `hskk` du palier correspondant, pour
- * qu'on puisse s'y entrainer ; sa duree n'entre pas dans `total_duration`.
+ * L'ORAL. Il n'y en a pas aux niveaux 1 et 2. Aux niveaux 3 a 6, chaque
+ * niveau a son examen oral, « HSK口语（N级）» (HSK Speaking), qui remplace les
+ * trois niveaux de l'ancien HSKK (初级, 中级, 高级) : le calendrier CTI 2026 ne
+ * connait plus que « HSK口语 », et la page /HSKK de chinesetest.cn presente
+ * desormais les quatre niveaux du HSK Speaking. Il s'enregistre a part, 100
+ * points, 60 pour reussir, note a part et non additionne au total ecrit. CTI
+ * a fait savoir des la phase d'essai que les candidats aux niveaux 3 a 6
+ * « 要与对应的口语考试同时报名 » (notice reprise par gmw.cn le 2025-12-19) ;
+ * aucun texte officiel lu ne dit qu'on ne peut pas passer l'ecrit seul. Il
+ * figure ici comme section `hskk` du niveau — le slug est garde pour que les
+ * exercices oraux deja produits restent rattaches ; il correspond d'ailleurs
+ * a l'adresse chinesetest.cn/HSKK. Sa duree n'entre pas dans `total_duration`.
  */
 
 return [
@@ -61,23 +101,32 @@ return [
     /*
      * QUI A VERIFIE QUOI, ET QUAND.
      *
-     * Syllabus officiels « 新汉语水平考试（HSK）介绍 / HSK（N级）介绍 » avec
-     * sujet type (样卷), edition Hanban, sur old.chinesetest.cn ; page HSKK de
-     * chinesetest.cn pour l'oral.
+     * « source => officiel » sur une partie signifie : lu dans le document de
+     * l'organisme, avec ses chiffres. Ici, deux sources CTI concordantes :
+     *  - les sujets types officiels du HSK 3.0 et leurs corriges, dans
+     *    l'archive « HSK3.0.zip » (lien « Sample Questions » de chinesetest.cn,
+     *    hsk-sample-1409982902.cos.ap-beijing.myqcloud.com/HSK3.0.zip), edites
+     *    par le 中外语言交流合作中心 : nombre de parties, numeros des items,
+     *    consignes, forme de chaque item ;
+     *  - les pages de niveau de chinesetest.cn (onglet « Test Structure ») :
+     *    items par partie, durees, points, seuil de reussite.
+     * Les deux donnent les memes nombres d'items partie par partie, a tous les
+     * niveaux. Une seule coquille releve : le corrige du niveau 2 numerote les
+     * items d'ecriture 54-63 au lieu de 51-60.
      */
     'verifications' => [
-        'A1' => ['document' => 'HSK（一级）介绍 et 样卷, syllabus officiel du HSK 2.0, old.chinesetest.cn/userfiles/file/dagang/HSK1.pdf ; HSKK : admin.chinesetest.cn/gonewcontent.do?id=40576416', 'date' => '2026-12-12'],
-        'A2' => ['document' => 'HSK（二级）介绍 et 样卷, syllabus officiel du HSK 2.0, old.chinesetest.cn/userfiles/file/dagang/HSK2.pdf ; HSKK : admin.chinesetest.cn/gonewcontent.do?id=40576416', 'date' => '2026-12-12'],
-        'B1' => ['document' => 'HSK（三级）介绍 et 样卷, syllabus officiel du HSK 2.0, old.chinesetest.cn/userfiles/file/dagang/HSK3.pdf ; HSKK : admin.chinesetest.cn/gonewcontent.do?id=40576416', 'date' => '2026-12-12'],
-        'B2' => ['document' => 'HSK（四级）介绍 et 样卷, syllabus officiel du HSK 2.0, old.chinesetest.cn/userfiles/file/dagang/HSK4.pdf ; HSKK : admin.chinesetest.cn/gonewcontent.do?id=40576416', 'date' => '2026-12-12'],
-        'C1' => ['document' => 'HSK（五级）介绍 et 样卷, syllabus officiel du HSK 2.0, old.chinesetest.cn/userfiles/file/dagang/HSK5.pdf ; HSKK : admin.chinesetest.cn/gonewcontent.do?id=40576416', 'date' => '2026-12-12'],
-        'C2' => ['document' => 'HSK（六级）介绍 et 样卷, syllabus officiel du HSK 2.0, old.chinesetest.cn/userfiles/file/dagang/HSK6.pdf ; HSKK : admin.chinesetest.cn/gonewcontent.do?id=40576416', 'date' => '2026-12-12'],
+        'A1' => ['document' => 'HSK（一级）样卷 et 样卷答案, archive officielle HSK3.0.zip (hsk-sample-1409982902.cos.ap-beijing.myqcloud.com/HSK3.0.zip) ; page « HSK Level 1 — Test Structure », chinesetest.cn/HSK/1', 'date' => '2026-12-12'],
+        'A2' => ['document' => 'HSK（二级）样卷 et 样卷答案, archive officielle HSK3.0.zip (hsk-sample-1409982902.cos.ap-beijing.myqcloud.com/HSK3.0.zip) ; page « HSK Level 2 — Test Structure », chinesetest.cn/HSK/2', 'date' => '2026-12-12'],
+        'B1' => ['document' => 'HSK（三级）样卷, 样卷答案 et HSK（三级）口语样卷, archive officielle HSK3.0.zip (hsk-sample-1409982902.cos.ap-beijing.myqcloud.com/HSK3.0.zip) ; pages « Test Structure » chinesetest.cn/HSK/3 et chinesetest.cn/HSKK/1 (HSK Speaking Level 3)', 'date' => '2026-12-12'],
+        'B2' => ['document' => 'HSK（四级）样卷, 样卷答案 et HSK（四级）口语样卷, archive officielle HSK3.0.zip (hsk-sample-1409982902.cos.ap-beijing.myqcloud.com/HSK3.0.zip) ; pages « Test Structure » chinesetest.cn/HSK/4 et chinesetest.cn/HSKK/2 (HSK Speaking Level 4)', 'date' => '2026-12-12'],
+        'C1' => ['document' => 'HSK（五级）样卷, 样卷答案 et HSK（五级）口语样卷, archive officielle HSK3.0.zip (hsk-sample-1409982902.cos.ap-beijing.myqcloud.com/HSK3.0.zip) ; pages « Test Structure » chinesetest.cn/HSK/5 et chinesetest.cn/HSKK/3 (HSK Speaking Level 5)', 'date' => '2026-12-12'],
+        'C2' => ['document' => 'HSK（六级）样卷, 样卷答案 et HSK（六级）口语样卷, archive officielle HSK3.0.zip (hsk-sample-1409982902.cos.ap-beijing.myqcloud.com/HSK3.0.zip) ; pages « Test Structure » chinesetest.cn/HSK/6 et chinesetest.cn/HSKK/4 (HSK Speaking Level 6)', 'date' => '2026-12-12'],
     ],
 
     'levels' => [
-        // ━━━━━━━━━━ A1 : HSK 1 (150 mots) ━━━━━━━━━━
+        // ━━━━━━━━━━ A1 : HSK 3.0, niveau 1 (初等) ━━━━━━━━━━
         'A1' => [
-            'name' => 'HSK 1（一级）',
+            'name' => 'HSK 3.0 · 一级',
             'total_duration' => 40,
             'sections' => [
                 [
@@ -85,190 +134,151 @@ return [
                     'task_count' => 4,
                     'name' => '听力 (Compréhension orale)',
                     'skill_type' => 'listening',
-                    'time_limit' => 15,
+                    'time_limit' => 12,
                     'scoring_weight' => 50,
-                    'description' => '4 parties, 20 items, chaque item entendu deux fois. Le pinyin est imprimé sur le sujet.',
+                    'description' => "4 parties, 20 items, environ 12 minutes, puis 3 minutes pour reporter les réponses. Le pinyin est imprimé au-dessus des caractères.",
                     'parts' => [
-                        ['part' => 1, 'name' => '听力，第一部分', 'name_fr' => 'Mot et image',
-                            "task" => "Cinq items : un mot ou une expression entendus et une image, dire si l'image correspond.",
-                            'ecoutes' => 2,
-                            'type' => 'true-false', 'items' => 5, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => '听力，第二部分', 'name_fr' => 'Phrase et images',
-                            "task" => "Cinq phrases entendues : pour chacune, choisir la bonne image parmi trois.",
-                            'ecoutes' => 2,
+                        ['part' => 1, 'name' => '听力，第一部分', 'name_fr' => 'Choisir l’image',
+                            "task" => "Cinq items : écouter, puis choisir parmi trois images (A, B, C) celle qui correspond.",
                             'type' => 'picture-mcq', 'items' => 5, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => '听力，第二部分', 'name_fr' => 'Choisir la réponse',
+                            "task" => "Cinq questions entendues (seules les réponses sont imprimées) : choisir parmi trois la réplique qui convient.",
+                            'type' => 'listen-choose-response', 'items' => 5, 'source' => 'officiel'],
                         ['part' => 3, 'name' => '听力，第三部分', 'name_fr' => 'Dialogue et images',
-                            "task" => "Cinq courts dialogues : associer chacun à l'image qui lui correspond, parmi plusieurs.",
-                            'ecoutes' => 2,
+                            "task" => "Cinq courts dialogues : associer chacun à l'une des six images proposées (A à F).",
                             'type' => 'picture-mcq', 'items' => 5, 'source' => 'officiel'],
                         ['part' => 4, 'name' => '听力，第四部分', 'name_fr' => 'Phrase et question',
-                            "task" => "Une phrase, puis une question posée par une seconde voix : choisir la bonne réponse parmi trois.",
-                            'ecoutes' => 2,
+                            "task" => "Une phrase, puis une question : choisir la bonne réponse parmi trois.",
                             'type' => 'mcq', 'items' => 5, 'source' => 'officiel'],
                     ],
-                    'exercise_types' => ['true-false', 'picture-mcq', 'mcq'],
+                    'exercise_types' => ['picture-mcq', 'listen-choose-response', 'mcq'],
                 ],
                 [
                     'slug' => 'yuedu',
                     'task_count' => 4,
                     'name' => '阅读 (Compréhension écrite)',
                     'skill_type' => 'reading',
-                    'time_limit' => 17,
+                    'time_limit' => 20,
                     'scoring_weight' => 50,
-                    'description' => '4 parties, 20 items. Le pinyin est imprimé sur le sujet.',
-                    'parts' => [
-                        ['part' => 1, 'name' => '阅读，第一部分', 'name_fr' => 'Mot et image',
-                            "task" => "Cinq items : un mot écrit et une image, dire s'ils correspondent.",
-                            'type' => 'true-false', 'items' => 5, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => '阅读，第二部分', 'name_fr' => 'Phrase et image',
-                            "task" => "Cinq phrases : associer chacune à l'image qui lui correspond.",
-                            'type' => 'matching', 'items' => 5, 'source' => 'officiel'],
-                        ['part' => 3, 'name' => '阅读，第三部分', 'name_fr' => 'Questions et réponses',
-                            "task" => "Associer cinq questions à leurs cinq réponses.",
-                            'type' => 'matching', 'items' => 5, 'source' => 'officiel'],
-                        ['part' => 4, 'name' => '阅读，第四部分', 'name_fr' => 'Mot manquant',
-                            "task" => "Cinq phrases à un trou : choisir le mot qui convient dans la liste proposée.",
-                            'type' => 'gap-fill', 'items' => 5, 'source' => 'officiel'],
-                    ],
-                    'exercise_types' => ['true-false', 'matching', 'gap-fill'],
-                ],
-                [
-                    'slug' => 'hskk',
-                    'task_count' => 3,
-                    'name' => 'HSKK 初级（口试）(Oral, examen distinct)',
-                    'skill_type' => 'speaking',
-                    'time_limit' => 17,
-                    'scoring_weight' => null,
-                    'description' => "Examen oral distinct du HSK, niveau élémentaire (correspond aux HSK 1-2) : 27 items enregistrés, environ 17 minutes dont 7 de préparation. 100 points, 60 pour réussir.",
-                    'parts' => [
-                        ['part' => 1, 'name' => 'HSKK 初级，第一部分（听后重复）', 'name_fr' => 'Écouter et répéter',
-                            "task" => "Écouter quinze phrases et les répéter. Quatre minutes.",
-                            'type' => 'listen-repeat', 'items' => 15, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => 'HSKK 初级，第二部分（听后回答）', 'name_fr' => 'Écouter et répondre',
-                            "task" => "Écouter dix questions et répondre brièvement à chacune. Trois minutes.",
-                            'type' => 'speaking-response', 'items' => 10, 'source' => 'officiel'],
-                        ['part' => 3, 'name' => 'HSKK 初级，第三部分（回答问题）', 'name_fr' => 'Répondre à des questions',
-                            "task" => "Deux questions, pinyin fourni : répondre à chacune en cinq phrases au moins. Trois minutes.",
-                            'type' => 'speaking-response', 'items' => 2, 'source' => 'officiel'],
-                    ],
-                    'exercise_types' => ['listen-repeat', 'speaking-response'],
-                ],
-            ],
-        ],
-
-        // ━━━━━━━━━━ A2 : HSK 2 (300 mots) ━━━━━━━━━━
-        'A2' => [
-            'name' => 'HSK 2（二级）',
-            'total_duration' => 55,
-            'sections' => [
-                [
-                    'slug' => 'tingli',
-                    'task_count' => 4,
-                    'name' => '听力 (Compréhension orale)',
-                    'skill_type' => 'listening',
-                    'time_limit' => 25,
-                    'scoring_weight' => 50,
-                    'description' => '4 parties, 35 items, chaque item entendu deux fois. Le pinyin est imprimé sur le sujet.',
-                    'parts' => [
-                        ['part' => 1, 'name' => '听力，第一部分', 'name_fr' => 'Phrase et image',
-                            "task" => "Dix phrases entendues, chacune avec une image : dire si l'image correspond.",
-                            'ecoutes' => 2,
-                            'type' => 'true-false', 'items' => 10, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => '听力，第二部分', 'name_fr' => 'Dialogue et images',
-                            "task" => "Dix courts dialogues : associer chacun à l'image qui lui correspond.",
-                            'ecoutes' => 2,
-                            'type' => 'picture-mcq', 'items' => 10, 'source' => 'officiel'],
-                        ['part' => 3, 'name' => '听力，第三部分', 'name_fr' => 'Dialogue court et question',
-                            "task" => "Dix dialogues de deux répliques suivis d'une question : choisir la bonne réponse parmi trois.",
-                            'ecoutes' => 2,
-                            'type' => 'mcq', 'items' => 10, 'source' => 'officiel'],
-                        ['part' => 4, 'name' => '听力，第四部分', 'name_fr' => 'Dialogue long et question',
-                            "task" => "Cinq dialogues de quatre ou cinq répliques suivis d'une question : choisir la bonne réponse parmi trois.",
-                            'ecoutes' => 2,
-                            'type' => 'mcq', 'items' => 5, 'source' => 'officiel'],
-                    ],
-                    'exercise_types' => ['true-false', 'picture-mcq', 'mcq'],
-                ],
-                [
-                    'slug' => 'yuedu',
-                    'task_count' => 4,
-                    'name' => '阅读 (Compréhension écrite)',
-                    'skill_type' => 'reading',
-                    'time_limit' => 22,
-                    'scoring_weight' => 50,
-                    'description' => '4 parties, 25 items. Le pinyin est imprimé sur le sujet.',
+                    'description' => '4 parties, 20 items, 20 minutes. Le pinyin est imprimé au-dessus des caractères.',
                     'parts' => [
                         ['part' => 1, 'name' => '阅读，第一部分', 'name_fr' => 'Phrase et image',
-                            "task" => "Cinq phrases : associer chacune à l'image qui lui correspond.",
+                            "task" => "Cinq phrases : associer chacune à l'une des six images proposées (A à F).",
                             'type' => 'matching', 'items' => 5, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => '阅读，第二部分', 'name_fr' => 'Mot manquant',
-                            "task" => "Cinq phrases à un trou : choisir le mot qui convient dans la liste proposée.",
+                        ['part' => 2, 'name' => '阅读，第二部分', 'name_fr' => 'Questions et réponses',
+                            "task" => "Cinq questions : associer chacune à sa réponse parmi six (A à F).",
+                            'type' => 'matching', 'items' => 5, 'source' => 'officiel'],
+                        ['part' => 3, 'name' => '阅读，第三部分', 'name_fr' => 'Mot manquant',
+                            "task" => "Cinq phrases ou mini-dialogues à un trou : choisir le mot qui convient parmi six (A à F).",
                             'type' => 'gap-fill', 'items' => 5, 'source' => 'officiel'],
-                        ['part' => 3, 'name' => '阅读，第三部分', 'name_fr' => 'Deux phrases',
-                            "task" => "Cinq paires de phrases : dire si la seconde est conforme à ce que dit la première.",
-                            'type' => 'true-false', 'items' => 5, 'source' => 'officiel'],
-                        ['part' => 4, 'name' => '阅读，第四部分', 'name_fr' => 'Phrases associées',
-                            "task" => "Vingt phrases : former dix paires de phrases qui se répondent.",
-                            'type' => 'matching', 'items' => 10, 'source' => 'officiel'],
+                        ['part' => 4, 'name' => '阅读，第四部分', 'name_fr' => 'Phrase et question',
+                            "task" => "Cinq phrases courtes, chacune suivie d'une question (★) : choisir la bonne réponse parmi trois.",
+                            'type' => 'mcq', 'items' => 5, 'source' => 'officiel'],
                     ],
-                    'exercise_types' => ['matching', 'gap-fill', 'true-false'],
-                ],
-                [
-                    'slug' => 'hskk',
-                    'task_count' => 3,
-                    'name' => 'HSKK 初级（口试）(Oral, examen distinct)',
-                    'skill_type' => 'speaking',
-                    'time_limit' => 17,
-                    'scoring_weight' => null,
-                    'description' => "Examen oral distinct du HSK, niveau élémentaire (correspond aux HSK 1-2) : 27 items enregistrés, environ 17 minutes dont 7 de préparation. 100 points, 60 pour réussir.",
-                    'parts' => [
-                        ['part' => 1, 'name' => 'HSKK 初级，第一部分（听后重复）', 'name_fr' => 'Écouter et répéter',
-                            "task" => "Écouter quinze phrases et les répéter. Quatre minutes.",
-                            'type' => 'listen-repeat', 'items' => 15, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => 'HSKK 初级，第二部分（听后回答）', 'name_fr' => 'Écouter et répondre',
-                            "task" => "Écouter dix questions et répondre brièvement à chacune. Trois minutes.",
-                            'type' => 'speaking-response', 'items' => 10, 'source' => 'officiel'],
-                        ['part' => 3, 'name' => 'HSKK 初级，第三部分（回答问题）', 'name_fr' => 'Répondre à des questions',
-                            "task" => "Deux questions, pinyin fourni : répondre à chacune en cinq phrases au moins. Trois minutes.",
-                            'type' => 'speaking-response', 'items' => 2, 'source' => 'officiel'],
-                    ],
-                    'exercise_types' => ['listen-repeat', 'speaking-response'],
+                    'exercise_types' => ['matching', 'gap-fill', 'mcq'],
                 ],
             ],
         ],
 
-        // ━━━━━━━━━━ B1 : HSK 3 (600 mots) ━━━━━━━━━━
-        'B1' => [
-            'name' => 'HSK 3（三级）',
-            'total_duration' => 90,
+        // ━━━━━━━━━━ A2 : HSK 3.0, niveau 2 (初等) ━━━━━━━━━━
+        'A2' => [
+            'name' => 'HSK 3.0 · 二级',
+            'total_duration' => 60,
             'sections' => [
                 [
                     'slug' => 'tingli',
-                    'task_count' => 4,
+                    'task_count' => 3,
                     'name' => '听力 (Compréhension orale)',
                     'skill_type' => 'listening',
-                    'time_limit' => 35,
+                    'time_limit' => 17,
                     'scoring_weight' => 33,
-                    'description' => '4 parties, 40 items, chaque item entendu deux fois.',
+                    'description' => "3 parties, 25 items, environ 17 minutes, puis 3 minutes pour reporter les réponses. Le pinyin est imprimé au-dessus des caractères.",
                     'parts' => [
-                        ['part' => 1, 'name' => '听力，第一部分', 'name_fr' => 'Dialogue et images',
-                            "task" => "Dix courts dialogues : associer chacun à l'image qui lui correspond.",
-                            'ecoutes' => 2,
+                        ['part' => 1, 'name' => '听力，第一部分', 'name_fr' => 'Choisir l’image',
+                            "task" => "Cinq items : écouter, puis choisir parmi trois images (A, B, C) celle qui correspond.",
+                            'type' => 'picture-mcq', 'items' => 5, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => '听力，第二部分', 'name_fr' => 'Dialogue et images',
+                            "task" => "Dix courts dialogues, en deux séries de cinq : associer chacun à l'une des images proposées (A à F).",
                             'type' => 'picture-mcq', 'items' => 10, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => '听力，第二部分', 'name_fr' => 'Passage et phrase',
-                            "task" => "Dix courts passages entendus, chacun avec une phrase imprimée : dire si la phrase est conforme.",
-                            'ecoutes' => 2,
-                            'type' => 'true-false', 'items' => 10, 'source' => 'officiel'],
-                        ['part' => 3, 'name' => '听力，第三部分', 'name_fr' => 'Dialogue court et question',
-                            "task" => "Dix dialogues de deux répliques suivis d'une question : choisir la bonne réponse parmi trois.",
-                            'ecoutes' => 2,
-                            'type' => 'mcq', 'items' => 10, 'source' => 'officiel'],
-                        ['part' => 4, 'name' => '听力，第四部分', 'name_fr' => 'Dialogue long et question',
-                            "task" => "Dix dialogues de quatre ou cinq répliques suivis d'une question : choisir la bonne réponse parmi trois.",
-                            'ecoutes' => 2,
+                        ['part' => 3, 'name' => '听力，第三部分', 'name_fr' => 'Dialogue et question',
+                            "task" => "Dix courts dialogues suivis d'une question : choisir la bonne réponse parmi trois.",
                             'type' => 'mcq', 'items' => 10, 'source' => 'officiel'],
                     ],
-                    'exercise_types' => ['picture-mcq', 'true-false', 'mcq'],
+                    'exercise_types' => ['picture-mcq', 'mcq'],
+                ],
+                [
+                    'slug' => 'yuedu',
+                    'task_count' => 4,
+                    'name' => '阅读 (Compréhension écrite)',
+                    'skill_type' => 'reading',
+                    'time_limit' => 25,
+                    'scoring_weight' => 33,
+                    'description' => '4 parties, 25 items, 25 minutes. Le pinyin est imprimé au-dessus des caractères.',
+                    'parts' => [
+                        ['part' => 1, 'name' => '阅读，第一部分', 'name_fr' => 'Phrase et image',
+                            "task" => "Cinq phrases : associer chacune à l'une des six images proposées (A à F).",
+                            'type' => 'matching', 'items' => 5, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => '阅读，第二部分', 'name_fr' => 'Mot manquant',
+                            "task" => "Cinq phrases ou mini-dialogues à un trou : choisir le mot qui convient parmi six.",
+                            'type' => 'gap-fill', 'items' => 5, 'source' => 'officiel'],
+                        ['part' => 3, 'name' => '阅读，第三部分', 'name_fr' => 'Phrases associées',
+                            "task" => "Dix phrases, en deux séries de cinq : associer chacune à la phrase qui lui répond ou la prolonge (A à F).",
+                            'type' => 'matching', 'items' => 10, 'source' => 'officiel'],
+                        ['part' => 4, 'name' => '阅读，第四部分', 'name_fr' => 'Texte court et question',
+                            "task" => "Cinq textes de une à trois phrases, chacun suivi d'une question (★) : choisir la bonne réponse parmi trois.",
+                            'type' => 'mcq', 'items' => 5, 'source' => 'officiel'],
+                    ],
+                    'exercise_types' => ['matching', 'gap-fill', 'mcq'],
+                ],
+                [
+                    'slug' => 'shuxie',
+                    'task_count' => 2,
+                    'name' => '书写 (Écriture des caractères)',
+                    'skill_type' => 'writing',
+                    'time_limit' => 10,
+                    'scoring_weight' => 34,
+                    'description' => '2 parties, 10 items, 10 minutes : compléter des caractères.',
+                    'parts' => [
+                        // Choisir le composant (部件) qui complete un caractere : aucun
+                        // type ne le reproduit. On reprend l'appariement, puisque chaque
+                        // item recoit l'un des six composants proposes (A a F).
+                        ['part' => 1, 'name' => '书写，第一部分', 'name_fr' => 'Composant manquant',
+                            "task" => "Cinq mots dont un caractère est incomplet (pinyin fourni) : choisir parmi six composants (A à F) celui qui le complète.",
+                            'type' => 'matching', 'items' => 5, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => '书写，第二部分', 'name_fr' => 'Écrire le caractère',
+                            "task" => "Cinq phrases à un trou : écrire le caractère qui manque.",
+                            'type' => 'gap-fill', 'items' => 5, 'source' => 'officiel'],
+                    ],
+                    'exercise_types' => ['matching', 'gap-fill'],
+                ],
+            ],
+        ],
+
+        // ━━━━━━━━━━ B1 : HSK 3.0, niveau 3 (初等) ━━━━━━━━━━
+        'B1' => [
+            'name' => 'HSK 3.0 · 三级',
+            'total_duration' => 83,
+            'sections' => [
+                [
+                    'slug' => 'tingli',
+                    'task_count' => 3,
+                    'name' => '听力 (Compréhension orale)',
+                    'skill_type' => 'listening',
+                    'time_limit' => 23,
+                    'scoring_weight' => 33,
+                    'description' => '3 parties, 30 items, environ 23 minutes, puis 5 minutes pour reporter les réponses.',
+                    'parts' => [
+                        ['part' => 1, 'name' => '听力，第一部分', 'name_fr' => 'Dialogue et images',
+                            "task" => "Dix courts dialogues, en deux séries de cinq : associer chacun à l'une des images proposées (A à F).",
+                            'type' => 'picture-mcq', 'items' => 10, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => '听力，第二部分', 'name_fr' => 'Dialogue et question',
+                            "task" => "Dix courts dialogues suivis d'une question : choisir la bonne réponse parmi trois.",
+                            'type' => 'mcq', 'items' => 10, 'source' => 'officiel'],
+                        ['part' => 3, 'name' => '听力，第三部分', 'name_fr' => 'Passage et question',
+                            "task" => "Dix courts passages dits par une seule voix, suivis d'une question : choisir la bonne réponse parmi trois.",
+                            'type' => 'mcq', 'items' => 10, 'source' => 'officiel'],
+                    ],
+                    'exercise_types' => ['picture-mcq', 'mcq'],
                 ],
                 [
                     'slug' => 'yuedu',
@@ -277,16 +287,16 @@ return [
                     'skill_type' => 'reading',
                     'time_limit' => 30,
                     'scoring_weight' => 33,
-                    'description' => '3 parties, 30 items.',
+                    'description' => '3 parties, 30 items, 30 minutes.',
                     'parts' => [
                         ['part' => 1, 'name' => '阅读，第一部分', 'name_fr' => 'Phrases associées',
-                            "task" => "Vingt phrases : former dix paires de phrases qui se répondent.",
+                            "task" => "Dix phrases, en deux séries de cinq : associer chacune à la réplique qui lui répond (A à F).",
                             'type' => 'matching', 'items' => 10, 'source' => 'officiel'],
                         ['part' => 2, 'name' => '阅读，第二部分', 'name_fr' => 'Mot manquant',
-                            "task" => "Dix phrases ou courts dialogues à un trou : choisir le mot qui convient dans la liste proposée.",
+                            "task" => "Dix phrases ou mini-dialogues à un trou, en deux séries de cinq : choisir le mot qui convient parmi six.",
                             'type' => 'gap-fill', 'items' => 10, 'source' => 'officiel'],
-                        ['part' => 3, 'name' => '阅读，第三部分', 'name_fr' => 'Passages courts',
-                            "task" => "Dix courts passages, une question chacun : choisir la bonne réponse parmi trois.",
+                        ['part' => 3, 'name' => '阅读，第三部分', 'name_fr' => 'Textes courts',
+                            "task" => "Des textes courts suivis d'une ou deux questions (★) : dix questions, trois options.",
                             'type' => 'mcq', 'items' => 10, 'source' => 'officiel'],
                     ],
                     'exercise_types' => ['matching', 'gap-fill', 'mcq'],
@@ -296,36 +306,36 @@ return [
                     'task_count' => 2,
                     'name' => '书写 (Expression écrite)',
                     'skill_type' => 'writing',
-                    'time_limit' => 15,
+                    'time_limit' => 20,
                     'scoring_weight' => 34,
-                    'description' => '2 parties, 10 items : construire des phrases, écrire des caractères.',
+                    'description' => '2 parties, 10 items, 20 minutes : écrire des caractères, construire des phrases.',
                     'parts' => [
-                        ['part' => 1, 'name' => '书写，第一部分', 'name_fr' => 'Construire la phrase',
-                            "task" => "Cinq items : remettre les mots donnés dans l'ordre pour former une phrase correcte.",
-                            'type' => 'build-a-sentence', 'items' => 5, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => '书写，第二部分', 'name_fr' => 'Écrire le caractère',
-                            "task" => "Cinq phrases à un trou : écrire le bon caractère.",
+                        ['part' => 1, 'name' => '书写，第一部分', 'name_fr' => 'Écrire le caractère',
+                            "task" => "Cinq phrases à un trou : écrire le caractère qui manque.",
                             'type' => 'gap-fill', 'items' => 5, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => '书写，第二部分', 'name_fr' => 'Phrase avec un mot donné',
+                            "task" => "Cinq mots imposés : écrire pour chacun une phrase qui l'emploie.",
+                            'type' => 'short-writing', 'items' => 5, 'source' => 'officiel'],
                     ],
-                    'exercise_types' => ['build-a-sentence', 'gap-fill'],
+                    'exercise_types' => ['gap-fill', 'short-writing'],
                 ],
                 [
                     'slug' => 'hskk',
                     'task_count' => 3,
-                    'name' => 'HSKK 中级（口试）(Oral, examen distinct)',
+                    'name' => 'HSK 口语（三级）(Oral, examen distinct)',
                     'skill_type' => 'speaking',
-                    'time_limit' => 21,
+                    'time_limit' => 15,
                     'scoring_weight' => null,
-                    'description' => "Examen oral distinct du HSK, niveau intermédiaire (correspond aux HSK 3-4) : 14 items enregistrés, environ 21 minutes dont 10 de préparation. 100 points, 60 pour réussir.",
+                    'description' => "Examen oral du niveau 3, inscrit et noté à part : 15 items enregistrés, environ 15 minutes dont 6 de préparation. 100 points, 60 pour réussir.",
                     'parts' => [
-                        ['part' => 1, 'name' => 'HSKK 中级，第一部分（听后重复）', 'name_fr' => 'Écouter et répéter',
-                            "task" => "Écouter dix phrases et les répéter. Trois minutes.",
-                            'type' => 'listen-repeat', 'items' => 10, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => 'HSKK 中级，第二部分（看图说话）', 'name_fr' => 'Parler à partir d\'une image',
-                            "task" => "Deux images : décrire chacune et en parler. Quatre minutes.",
-                            'type' => 'picture-description', 'items' => 2, 'source' => 'officiel'],
-                        ['part' => 3, 'name' => 'HSKK 中级，第三部分（回答问题）', 'name_fr' => 'Répondre à des questions',
-                            "task" => "Deux questions : répondre à chacune. Quatre minutes.",
+                        ['part' => 1, 'name' => 'HSK 口语（三级），第一部分（听后重复）', 'name_fr' => 'Écouter et répéter',
+                            "task" => "Huit phrases entendues : répéter chacune (10 secondes par item).",
+                            'type' => 'listen-repeat', 'items' => 8, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => 'HSK 口语（三级），第二部分（看图说话）', 'name_fr' => 'Parler sur une image',
+                            "task" => "Cinq images : dire pour chacune ce qu'elle montre (15 secondes par item).",
+                            'type' => 'picture-description', 'items' => 5, 'source' => 'officiel'],
+                        ['part' => 3, 'name' => 'HSK 口语（三级），第三部分（回答问题）', 'name_fr' => 'Répondre à des questions',
+                            "task" => "Deux questions imprimées : 3 minutes de préparation et 1 minute 30 de réponse pour chacune.",
                             'type' => 'speaking-response', 'items' => 2, 'source' => 'officiel'],
                     ],
                     'exercise_types' => ['listen-repeat', 'picture-description', 'speaking-response'],
@@ -333,120 +343,201 @@ return [
             ],
         ],
 
-        // ━━━━━━━━━━ B2 : HSK 4 (1200 mots) ━━━━━━━━━━
+        // ━━━━━━━━━━ B2 : HSK 3.0, niveau 4 (中等) ━━━━━━━━━━
         'B2' => [
-            'name' => 'HSK 4（四级）',
-            'total_duration' => 105,
+            'name' => 'HSK 3.0 · 四级',
+            'total_duration' => 85,
             'sections' => [
                 [
                     'slug' => 'tingli',
-                    'task_count' => 3,
+                    'task_count' => 2,
                     'name' => '听力 (Compréhension orale)',
                     'skill_type' => 'listening',
-                    'time_limit' => 30,
+                    'time_limit' => 20,
                     'scoring_weight' => 33,
-                    'description' => '3 parties, 45 items, chaque item entendu une seule fois.',
+                    'description' => '2 parties, 32 items, environ 20 minutes, puis 5 minutes pour reporter les réponses. Seules les options sont imprimées.',
                     'parts' => [
-                        ['part' => 1, 'name' => '听力，第一部分', 'name_fr' => 'Passage et phrase',
-                            "task" => "Dix passages entendus, chacun avec une phrase imprimée : dire si la phrase est conforme.",
-                            'ecoutes' => 1,
-                            'type' => 'true-false', 'items' => 10, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => '听力，第二部分', 'name_fr' => 'Dialogue court et question',
-                            "task" => "Quinze dialogues de deux répliques suivis d'une question : choisir la bonne réponse parmi quatre.",
-                            'ecoutes' => 1,
-                            'type' => 'mcq', 'items' => 15, 'source' => 'officiel'],
-                        ['part' => 3, 'name' => '听力，第三部分', 'name_fr' => 'Dialogues longs et passages',
-                            "task" => "Des dialogues de quatre ou cinq répliques et de courts passages, une ou deux questions chacun : vingt questions à choix multiple, quatre options.",
-                            'ecoutes' => 1,
-                            'type' => 'mcq', 'items' => 20, 'source' => 'officiel'],
+                        ['part' => 1, 'name' => '听力，第一部分', 'name_fr' => 'Une question par enregistrement',
+                            "task" => "Quatorze enregistrements, une question chacun : choisir la bonne réponse parmi quatre.",
+                            'type' => 'mcq', 'items' => 14, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => '听力，第二部分', 'name_fr' => 'Enregistrements et questions',
+                            "task" => "Dix-huit questions sur des enregistrements entendus : choisir la bonne réponse parmi quatre.",
+                            'type' => 'mcq', 'items' => 18, 'source' => 'officiel'],
                     ],
-                    'exercise_types' => ['true-false', 'mcq'],
+                    'exercise_types' => ['mcq'],
                 ],
                 [
                     'slug' => 'yuedu',
                     'task_count' => 3,
                     'name' => '阅读 (Compréhension écrite)',
                     'skill_type' => 'reading',
-                    'time_limit' => 40,
+                    'time_limit' => 30,
                     'scoring_weight' => 33,
-                    'description' => '3 parties, 40 items.',
+                    'description' => '3 parties, 32 items, 30 minutes.',
                     'parts' => [
-                        ['part' => 1, 'name' => '阅读，第一部分', 'name_fr' => 'Mot manquant',
-                            "task" => "Dix phrases ou courts dialogues à un trou : choisir le mot qui convient dans la liste proposée.",
+                        ['part' => 1, 'name' => '阅读，第一部分（选词填空）', 'name_fr' => 'Mot manquant',
+                            "task" => "Dix phrases ou mini-dialogues à un trou, en deux séries de cinq : choisir le mot qui convient parmi six, dont un intrus.",
                             'type' => 'gap-fill', 'items' => 10, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => '阅读，第二部分', 'name_fr' => 'Remettre en ordre',
-                            "task" => "Dix items de trois phrases : les remettre dans l'ordre logique.",
-                            'type' => 'ordering', 'items' => 10, 'source' => 'officiel'],
-                        ['part' => 3, 'name' => '阅读，第三部分', 'name_fr' => 'Passages courts',
-                            "task" => "De courts passages, une ou deux questions chacun : vingt questions à choix multiple, quatre options.",
-                            'type' => 'mcq', 'items' => 20, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => '阅读，第二部分', 'name_fr' => 'Textes courts',
+                            "task" => "Des textes courts suivis d'une à trois questions (★) : quinze questions, quatre options.",
+                            'type' => 'mcq', 'items' => 15, 'source' => 'officiel'],
+                        ['part' => 3, 'name' => '阅读，第三部分（选句填空）', 'name_fr' => 'Phrases à replacer',
+                            "task" => "Deux textes à trous (trois, puis quatre) : replacer les morceaux de phrase proposés.",
+                            'type' => 'gapped-text', 'items' => 7, 'source' => 'officiel'],
                     ],
-                    'exercise_types' => ['gap-fill', 'ordering', 'mcq'],
+                    'exercise_types' => ['gap-fill', 'mcq', 'gapped-text'],
                 ],
                 [
                     'slug' => 'shuxie',
                     'task_count' => 2,
-                    'name' => '书写 (Expression écrite)',
+                    'name' => '写作 (Expression écrite)',
                     'skill_type' => 'writing',
                     'time_limit' => 25,
                     'scoring_weight' => 34,
-                    'description' => '2 parties, 15 items : construire des phrases, écrire une phrase sur une image.',
+                    'description' => '2 parties, 6 items, 25 minutes : cinq phrases sur image, un texte court.',
                     'parts' => [
-                        ['part' => 1, 'name' => '书写，第一部分', 'name_fr' => 'Construire la phrase',
-                            "task" => "Dix items : remettre les mots donnés dans l'ordre pour former une phrase correcte.",
-                            'type' => 'build-a-sentence', 'items' => 10, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => '书写，第二部分', 'name_fr' => 'Phrase sur une image',
-                            "task" => "Cinq images, chacune avec un mot imposé : écrire une phrase qui emploie ce mot et décrit l'image.",
+                        ['part' => 1, 'name' => '写作，第一部分（看图，用词造句）', 'name_fr' => 'Phrase sur une image',
+                            "task" => "Cinq images, chacune avec un mot imposé : écrire une phrase qui emploie ce mot et correspond à l'image.",
                             'type' => 'short-writing', 'items' => 5, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => '写作，第二部分（写短文）', 'name_fr' => 'Texte court',
+                            "task" => "Un texte d'au moins 80 caractères sur un sujet donné (par exemple : raconter son voyage le plus mémorable).",
+                            'type' => 'short-writing', 'items' => 1, 'source' => 'officiel'],
                     ],
-                    'exercise_types' => ['build-a-sentence', 'short-writing'],
+                    'exercise_types' => ['short-writing'],
                 ],
                 [
                     'slug' => 'hskk',
                     'task_count' => 3,
-                    'name' => 'HSKK 中级（口试）(Oral, examen distinct)',
+                    'name' => 'HSK 口语（四级）(Oral, examen distinct)',
                     'skill_type' => 'speaking',
-                    'time_limit' => 21,
+                    'time_limit' => 20,
                     'scoring_weight' => null,
-                    'description' => "Examen oral distinct du HSK, niveau intermédiaire (correspond aux HSK 3-4) : 14 items enregistrés, environ 21 minutes dont 10 de préparation. 100 points, 60 pour réussir.",
+                    'description' => "Examen oral du niveau 4, inscrit et noté à part : 5 items enregistrés, environ 20 minutes dont 10 de préparation. 100 points, 60 pour réussir.",
                     'parts' => [
-                        ['part' => 1, 'name' => 'HSKK 中级，第一部分（听后重复）', 'name_fr' => 'Écouter et répéter',
-                            "task" => "Écouter dix phrases et les répéter. Trois minutes.",
-                            'type' => 'listen-repeat', 'items' => 10, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => 'HSKK 中级，第二部分（看图说话）', 'name_fr' => 'Parler à partir d\'une image',
-                            "task" => "Deux images : décrire chacune et en parler. Quatre minutes.",
-                            'type' => 'picture-description', 'items' => 2, 'source' => 'officiel'],
-                        ['part' => 3, 'name' => 'HSKK 中级，第三部分（回答问题）', 'name_fr' => 'Répondre à des questions',
-                            "task" => "Deux questions : répondre à chacune. Quatre minutes.",
+                        ['part' => 1, 'name' => 'HSK 口语（四级），第一部分（听后复述）', 'name_fr' => 'Écouter et redire',
+                            "task" => "Deux enregistrements : redire chacun avec ses mots (40 secondes par item).",
+                            'type' => 'speaking-long-turn', 'items' => 2, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => 'HSK 口语（四级），第二部分（看图说话）', 'name_fr' => 'Parler sur une image',
+                            "task" => "Une image : 3 minutes de préparation, 2 minutes pour en parler.",
+                            'type' => 'picture-description', 'items' => 1, 'source' => 'officiel'],
+                        ['part' => 3, 'name' => 'HSK 口语（四级），第三部分（回答问题）', 'name_fr' => 'Répondre à des questions',
+                            "task" => "Deux questions imprimées : 3 minutes 30 de préparation et 2 minutes de réponse pour chacune.",
                             'type' => 'speaking-response', 'items' => 2, 'source' => 'officiel'],
                     ],
-                    'exercise_types' => ['listen-repeat', 'picture-description', 'speaking-response'],
+                    'exercise_types' => ['speaking-long-turn', 'picture-description', 'speaking-response'],
                 ],
             ],
         ],
 
-        // ━━━━━━━━━━ C1 : HSK 5 (2500 mots) ━━━━━━━━━━
+        // ━━━━━━━━━━ C1 : HSK 3.0, niveau 5 (中等) ━━━━━━━━━━
         'C1' => [
-            'name' => 'HSK 5（五级）',
+            'name' => 'HSK 3.0 · 五级',
+            'total_duration' => 110,
+            'sections' => [
+                [
+                    'slug' => 'tingli',
+                    'task_count' => 2,
+                    'name' => '听力 (Compréhension orale)',
+                    'skill_type' => 'listening',
+                    'time_limit' => 25,
+                    'scoring_weight' => 33,
+                    'description' => '2 parties, 35 items, environ 25 minutes, puis 5 minutes pour reporter les réponses. Seules les options sont imprimées.',
+                    'parts' => [
+                        ['part' => 1, 'name' => '听力，第一部分', 'name_fr' => 'Une question par enregistrement',
+                            "task" => "Dix-neuf enregistrements, une question chacun : choisir la bonne réponse parmi quatre.",
+                            'type' => 'mcq', 'items' => 19, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => '听力，第二部分', 'name_fr' => 'Enregistrements et questions',
+                            "task" => "Seize questions sur des enregistrements entendus : choisir la bonne réponse parmi quatre.",
+                            'type' => 'mcq', 'items' => 16, 'source' => 'officiel'],
+                    ],
+                    'exercise_types' => ['mcq'],
+                ],
+                [
+                    'slug' => 'yuedu',
+                    'task_count' => 3,
+                    'name' => '阅读 (Compréhension écrite)',
+                    'skill_type' => 'reading',
+                    'time_limit' => 35,
+                    'scoring_weight' => 33,
+                    'description' => '3 parties, 35 items, 35 minutes.',
+                    'parts' => [
+                        ['part' => 1, 'name' => '阅读，第一部分', 'name_fr' => 'Texte lacunaire',
+                            "task" => "Trois textes à trous : dix trous, à combler chacun par un mot ou un membre de phrase choisi parmi quatre.",
+                            'type' => 'mcq-cloze', 'items' => 10, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => '阅读，第二部分（段落排序）', 'name_fr' => 'Paragraphes à remettre en ordre',
+                            "task" => "Deux textes de cinq paragraphes mélangés : retrouver l'ordre de chacun.",
+                            'type' => 'ordering', 'items' => 10, 'source' => 'officiel'],
+                        ['part' => 3, 'name' => '阅读，第三部分', 'name_fr' => 'Textes longs',
+                            "task" => "Quatre textes suivis de trois ou quatre questions : quinze questions, quatre options.",
+                            'type' => 'mcq', 'items' => 15, 'source' => 'officiel'],
+                    ],
+                    'exercise_types' => ['mcq-cloze', 'ordering', 'mcq'],
+                ],
+                [
+                    'slug' => 'shuxie',
+                    'task_count' => 2,
+                    'name' => '写作 (Expression écrite)',
+                    'skill_type' => 'writing',
+                    'time_limit' => 40,
+                    'scoring_weight' => 34,
+                    'description' => '2 tâches, 40 minutes : un récit à partir de quatre images, une rédaction sur un thème.',
+                    'parts' => [
+                        ['part' => 1, 'name' => '写作，第71题（看图写作）', 'name_fr' => 'Récit sur images',
+                            "task" => "Quatre images : raconter en au moins 100 caractères l'histoire qu'elles montrent.",
+                            'type' => 'story-writing', 'items' => 1, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => '写作，第72题（话题作文）', 'name_fr' => 'Rédaction sur un thème',
+                            "task" => "Une rédaction d'au moins 200 caractères sur un thème donné (par exemple : une tentative qu'on a faite, et ce qu'on en a retiré).",
+                            'type' => 'essay', 'items' => 1, 'source' => 'officiel'],
+                    ],
+                    'exercise_types' => ['story-writing', 'essay'],
+                ],
+                [
+                    'slug' => 'hskk',
+                    'task_count' => 3,
+                    'name' => 'HSK 口语（五级）(Oral, examen distinct)',
+                    'skill_type' => 'speaking',
+                    'time_limit' => 23,
+                    'scoring_weight' => null,
+                    'description' => "Examen oral du niveau 5, inscrit et noté à part : 5 items enregistrés, environ 23 minutes dont 10 de préparation. 100 points, 60 pour réussir.",
+                    'parts' => [
+                        ['part' => 1, 'name' => 'HSK 口语（五级），第一部分（听后复述）', 'name_fr' => 'Écouter et redire',
+                            "task" => "Deux enregistrements : redire chacun avec ses mots (1 minute 30 par item).",
+                            'type' => 'speaking-long-turn', 'items' => 2, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => 'HSK 口语（五级），第二部分（看图说话）', 'name_fr' => 'Parler sur une image',
+                            "task" => "Une image : 3 minutes de préparation, 2 minutes pour en parler.",
+                            'type' => 'picture-description', 'items' => 1, 'source' => 'officiel'],
+                        ['part' => 3, 'name' => 'HSK 口语（五级），第三部分（回答问题）', 'name_fr' => 'Répondre à des questions',
+                            "task" => "Deux questions imprimées, dont une demande un avis : 3 minutes 30 de préparation et 2 minutes 30 de réponse pour chacune.",
+                            'type' => 'speaking-response', 'items' => 2, 'source' => 'officiel'],
+                    ],
+                    'exercise_types' => ['speaking-long-turn', 'picture-description', 'speaking-response'],
+                ],
+            ],
+        ],
+
+        // ━━━━━━━━━━ C2 : HSK 3.0, niveau 6 (中等) ━━━━━━━━━━
+        'C2' => [
+            'name' => 'HSK 3.0 · 六级',
             'total_duration' => 125,
             'sections' => [
                 [
                     'slug' => 'tingli',
-                    'task_count' => 2,
+                    'task_count' => 3,
                     'name' => '听力 (Compréhension orale)',
                     'skill_type' => 'listening',
                     'time_limit' => 30,
                     'scoring_weight' => 33,
-                    'description' => '2 parties, 45 items, chaque item entendu une seule fois.',
+                    'description' => '3 parties, 40 items, environ 30 minutes, puis 5 minutes pour reporter les réponses. Seules les options sont imprimées.',
                     'parts' => [
-                        ['part' => 1, 'name' => '听力，第一部分', 'name_fr' => 'Dialogue court et question',
-                            "task" => "Vingt dialogues de deux répliques suivis d'une question : choisir la bonne réponse parmi quatre.",
-                            'ecoutes' => 1,
+                        ['part' => 1, 'name' => '听力，第一部分', 'name_fr' => 'Enregistrement et affirmations',
+                            "task" => "Huit enregistrements : choisir, parmi quatre affirmations, celle qui est conforme à ce qui est dit.",
+                            'type' => 'mcq', 'items' => 8, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => '听力，第二部分', 'name_fr' => 'Enregistrements et questions',
+                            "task" => "Vingt questions sur des enregistrements entendus : choisir la bonne réponse parmi quatre.",
                             'type' => 'mcq', 'items' => 20, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => '听力，第二部分', 'name_fr' => 'Dialogues longs et passages',
-                            "task" => "Des dialogues de quatre ou cinq répliques et des passages, une ou plusieurs questions chacun : vingt-cinq questions à choix multiple, quatre options.",
-                            'ecoutes' => 1,
-                            'type' => 'mcq', 'items' => 25, 'source' => 'officiel'],
+                        ['part' => 3, 'name' => '听力，第三部分', 'name_fr' => 'Enregistrements et questions (suite)',
+                            "task" => "Douze questions sur des enregistrements entendus : choisir la bonne réponse parmi quatre.",
+                            'type' => 'mcq', 'items' => 12, 'source' => 'officiel'],
                     ],
                     'exercise_types' => ['mcq'],
                 ],
@@ -455,154 +546,63 @@ return [
                     'task_count' => 3,
                     'name' => '阅读 (Compréhension écrite)',
                     'skill_type' => 'reading',
-                    'time_limit' => 45,
+                    'time_limit' => 40,
                     'scoring_weight' => 33,
-                    'description' => '3 parties, 45 items.',
+                    'description' => '3 parties, 40 items, 40 minutes.',
                     'parts' => [
-                        ['part' => 1, 'name' => '阅读，第一部分', 'name_fr' => 'Texte lacunaire',
-                            "task" => "Des textes à trous : quinze trous, à combler chacun par un mot ou une phrase choisis parmi quatre.",
-                            'type' => 'mcq-cloze', 'items' => 15, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => '阅读，第二部分', 'name_fr' => 'Passage et affirmations',
-                            "task" => "Dix courts passages : choisir, parmi quatre affirmations, celle qui est conforme au texte.",
-                            'type' => 'mcq', 'items' => 10, 'source' => 'officiel'],
+                        ['part' => 1, 'name' => '阅读，第一部分（选词填空）', 'name_fr' => 'Texte lacunaire',
+                            "task" => "Deux textes à cinq trous : pour chaque trou, choisir le mot qui convient parmi quatre.",
+                            'type' => 'mcq-cloze', 'items' => 10, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => '阅读，第二部分（选句填空）', 'name_fr' => 'Phrases à replacer',
+                            "task" => "Deux textes à cinq trous : replacer les phrases manquantes, six proposées par texte dont un intrus.",
+                            'type' => 'gapped-text', 'items' => 10, 'source' => 'officiel'],
                         ['part' => 3, 'name' => '阅读，第三部分', 'name_fr' => 'Textes longs',
-                            "task" => "Des textes suivis de plusieurs questions : vingt questions à choix multiple, quatre options.",
+                            "task" => "Cinq textes suivis de quatre questions : vingt questions, quatre options.",
                             'type' => 'mcq', 'items' => 20, 'source' => 'officiel'],
                     ],
-                    'exercise_types' => ['mcq-cloze', 'mcq'],
+                    'exercise_types' => ['mcq-cloze', 'gapped-text', 'mcq'],
                 ],
                 [
                     'slug' => 'shuxie',
                     'task_count' => 2,
-                    'name' => '书写 (Expression écrite)',
-                    'skill_type' => 'writing',
-                    'time_limit' => 40,
-                    'scoring_weight' => 34,
-                    'description' => '2 parties, 10 items : construire des phrases, puis deux textes courts d\'environ 80 caractères.',
-                    'parts' => [
-                        ['part' => 1, 'name' => '书写，第一部分', 'name_fr' => 'Construire la phrase',
-                            "task" => "Huit items : remettre les mots donnés dans l'ordre pour former une phrase correcte.",
-                            'type' => 'build-a-sentence', 'items' => 8, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => '书写，第二部分', 'name_fr' => 'Deux textes courts',
-                            "task" => "Deux textes d'environ 80 caractères : l'un en employant les mots donnés, l'autre à partir d'une image.",
-                            'type' => 'short-writing', 'items' => 2, 'source' => 'officiel'],
-                    ],
-                    'exercise_types' => ['build-a-sentence', 'short-writing'],
-                ],
-                [
-                    'slug' => 'hskk',
-                    'task_count' => 3,
-                    'name' => 'HSKK 高级（口试）(Oral, examen distinct)',
-                    'skill_type' => 'speaking',
-                    'time_limit' => 24,
-                    'scoring_weight' => null,
-                    'description' => "Examen oral distinct du HSK, niveau avancé (correspond aux HSK 5-6) : 6 items enregistrés, environ 24 minutes dont 10 de préparation. 100 points, 60 pour réussir.",
-                    'parts' => [
-                        ['part' => 1, 'name' => 'HSKK 高级，第一部分（听后复述）', 'name_fr' => 'Écouter et redire',
-                            "task" => "Écouter trois enregistrements et redire chacun avec ses mots. Sept minutes.",
-                            'type' => 'speaking-long-turn', 'items' => 3, 'source' => 'officiel'],
-                        // Lecture a voix haute d'un texte : aucun type ne la reproduit
-                        // exactement, l'enregistreur de reponse orale est le plus proche.
-                        ['part' => 2, 'name' => 'HSKK 高级，第二部分（朗读）', 'name_fr' => 'Lire à voix haute',
-                            "task" => "Lire un texte à voix haute. Deux minutes.",
-                            'type' => 'speaking-response', 'items' => 1, 'source' => 'officiel'],
-                        ['part' => 3, 'name' => 'HSKK 高级，第三部分（回答问题）', 'name_fr' => 'Répondre à des questions',
-                            "task" => "Deux questions : répondre à chacune. Cinq minutes.",
-                            'type' => 'speaking-response', 'items' => 2, 'source' => 'officiel'],
-                    ],
-                    'exercise_types' => ['speaking-long-turn', 'speaking-response'],
-                ],
-            ],
-        ],
-
-        // ━━━━━━━━━━ C2 : HSK 6 (5000 mots et plus) ━━━━━━━━━━
-        'C2' => [
-            'name' => 'HSK 6（六级）',
-            'total_duration' => 140,
-            'sections' => [
-                [
-                    'slug' => 'tingli',
-                    'task_count' => 3,
-                    'name' => '听力 (Compréhension orale)',
-                    'skill_type' => 'listening',
-                    'time_limit' => 35,
-                    'scoring_weight' => 33,
-                    'description' => '3 parties, 50 items, chaque item entendu une seule fois.',
-                    'parts' => [
-                        ['part' => 1, 'name' => '听力，第一部分', 'name_fr' => 'Passage et affirmations',
-                            "task" => "Quinze courts passages : choisir, parmi quatre affirmations, celle qui est conforme à ce qui est dit.",
-                            'ecoutes' => 1,
-                            'type' => 'mcq', 'items' => 15, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => '听力，第二部分', 'name_fr' => 'Interviews',
-                            "task" => "Trois interviews, cinq questions chacune : choisir la bonne réponse parmi quatre.",
-                            'ecoutes' => 1,
-                            'type' => 'mcq', 'items' => 15, 'source' => 'officiel'],
-                        ['part' => 3, 'name' => '听力，第三部分', 'name_fr' => 'Passages longs',
-                            "task" => "Des passages suivis de plusieurs questions : vingt questions à choix multiple, quatre options.",
-                            'ecoutes' => 1,
-                            'type' => 'mcq', 'items' => 20, 'source' => 'officiel'],
-                    ],
-                    'exercise_types' => ['mcq'],
-                ],
-                [
-                    'slug' => 'yuedu',
-                    'task_count' => 4,
-                    'name' => '阅读 (Compréhension écrite)',
-                    'skill_type' => 'reading',
-                    'time_limit' => 50,
-                    'scoring_weight' => 33,
-                    'description' => '4 parties, 50 items.',
-                    'parts' => [
-                        ['part' => 1, 'name' => '阅读，第一部分', 'name_fr' => 'Phrase fautive',
-                            "task" => "Dix items de quatre phrases : trouver celle qui contient une faute (病句).",
-                            'type' => 'mcq', 'items' => 10, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => '阅读，第二部分', 'name_fr' => 'Texte lacunaire',
-                            "task" => "Dix passages à trois, quatre ou cinq trous : choisir la meilleure des quatre propositions.",
-                            'type' => 'mcq-cloze', 'items' => 10, 'source' => 'officiel'],
-                        ['part' => 3, 'name' => '阅读，第三部分', 'name_fr' => 'Phrases à replacer',
-                            "task" => "Deux textes à cinq trous chacun : replacer les phrases manquantes, cinq proposées par texte.",
-                            'type' => 'gapped-text', 'items' => 10, 'source' => 'officiel'],
-                        ['part' => 4, 'name' => '阅读，第四部分', 'name_fr' => 'Textes longs',
-                            "task" => "Des textes suivis de plusieurs questions : vingt questions à choix multiple, quatre options.",
-                            'type' => 'mcq', 'items' => 20, 'source' => 'officiel'],
-                    ],
-                    'exercise_types' => ['mcq', 'mcq-cloze', 'gapped-text'],
-                ],
-                [
-                    'slug' => 'shuxie',
-                    'task_count' => 1,
-                    'name' => '书写 (Expression écrite)',
+                    'name' => '写作 (Expression écrite)',
                     'skill_type' => 'writing',
                     'time_limit' => 45,
                     'scoring_weight' => 34,
-                    'description' => "1 tâche : résumer (缩写) un récit d'environ 1000 caractères en 400 caractères environ.",
+                    'description' => '2 tâches, 45 minutes : un écrit pratique, une rédaction argumentée.',
                     'parts' => [
-                        ['part' => 1, 'name' => '书写（缩写）', 'name_fr' => 'Résumé de récit',
-                            "task" => "Lire un récit d'environ 1000 caractères en dix minutes, puis le résumer en 400 caractères environ en trente-cinq minutes, avec un titre de son choix, sans donner son avis.",
-                            'type' => 'guided-rewrite', 'items' => 1, 'source' => 'officiel'],
+                        // Ecrit pratique (应用文) : l'exemple officiel est une annonce de
+                        // colocation a publier en ligne. Aucun type « annonce » : le
+                        // texte court est le plus proche ; une lettre ne conviendrait pas.
+                        ['part' => 1, 'name' => '写作，第81题（应用文写作）', 'name_fr' => 'Écrit pratique',
+                            "task" => "Un écrit de la vie pratique d'au moins 150 caractères, selon une situation donnée (par exemple : une annonce pour trouver un colocataire).",
+                            'type' => 'short-writing', 'items' => 1, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => '写作，第82题（话题作文）', 'name_fr' => 'Rédaction argumentée',
+                            "task" => "Une rédaction d'au moins 300 caractères donnant et défendant son point de vue sur un thème.",
+                            'type' => 'essay', 'items' => 1, 'source' => 'officiel'],
                     ],
-                    'exercise_types' => ['guided-rewrite', 'short-writing'],
+                    'exercise_types' => ['short-writing', 'essay'],
                 ],
                 [
                     'slug' => 'hskk',
                     'task_count' => 3,
-                    'name' => 'HSKK 高级（口试）(Oral, examen distinct)',
+                    'name' => 'HSK 口语（六级）(Oral, examen distinct)',
                     'skill_type' => 'speaking',
-                    'time_limit' => 24,
+                    'time_limit' => 23,
                     'scoring_weight' => null,
-                    'description' => "Examen oral distinct du HSK, niveau avancé (correspond aux HSK 5-6) : 6 items enregistrés, environ 24 minutes dont 10 de préparation. 100 points, 60 pour réussir.",
+                    'description' => "Examen oral du niveau 6, inscrit et noté à part : 5 items enregistrés, environ 23 minutes dont 10 de préparation. 100 points, 60 pour réussir.",
                     'parts' => [
-                        ['part' => 1, 'name' => 'HSKK 高级，第一部分（听后复述）', 'name_fr' => 'Écouter et redire',
-                            "task" => "Écouter trois enregistrements et redire chacun avec ses mots. Sept minutes.",
-                            'type' => 'speaking-long-turn', 'items' => 3, 'source' => 'officiel'],
-                        ['part' => 2, 'name' => 'HSKK 高级，第二部分（朗读）', 'name_fr' => 'Lire à voix haute',
-                            "task" => "Lire un texte à voix haute. Deux minutes.",
-                            'type' => 'speaking-response', 'items' => 1, 'source' => 'officiel'],
-                        ['part' => 3, 'name' => 'HSKK 高级，第三部分（回答问题）', 'name_fr' => 'Répondre à des questions',
-                            "task" => "Deux questions : répondre à chacune. Cinq minutes.",
+                        ['part' => 1, 'name' => 'HSK 口语（六级），第一部分（听后复述）', 'name_fr' => 'Écouter et redire',
+                            "task" => "Deux enregistrements : redire chacun avec ses mots (1 minute 30 par item).",
+                            'type' => 'speaking-long-turn', 'items' => 2, 'source' => 'officiel'],
+                        ['part' => 2, 'name' => 'HSK 口语（六级），第二部分（看图说话）', 'name_fr' => 'Parler sur une image',
+                            "task" => "Une image : 3 minutes de préparation, 2 minutes pour en parler.",
+                            'type' => 'picture-description', 'items' => 1, 'source' => 'officiel'],
+                        ['part' => 3, 'name' => 'HSK 口语（六级），第三部分（回答问题）', 'name_fr' => 'Répondre à des questions',
+                            "task" => "Deux questions imprimées, dont une demande un avis argumenté : 3 minutes 30 de préparation et 2 minutes 30 de réponse pour chacune.",
                             'type' => 'speaking-response', 'items' => 2, 'source' => 'officiel'],
                     ],
-                    'exercise_types' => ['speaking-long-turn', 'speaking-response'],
+                    'exercise_types' => ['speaking-long-turn', 'picture-description', 'speaking-response'],
                 ],
             ],
         ],
