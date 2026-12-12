@@ -85,7 +85,14 @@
         <link rel="icon" type="image/png" sizes="512x512" href="{{ config('marque.icone_512') }}">
         <link rel="shortcut icon" href="{{ config('marque.favicon') }}">
         <link rel="manifest" href="{{ \App\Support\MarqueInstance::urlDuManifeste() }}">
-        <meta name="theme-color" content="{{ \App\Support\MarqueInstance::couleursPersonnalisees() ? \App\Support\MarqueInstance::couleurSecondaire() : '#0b2d63' }}">
+        <meta name="theme-color" content="{{ \App\Support\MarqueInstance::couleursPersonnalisees() ? \App\Support\MarqueInstance::couleurSecondaire() : '#ffffff' }}">
+        {{-- Barre d'etat : blanche comme l'en-tete ; en sombre, la couleur du fond. --}}
+        <script>
+            (function() {
+                var m = document.querySelector('meta[name="theme-color"]');
+                if (m && m.content === '#ffffff' && document.documentElement.classList.contains('dark')) m.content = '#101b2d';
+            })();
+        </script>
         <meta name="color-scheme" content="light dark">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
