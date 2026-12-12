@@ -209,9 +209,10 @@
 }
 
 /* En sombre, le bleu d'action est trop fonce pour un libelle sur le fond :
-   l'onglet actif s'ecrit en bleu ciel (contraste 6:1 environ). */
+   l'onglet actif s'ecrit en --primary-texte (eclairci, 6:1 environ), qui suit
+   aussi la couleur d'un centre en marque blanche. */
 .dark .app-mobile-link[aria-current='page'] .app-mobile-label {
-    color: hsl(212, 80%, 72%);
+    color: var(--primary-texte);
 }
 
 .dark .app-sidebar [data-sidebar='sidebar'] {

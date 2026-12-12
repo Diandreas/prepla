@@ -47,9 +47,16 @@ const STUDENT_CENTRE_TABS: Tab[] = STUDENT_BASE_TABS.map((tab) =>
 const CENTER_TABS: Tab[] = [
     { labelKey: 'sidebar.home', href: '/center', icon: 'home' },
     { labelKey: 'sidebar.classes', href: '/center/classes', icon: 'layout-grid' },
-    { labelKey: 'sidebar.assignments', href: '/center/assignments', icon: 'tasks', isCenter: true },
+    { labelKey: 'sidebar.assignments', href: '/center/assignments', icon: 'tasks', isCenter: true, aussi: ['/center/corrections'] },
     { labelKey: 'sidebar.students', href: '/center/students', icon: 'profile' },
-    { labelKey: 'sidebar.content', href: '/center/exercises', icon: 'puzzle' },
+    // Les cours, la mediatheque et les examens blancs sont du contenu : sans ca,
+    // « Accueil » (/center) restait allume sur ces pages.
+    {
+        labelKey: 'sidebar.content',
+        href: '/center/exercises',
+        icon: 'puzzle',
+        aussi: ['/center/exercises-catalogue', '/center/cours', '/center/media', '/center/mediatheque', '/center/examens-blancs'],
+    },
 ];
 
 const ADMIN_TABS: Tab[] = [
@@ -114,7 +121,7 @@ export function MobileTabBar() {
                             cacheFor="1m"
                             onClick={() => playSound('click')}
                             aria-current={isActive ? 'page' : undefined}
-                            className="app-mobile-link group flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                            className="app-mobile-link group flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
                         >
                             {/* L'icone seule, sans tuile : la pastille de l'onglet actif suffit. */}
                             <span className="app-mobile-icon" aria-hidden="true">

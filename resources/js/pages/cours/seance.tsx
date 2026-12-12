@@ -237,7 +237,8 @@ function BarreAction({
     const principal = 'h-12 min-w-0 flex-1 rounded-xl text-base font-semibold [&_svg]:size-5';
     const libelleSuivant = dernier ? (finie ? t('courses.finish', 'Terminer') : t('courses.back_to_path', 'Retour au parcours')) : t('courses.next', 'Suivant');
     const flecheSuivant = dernier ? <Check aria-hidden="true" /> : <ArrowRight aria-hidden="true" />;
-    // Bouton « passer » en icone, pour les blocs a lien encore non faits.
+    // Bouton « passer » en icone : blocs a lien encore non faits, et video en
+    // attente (sans lui, une video facultative bloquait l'etape suivante).
     let passer = false;
     const libellePasser = dernier ? t('courses.skip_to_path', 'Passer et revenir au parcours') : t('courses.skip_step', 'Passer cette étape');
 
@@ -258,12 +259,14 @@ function BarreAction({
         const seuil: number = c.seuil_visionnage ?? 0;
         if (fichier && seuil > 0) {
             // Validee par le serveur au pourcentage vu : le bouton s'ouvre quand le bloc est fait.
+            passer = suivantOuvert;
             bouton = (
                 <Button className={principal} disabled>
                     <span className="truncate">{t('courses.watch_needed', 'Regardez {{n}} % de la vidéo', { n: seuil })}</span>
                 </Button>
             );
         } else if (bloc.type === 'video' && reste > 0) {
+            passer = suivantOuvert;
             bouton = (
                 <Button className={principal} disabled>
                     <span className="truncate">{t('courses.wait_seconds', 'Encore {{n}} s', { n: reste })}</span>
@@ -361,7 +364,7 @@ function Html({ html }: { html: string }) {
     // Contenu assaini par le serveur (App\Services\Cours\HtmlAssaini).
     return (
         <div
-            className="prose prose-sm max-w-none sm:prose-base dark:prose-invert prose-headings:mb-2 prose-headings:mt-3 prose-h2:text-lg prose-h3:text-base prose-p:my-2 prose-p:leading-relaxed prose-a:text-primary prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5 prose-img:my-3 prose-img:max-w-full prose-img:rounded-lg [&>:first-child]:mt-0"
+            className="prose prose-sm max-w-none sm:prose-base dark:prose-invert prose-headings:mb-2 prose-headings:mt-3 prose-h2:text-lg prose-h3:text-base prose-p:my-2 prose-p:leading-relaxed prose-a:text-primary-texte prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5 prose-img:my-3 prose-img:max-w-full prose-img:rounded-lg [&>:first-child]:mt-0"
             dangerouslySetInnerHTML={{ __html: html }}
         />
     );
@@ -397,7 +400,7 @@ function LecteurBloc({ bloc, etat, envoyer, apercu }: { bloc: BlocEleve; etat: E
                         />
                     )}
                     {c.media && c.telechargeable && !c.media.drive && (
-                        <a href={c.media.url} download className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary hover:underline">
+                        <a href={c.media.url} download className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary-texte hover:underline">
                             <Download className="size-4" /> {t('courses.download', 'Télécharger')}
                         </a>
                     )}
@@ -576,7 +579,7 @@ function LecteurAudio({ bloc, etat, envoyer }: { bloc: BlocEleve; etat: Etat; en
             {c.mode_texte !== 'aucun' && c.texte_html && (
                 <div>
                     {c.mode_texte === 'transcription' && (
-                        <Button variant="ghost" size="sm" className="-ml-3 h-11 text-primary" onClick={() => setTexteVisible((v) => !v)} aria-expanded={texteVisible}>
+                        <Button variant="ghost" size="sm" className="-ml-3 h-11 text-primary-texte" onClick={() => setTexteVisible((v) => !v)} aria-expanded={texteVisible}>
                             {texteVisible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                             {texteVisible ? t('courses.hide_transcript', 'Masquer la transcription') : t('courses.show_transcript', 'Afficher la transcription')}
                         </Button>
@@ -846,7 +849,7 @@ function Flashcard({ mot }: { mot: { mot: string; traduction: string; exemple?: 
             <RotateCw className="absolute right-2 top-2 size-3.5 text-muted-foreground" aria-hidden="true" />
             {retournee ? (
                 <>
-                    <span className="block text-[15px] font-semibold leading-snug text-primary">{mot.traduction}</span>
+                    <span className="block text-[15px] font-semibold leading-snug text-primary-texte">{mot.traduction}</span>
                     {mot.exemple && <span className="mt-0.5 line-clamp-2 block text-xs leading-snug text-muted-foreground">{mot.exemple}</span>}
                 </>
             ) : (
