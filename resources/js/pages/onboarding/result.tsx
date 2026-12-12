@@ -1,8 +1,6 @@
 import { router } from '@inertiajs/react';
-import { Button } from '@/components/ui/button';
-import OnboardingLayout from '@/layouts/onboarding-layout';
+import OnboardingLayout, { OnboardingCta } from '@/layouts/onboarding-layout';
 import PushNotificationToggle from '@/components/push-notification-toggle';
-import { Illustration } from '@/components/illustration';
 import { Renard } from '@/components/renard';
 import { useEffect, useState } from 'react';
 import * as Flags from 'country-flag-icons/react/3x2';
@@ -76,22 +74,15 @@ interface Props {
     program: StudyProgram | null;
 }
 
-const levelGradients: Record<string, string> = {
-    A1: 'from-emerald-400 to-emerald-600',
-    A2: 'from-green-400 to-green-600',
-    B1: 'from-blue-400 to-blue-600',
-    B2: 'from-indigo-400 to-indigo-600',
-    C1: 'from-purple-400 to-purple-600',
-    C2: 'from-rose-400 to-rose-600',
-};
-
-const levelRings: Record<string, string> = {
-    A1: 'ring-emerald-200 dark:ring-emerald-800',
-    A2: 'ring-green-200 dark:ring-green-800',
-    B1: 'ring-blue-200 dark:ring-blue-800',
-    B2: 'ring-indigo-200 dark:ring-indigo-800',
-    C1: 'ring-purple-200 dark:ring-purple-800',
-    C2: 'ring-rose-200 dark:ring-rose-800',
+// Une couleur pleine par niveau : pas de degrade, pas de halo.
+const levelColor: Record<string, string> = {
+    A0: 'bg-indigo-600',
+    A1: 'bg-emerald-600',
+    A2: 'bg-green-600',
+    B1: 'bg-blue-600',
+    B2: 'bg-indigo-600',
+    C1: 'bg-purple-600',
+    C2: 'bg-rose-600',
 };
 
 const skillIcons: Record<string, string> = {
@@ -118,14 +109,14 @@ const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 export default function Result({ profile, exam, program: initialProgram }: Props) {
     const level = profile.current_level ?? 'B1';
-    const gradient = levelGradients[level] ?? levelGradients['B1'];
-    const ring = levelRings[level] ?? levelRings['B1'];
+    const color = levelColor[level] ?? levelColor['B1'];
     const levelIndex = CEFR.indexOf(level);
 
     // The AI program is fetched asynchronously when not already cached server-side.
     const [program, setProgram] = useState<StudyProgram | null>(initialProgram);
     const [loadingProgram, setLoadingProgram] = useState(!initialProgram);
     const [completing, setCompleting] = useState(false);
+    const [detail, setDetail] = useState(false);
 
     useEffect(() => {
         if (initialProgram) return;
@@ -148,13 +139,6 @@ export default function Result({ profile, exam, program: initialProgram }: Props
         ? examCefrLevels[examCefrLevels.length - 1]
         : (program?.next_level ?? CEFR[Math.min(levelIndex + 1, 5)]);
 
-    const [mounted, setMounted] = useState(false);
-    const [showLevel, setShowLevel] = useState(false);
-    useEffect(() => {
-        setMounted(true);
-        setTimeout(() => setShowLevel(true), 600);
-    }, []);
-
     function handleComplete() {
         // Building the curriculum is another AI call; show a loading state on the
         // button so the user knows it's working and the dashboard redirect is coming.
@@ -164,341 +148,199 @@ export default function Result({ profile, exam, program: initialProgram }: Props
         });
     }
 
-    const stagger = (i: number) => ({
-        opacity: mounted ? 1 : 0,
-        transform: mounted ? 'translateY(0)' : 'translateY(20px)',
-        transition: 'all 0.6s cubic-bezier(0.22, 1, 0.36, 1)',
-        transitionDelay: `${400 + i * 150}ms`,
-    });
+    const aDuDetail = !!program && (
+        (program.strengths?.length ?? 0) > 0 || (program.focus_areas?.length ?? 0) > 0 || !!program.weekly_plan
+        || (program.milestones?.length ?? 0) > 0 || !!program.daily_tip
+    );
 
     return (
-        <OnboardingLayout title="Tes résultats" step={5}>
-            <div className="space-y-4 sm:space-y-7 pb-6 sm:pb-8">
-
-                <Illustration src="/illustrations/onboarding/niveau-revele.webp" alt="" size={104} className="-mb-2" />
-
-                {/* Level badge */}
-                {level === 'A0' ? (
-                    <div className="text-center" style={stagger(0)}>
-                        <div className="relative mx-auto mb-3 sm:mb-5 flex h-20 w-20 sm:h-28 sm:w-28 items-center justify-center">
-                            <div className={`absolute inset-0 rounded-full bg-gradient-to-br from-indigo-400 to-indigo-600 opacity-20 blur-2xl transition-all duration-1000 ${showLevel ? 'scale-110' : 'scale-0'}`} />
-                            <div className={`absolute inset-0 rounded-full ring-4 ring-indigo-200 dark:ring-indigo-800 transition-all duration-700 ${showLevel ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`} />
-                            <div className={`relative flex h-full w-full flex-col items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-indigo-700 shadow-xl transition-all duration-700 ${showLevel ? 'scale-100' : 'scale-0'}`}>
-                                <CustomIcon name="rocket" className="h-12 w-12" style={{ filter: 'brightness(0) invert(1)' }} />
-                            </div>
-                            {showLevel && (
-                                <>
-                                    <div className="absolute -top-2 -right-2 animate-sparkle"><CustomIcon name="star" className="h-4 w-4" style={{ }} /></div>
-                                    <div className="absolute -bottom-1 -left-3 animate-sparkle" style={{ animationDelay: '0.3s' }}><CustomIcon name="star" className="h-3 w-3" style={{ }} /></div>
-                                    <div className="absolute top-0 -left-4 animate-sparkle" style={{ animationDelay: '0.6s' }}><CustomIcon name="star" className="h-3.5 w-3.5" style={{ }} /></div>
-                                </>
-                            )}
-                        </div>
-                        <h1 className="text-2xl font-bold sm:text-3xl">Parfait point de départ !</h1>
-                        <p className="mt-2 text-sm text-muted-foreground max-w-xs mx-auto">
-                            Tu pars de zéro en {profile.target_exam?.language.name || 'cette langue'} — c'est exactement là que commence la vraie progression.
-                        </p>
-                        {profile.target_exam && (
-                            <p className="mt-1.5 text-xs text-muted-foreground inline-flex items-center gap-1">
-                                <FlagImg flag={profile.target_exam.language.flag} size={16} />{' '}
-                                {profile.target_exam.name}
-                                {profile.target_score ? ` · Score cible : ${profile.target_score}` : ''}
-                            </p>
-                        )}
-                    </div>
-                ) : (
-                    <div className="text-center" style={stagger(0)}>
-                        <div className="relative mx-auto mb-3 sm:mb-5 flex h-20 w-20 sm:h-28 sm:w-28 items-center justify-center">
-                            <div className={`absolute inset-0 rounded-full bg-gradient-to-br ${gradient} opacity-20 blur-2xl transition-all duration-1000 ${showLevel ? 'scale-110' : 'scale-0'}`} />
-                            <div className={`absolute inset-0 rounded-full ring-4 ${ring} transition-all duration-700 ${showLevel ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`} />
-                            <div className={`relative flex h-full w-full flex-col items-center justify-center rounded-full bg-gradient-to-br ${gradient} shadow-xl transition-all duration-700 ${showLevel ? 'scale-100' : 'scale-0'}`}>
-                                <span className="text-4xl font-black text-white tracking-tight">{level}</span>
-                            </div>
-                            {showLevel && (
-                                <>
-                                    <div className="absolute -top-2 -right-2 animate-sparkle"><CustomIcon name="star" className="h-4 w-4" style={{ }} /></div>
-                                    <div className="absolute -bottom-1 -left-3 animate-sparkle" style={{ animationDelay: '0.3s' }}><CustomIcon name="star" className="h-3 w-3" style={{ }} /></div>
-                                    <div className="absolute top-0 -left-4 animate-sparkle" style={{ animationDelay: '0.6s' }}><CustomIcon name="star" className="h-3.5 w-3.5" style={{ }} /></div>
-                                </>
-                            )}
-                        </div>
-                        <h1 className="text-2xl font-bold sm:text-3xl">
-                            {profile.level_source === 'tested' ? 'Ton niveau estimé' : 'Ton point de départ'}
-                        </h1>
-                        {profile.target_exam && (
-                            <p className="mt-1 text-sm text-muted-foreground inline-flex items-center gap-1">
-                                <FlagImg flag={profile.target_exam.language.flag} size={18} />{' '}
-                                {profile.target_exam.name}
-                                {profile.target_score ? ` · Score cible : ${profile.target_score}` : ''}
-                            </p>
-                        )}
-                        {profile.level_source !== 'tested' && (
-                            <div className="mt-4 mx-auto max-w-sm flex flex-col items-center gap-2 rounded-xl border border-amber-300/50 bg-amber-50 dark:bg-amber-950/20 px-4 py-3 text-xs">
-                                <p className="text-amber-700 dark:text-amber-300 text-center">
-                                    Niveau auto-déclaré. Pour une vraie évaluation :
-                                </p>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => router.get(route('onboarding.placement'))}
-                                    className="gap-1.5 border-amber-300 text-amber-700 hover:bg-amber-100 dark:text-amber-300"
-                                >
-                                    <CustomIcon name="file-edit" className="h-3.5 w-3.5" />
-                                    Passer le test de niveau (5 min)
-                                </Button>
-                            </div>
-                        )}
-                    </div>
-                )}
-
-                {/* CEFR bar - Hidden for A0 beginners */}
-                {level !== 'A0' && (
-                    <div className="rounded-2xl border border-border bg-card p-4" style={stagger(1)}>
-                        <p className="mb-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">Progression CECRL</p>
-                        <div className="flex gap-1">
-                            {CEFR.map((l, i) => (
-                                <div key={l} className="flex flex-1 flex-col items-center gap-1">
-                                    <div className="relative h-3 w-full overflow-hidden rounded-full bg-muted">
-                                        <div
-                                            className={`absolute inset-y-0 left-0 rounded-full bg-gradient-to-r ${gradient} transition-all duration-1000 ease-out`}
-                                            style={{
-                                                width: mounted ? (i <= levelIndex ? '100%' : '0%') : '0%',
-                                                transitionDelay: `${800 + i * 100}ms`,
-                                            }}
-                                        />
-                                    </div>
-                                    <span className={`text-xs font-semibold transition-colors duration-500 ${i === levelIndex ? 'text-foreground' : i < levelIndex ? 'text-primary' : 'text-muted-foreground'}`}>
-                                        {l}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                )}
-
-                {/* AI program loader — shown while the personalized program is generated */}
-                {loadingProgram && (
-                    <div className="rounded-2xl border border-primary/25 bg-primary/5 p-6 text-center" style={stagger(2)}>
-                        {/* Le renard reflechit pendant que l'IA prepare le programme. */}
-                        <Renard pose="reflechit" size={96} decoratif className="mb-3" />
-                        <p className="text-sm font-semibold text-primary">
-                            Préparation de ton programme personnalisé…
-                        </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                            L'IA analyse ton niveau pour bâtir ta feuille de route
-                        </p>
-                    </div>
-                )}
-
-                {/* AI Summary */}
-                {program?.summary && (
-                    <div className="rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5" style={stagger(2)}>
-                        <div className="flex items-start gap-3">
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 animate-pulse-soft">
-                                <CustomIcon name="sparkles" className="h-4 w-4" style={{ }} />
-                            </div>
-                            <div>
-                                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-primary">
-                                    Analyse personnalisée IA
-                                </p>
-                                <p className="text-sm leading-relaxed">{program.summary}</p>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {/* Strengths */}
-                {program && level !== 'A0' && (program.strengths?.length ?? 0) > 0 && (
-                    <div className="rounded-2xl border border-border bg-card p-4 sm:p-5" style={stagger(3)}>
-                        <h2 className="mb-3 flex items-center gap-2 font-semibold">
-                            <CustomIcon name="trophy" className="h-4 w-4" style={{ }} />
-                            Tes points forts
-                        </h2>
-                        <ul className="space-y-2">
-                            {program.strengths.map((s, i) => (
-                                <li
-                                    key={i}
-                                    className="flex items-start gap-2 text-sm"
-                                    style={{
-                                        opacity: mounted ? 1 : 0,
-                                        transform: mounted ? 'translateX(0)' : 'translateX(-12px)',
-                                        transition: 'all 0.4s ease',
-                                        transitionDelay: `${1000 + i * 100}ms`,
-                                    }}
-                                >
-                                    <CustomIcon name="check-circle" className="mt-0.5 h-4 w-4 shrink-0" style={{ }} />
-                                    {s}
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                )}
-
-                {/* Focus Areas */}
-                {program && (program.focus_areas?.length ?? 0) > 0 && (
-                    <div className="rounded-2xl border border-border bg-card p-4 sm:p-5" style={stagger(4)}>
-                        <h2 className="mb-4 flex items-center gap-2 font-semibold">
-                            <CustomIcon name="target" className="h-4 w-4" style={{ }} />
-                            Programme personnalisé par compétence
-                        </h2>
-                        <div className="grid gap-3 sm:grid-cols-2">
-                            {program.focus_areas.map((area, i) => {
-                                const Icon = skillIcons[area.skill] ?? 'book';
-                                return (
-                                    <div
-                                        key={area.skill}
-                                        className="rounded-xl border border-border p-4 hover-lift"
-                                        style={{
-                                            opacity: mounted ? 1 : 0,
-                                            transform: mounted ? 'scale(1)' : 'scale(0.9)',
-                                            transition: 'all 0.5s ease',
-                                            transitionDelay: `${1200 + i * 100}ms`,
-                                        }}
-                                    >
-                                        <div className="mb-2 flex items-center justify-between">
-                                            <div className="flex items-center gap-2">
-                                                <CustomIcon name={Icon} className="h-4 w-4" />
-                                                <span className="text-sm font-semibold">
-                                                    {skillLabels[area.skill] ?? area.skill}
-                                                </span>
-                                            </div>
-                                            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${priorityBadge[area.priority] ?? ''}`}>
-                                                {area.priority}
-                                            </span>
-                                        </div>
-                                        <p className="text-xs leading-relaxed text-muted-foreground">{area.description}</p>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </div>
-                )}
-
-                {/* Weekly Plan */}
-                {program?.weekly_plan && (
-                    <div className="rounded-2xl border border-border bg-card p-4 sm:p-5" style={stagger(5)}>
-                        <h2 className="mb-4 flex items-center gap-2 font-semibold">
-                            <CustomIcon name="zap" className="h-4 w-4" style={{ }} />
-                            Plan hebdomadaire recommandé
-                        </h2>
-                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                            {Object.entries(program.weekly_plan).map(([skill, count], i) => {
-                                const Icon = skillIcons[skill] ?? 'book';
-                                return (
-                                    <div
-                                        key={skill}
-                                        className="flex flex-col items-center rounded-xl bg-muted/40 p-3 text-center transition-all duration-300 hover:bg-muted/70"
-                                        style={{
-                                            opacity: mounted ? 1 : 0,
-                                            transform: mounted ? 'translateY(0)' : 'translateY(12px)',
-                                            transition: 'all 0.5s ease',
-                                            transitionDelay: `${1500 + i * 80}ms`,
-                                        }}
-                                    >
-                                        <CustomIcon name={Icon} className="h-5 w-5" />
-                                        <span className="mt-1 text-2xl font-bold">{count}</span>
-                                        <span className="mt-0.5 text-xs text-muted-foreground">exercices/sem.</span>
-                                        <span className="text-xs font-medium text-foreground capitalize">{skill}</span>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </div>
-                )}
-
-                {/* Milestones */}
-                {program && (program.milestones?.length ?? 0) > 0 && (
-                    <div className="rounded-2xl border border-border bg-card p-4 sm:p-5" style={stagger(6)}>
-                        <h2 className="mb-4 flex items-center gap-2 font-semibold">
-                            <CustomIcon name="trending-up" className="h-4 w-4" style={{ }} />
-                            Objectifs étape par étape
-                        </h2>
-                        <div className="relative space-y-4 pl-7">
-                            <div className="absolute left-2.5 top-2 bottom-2 w-0.5 bg-border" />
-                            {program.milestones.map((m, i) => (
-                                <div
-                                    key={i}
-                                    className="relative flex items-start gap-3"
-                                    style={{
-                                        opacity: mounted ? 1 : 0,
-                                        transform: mounted ? 'translateX(0)' : 'translateX(-16px)',
-                                        transition: 'all 0.5s ease',
-                                        transitionDelay: `${1700 + i * 120}ms`,
-                                    }}
-                                >
-                                    <div className={`absolute -left-5 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br ${gradient} text-[10px] font-bold text-white shadow`}>
-                                        {i + 1}
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-primary">Semaine {m.week}</p>
-                                        <p className="text-sm leading-snug">{m.goal}</p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                )}
-
-                {/* Daily tip */}
-                {program?.daily_tip && (
-                    <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-800/30 dark:bg-amber-900/10" style={stagger(7)}>
-                        <div className="flex items-start gap-3">
-                            <CustomIcon name="lightbulb" className="mt-0.5 h-5 w-5 shrink-0 animate-bounce-soft" style={{ }} />
-                            <div>
-                                <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">Conseil du jour</p>
-                                <p className="mt-0.5 text-sm text-amber-700 dark:text-amber-400">{program.daily_tip}</p>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {/* Push notifications opt-in */}
-                <div style={stagger(8)}>
-                    <PushNotificationToggle />
+        <OnboardingLayout
+            title="Tes résultats"
+            step={5}
+            progress={1}
+            footer={
+                <OnboardingCta onClick={handleComplete} disabled={completing} loading={completing}>
+                    {completing ? 'Préparation de ton parcours…' : level === 'A0' ? 'Commencer mon parcours' : 'Voir ma feuille de route'}
+                </OnboardingCta>
+            }
+        >
+            {/* Le resume tient en un ecran : niveau, objectif, analyse. Le detail se deplie. */}
+            <div className="flex items-center gap-4 pt-1">
+                <div className={`flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-2xl text-white animate-in zoom-in-75 duration-500 ${color}`}>
+                    {level === 'A0' ? (
+                        <CustomIcon name="rocket" className="h-9 w-9" style={{ filter: 'brightness(0) invert(1)' }} />
+                    ) : (
+                        <span className="text-3xl font-black tracking-tight">{level}</span>
+                    )}
                 </div>
-
-                {/* CTA */}
-                <div className={`rounded-2xl border-2 border-primary/20 bg-gradient-to-br from-primary/5 to-primary/10 p-4 sm:p-6 text-center`} style={stagger(9)}>
-                    <div className="flex items-center justify-center gap-2">
-                        <CustomIcon name="flame" className="h-5 w-5" style={{ }} />
-                        <p className="font-semibold">
-                            {level === 'A0'
-                                ? 'Objectif : premiers pas vers A1'
-                                : `Objectif : niveau ${targetLevel}`}
+                <div className="min-w-0">
+                    <h1 className="text-[22px] leading-tight font-bold tracking-tight">
+                        {level === 'A0' ? 'Parfait point de départ !' : profile.level_source === 'tested' ? 'Ton niveau estimé' : 'Ton point de départ'}
+                    </h1>
+                    {profile.target_exam && (
+                        <p className="mt-1 inline-flex flex-wrap items-center gap-1.5 text-[14px] text-muted-foreground">
+                            <FlagImg flag={profile.target_exam.language.flag} size={18} />
+                            {profile.target_exam.name}
+                            {profile.target_score ? ` · score visé ${profile.target_score}` : ''}
                         </p>
-                    </div>
-                    <p className="mt-1.5 text-sm text-muted-foreground">
-                        {level === 'A0'
-                            ? "Ton programme débutant est prêt. Lance-toi dès maintenant !"
-                            : "Ta feuille de route IA est prête. Commence à pratiquer dès aujourd'hui !"}
-                    </p>
-                    <Button
-                        size="lg"
-                        onClick={handleComplete}
-                        disabled={completing}
-                        className={`mt-4 w-full gap-2 bg-gradient-to-r ${level === 'A0' ? 'from-indigo-500 to-indigo-700' : gradient} font-semibold text-white shadow-lg hover:opacity-90 hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-70 sm:w-auto`}
-                    >
-                        {completing ? (
-                            <>
-                                <img src="/animation/loading.gif" alt="" width={18} height={18} className="-my-1" />
-                                Préparation de ton parcours…
-                            </>
-                        ) : (
-                            <>
-                                <CustomIcon name="rocket" className="h-4 w-4" />
-                                {level === 'A0' ? 'Commencer mon parcours' : 'Voir ma feuille de route'}
-                            </>
-                        )}
-                    </Button>
-                </div>
-
-                {/* Telephone : le bouton reste a portee de pouce, sans defiler jusqu'en bas. */}
-                <div className="sticky bottom-0 -mx-4 bg-gradient-to-t from-background via-background to-transparent px-4 pt-4 pb-3 sm:hidden">
-                    <Button size="lg" onClick={handleComplete} disabled={completing} className="w-full gap-2 font-semibold shadow-lg">
-                        {completing ? 'Préparation de ton parcours…' : level === 'A0' ? 'Commencer mon parcours' : 'Voir ma feuille de route'}
-                    </Button>
+                    )}
                 </div>
             </div>
+
+            {level === 'A0' ? (
+                <p className="mt-3 text-[15px] leading-snug text-muted-foreground">
+                    Tu pars de zéro en {profile.target_exam?.language.name || 'cette langue'} : c'est exactement là que commence la vraie progression.
+                </p>
+            ) : (
+                <div className="mt-4" aria-label="Échelle des niveaux">
+                    <div className="flex gap-1">
+                        {CEFR.map((l, i) => (
+                            <div key={l} className="flex flex-1 flex-col items-center gap-1">
+                                <div className={`h-2 w-full rounded-full ${i <= levelIndex ? color : 'bg-muted'}`} />
+                                <span className={`text-[12px] font-semibold ${i === levelIndex ? 'text-foreground' : 'text-muted-foreground'}`}>{l}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {profile.level_source !== 'tested' && level !== 'A0' && (
+                <div className="mt-4 flex items-center gap-3 rounded-xl bg-amber-50 px-3.5 py-2.5 dark:bg-amber-950/30">
+                    <p className="min-w-0 flex-1 text-[14px] leading-snug text-amber-900 dark:text-amber-200">Niveau déclaré par toi. Pour une vraie évaluation :</p>
+                    <button
+                        type="button"
+                        onClick={() => router.get(route('onboarding.placement'))}
+                        className="h-11 shrink-0 rounded-lg border border-amber-300 bg-white px-3 text-[14px] font-semibold text-amber-900 dark:border-amber-800 dark:bg-transparent dark:text-amber-200"
+                    >
+                        Passer le test
+                    </button>
+                </div>
+            )}
+
+            <div className="mt-4 flex items-center gap-2 rounded-xl bg-muted px-3.5 py-3">
+                <CustomIcon name="flame" className="h-5 w-5 shrink-0" />
+                <p className="text-[15px] font-semibold">
+                    {level === 'A0' ? 'Objectif : premiers pas vers A1' : `Objectif : niveau ${targetLevel}`}
+                </p>
+            </div>
+
+            {loadingProgram && (
+                <div className="mt-4 flex items-center gap-3" role="status">
+                    {/* Le renard reflechit pendant que l'IA prepare le programme. */}
+                    <Renard pose="reflechit" size={56} decoratif />
+                    <div>
+                        <p className="text-[15px] font-semibold text-foreground">Préparation de ton programme…</p>
+                        <p className="text-[13px] text-muted-foreground">On bâtit ta feuille de route à partir de ton niveau.</p>
+                    </div>
+                </div>
+            )}
+
+            {program?.summary && (
+                <p className="mt-4 line-clamp-5 text-[15px] leading-relaxed text-foreground">{program.summary}</p>
+            )}
+
+            {aDuDetail && (
+                <div className="mt-3">
+                    <button
+                        type="button"
+                        onClick={() => setDetail((d) => !d)}
+                        aria-expanded={detail}
+                        className="flex min-h-11 w-full items-center justify-between rounded-xl px-1 text-[15px] font-semibold text-primary"
+                    >
+                        {detail ? 'Masquer le détail' : 'Voir le détail de ton programme'}
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`transition-transform duration-200 ${detail ? 'rotate-180' : ''}`}>
+                            <path d="M6 9l6 6 6-6" />
+                        </svg>
+                    </button>
+
+                    {detail && program && (
+                        <div className="mt-2 space-y-5 animate-in fade-in slide-in-from-top-1 duration-200">
+                            {level !== 'A0' && (program.strengths?.length ?? 0) > 0 && (
+                                <section>
+                                    <h2 className="mb-2 text-[15px] font-bold">Tes points forts</h2>
+                                    <ul className="space-y-1.5">
+                                        {program.strengths.map((st, i) => (
+                                            <li key={i} className="flex items-start gap-2 text-[15px]">
+                                                <CustomIcon name="check-circle" className="mt-0.5 h-4 w-4 shrink-0" />
+                                                {st}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </section>
+                            )}
+
+                            {(program.focus_areas?.length ?? 0) > 0 && (
+                                <section>
+                                    <h2 className="mb-2 text-[15px] font-bold">Par compétence</h2>
+                                    <ul className="divide-y divide-border rounded-xl border border-border">
+                                        {program.focus_areas.map((area) => (
+                                            <li key={area.skill} className="px-3.5 py-2.5">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <span className="flex items-center gap-2 text-[15px] font-semibold">
+                                                        <CustomIcon name={skillIcons[area.skill] ?? 'book'} className="h-4 w-4" />
+                                                        {skillLabels[area.skill] ?? area.skill}
+                                                    </span>
+                                                    <span className={`rounded-full px-2 py-0.5 text-[12px] font-medium ${priorityBadge[area.priority] ?? ''}`}>{area.priority}</span>
+                                                </div>
+                                                <p className="mt-0.5 text-[14px] leading-snug text-muted-foreground">{area.description}</p>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </section>
+                            )}
+
+                            {program.weekly_plan && (
+                                <section>
+                                    <h2 className="mb-2 text-[15px] font-bold">Chaque semaine</h2>
+                                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                        {Object.entries(program.weekly_plan).map(([skill, count]) => (
+                                            <div key={skill} className="flex items-center gap-2.5 rounded-xl bg-muted px-3 py-2.5">
+                                                <CustomIcon name={skillIcons[skill] ?? 'book'} className="h-5 w-5 shrink-0" />
+                                                <span className="min-w-0">
+                                                    <span className="block text-lg leading-none font-bold">{count}</span>
+                                                    <span className="block text-[12px] text-muted-foreground">{skillLabels[skill] ?? skill}</span>
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+                            )}
+
+                            {(program.milestones?.length ?? 0) > 0 && (
+                                <section>
+                                    <h2 className="mb-2 text-[15px] font-bold">Étape par étape</h2>
+                                    <ol className="space-y-2.5">
+                                        {program.milestones.map((m, i) => (
+                                            <li key={i} className="flex items-start gap-3">
+                                                <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white ${color}`}>{i + 1}</span>
+                                                <span>
+                                                    <span className="block text-[13px] font-semibold text-primary">Semaine {m.week}</span>
+                                                    <span className="block text-[15px] leading-snug">{m.goal}</span>
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ol>
+                                </section>
+                            )}
+
+                            {program.daily_tip && (
+                                <section className="rounded-xl bg-amber-50 px-3.5 py-3 dark:bg-amber-950/30">
+                                    <p className="text-[14px] font-semibold text-amber-900 dark:text-amber-200">Conseil du jour</p>
+                                    <p className="mt-0.5 text-[15px] text-amber-900/90 dark:text-amber-200/90">{program.daily_tip}</p>
+                                </section>
+                            )}
+
+                            <PushNotificationToggle />
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {!aDuDetail && !loadingProgram && (
+                <div className="mt-4">
+                    <PushNotificationToggle compact />
+                </div>
+            )}
         </OnboardingLayout>
     );
 }

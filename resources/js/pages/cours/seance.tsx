@@ -7,7 +7,6 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-interface Media { id: number; type: string; titre: string; mime: string | null; drive: boolean; url: string }
 interface Etat {
     fait: boolean;
     score: number | null;

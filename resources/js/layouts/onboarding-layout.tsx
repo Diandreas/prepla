@@ -1,121 +1,159 @@
 import { instanceCourante } from '@/lib/instance';
+import { cn } from '@/lib/utils';
 import { Head, Link } from '@inertiajs/react';
-import { PropsWithChildren, useEffect, useState } from 'react';
+import { ButtonHTMLAttributes, PropsWithChildren, ReactNode } from 'react';
+
+/*
+ * L'ONBOARDING, UN ECRAN = UNE QUESTION
+ *
+ * Structure commune a toutes les etapes, calquee sur les applis de langues :
+ *   - en haut, une barre de 56 px : retour (44 px), progression fine, « 2/5 » ;
+ *   - au milieu, la question et ses choix ;
+ *   - en bas, le bouton principal colle (48 px, pleine largeur, safe-area).
+ * Fond blanc uni : pas de halo, pas de degrade, pas d'animation qui tourne.
+ * Le contenu prend toute la hauteur restante (100svh), si bien qu'un ecran
+ * court ne defile pas et que le bouton reste dans la zone du pouce.
+ */
 
 interface OnboardingLayoutProps {
     title: string;
     step: number;
     totalSteps?: number;
+    /** Lien de retour (page precedente). */
+    backHref?: string;
+    /** Retour gere par la page (sous-etape precedente). Prioritaire sur backHref. */
+    onBack?: () => void;
+    /** Aucun retour (ex. au milieu du test) : un espace garde l'alignement. */
+    hideBack?: boolean;
+    /** Progression fine (0 a 1) a l'interieur de l'etape ; par defaut la moitie. */
+    progress?: number;
+    /** Remplace le « 2/5 » a droite de la barre (ex. minuteur du test). */
+    headerRight?: ReactNode;
+    /** Bouton principal colle en bas. */
+    footer?: ReactNode;
+    /** Cle qui relance le court fondu d'entree (changement de sous-etape). */
+    screenKey?: string | number;
+    /** Le contenu remplit la hauteur (ex. zone de redaction). */
+    fill?: boolean;
 }
 
-const steps = [
-    { label: 'Langue', sublabel: 'Maternelle' },
-    { label: 'Examen', sublabel: 'Choisir' },
-    { label: 'Objectif', sublabel: 'Définir' },
-    { label: 'Test', sublabel: 'Évaluer' },
-    { label: 'Programme', sublabel: 'Démarrer' },
-];
+const BACK_CLASS =
+    'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+
+function BackIcon() {
+    return (
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M15 18l-6-6 6-6" />
+        </svg>
+    );
+}
 
 export default function OnboardingLayout({
     title,
     step,
     totalSteps = 5,
+    backHref,
+    onBack,
+    hideBack = false,
+    progress = 0.5,
+    headerRight,
+    footer,
+    screenKey,
+    fill = false,
     children,
 }: PropsWithChildren<OnboardingLayoutProps>) {
-    const [mounted, setMounted] = useState(false);
-    useEffect(() => setMounted(true), []);
+    const ratio = Math.min(1, Math.max(0, (step - 1 + Math.min(1, Math.max(0, progress))) / totalSteps));
 
     return (
         <>
             <Head title={`${title} - ${instanceCourante().nom}`} />
-            <div className="flex min-h-screen flex-col bg-background">
-                {/* Decorative background blobs */}
-                <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-                    <div className="animate-float absolute -top-32 left-1/4 h-[400px] w-[400px] rounded-full bg-primary/6 blur-3xl" />
-                    <div className="animate-float absolute -bottom-32 right-1/4 h-[300px] w-[300px] rounded-full bg-violet-500/5 blur-3xl" style={{ animationDelay: '3s' }} />
-                </div>
-
-                {/* Header */}
-                <header className="sticky top-0 z-10 border-b border-border/50 bg-background/80 px-4 py-3 backdrop-blur-xl">
-                    <div className="mx-auto flex max-w-2xl items-center justify-between">
-                        <Link href="/" className="flex items-center gap-1.5 text-xl font-black tracking-tight">
-                            <img src="/icons/sparkles.png" alt="" width={20} height={20} style={{ objectFit: 'contain', }} />
-                            Pre<span className="text-primary">Pla</span>
-                        </Link>
-                        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                            Étape {step}/{totalSteps}
-                        </span>
+            <div className="flex min-h-[100svh] flex-col bg-white text-foreground dark:bg-background">
+                <header className="sticky top-0 z-20 bg-white/95 backdrop-blur dark:bg-background/95">
+                    <div className="mx-auto flex h-14 w-full max-w-lg items-center gap-2 px-2 sm:px-4">
+                        {hideBack ? (
+                            <span className="h-11 w-11 shrink-0" aria-hidden />
+                        ) : onBack ? (
+                            <button type="button" onClick={onBack} className={BACK_CLASS} aria-label="Retour">
+                                <BackIcon />
+                            </button>
+                        ) : backHref ? (
+                            <Link href={backHref} className={BACK_CLASS} aria-label="Retour">
+                                <BackIcon />
+                            </Link>
+                        ) : (
+                            <Link href="/" className={BACK_CLASS} aria-label={instanceCourante().nom}>
+                                <img src={instanceCourante().logo} alt="" width={24} height={24} className="object-contain" />
+                            </Link>
+                        )}
+                        <div
+                            className="h-2 flex-1 overflow-hidden rounded-full bg-muted"
+                            role="progressbar"
+                            aria-label={`Étape ${step} sur ${totalSteps}`}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={Math.round(ratio * 100)}
+                        >
+                            <div className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out" style={{ width: `${ratio * 100}%` }} />
+                        </div>
+                        <div className="flex min-w-11 shrink-0 items-center justify-end pr-2 text-[13px] font-semibold text-muted-foreground tabular-nums">
+                            {headerRight ?? `${step}/${totalSteps}`}
+                        </div>
                     </div>
                 </header>
 
-                {/* Step indicators */}
-                <div className="mx-auto w-full max-w-2xl px-4 pt-3 sm:pt-5">
-                    <div className="flex items-start gap-1.5 sm:gap-2.5">
-                        {steps.map((s, i) => {
-                            const stepNum = i + 1;
-                            const done = stepNum < step;
-                            const active = stepNum === step;
-                            return (
-                                <div
-                                    key={s.label}
-                                    className="flex flex-1 flex-col items-center gap-1.5"
-                                    style={{
-                                        opacity: mounted ? 1 : 0,
-                                        transform: mounted ? 'translateY(0)' : 'translateY(8px)',
-                                        transition: 'all 0.5s ease',
-                                        transitionDelay: `${i * 80}ms`,
-                                    }}
-                                >
-                                    {/* Bar */}
-                                    <div className="relative h-2 w-full overflow-hidden rounded-full bg-muted">
-                                        <div
-                                            className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-primary to-primary/70 transition-all duration-1000 ease-out"
-                                            style={{
-                                                width: mounted ? (done ? '100%' : active ? '60%' : '0%') : '0%',
-                                                transitionDelay: `${300 + i * 100}ms`,
-                                            }}
-                                        />
-                                        {/* Shimmer on active bar */}
-                                        {active && (
-                                            <div className="absolute inset-0 overflow-hidden rounded-full">
-                                                <div className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer" style={{ backgroundSize: '200% 100%' }} />
-                                            </div>
-                                        )}
-                                    </div>
-                                    {/* Label */}
-                                    <div className="flex items-center gap-1">
-                                        {done ? (
-                                            <img src="/icons/check-circle.png" alt="" width={14} height={14} style={{ objectFit: 'contain', }} />
-                                        ) : (
-                                            <span
-                                                className={`flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold transition-all duration-300 ${
-                                                    active
-                                                        ? 'bg-primary text-primary-foreground shadow-md shadow-primary/30'
-                                                        : 'bg-muted text-muted-foreground'
-                                                }`}
-                                            >
-                                                {stepNum}
-                                            </span>
-                                        )}
-                                        <span
-                                            className={`hidden text-xs font-medium sm:block ${
-                                                active ? 'text-foreground' : done ? 'text-primary' : 'text-muted-foreground'
-                                            }`}
-                                        >
-                                            {s.label}
-                                        </span>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
-
-                {/* Content */}
-                <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-4 sm:py-7">
+                <main
+                    key={screenKey}
+                    className={cn(
+                        'mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-2 pb-4 animate-in fade-in slide-in-from-bottom-1 duration-300',
+                        fill && 'min-h-0',
+                    )}
+                >
                     {children}
                 </main>
+
+                {footer && (
+                    <footer className="sticky bottom-0 z-20 bg-white dark:bg-background">
+                        <div className="mx-auto w-full max-w-lg px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>
+                    </footer>
+                )}
             </div>
         </>
+    );
+}
+
+/** Titre d'ecran : une question, une ligne d'aide. */
+export function OnboardingTitle({ title, hint, className }: { title: ReactNode; hint?: ReactNode; className?: string }) {
+    return (
+        <div className={cn('mb-4', className)}>
+            <h1 className="text-[22px] leading-tight font-bold tracking-tight text-foreground">{title}</h1>
+            {hint && <p className="mt-1.5 text-[15px] leading-snug text-muted-foreground">{hint}</p>}
+        </div>
+    );
+}
+
+/** Bouton principal : 48 px, pleine largeur. */
+export function OnboardingCta({ className, loading, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { loading?: boolean }) {
+    return (
+        <button
+            type="button"
+            data-cta
+            {...props}
+            className={cn(
+                'flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-base font-semibold text-primary-foreground transition-[opacity,transform] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40',
+                className,
+            )}
+        >
+            {loading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />}
+            {children}
+        </button>
+    );
+}
+
+/** Classe d'un choix (carte selectionnable), claire et sombre. */
+export function choiceClass(selected: boolean, extra?: string) {
+    return cn(
+        'rounded-xl border-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+        selected ? 'border-primary bg-primary/8 text-foreground' : 'border-border bg-white hover:border-primary/40 dark:bg-card',
+        extra,
     );
 }

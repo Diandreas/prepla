@@ -59,13 +59,13 @@ export function CarteKpi({
                 <Icone className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
             <span className="min-w-0">
-                <span className="block text-xl font-bold leading-tight tabular-nums sm:text-2xl">{valeur}</span>
-                <span className="block text-xs leading-snug text-muted-foreground sm:text-sm">{libelle}</span>
-                {detail && <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{detail}</span>}
+                <span className="block text-xl font-bold leading-tight tabular-nums max-sm:leading-6 sm:text-2xl">{valeur}</span>
+                <span className="block text-xs text-muted-foreground max-sm:leading-4 sm:text-sm">{libelle}</span>
+                {detail && <span className="mt-0.5 block text-xs text-muted-foreground max-sm:leading-4">{detail}</span>}
             </span>
         </>
     );
-    const classe = `flex items-start gap-2.5 rounded-xl border bg-card p-3 text-left shadow-xs transition-colors sm:gap-3 sm:p-4 ${
+    const classe = `flex items-start gap-2.5 rounded-xl border bg-card px-3 py-2.5 text-left shadow-xs transition-colors sm:gap-3 sm:p-4 ${
         actif ? 'border-primary ring-1 ring-primary' : 'border-border'
     }`;
 

@@ -301,7 +301,7 @@ export default function Dashboard() {
             {/* La place de cette ligne ne change jamais, meme a zero : c'est ce
                 qui permet d'y jeter un oeil sans la chercher. */}
             {aujourdhui && (
-                <p className="text-muted-foreground mt-3 mb-1 px-4 text-center text-xs font-semibold sm:mb-4" aria-live="polite">
+                <p className="text-muted-foreground mt-3 mb-2 px-4 text-center text-xs font-semibold sm:mb-4" aria-live="polite">
                     {aujourdhui.exercices === 0 ? (
                         'Aujourd’hui : rien encore. Un exercice suffit pour commencer.'
                     ) : (
@@ -335,7 +335,7 @@ export default function Dashboard() {
 
             {bilanNiveau && <div className="px-4"><BilanNiveauCarte bilan={bilanNiveau} /></div>}
 
-            <div className="mx-auto max-w-lg lg:max-w-5xl px-4 py-3 sm:py-4 lg:grid lg:grid-cols-3 lg:gap-6 lg:items-start">
+            <div className={`mx-auto max-w-lg lg:max-w-5xl px-4 pb-3 sm:py-4 lg:grid lg:grid-cols-3 lg:gap-6 lg:items-start ${bilanNiveau ? 'pt-0' : 'pt-3'}`}>
 
                 {/* ─── Left column: chapter + steps ─── */}
                 <div className="lg:col-span-2">
@@ -485,7 +485,7 @@ export default function Dashboard() {
                                                 <button
                                                     disabled={isLocked}
                                                     onClick={() => canClick && handleStartNode(node)}
-                                                    className={`min-w-0 flex-1 flex items-center justify-between rounded-xl p-3 text-left border transition ${
+                                                    className={`min-w-0 flex-1 flex items-center justify-between rounded-xl px-3 py-2.5 sm:p-3 text-left border transition ${
                                                         isActive
                                                             ? 'bg-card border-blue-200 dark:border-blue-900'
                                                             : isCompleted
