@@ -530,8 +530,12 @@ PROMPT;
             $fileName = 'german.json';
         } elseif (str_contains($langKey, 'french') || str_contains($langKey, 'français')) {
             $fileName = 'french.json';
-        } elseif (str_contains($langKey, 'spanish') || str_contains($langKey, 'espagnol')) {
+        } elseif (str_contains($langKey, 'spanish') || str_contains($langKey, 'espagnol') || str_contains($langKey, 'español')) {
             $fileName = 'spanish.json';
+        } elseif (str_contains($langKey, 'italian') || str_contains($langKey, 'italien') || str_contains($langKey, 'italiano')) {
+            $fileName = 'italian.json';
+        } elseif (str_contains($langKey, 'chinese') || str_contains($langKey, 'chinois') || str_contains($langKey, '中文')) {
+            $fileName = 'chinese.json';
         }
 
         $path = base_path("database/data/curriculums/{$fileName}");

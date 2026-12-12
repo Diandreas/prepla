@@ -144,6 +144,15 @@ const CARACTERES: Record<string, { minuscules: string[]; majuscules: string[] }>
         minuscules: ['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'î', 'ï', 'ô', 'œ', 'ù', 'û'],
         majuscules: ['É', 'È', 'Ê', 'À', 'Ç', 'Î', 'Ô', 'Œ', 'Ù'],
     },
+    spanish: {
+        minuscules: ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü', '¿', '¡'],
+        majuscules: ['Á', 'É', 'Í', 'Ó', 'Ú', 'Ñ'],
+    },
+    italian: {
+        minuscules: ['à', 'è', 'é', 'ì', 'ò', 'ù'],
+        majuscules: ['À', 'È', 'É', 'Ì', 'Ò', 'Ù'],
+    },
+    // Le chinois se tape avec le clavier pinyin du telephone : pas de touches ici.
 };
 
 const CHAMP_TEXTE = 'input[type="text"]:not(:disabled), textarea:not(:disabled)';
@@ -547,7 +556,7 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
     );
 
     return (
-        <div className="flex flex-1 flex-col gap-4">
+        <div className="flex flex-1 flex-col gap-3 sm:gap-4">
             {/* Une ligne de presentation au lieu de la grande carte et de l'encadre
                 « Bibliotheque » : la question doit etre visible des le chargement. */}
             <div className="flex flex-wrap items-center gap-2">
@@ -558,7 +567,7 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                     </span>
                 )}
                 {isStarter && (
-                    <span className="rounded-full bg-emerald-100 px-3 py-1 text-[0.8125rem] font-semibold text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-100">
+                    <span className="hidden rounded-full bg-emerald-100 px-3 py-1 text-[0.8125rem] font-semibold text-emerald-900 sm:inline dark:bg-emerald-950/50 dark:text-emerald-100">
                         Bibliothèque {nomDuSiteCourant()} · {exercise.difficulty} · sans IA
                     </span>
                 )}
@@ -571,8 +580,10 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
 
             {/* La description de la bibliotheque reste un vrai paragraphe : en
                 infobulle, elle etait illisible au toucher. */}
-            {isStarter && (
-                <p className="max-w-[70ch] text-[0.875rem] leading-relaxed text-muted-foreground">
+            {/* Telephone : ce paragraphe repoussait la question sous le pli ; il
+                ne s'affiche que sur grand ecran, et seulement a la premiere question. */}
+            {isStarter && currentIndex === 0 && (
+                <p className="hidden max-w-[70ch] text-[0.875rem] leading-relaxed text-muted-foreground sm:block">
                     {description} Prends ton temps : tu retrouveras tes réponses et leurs explications à la fin.
                 </p>
             )}

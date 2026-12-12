@@ -33,7 +33,7 @@ export default function AppSidebarLayout({
 
             <AppContent variant="sidebar">
                 {!focusMode && <AppSidebarHeader />}
-                <div key={url} className={`page-transition w-full min-w-0 overflow-x-hidden ${focusMode ? '' : 'pb-32 md:pb-6'}`}>
+                <div key={url} className={`page-transition w-full min-w-0 overflow-x-hidden ${focusMode ? '' : 'pb-24 md:pb-6'}`}>
                     {children}
                 </div>
             </AppContent>

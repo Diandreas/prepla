@@ -43,7 +43,7 @@ export default function Accueil({ connecte, enfants, langues }: { connecte: bool
             <section className="grid items-center gap-8 py-6 md:grid-cols-2">
                 <div className="space-y-5 text-center md:text-left">
                     <h1 className="text-4xl font-black leading-tight tracking-tight sm:text-5xl">
-                        L'anglais, le français et l'allemand <span className="text-amber-500">en jouant</span>.
+                        Six langues <span className="text-amber-500">en jouant</span>, de l'anglais au chinois.
                     </h1>
                     <p className="text-lg font-medium text-slate-600">
                         Pour les enfants de 6 à 12 ans : des mots illustrés qui parlent, des jeux d'écoute et de mémoire, des étoiles à gagner. Les parents suivent les progrès.

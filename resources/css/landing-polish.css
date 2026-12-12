@@ -166,15 +166,57 @@
     line-height: 1.5;
 }
 
-@media (min-width: 640px) {
-    .accueil-choix-langue {
-        display: grid;
-        grid-template-columns: 6.5rem minmax(0, 1fr);
-        align-items: center;
+/*
+ * Une ligne par langue, aussi sur telephone : avec six langues, les puces
+ * empilees sous chaque nom faisaient un bloc d'un ecran et demi. Le nom a
+ * gauche, les examens a droite ; s'ils debordent, on les fait glisser.
+ */
+.accueil-choix-langue {
+    display: grid;
+    grid-template-columns: 4.9rem minmax(0, 1fr);
+    align-items: center;
+}
+
+.accueil-choix-nom {
+    margin-bottom: 0;
+}
+
+@media (max-width: 639px) {
+    .accueil-choix-langues {
+        gap: 0.45rem;
+        margin-top: 0.7rem;
     }
 
     .accueil-choix-nom {
-        margin-bottom: 0;
+        font-size: 0.62rem;
+        letter-spacing: 0.08em;
+    }
+
+    .accueil-choix-puces {
+        flex-wrap: nowrap;
+        gap: 0.4rem;
+        margin-right: -1.1rem;
+        padding: 0.15rem 1.1rem 0.25rem 0;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+    }
+
+    .accueil-choix-puces::-webkit-scrollbar {
+        display: none;
+    }
+
+    .puce-examen {
+        flex: none;
+        padding: 0 0.8rem;
+        font-size: 0.85rem;
+        scroll-snap-align: start;
+    }
+}
+
+@media (min-width: 640px) {
+    .accueil-choix-langue {
+        grid-template-columns: 6.5rem minmax(0, 1fr);
     }
 }
 
@@ -574,6 +616,52 @@
     display: grid;
     gap: 1rem;
     margin-top: clamp(2rem, 5vw, 3rem);
+}
+
+/*
+ * Telephone : les cartes empilees faisaient dix ecrans de defilement. Elles
+ * passent en rangee que l'on fait glisser du doigt (la carte suivante depasse
+ * pour montrer qu'il y en a d'autres), et les sections respirent moins.
+ */
+@media (max-width: 639px) {
+    .accueil-section {
+        padding: 2.25rem 1rem;
+    }
+
+    .accueil-section h2 {
+        font-size: 1.7rem;
+    }
+
+    .accueil-section-chapo {
+        margin-top: 0.5rem;
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+
+    .accueil-grille {
+        grid-auto-flow: column;
+        grid-auto-columns: 82%;
+        gap: 0.75rem;
+        margin: 1.25rem -1rem 0;
+        padding: 0 1rem 0.5rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: 1rem;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+
+    .accueil-grille::-webkit-scrollbar {
+        display: none;
+    }
+
+    .accueil-grille > * {
+        scroll-snap-align: start;
+    }
+
+    .accueil-grille .p-5 {
+        padding: 1rem;
+    }
 }
 
 @media (min-width: 640px) {

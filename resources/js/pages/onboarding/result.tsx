@@ -308,7 +308,7 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                 )}
 
                 {/* Strengths */}
-                {program && (program.strengths?.length ?? 0) > 0 && (
+                {program && level !== 'A0' && (program.strengths?.length ?? 0) > 0 && (
                     <div className="rounded-2xl border border-border bg-card p-4 sm:p-5" style={stagger(3)}>
                         <h2 className="mb-3 flex items-center gap-2 font-semibold">
                             <CustomIcon name="trophy" className="h-4 w-4" style={{ }} />
@@ -489,6 +489,13 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                                 {level === 'A0' ? 'Commencer mon parcours' : 'Voir ma feuille de route'}
                             </>
                         )}
+                    </Button>
+                </div>
+
+                {/* Telephone : le bouton reste a portee de pouce, sans defiler jusqu'en bas. */}
+                <div className="sticky bottom-0 -mx-4 bg-gradient-to-t from-background via-background to-transparent px-4 pt-4 pb-3 sm:hidden">
+                    <Button size="lg" onClick={handleComplete} disabled={completing} className="w-full gap-2 font-semibold shadow-lg">
+                        {completing ? 'Préparation de ton parcours…' : level === 'A0' ? 'Commencer mon parcours' : 'Voir ma feuille de route'}
                     </Button>
                 </div>
             </div>

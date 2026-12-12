@@ -60,8 +60,8 @@ test('la page d accueil donne la video, les dix examens et les vrais exercices d
         ->assertInertia(fn ($page) => $page
             ->component('welcome')
             ->where('video.duree', 34)
-            ->has('languages', 3)
-            ->where('languages', fn ($langues) => collect($langues)->sum(fn ($l) => count($l['exams'])) === 10)
+            ->has('languages', 6)
+            ->where('languages', fn ($langues) => collect($langues)->sum(fn ($l) => count($l['exams'])) === 15)
             ->where('essai.0.examens.0.exercices.0.id', $exercice->id)
             // Les prix sont lus chez Stripe en differe : ils ne retardent pas la page.
             ->missing('tarifs'));

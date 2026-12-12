@@ -362,6 +362,8 @@ class ExamSeeder extends Seeder
             'cambridge' => 'level',
             'delf-dalf' => 'level',
             'dele'      => 'level',
+            'cils'      => 'level',
+            'celi'      => 'level',
             'goethe'    => 'level',
             'hsk'       => 'level',
             'jlpt'      => 'level',

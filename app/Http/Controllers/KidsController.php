@@ -12,7 +12,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * PrePla Kids : apprendre l'anglais, le francais ou l'allemand en jouant, de
+ * PrePla Kids : apprendre l'anglais, le francais, l'allemand, l'espagnol,
+ * l'italien ou le chinois en jouant, de
  * 6 a 12 ans. Le parent a le compte ; l'enfant est choisi sur « Qui joue ? »
  * et joue dans la session de son parent, sans e-mail ni mot de passe.
  */
@@ -193,8 +194,12 @@ class KidsController extends Controller
         abort_unless($mot, 422);
 
         // Les mots du mot attendu, sans article : Deepgram oriente sa transcription vers eux.
-        $attendus = array_values(array_filter(preg_split("/[\s']+/u", $mot['mot']), fn ($m) => mb_strlen($m) > 2 && ! in_array(mb_strtolower($m), ['the', 'les', 'une', 'der', 'die', 'das', 'ein', 'eine'], true)));
-        $entendu = $stt->transcribe($request->file('audio'), $enfant->langue, $attendus);
+        $attendus = KidsProgres::motsCles($mot['mot'], $enfant->langue);
+        // Le service connait english, french, german par leur nom ; l'espagnol,
+        // l'italien et le chinois ont leur code Deepgram (stt) dans config/kids.php.
+        // Une langue refusee donne null : une panne, jamais une erreur de l'enfant.
+        $langueStt = config("kids.langues.{$enfant->langue}.stt", $enfant->langue);
+        $entendu = $stt->transcribe($request->file('audio'), $langueStt, $attendus);
         if ($entendu === null) {
             return response()->json(['juste' => null, 'panne' => true, 'silence' => false, 'entendu' => '']);
         }

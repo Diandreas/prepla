@@ -38,7 +38,7 @@ export function Renard({ pose, className }: { pose: string; className?: string }
 }
 
 /** Les emojis drapeaux ne s'affichent pas sous Windows : une vraie image. */
-const PAYS: Record<string, string> = { english: 'GB', french: 'FR', german: 'DE', fr: 'FR', en: 'GB' };
+const PAYS: Record<string, string> = { english: 'GB', french: 'FR', german: 'DE', spanish: 'ES', italian: 'IT', chinese: 'CN', fr: 'FR', en: 'GB' };
 export function Drapeau({ langue, className = 'h-4 w-6' }: { langue: string; className?: string }) {
     const Flag = (Flags as Record<string, React.ComponentType<{ className?: string }>>)[PAYS[langue] ?? 'GB'];
     return Flag ? <Flag className={`inline-block rounded-sm align-[-2px] shadow-sm ${className}`} /> : null;

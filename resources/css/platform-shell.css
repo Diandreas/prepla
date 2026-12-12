@@ -284,3 +284,28 @@
         transition: none;
     }
 }
+
+/*
+ * Telephone : les en-tetes de page (« studio-hero ») prenaient le premier ecran
+ * entier — accroche, paragraphe, decor. Le titre de la page est deja dans la
+ * barre du haut : on garde l'accroche courte et on masque le texte d'ambiance
+ * (classe hero-detail), pour que l'action utile apparaisse sans defiler.
+ */
+@media (max-width: 639px) {
+    .studio-hero {
+        padding: 1rem !important;
+        border-radius: 1.25rem !important;
+    }
+
+    .studio-hero .studio-kicker {
+        margin-bottom: 0.35rem !important;
+    }
+
+    .hero-detail {
+        display: none !important;
+    }
+
+    .studio-card {
+        border-radius: 1.25rem !important;
+    }
+}

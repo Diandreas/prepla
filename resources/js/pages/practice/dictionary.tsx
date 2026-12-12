@@ -65,19 +65,20 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
             <Head title="Mes mots" />
             
             <div className="mx-auto max-w-5xl px-3 py-3 sm:px-4 sm:py-5">
-                <header className="mb-5 flex items-center gap-4 rounded-2xl border border-primary/15 bg-primary/5 p-4">
+                {/* Telephone : le titre est deja dans la barre du haut ; l'en-tete a mascotte ne reste que sur grand ecran. */}
+                <header className="mb-5 hidden items-center gap-4 rounded-2xl border border-primary/15 bg-primary/5 p-4 sm:flex">
                     <img src="/illustrations/prepla-guide/welcome.png" alt="" width="80" height="80" className="h-20 w-20 shrink-0 object-contain" />
                     <div><h1 className="text-2xl font-extrabold">Mes mots</h1><p className="mt-1 text-sm text-muted-foreground">Des mots rencontrés dans tes séances, des exemples pour les réutiliser et de courtes révisions au bon moment.</p></div>
                 </header>
-                <form className="mb-4 flex gap-2" onSubmit={async e => {
+                <form className="mb-3 flex gap-2 sm:mb-4" onSubmit={async e => {
                     e.preventDefault(); if (!lookupTerm.trim() || lookupBusy) return;
                     setLookupBusy(true); setLookupWord(null); setLookupMessage('');
                     try { const { data } = await axios.get(`/dictionary/lookup/${encodeURIComponent(language)}/${encodeURIComponent(lookupTerm.trim())}`); setLookupWord(data); }
                     catch { setLookupMessage('La recherche est indisponible. Réessaie dans un instant.'); }
                     finally { setLookupBusy(false); }
                 }}>
-                    <input aria-label="Chercher un nouveau mot" maxLength={100} value={lookupTerm} onChange={e => setLookupTerm(e.target.value)} placeholder="Que veut dire ce mot ?" className="min-w-0 flex-1 rounded-xl border border-border bg-card px-4 py-3 text-sm" />
-                    <button disabled={lookupBusy || !lookupTerm.trim()} className="rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50">{lookupBusy ? '…' : 'Chercher'}</button>
+                    <input aria-label="Chercher un nouveau mot" maxLength={100} value={lookupTerm} onChange={e => setLookupTerm(e.target.value)} placeholder="Que veut dire ce mot ?" className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-card px-4 py-2.5 text-sm" />
+                    <button disabled={lookupBusy || !lookupTerm.trim()} className="min-h-11 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50">{lookupBusy ? '…' : 'Chercher'}</button>
                 </form>
                 {lookupMessage && <p role="status" className="mb-4 text-sm text-muted-foreground">{lookupMessage}</p>}
                 {lookupWord && <div className="mb-5 rounded-2xl border border-primary/20 bg-card p-4"><h2 className="font-bold">{lookupWord.word} · {lookupWord.translation}</h2><p className="mt-2 text-sm text-muted-foreground">{lookupWord.definition}</p><p className="mt-2 text-sm italic">{lookupWord.example}</p><button disabled={lookupBusy} className="mt-3 text-sm font-bold text-primary" onClick={async () => {
@@ -114,7 +115,8 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                     </button>
                 </div>
 
-                <div className="relative mb-3 sm:mb-4">
+                {/* Filtrer n'a de sens qu'a partir de quelques mots gardes. */}
+                {words.length > 5 && <div className="relative mb-3 sm:mb-4">
                     <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none opacity-40">
                         <Icon name="search" size={16} />
                     </div>
@@ -123,9 +125,9 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                         placeholder={t('dictionary.search_placeholder')}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2.5 bg-white border-2 border-slate-100 rounded-xl focus:border-blue-500 focus:ring-0 font-bold text-sm transition-all shadow-sm"
+                        className="min-h-11 w-full rounded-xl border border-border bg-card py-2.5 pr-4 pl-10 text-sm transition-all focus:border-primary focus:ring-0"
                     />
-                </div>
+                </div>}
 
                 {/* En cours d'apprentissage */}
                 {learningWords.length > 0 && (

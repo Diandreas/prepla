@@ -83,6 +83,9 @@ class StructuresPubliquesController extends Controller
                 'english' => "d'anglais",
                 'french' => 'de français',
                 'german' => "d'allemand",
+                'spanish' => "d'espagnol",
+                'italian' => "d'italien",
+                'chinese' => 'de chinois',
                 default => 'de '.mb_strtolower($langue['name']),
             };
 
@@ -97,7 +100,7 @@ class StructuresPubliquesController extends Controller
 
         return [
             'titre' => 'Structures des examens de langue',
-            'description' => "Le détail officiel de {$total} examens d'anglais, de français et d'allemand : "
+            'description' => "Le détail officiel de {$total} examens d'anglais, de français, d'allemand, d'espagnol, d'italien et de chinois : "
                 .'chaque épreuve, sa durée, et chacune de ses parties avec son nombre de questions, '
                 .'relevées sur les sites des organismes.',
         ];

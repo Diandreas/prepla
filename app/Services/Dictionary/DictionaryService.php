@@ -22,6 +22,7 @@ class DictionaryService
         'japanese'   => 'ja',
         'korean'     => 'ko',
         'russian'    => 'ru',
+        'italian'    => 'it',
     ];
 
     /**
@@ -38,6 +39,7 @@ class DictionaryService
         'ja' => 'Japanese',
         'ko' => 'Korean',
         'ru' => 'Russian',
+        'it' => 'Italian',
     ];
 
     private const WIKTIONARY_BASE = 'https://en.wiktionary.org/api/rest_v1/page/definition';

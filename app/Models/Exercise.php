@@ -394,7 +394,16 @@ class Exercise extends Model
      */
     public static function nombreDeMots(string $texte): int
     {
-        return preg_match_all('/[\p{L}\p{M}\p{N}]+(?:[\'’-][\p{L}\p{M}\p{N}]+)*/u', $texte);
+        // Le chinois s'ecrit sans espace : une phrase entiere comptait pour UN
+        // mot. Un mot chinois fait en moyenne 1,5 caractere ; les caracteres
+        // sont comptes a part, le reste du texte comme avant.
+        $hanzi = preg_match_all('/\p{Han}/u', $texte);
+        if ($hanzi > 0) {
+            $texte = preg_replace('/\p{Han}+/u', ' ', $texte);
+        }
+
+        return preg_match_all('/[\p{L}\p{M}\p{N}]+(?:[\'’-][\p{L}\p{M}\p{N}]+)*/u', $texte)
+            + (int) round($hanzi / 1.5);
     }
 
     /**

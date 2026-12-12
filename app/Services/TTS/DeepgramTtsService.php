@@ -11,15 +11,41 @@ class DeepgramTtsService
     protected string $apiKey;
     protected string $baseUrl = 'https://api.deepgram.com/v1/speak';
 
-    // Only EN, FR, DE are supported
+    /*
+     * Une voix par langue. Espagnol (accent d'Espagne, celui du DELE) et italien
+     * sont des voix Aura-2, servies par /v1/speak. Le mandarin n'existe pas en
+     * Aura-2 : il passe par Flux TTS, servi par /v2/speak (voir urlPour()).
+     * Voix relevees sur developers.deepgram.com/docs/tts-models et
+     * /docs/flux-tts/voices le 2026-12-12 ; Flux zh y est marque « Early Access ».
+     */
     protected array $voices = [
         'en'      => 'aura-2-thalia-en',
         'fr'      => 'aura-2-agathe-fr',
         'de'      => 'aura-2-julius-de',
+        'es'      => 'aura-2-carina-es',
+        'it'      => 'aura-2-livia-it',
+        'zh'      => 'flux-wenjing-zh',
         'english' => 'aura-2-thalia-en',
         'french'  => 'aura-2-agathe-fr',
         'german'  => 'aura-2-julius-de',
+        'spanish' => 'aura-2-carina-es',
+        'italian' => 'aura-2-livia-it',
+        'chinese' => 'flux-wenjing-zh',
     ];
+
+    /** Les voix Flux ne sont servies que par /v2/speak ; les voix Aura par /v1/speak. */
+    public static function urlPour(string $modele): string
+    {
+        return str_starts_with($modele, 'flux-')
+            ? 'https://api.deepgram.com/v2/speak'
+            : 'https://api.deepgram.com/v1/speak';
+    }
+
+    /** La voix par defaut d'une langue (code court ou slug). */
+    public function voixPour(string $lang): string
+    {
+        return $this->voices[$lang] ?? $this->voices[self::langueCourte($lang)] ?? 'aura-2-thalia-en';
+    }
 
     public function __construct()
     {
@@ -43,6 +69,9 @@ class DeepgramTtsService
         'de' => ['aura-2-viktoria-de', 'aura-2-julius-de'],
         'fr' => ['aura-2-agathe-fr', 'aura-2-hector-fr'],
         'en' => ['aura-2-thalia-en', 'aura-2-apollo-en'],
+        'es' => ['aura-2-carina-es', 'aura-2-nestor-es'],
+        'it' => ['aura-2-livia-it', 'aura-2-dionisio-it'],
+        'zh' => ['flux-wenjing-zh', 'flux-jian-zh'],
     ];
 
     public function speak(string $text, string $lang = 'en', ?string $voice = null): ?string
@@ -65,7 +94,7 @@ class DeepgramTtsService
         }
 
         try {
-            $model = $voice ?? ($this->voices[$lang] ?? 'aura-asteria-en');
+            $model = $voice ?? $this->voixPour($lang);
 
             // Deepgram refuse au-dela de 2000 caracteres (413, « Input text
             // exceeds maximum character limit »). Un texte plus long rendait
@@ -84,7 +113,7 @@ class DeepgramTtsService
                     // Un long passage met plus de 30 secondes a revenir : la
                     // synthese etait coupee en plein telechargement.
                     ->timeout(120)
-                    ->post("{$this->baseUrl}?model={$model}&encoding=mp3", [
+                    ->post(self::urlPour($model)."?model={$model}&encoding=mp3", [
                         'text' => $morceau,
                     ]);
 
@@ -116,12 +145,15 @@ class DeepgramTtsService
         return null;
     }
 
-    /** La langue courte (de, fr, en) d'un code ou d'un nom de langue. */
+    /** La langue courte (de, fr, en, es, it, zh) d'un code ou d'un nom de langue. */
     public static function langueCourte(string $lang): string
     {
-        return match (strtolower($lang)) {
-            'de', 'german', 'allemand', 'deutsch' => 'de',
-            'fr', 'french', 'francais', 'français' => 'fr',
+        return match (mb_strtolower(trim($lang))) {
+            'de', 'de-de', 'german', 'allemand', 'deutsch' => 'de',
+            'fr', 'fr-fr', 'french', 'francais', 'français' => 'fr',
+            'es', 'es-es', 'spanish', 'espagnol', 'español', 'espanol' => 'es',
+            'it', 'it-it', 'italian', 'italien', 'italiano' => 'it',
+            'zh', 'zh-cn', 'chinese', 'chinois', 'chinois mandarin', 'mandarin', '中文' => 'zh',
             default => 'en',
         };
     }
@@ -174,7 +206,7 @@ class DeepgramTtsService
                 $response = Http::withHeaders([
                     'Authorization' => "Token {$this->apiKey}",
                     'Content-Type' => 'application/json',
-                ])->timeout(120)->post("{$this->baseUrl}?model={$modele}&encoding=mp3", ['text' => $morceau]);
+                ])->timeout(120)->post(self::urlPour($modele)."?model={$modele}&encoding=mp3", ['text' => $morceau]);
 
                 if (! $response->successful() || strlen($response->body()) < 100) {
                     Log::warning('Deepgram TTS (dialogue) refuse', ['status' => $response->status(), 'voix' => $modele]);
@@ -213,7 +245,8 @@ class DeepgramTtsService
 
         // On garde le separateur : le point et le saut de ligne portent la
         // respiration du texte.
-        $phrases = preg_split('/(?<=[.!?:])\s+|\n+/u', $texte, -1, PREG_SPLIT_NO_EMPTY) ?: [$texte];
+        // Le chinois ponctue sans espace (。！？) : on coupe aussi juste apres.
+        $phrases = preg_split('/(?<=[.!?:])\s+|(?<=[。！？；])|\n+/u', $texte, -1, PREG_SPLIT_NO_EMPTY) ?: [$texte];
 
         $morceaux = [];
         $courant = '';
@@ -244,7 +277,12 @@ class DeepgramTtsService
 
         $bouts = [];
         $courant = '';
-        foreach (preg_split('/\s+/u', $phrase, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $mot) {
+        $mots = preg_split('/\s+/u', $phrase, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        // Sans espace (chinois), on coupe par tranches de caracteres.
+        if (count($mots) <= 1) {
+            return mb_str_split($phrase, self::MAX_CARACTERES);
+        }
+        foreach ($mots as $mot) {
             if ($courant !== '' && mb_strlen($courant) + 1 + mb_strlen($mot) > self::MAX_CARACTERES) {
                 $bouts[] = $courant;
                 $courant = '';

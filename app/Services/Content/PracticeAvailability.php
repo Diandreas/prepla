@@ -25,7 +25,7 @@ class PracticeAvailability
         }
         // These prepared oral tasks can be installed immediately, without AI.
         $available['speaking'] = $available['speaking'] || (in_array($level, ['A0', 'A1', 'A2'], true)
-            && in_array($exam->language?->slug, ['english', 'french', 'german'], true));
+            && in_array($exam->language?->slug, ['english', 'french', 'german', 'spanish', 'italian', 'chinese'], true));
         return $available;
     }
 }

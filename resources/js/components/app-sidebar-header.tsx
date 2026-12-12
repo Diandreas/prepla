@@ -57,7 +57,7 @@ function CustomIcon({ name, className, style }: { name: string; className?: stri
     );
 }
 
-function ThemeToggleButton() {
+export function ThemeToggleButton() {
     const { appearance, updateAppearance } = useAppearance();
 
     const isDark = appearance === 'dark' || (appearance === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -173,7 +173,7 @@ export function AppSidebarHeader() {
             className="app-topbar sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between border-b border-border/60 bg-background/80 px-4 backdrop-blur-xl md:static md:h-14"
         >
             {/* Left: sidebar toggle + page title */}
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                 {/* Sur telephone, c'est le seul chemin vers les destinations que
                     la barre d'onglets ne tient pas : « Comment apprendre », le
                     classement, « rejoindre une classe », les parametres. */}
@@ -182,20 +182,20 @@ export function AppSidebarHeader() {
                     size="icon"
                     onClick={toggleSidebar}
                     aria-label={t('sidebar.open_menu', 'Ouvrir le menu')}
-                    className="-ml-1 h-9 w-9 md:hidden"
+                    className="-ml-2 h-11 w-11 md:hidden"
                 >
                     <Menu className="h-5 w-5" />
                 </Button>
                 <div className="hidden md:block">
                     <SidebarTrigger className="-ml-1" />
                 </div>
-                <span className="app-topbar-title text-base font-bold tracking-tight text-foreground md:text-lg">
+                <span className="app-topbar-title truncate text-base font-bold tracking-tight text-foreground md:text-lg">
                     {pageTitle}
                 </span>
             </div>
 
             {/* Right: a single discreet stat group + theme toggle */}
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
                 {!isPremium && !quotaExempt && (marque?.masquer_prepla ? (
                     // Marque blanche : le compteur reste, sans mener a l'offre PrePla Plus.
                     <span
@@ -242,8 +242,12 @@ export function AppSidebarHeader() {
                         <span className="hidden sm:inline">{tc('Paramètres du centre')}</span>
                     </Link>
                 )}
-                <ChoixLangue />
-                <ThemeToggleButton />
+                {/* Telephone : ces deux reglages passent dans le menu, pour que le
+                    titre de la page tienne sur une ligne. */}
+                <div className="hidden items-center gap-2 sm:flex">
+                    <ChoixLangue />
+                    <ThemeToggleButton />
+                </div>
             </div>
         </header>
     );

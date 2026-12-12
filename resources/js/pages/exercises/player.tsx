@@ -332,6 +332,15 @@ const CARACTERES: Record<string, { minuscules: string[]; majuscules: string[] }>
         minuscules: ['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'î', 'ï', 'ô', 'œ', 'ù', 'û'],
         majuscules: ['É', 'È', 'Ê', 'À', 'Ç', 'Î', 'Ô', 'Œ', 'Ù'],
     },
+    spanish: {
+        minuscules: ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü', '¿', '¡'],
+        majuscules: ['Á', 'É', 'Í', 'Ó', 'Ú', 'Ñ'],
+    },
+    italian: {
+        minuscules: ['à', 'è', 'é', 'ì', 'ò', 'ù'],
+        majuscules: ['À', 'È', 'É', 'Ì', 'Ò', 'Ù'],
+    },
+    // Le chinois se tape avec le clavier pinyin du telephone : pas de touches ici.
 };
 
 // Un <input> sans attribut type est un champ texte : le selecteur
@@ -664,6 +673,9 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
         English: 'english', Anglais: 'english',
         French: 'french', Français: 'french', Francais: 'french',
         German: 'german', Allemand: 'german', Deutsch: 'german',
+        Spanish: 'spanish', Espagnol: 'spanish', Español: 'spanish',
+        Italian: 'italian', Italien: 'italian', Italiano: 'italian',
+        Chinese: 'chinese', Chinois: 'chinese', 'Chinois Mandarin': 'chinese', 中文: 'chinese',
     };
     const nodeCode = node.exam.language.slug
         ?? NAME_TO_SLUG[node.exam.language.name]

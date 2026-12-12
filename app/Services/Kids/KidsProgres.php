@@ -16,7 +16,11 @@ use App\Models\User;
  */
 class KidsProgres
 {
-    public const COLONNE = ['english' => 1, 'french' => 2, 'german' => 3];
+    /** La colonne de chaque langue dans une ligne de mot : [emoji, en, fr, de, es, it, zh, pinyin]. */
+    public const COLONNE = ['english' => 1, 'french' => 2, 'german' => 3, 'spanish' => 4, 'italian' => 5, 'chinese' => 6];
+
+    /** Le pinyin du chinois : une aide de lecture affichee, jamais lue par la voix. */
+    private const PINYIN = 7;
 
     public static function themes(): array
     {
@@ -39,6 +43,7 @@ class KidsProgres
             // L'illustration dessinee, si elle a ete deposee ; sinon l'emoji suffit.
             'fichier' => self::fichier("mots/{$theme}/".self::cle($m[1])),
             'mot' => $m[$col],
+            'pinyin' => $langue === 'chinese' ? ($m[self::PINYIN] ?? null) : null,
             // La traduction n'aide que si elle est dans une autre langue.
             'aide' => $colAide === $col ? null : $m[$colAide],
         ], config("kids.themes.{$theme}.mots", []));
@@ -64,15 +69,47 @@ class KidsProgres
             : null;
     }
 
-    /** Les articles, retires avant de comparer : l'enfant peut dire « chien » pour « le chien ». */
-    private const ARTICLES = ['the', 'a', 'an', 'le', 'la', 'les', 'l', 'un', 'une', 'der', 'die', 'das', 'ein', 'eine'];
+    /**
+     * Les articles de chaque langue, retires avant de comparer : l'enfant peut
+     * dire « chien » pour « le chien ». « l'oiseau », « l'uccello » donnent « l ».
+     * Le chinois n'a pas d'article.
+     */
+    private const ARTICLES = [
+        'english' => ['the', 'a', 'an'],
+        'french' => ['le', 'la', 'les', 'l', 'un', 'une'],
+        'german' => ['der', 'die', 'das', 'ein', 'eine'],
+        'spanish' => ['el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas'],
+        'italian' => ['il', 'lo', 'la', 'l', 'i', 'gli', 'le', 'un', 'uno', 'una'],
+        'chinese' => [],
+    ];
 
     /** La transcription ecrit les nombres en chiffres (« 3 ») : on les remet en mots. */
     private const CHIFFRES = [
         'english' => ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
         'french' => ['un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'],
         'german' => ['eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn'],
+        'spanish' => ['uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'],
+        'italian' => ['uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci'],
+        'chinese' => ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'],
     ];
+
+    /**
+     * Les mots du mot attendu, sans article, donnes a la transcription pour
+     * qu'elle s'oriente vers eux. Rien en chinois : un mot y fait un ou deux
+     * caracteres, sans espace pour les separer.
+     */
+    public static function motsCles(string $mot, string $langue): array
+    {
+        if ($langue === 'chinese') {
+            return [];
+        }
+        $articles = self::ARTICLES[$langue] ?? self::ARTICLES['english'];
+
+        return array_values(array_filter(
+            preg_split("/[\s']+/u", $mot),
+            fn ($m) => mb_strlen($m) > 2 && ! in_array(mb_strtolower($m), $articles, true),
+        ));
+    }
 
     private static function normaliserMot(string $s, string $langue): string
     {
@@ -80,9 +117,53 @@ class KidsProgres
         $s = preg_replace_callback('/\b(10|[1-9])\b/', fn ($m) => self::CHIFFRES[$langue][(int) $m[1] - 1] ?? $m[1], $s);
         // « l'oiseau » -> « l oiseau » ; les accents restent, Deepgram les ecrit.
         $s = preg_replace("/[^\p{L}\p{N}]+/u", ' ', $s);
-        $mots = array_filter(explode(' ', $s), fn ($m) => $m !== '' && ! in_array($m, self::ARTICLES, true));
+        // Le chinois s'ecrit sans espaces (la transcription en met parfois) : tout attache.
+        if ($langue === 'chinese') {
+            return str_replace(' ', '', trim($s));
+        }
+        $tous = array_values(array_filter(explode(' ', $s), fn ($m) => $m !== ''));
+        $articles = self::ARTICLES[$langue] ?? self::ARTICLES['english'];
+        $mots = array_filter($tous, fn ($m) => ! in_array($m, $articles, true));
 
-        return implode(' ', $mots);
+        // « un » (1 en francais) et « uno » (1 en italien) sont aussi des articles :
+        // un mot fait seulement d'articles reste tel quel.
+        return implode(' ', $mots ?: $tous);
+    }
+
+    /**
+     * Le chinois : le mot attendu se trouve tel quel dans ce qui a ete dit
+     * (« 是猫 »), ou presque pour un long mot (3 caracteres sur 4). Compare des
+     * caracteres, pas des octets.
+     */
+    private static function chinoisJuste(string $dit, string $cible): bool
+    {
+        if (str_contains($dit, $cible)) {
+            return true;
+        }
+        $c = mb_str_split($cible);
+        $d = mb_str_split($dit);
+        if (count($c) < 4) {
+            return false;
+        }
+        // Chaque caractere devient un octet, pour que similar_text compte des caracteres.
+        $codes = [];
+        $coder = function (array $chars) use (&$codes): string {
+            $out = '';
+            foreach ($chars as $ch) {
+                $out .= $codes[$ch] ??= chr(33 + count($codes) % 200);
+            }
+
+            return $out;
+        };
+        $cibleCodee = $coder($c);
+        for ($i = 0; $i + count($c) <= count($d); $i++) {
+            similar_text($coder(array_slice($d, $i, count($c))), $cibleCodee, $pourcent);
+            if ($pourcent >= 75) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -96,6 +177,9 @@ class KidsProgres
         $dit = self::normaliserMot($entendu, $langue);
         if ($cible === '' || $dit === '') {
             return false;
+        }
+        if ($langue === 'chinese') {
+            return self::chinoisJuste($dit, $cible);
         }
         if ($dit === $cible || str_contains(" {$dit} ", " {$cible} ")) {
             return true;

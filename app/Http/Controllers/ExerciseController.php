@@ -571,7 +571,8 @@ class ExerciseController extends Controller
         ]);
 
         $lang = $validated['lang'] ?? 'english';
-        $langName = ['en' => 'English', 'fr' => 'French', 'de' => 'German', 'english' => 'English', 'french' => 'French', 'german' => 'German'][strtolower($lang)] ?? 'English';
+        $langName = ['en' => 'English', 'fr' => 'French', 'de' => 'German', 'es' => 'Spanish', 'it' => 'Italian', 'zh' => 'Mandarin Chinese',
+            'english' => 'English', 'french' => 'French', 'german' => 'German', 'spanish' => 'Spanish', 'italian' => 'Italian', 'chinese' => 'Mandarin Chinese'][strtolower($lang)] ?? 'English';
         $prompt = $validated['prompt'] ?? 'Réponds à voix haute dans la langue cible.';
 
         $transcript = $stt->transcribe($request->file('audio'), $lang);

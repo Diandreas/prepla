@@ -83,7 +83,7 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
 
     return (
         <OnboardingLayout title="Définis ton objectif" step={3}>
-            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="space-y-4 sm:space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
                 {/* Premium exam badge */}
                 {exam && (
                     <div className="flex justify-center animate-in fade-in zoom-in-95 duration-700">
@@ -99,9 +99,9 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
 
                 {/* Header */}
                 <div className="text-center animate-in fade-in slide-in-from-bottom-2 duration-500 delay-100">
-                    <Illustration src="/illustrations/onboarding/objectif.webp" alt="" size={104} className="mb-3" />
-                    <h1 className="text-3xl font-bold tracking-tight">Définis ton objectif</h1>
-                    <p className="mt-2 text-muted-foreground">
+                    <Illustration src="/illustrations/onboarding/objectif.webp" alt="" size={104} className="mb-3 hidden sm:inline-block" />
+                    <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Définis ton objectif</h1>
+                    <p className="mt-1 text-sm text-muted-foreground sm:mt-2 sm:text-base">
                         {exam
                             ? `Préparation pour ${exam.name} (${exam.language.name})`
                             : 'Parle-nous de tes objectifs'}
@@ -110,7 +110,7 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
 
                 {/* Form card */}
                 <div className="mx-auto max-w-md animate-in fade-in slide-in-from-bottom-3 duration-500 delay-200">
-                    <div className="rounded-2xl border border-border/60 bg-card p-6 shadow-lg shadow-black/5 space-y-6">
+                    <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-lg shadow-black/5 space-y-5 sm:p-6 sm:space-y-6">
                         {exam?.max_score && (
                             <div className="space-y-2">
                                 <Label htmlFor="target-score" className="flex items-center gap-2">
@@ -147,12 +147,12 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
                             </div>
                         )}
 
-                        <div className="space-y-4">
+                        <div className="space-y-3">
                             <Label className="flex items-center gap-2">
                                 <Icon name="lightbulb" size={16} className="text-primary" />
                                 Quel est ton niveau actuel ?
                             </Label>
-                            <div className="grid grid-cols-1 gap-2">
+                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-1">
                                 {[
                                     { id: 'A0', label: "Je n'ai jamais étudié cette langue", sens: 'On partira vraiment du début.', icon: 'sparkles' },
                                     ...(niveauxProposes.length > 0 ? niveauxProposes : ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']).map((n) => ({
@@ -167,13 +167,13 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
                                         key={choice.id}
                                         type="button"
                                         onClick={() => setCurrentLevel(choice.id)}
-                                        className={`flex items-center gap-3 rounded-xl border-2 p-3 text-left transition-all ${
+                                        className={`flex items-center gap-3 rounded-xl border-2 p-2.5 text-left transition-all sm:p-3 ${choice.id === 'A0' || choice.id === 'TEST' ? 'col-span-2 sm:col-span-1' : ''} ${
                                             currentLevel === choice.id 
                                             ? 'border-primary bg-primary/5 ring-2 ring-primary/20' 
                                             : 'border-border/50 hover:border-border hover:bg-muted/50'
                                         }`}
                                     >
-                                        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
+                                        <div className={`hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg sm:flex ${
                                             currentLevel === choice.id ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'
                                         }`}>
                                             <Icon name={choice.icon} size={20} style={{ filter: currentLevel === choice.id ? 'brightness(0) invert(1)' : '' }} />
@@ -183,7 +183,7 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
                                                 {choice.label}
                                             </span>
                                             {choice.sens && (
-                                                <span className="text-muted-foreground mt-0.5 block text-xs leading-snug">{choice.sens}</span>
+                                                <span className="text-muted-foreground mt-0.5 block text-[11px] leading-snug sm:text-xs">{choice.sens}</span>
                                             )}
                                         </span>
                                     </button>
@@ -221,7 +221,7 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
                 </div>
 
                 {/* Motivational tip box */}
-                <div className="mx-auto max-w-md animate-in fade-in slide-in-from-bottom-2 duration-500 delay-300">
+                <div className="mx-auto hidden max-w-md animate-in fade-in slide-in-from-bottom-2 duration-500 delay-300 sm:block">
                     <div className="flex items-start gap-3 rounded-xl border border-amber-200/60 bg-amber-50/50 p-4 dark:border-amber-500/20 dark:bg-amber-950/20">
                         <Icon name="lightbulb" size={20} className="mt-0.5 shrink-0 text-amber-500" />
                         <p className="text-sm text-amber-900 dark:text-amber-200/90">
@@ -231,7 +231,7 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
                 </div>
 
                 {/* Navigation */}
-                <div className="flex justify-between animate-in fade-in duration-500 delay-300">
+                <div className="sticky bottom-0 -mx-4 flex justify-between gap-3 bg-gradient-to-t from-background via-background to-transparent px-4 pt-4 pb-3 sm:static sm:mx-0 sm:bg-none sm:p-0">
                     <Button
                         variant="outline"
                         onClick={() => router.get(route('onboarding.exam'))}

@@ -14,11 +14,11 @@ const urlCache = new Map<string, string>();
 const inflight = new Map<string, Promise<string | null>>();
 const warmedUrls = new Set<string>();
 
-/** Normalise any language identifier (slug "english", code "fr", locale "de-DE") to en/fr/de. */
+/** Normalise any language identifier (slug "english", code "fr", locale "de-DE") to en/fr/de/es/it/zh. */
 export function normalizeTtsLang(lang: string | undefined | null): string {
     const aliases: Record<string, string> = {
-        english: 'en', french: 'fr', german: 'de',
-        en: 'en', fr: 'fr', de: 'de',
+        english: 'en', french: 'fr', german: 'de', spanish: 'es', italian: 'it', chinese: 'zh',
+        en: 'en', fr: 'fr', de: 'de', es: 'es', it: 'it', zh: 'zh',
     };
     const raw = (lang ?? '').toLowerCase();
     return aliases[raw] ?? aliases[raw.slice(0, 2)] ?? 'en';

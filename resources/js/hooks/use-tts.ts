@@ -12,6 +12,9 @@ const VOICE_MAP: Record<string, string[]> = {
     en: ['en-US', 'en-GB', 'English'],
     fr: ['fr-FR', 'French'],
     de: ['de-DE', 'German'],
+    es: ['es-ES', 'es-MX', 'Spanish'],
+    it: ['it-IT', 'Italian'],
+    zh: ['zh-CN', 'cmn-CN', 'Chinese'],
 };
 
 // Locale BCP-47 par défaut par langue, utilisée même quand aucune voix exacte
@@ -20,6 +23,9 @@ const DEFAULT_LOCALE: Record<string, string> = {
     en: 'en-US',
     fr: 'fr-FR',
     de: 'de-DE',
+    es: 'es-ES',
+    it: 'it-IT',
+    zh: 'zh-CN',
 };
 
 // Les voix du navigateur se chargent de façon asynchrone : getVoices() peut
@@ -50,9 +56,15 @@ const LANG_ALIASES: Record<string, string> = {
     english: 'en',
     french: 'fr',
     german: 'de',
+    spanish: 'es',
+    italian: 'it',
+    chinese: 'zh',
     en: 'en',
     fr: 'fr',
     de: 'de',
+    es: 'es',
+    it: 'it',
+    zh: 'zh',
 };
 
 function normalizeLang(lang: string): string {

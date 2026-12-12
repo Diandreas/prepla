@@ -10,6 +10,8 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useT } from '@/lib/i18n/traduire';
 import AppLogo from './app-logo';
+import ChoixLangue from './choix-langue';
+import { ThemeToggleButton } from './app-sidebar-header';
 import { CentreCourant } from './centre-courant';
 
 // Custom icon component using icons from /public/icons
@@ -203,6 +205,11 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
+                {/* Sur telephone, la langue et le theme quittent l'en-tete : ils sont ici. */}
+                <div className="flex items-center justify-between gap-2 px-2 pb-1 sm:hidden">
+                    <ChoixLangue />
+                    <ThemeToggleButton />
+                </div>
                 <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>

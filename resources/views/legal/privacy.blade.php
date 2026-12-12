@@ -6,7 +6,7 @@
 @section('content')
 
     <p>{{ config('marque.nom') }} (édité par Mirlab, ci-après « nous ») propose une plateforme de préparation
-    aux examens de langue (anglais, français, allemand) avec exercices générés par IA.
+    aux examens de langue (anglais, français, allemand, espagnol, italien, chinois) avec exercices générés par IA.
     Cette page explique quelles données nous collectons, pourquoi, et comment vous pouvez
     les contrôler.</p>
 

@@ -44,7 +44,7 @@ class TtsAudioGenerator
         }
 
         // Un dialogue recoit une voix par locuteur, sans lire « A: » / « B: ».
-        if (preg_match('/-(de|fr|en)$/', $voice, $l)) {
+        if (preg_match('/-(de|fr|en|es|it|zh)$/', $voice, $l)) {
             $dialogue = app(\App\Services\TTS\DeepgramTtsService::class)->parlerDialogue($text, $l[1]);
             if ($dialogue !== null) {
                 return $dialogue;
@@ -73,7 +73,7 @@ class TtsAudioGenerator
             ])
                 ->timeout(self::TIMEOUT_SECONDS)
                 ->withBody(json_encode(['text' => $text]), 'application/json')
-                ->post(self::ENDPOINT . '?model=' . urlencode($model));
+                ->post(\App\Services\TTS\DeepgramTtsService::urlPour($model) . '?model=' . urlencode($model));
 
             if (!$response->successful()) {
                 Log::error('Deepgram TTS failed', [
@@ -149,6 +149,9 @@ class TtsAudioGenerator
             'en', 'english' => 'aura-asteria-en',
             'fr', 'french'  => 'aura-2-agathe-fr',      // Aura-2 multilingue (FR)
             'de', 'german'  => 'aura-2-julius-de',      // Aura-2 multilingue (DE)
+            'es', 'spanish' => 'aura-2-carina-es',      // Aura-2, accent d'Espagne
+            'it', 'italian' => 'aura-2-livia-it',       // Aura-2 (IT)
+            'zh', 'chinese' => 'flux-wenjing-zh',       // Flux TTS (/v2/speak), mandarin
             default         => 'aura-asteria-en',
         };
     }

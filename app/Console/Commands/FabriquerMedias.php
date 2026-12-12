@@ -32,6 +32,8 @@ class FabriquerMedias extends Command
         {--sujets : se limiter aux exercices des epreuves blanches}
         {--limite=0 : s arreter apres ce nombre de fichiers}
         {--dialogues : donner une voix par locuteur aux passages a deux voix (ElevenLabs)}
+        {--exam=* : se limiter a ces examens (slug)}
+        {--refaire : refaire le son meme s il existe (voix d une langue corrigee)}
         {--sec : annoncer ce qui serait fabrique, sans rien ecrire}';
 
     protected $description = 'Fabrique et range le son et les images des exercices, pour que rien ne se genere pendant une epreuve';
@@ -49,12 +51,32 @@ class FabriquerMedias extends Command
         $echecs = [];
         $octets = 0;
 
-        Exercise::with('exerciseType:id,skill_type,component_key', 'exam:id,language_id', 'exam.language:id,name')
+        // Le slug de la langue est indispensable : c'est lui qui choisit la voix.
+        Exercise::with('exerciseType:id,skill_type,component_key', 'exam:id,language_id,slug', 'exam.language:id,name,slug')
             ->when($this->option('sujets'), fn ($q) => $q->whereNotNull('mock_exam_id'))
+            ->when($this->option('exam'), fn ($q) => $q->whereHas('exam', fn ($e) => $e->whereIn('slug', $this->option('exam'))))
             ->chunkById(200, function ($lot) use ($tts, $deuxVoix, $sec, $limite, $toutFaire, &$faits, &$equipees, &$echecs, &$octets) {
                 foreach ($lot as $exercice) {
                     $questions = is_array($exercice->questions) ? $exercice->questions : [];
                     $modifie = false;
+
+                    // --refaire : l'espagnol et le chinois avaient ete lus par la
+                    // voix anglaise, faute de voix dans leur langue. On efface les
+                    // adresses pour que tout soit relu par la bonne voix ; celle du
+                    // passage entier sera refaite a la prochaine seance.
+                    if ($this->option('refaire') && ! $sec && $exercice->estUneEcoute()) {
+                        foreach ($questions as $i => $question) {
+                            if (is_array($question)) {
+                                unset($questions[$i]['audio_url']);
+                            }
+                        }
+                        $contenu = is_array($exercice->content) ? $exercice->content : [];
+                        if (isset($contenu['audio_url'])) {
+                            unset($contenu['audio_url']);
+                            $exercice->content = $contenu;
+                        }
+                        $modifie = true;
+                    }
 
                     foreach ($questions as $i => $question) {
                         if (! is_array($question)) {
@@ -132,11 +154,8 @@ class FabriquerMedias extends Command
             return [$question, false, null];
         }
 
-        $langue = match ($exercice->exam?->language?->name) {
-            'Allemand' => 'de',
-            'Français' => 'fr',
-            default => 'en',
-        };
+        // Par le slug : les noms affiches changent (« Espagnol », « Español »...).
+        $langue = \App\Services\TTS\DeepgramTtsService::langueCourte($exercice->exam?->language?->slug ?? 'english');
 
         // La cle de cache du service est l'empreinte du texte : un passage deja
         // fabrique pour un exercice du vivier sert aussi a sa copie dans un sujet.

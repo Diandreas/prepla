@@ -47,6 +47,10 @@ class DeepgramSttService
                     'french' => 'fr',
                     'german' => 'de',
                     'spanish' => 'es',
+                    'italian' => 'it',
+                    // Deepgram attend la variante : mandarin simplifie.
+                    'chinese' => 'zh-CN',
+                    'zh' => 'zh-CN',
                 ];
                 $langCode = $langMap[strtolower($lang)] ?? strtolower($lang);
                 $queryParams['language'] = $langCode;

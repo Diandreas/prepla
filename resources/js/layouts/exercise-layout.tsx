@@ -91,17 +91,19 @@ export default function ExerciseLayout({
 
                 {essai && (
                     <p className="mx-auto w-full max-w-6xl px-4 pt-3 text-[0.8125rem] text-muted-foreground">
-                        Tes réponses sont corrigées, pas enregistrées.{' '}
+                        <span className="sm:hidden">Rien n’est enregistré.</span>
+                        <span className="hidden sm:inline">Tes réponses sont corrigées, pas enregistrées.</span>{' '}
                         <Link href={route('register')} className="font-semibold text-primary underline underline-offset-4 sm:no-underline sm:hover:underline">
                             Crée un compte
                         </Link>{' '}
-                        pour suivre ta progression.
+                        <span className="hidden sm:inline">pour suivre ta progression.</span>
+                        <span className="sm:hidden">pour garder tes progrès.</span>
                     </p>
                 )}
 
                 {/* Pas de marge basse sur telephone : la barre d'actions du lecteur doit
                     toucher le bas de l'ecran (elle porte deja la zone de securite). */}
-                <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-4 lg:pb-6">
+                <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-3 sm:pt-4 lg:pb-6">
                     <ProgressionContext.Provider value={fournir}>{children}</ProgressionContext.Provider>
                 </main>
             </div>

@@ -76,7 +76,8 @@ class TempsReglementaire
         if (is_array($passage)) {
             $passage = implode(' ', array_filter($passage, 'is_string'));
         }
-        $mots = str_word_count(strip_tags((string) $passage), 0, 'ÄÖÜäöüßÀÂÇÉÈÊËÎÏÔÛÙÜàâçéèêëîïôûùü');
+        // nombreDeMots compte aussi l'espagnol, l'italien et le chinois (sans espace).
+        $mots = \App\Models\Exercise::nombreDeMots(strip_tags((string) $passage));
         if ($mots === 0) {
             return 0;
         }

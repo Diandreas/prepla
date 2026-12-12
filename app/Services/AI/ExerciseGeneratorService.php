@@ -444,6 +444,9 @@ class ExerciseGeneratorService
         'german' => ['Richtig', 'Falsch', 'Nicht im Text'],
         'french' => ['Vrai', 'Faux', 'Non mentionné'],
         'english' => ['True', 'False', 'Not Given'],
+        'spanish' => ['Verdadero', 'Falso', 'No se menciona'],
+        'italian' => ['Vero', 'Falso', 'Non menzionato'],
+        'chinese' => ['对', '错', '文中没有提到'],
     ];
 
     /**
@@ -511,11 +514,20 @@ class ExerciseGeneratorService
         return in_array($libelles, self::LIBELLES_OUI_NON, true);
     }
 
+    /** Le code ISO 639-1 de chaque langue, d'apres son slug (le nom affiche est en francais). */
+    private const CODES_ISO = [
+        'english' => 'en', 'french' => 'fr', 'german' => 'de',
+        'spanish' => 'es', 'italian' => 'it', 'chinese' => 'zh',
+    ];
+
     /** Les choix d'une partie qui se joue en oui / non, dans l'ordre oui, non. */
     private const LIBELLES_OUI_NON = [
         'german' => ['Ja', 'Nein'],
         'french' => ['Oui', 'Non'],
         'english' => ['Yes', 'No'],
+        'spanish' => ['Sí', 'No'],
+        'italian' => ['Sì', 'No'],
+        'chinese' => ['是', '不是'],
     ];
 
     /**
@@ -547,10 +559,14 @@ class ExerciseGeneratorService
         }
 
         $sens = [
-            0 => ['true', 'vrai', 'richtig', 'ja', 'yes', 'juste', 'correct', 'oui', 'dafür', 'für'],
-            1 => ['false', 'faux', 'falsch', 'nein', 'no', 'incorrect', 'non', 'dagegen', 'gegen'],
+            0 => ['true', 'vrai', 'richtig', 'ja', 'yes', 'juste', 'correct', 'oui', 'dafür', 'für',
+                'verdadero', 'cierto', 'sí', 'si', 'vero', 'sì', '对', '正确', '是'],
+            1 => ['false', 'faux', 'falsch', 'nein', 'no', 'incorrect', 'non', 'dagegen', 'gegen',
+                'falso', '错', '错误', '不对', '不是'],
             2 => ['not given', 'not mentioned', 'non mentionné', 'non mentionne', 'on ne sait pas',
-                'nicht im text', 'steht nicht im text', 'nicht erwähnt', 'nicht gegeben', 'ng'],
+                'nicht im text', 'steht nicht im text', 'nicht erwähnt', 'nicht gegeben', 'ng',
+                'no se menciona', 'no se dice', 'non menzionato', 'non detto', 'non si sa',
+                '文中没有提到', '文中未提及', '没有提到', '不知道'],
         ];
 
         $gardees = [];
@@ -629,7 +645,7 @@ class ExerciseGeneratorService
         //    de 150 % du maximum, c'est un autre niveau.
         if ($skillType === 'reading' && $passage !== '' && $this->passageAttendu($componentKey, $skillType, $lessonContext)) {
             [$min, $max] = $this->plageDuPassage($difficulty);
-            $mots = Exercise::nombreDeMots($passage);
+            $mots = $this->compterMots($passage);
             if ($mots < (int) floor($min * 0.8) || $mots > (int) ceil($max * 1.5)) {
                 $defauts[] = "texte de {$mots} mots, attendu {$min}-{$max} au {$difficulty}";
             }
@@ -669,7 +685,7 @@ class ExerciseGeneratorService
                 if (! is_string($son) || trim($son) === '') {
                     continue; // pas de son ecrit : rien a juger ici
                 }
-                $motsDuSon = Exercise::nombreDeMots($son);
+                $motsDuSon = $this->compterMots($son);
                 $enonce = is_string($q['text'] ?? null) ? $q['text'] : '';
                 if ($motsDuSon < 25) {
                     $defauts[] = 'ecoute '.($n + 1)." : {$motsDuSon} mots a entendre, il en faut au moins 25";
@@ -764,6 +780,10 @@ class ExerciseGeneratorService
     /** Le code d'une langue nommee comme dans un profil (« Français », « German »...), ou null. */
     private function codeDeLangue(string $nom): ?string
     {
+        // « 中文 », « 汉语 » : Str::ascii les translitererait, on les lit avant.
+        if (preg_match('/^\s*(?:中文|汉语|漢語|普通话)\s*$/u', $nom)) {
+            return 'zh';
+        }
         $nom = strtolower(trim(\Illuminate\Support\Str::ascii($nom)));
         $nom = preg_replace('/[^a-z]/', '', $nom);
 
@@ -774,6 +794,7 @@ class ExerciseGeneratorService
             in_array($nom, ['espanol', 'spanish', 'espagnol', 'spanisch'], true) => 'es',
             in_array($nom, ['italiano', 'italian', 'italien', 'italienisch'], true) => 'it',
             in_array($nom, ['portugues', 'portuguese', 'portugais', 'portugiesisch'], true) => 'pt',
+            in_array($nom, ['chinois', 'chinese', 'chinesisch', 'chino', 'cinese', 'mandarin', 'chinoismandarin', 'mandarinchinese', 'zhongwen', 'hanyu'], true) => 'zh',
             default => null,
         };
     }
@@ -809,9 +830,13 @@ class ExerciseGeneratorService
             }
         }
         // Les mots cites entre guillemets sont des exemples, pas la langue de l'explication.
-        $texte = preg_replace('/«[^»]*»|"[^"]*"|“[^”]*”|„[^“”]*[“”]/u', ' ', implode(' ', $textes));
+        $texte = preg_replace('/«[^»]*»|"[^"]*"|“[^”]*”|„[^“”]*[“”]|「[^」]*」/u', ' ', implode(' ', $textes));
+        // Le chinois n'a pas de mots-outils separes par des espaces : on le
+        // reconnait a ses caracteres. On les retire avant de compter les autres.
+        $caracteresChinois = preg_match_all('/\p{Han}/u', (string) $texte);
+        $texte = preg_replace('/\p{Han}+/u', ' ', (string) $texte);
         $mots = preg_split('/[^\p{L}]+/u', mb_strtolower((string) $texte), -1, PREG_SPLIT_NO_EMPTY);
-        if ($mots === []) {
+        if ($mots === [] && $caracteresChinois === 0) {
             return null;
         }
 
@@ -822,11 +847,60 @@ class ExerciseGeneratorService
         arsort($compte);
         $dominante = array_key_first($compte);
 
+        // Explications attendues en chinois : refusees seulement quand elles
+        // n'ont AUCUN caractere chinois et qu'une autre langue s'y reconnait.
+        if ($attendue === 'zh') {
+            return $caracteresChinois === 0 && $compte[$dominante] >= 4
+                ? "explications ecrites dans une autre langue que {$langueAttendue}"
+                : null;
+        }
+
         if ($dominante !== $attendue && $compte[$dominante] >= 4 && $compte[$attendue] === 0) {
+            return "explications ecrites dans une autre langue que {$langueAttendue}";
+        }
+        // Des explications en chinois la ou on attendait une autre langue (un
+        // apprenant A1 qui devait lire le francais) : une phrase entiere de
+        // caracteres, hors citations, et aucun mot-outil de la langue attendue.
+        if ($caracteresChinois >= 30 && $compte[$attendue] === 0) {
             return "explications ecrites dans une autre langue que {$langueAttendue}";
         }
 
         return null;
+    }
+
+    /** Combien de caracteres chinois valent un mot, pour les longueurs demandees et verifiees. */
+    private const CARACTERES_CHINOIS_PAR_MOT = 1.5;
+
+    /**
+     * Le nombre de mots d'un texte, chinois compris.
+     *
+     * Exercise::nombreDeMots compte les suites de lettres : un texte chinois,
+     * sans espaces, n'y fait qu'un « mot » par phrase, et un texte de 300
+     * caracteres passait pour 20 mots — refuse comme trop court. Les
+     * caracteres chinois comptent ici pour un mot chacun et demi (longueur
+     * moyenne d'un mot en chinois moderne). Sans caractere chinois, c'est
+     * exactement Exercise::nombreDeMots : rien ne change pour les autres langues.
+     */
+    private function compterMots(string $texte): int
+    {
+        $han = preg_match_all('/\p{Han}/u', $texte);
+        if ($han === 0) {
+            return Exercise::nombreDeMots($texte);
+        }
+
+        return (int) round($han / self::CARACTERES_CHINOIS_PAR_MOT)
+            + Exercise::nombreDeMots((string) preg_replace('/\p{Han}+/u', ' ', $texte));
+    }
+
+    /** La longueur demandee, en mots ; pour le chinois, aussi en caracteres. */
+    private function longueurDemandee(int $min, int $max, bool $chinois): string
+    {
+        if (! $chinois) {
+            return "{$min}-{$max} words";
+        }
+
+        return "{$min}-{$max} words, i.e. about ".(int) round($min * self::CARACTERES_CHINOIS_PAR_MOT)
+            .'-'.(int) round($max * self::CARACTERES_CHINOIS_PAR_MOT).' Chinese characters';
     }
 
     /** Le mot (ou l'expression) figure-t-il tel quel dans le texte, en mot entier ? */
@@ -850,7 +924,7 @@ class ExerciseGeneratorService
 
         // La question, a peine entouree : « Hor zu. Was macht Anna im Park? »
         return str_contains($son, $enonce)
-            && Exercise::nombreDeMots($son) <= Exercise::nombreDeMots($enonce) * 1.5;
+            && $this->compterMots($son) <= $this->compterMots($enonce) * 1.5;
     }
 
     /**
@@ -1608,7 +1682,7 @@ THIS IS A SPEAKING TASK — the student RECORDS their own voice. It is NOT a com
             'diagram-labeling' => 'Array of 1 question with: id (string), type ("diagram-labeling"), text (instruction in '.$instructionLang.'), image_url (null), image_prompt (a short English description of the diagram to illustrate, e.g. "a simple labelled diagram of a bicycle"), labels (array of 4-6 objects {id: "l1"-"l6", x: number 10-90, y: number 10-90, answer: correct label string}), correct_answers (object mapping label id to correct text)',
             'synthesis' => 'Array of 1 question with: id (string), type ("synthesis"), documents (array of 2-3 objects {title: string, content: text of 100-150 words in '.$language.'}), writing_prompt (synthesis instruction in '.$language.'), min_words (220), max_words (250), correct_answer (null)',
             'synthesis-essay' => 'Array of 1 question with: id (string), type ("synthesis") [the component renders "synthesis"], documents (array of 2-3 objects {title: string, content: text of 120-180 words in '.$language.' presenting DIFFERENT viewpoints on a topic}), writing_prompt (instruction in '.$language.': first SYNTHESISE the documents, THEN take and defend a personal position — DALF C2 style), min_words (250), max_words (300), correct_answer (null)',
-            'integrated-task' => 'Array of 1 question with: id (string), type ("integrated-task"), reading_passage ({title: string, content: 200-word text in '.$language.'}), audio_text (100-word listening text in '.$language.' for TTS), audio_lang ("'.strtolower(substr($language, 0, 2)).'"), response_type ("writing"), writing_prompt (instruction in '.$language.'), min_words (150), max_words (225), correct_answer (null)',
+            'integrated-task' => 'Array of 1 question with: id (string), type ("integrated-task"), reading_passage ({title: string, content: 200-word text in '.$language.'}), audio_text (100-word listening text in '.$language.' for TTS), audio_lang ("'.(self::CODES_ISO[$exam->language?->slug] ?? strtolower(substr($language, 0, 2))).'"), response_type ("writing"), writing_prompt (instruction in '.$language.'), min_words (150), max_words (225), correct_answer (null)',
 
                 default => 'Array of 3 questions with: id (string), type ("mcq"), text, options (4 choices), correct_answer, explanation',
             },
@@ -1626,11 +1700,12 @@ THIS IS A SPEAKING TASK — the student RECORDS their own voice. It is NOT a com
         // La longueur du texte suit le niveau : « 150-200 words » partout
         // donnait des textes trop longs au A1 et trop courts au C1.
         [$passageMin, $passageMax] = $this->plageDuPassage($difficulty);
+        $longueurDuPassage = $this->longueurDemandee($passageMin, $passageMax, $exam->language?->slug === 'chinese');
         $contentStructure = match (true) {
             // Le texte a trous d'une partie de grammaire : la lettre elle-meme,
             // dont les trous sont les items. Rien a comprendre, tout a completer.
-            $texteATrous && $componentKey !== 'summary-completion' && $componentKey !== 'open-cloze' => '"content": {"passage": "The '.$difficulty.'-level text in '.$language.' ('.$passageMin.'-'.$passageMax.' words) with its gaps numbered (1)___, (2)___ … in reading order, one per item", "instructions": "Instructions in '.$language.'"}',
-            $needsPassage && ! $texteATrous => '"content": {"passage": "A '.$difficulty.'-level text in '.$language.' ('.$passageMin.'-'.$passageMax.' words) — questions must require INFERENCE, not literal copying from the passage; distractors must be things the text mentions but that do not answer the question (paraphrase, never copy)", "instructions": "Instructions in '.$language.'"}',
+            $texteATrous && $componentKey !== 'summary-completion' && $componentKey !== 'open-cloze' => '"content": {"passage": "The '.$difficulty.'-level text in '.$language.' ('.$longueurDuPassage.') with its gaps numbered (1)___, (2)___ … in reading order, one per item", "instructions": "Instructions in '.$language.'"}',
+            $needsPassage && ! $texteATrous => '"content": {"passage": "A '.$difficulty.'-level text in '.$language.' ('.$longueurDuPassage.') — questions must require INFERENCE, not literal copying from the passage; distractors must be things the text mentions but that do not answer the question (paraphrase, never copy)", "instructions": "Instructions in '.$language.'"}',
             default => '"content": {"instructions": "Instructions in '.$language.'"}',
         };
 
@@ -1766,7 +1841,13 @@ TARGET THIS WEAKNESS: the learner keeps getting «{$faiblesse}» wrong. "
         // a quel moment de la journee, des sons sans rapport avec les questions.
         $directiveDeQualite = "\n\nLANGUAGE QUALITY — mandatory, check before answering:\n"
             ."- Never mix languages inside a sentence: a {$language} sentence contains only {$language} words. No {$nativeLang} word may slip into {$language} content.\n"
-            ."- Spell every word correctly with all its diacritics and capitalisation (German: ä, ö, ü, ß and capitalised nouns; French: é, è, ê, à, ç…). Proofread every field.\n"
+            ."- Spell every word correctly with all its diacritics and capitalisation (German: ä, ö, ü, ß and capitalised nouns; French: é, è, ê, à, ç…; Spanish: á, é, í, ó, ú, ñ, ü, ¿ ¡; Italian: à, è, é, ì, ò, ù). Proofread every field.\n"
+            .($exam->language?->slug === 'chinese'
+                ? "- CHINESE: Mandarin in SIMPLIFIED characters only (never traditional), Chinese punctuation (，。？！：“”), no pinyin inside sentences unless a field asks for it. "
+                    ."Chinese has no spaces: every length given in words in this prompt means about ".self::CARACTERES_CHINOIS_PAR_MOT." characters per word "
+                    ."(e.g. 60-100 words = about 90-150 characters). In any text read aloud, write numbers and times in characters (七点半, not 7:30). "
+                    ."CEFR levels map onto HSK: A1 = HSK 1, A2 = HSK 2, B1 = HSK 3, B2 = HSK 4, C1 = HSK 5, C2 = HSK 6; keep vocabulary within that HSK level.\n"
+                : '')
             ."- Every speaking, listen-and-repeat or greeting item states its SITUATION OF USE: who speaks to whom, where, at what moment of the day, and why "
             ."(e.g. a greeting says it is 8 a.m. and the student arrives at the language course). Never ask to say or recognise a phrase without its context.\n"
             ."- Any audio_text, dialogue or passage must be exactly what the questions are about; never a text unrelated to the questions.\n"

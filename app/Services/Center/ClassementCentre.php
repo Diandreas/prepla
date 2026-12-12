@@ -41,6 +41,9 @@ class ClassementCentre
         'english' => 'Anglais',
         'french' => 'Français',
         'german' => 'Allemand',
+        'spanish' => 'Espagnol',
+        'italian' => 'Italien',
+        'chinese' => 'Chinois',
     ];
 
     /** Les classes du centre que l'acteur peut voir : toutes pour le responsable, les siennes pour un enseignant. */

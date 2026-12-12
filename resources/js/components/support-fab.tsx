@@ -1,4 +1,5 @@
 import { supportTelUrl, supportTelephone, supportWhatsappUrl } from '@/lib/contact';
+import { usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -26,6 +27,11 @@ export function PhoneGlyph({ size = 20 }: { size?: number }) {
 export function SupportFab() {
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
+    // Telephone : le bouton flottant recouvrait les cartes et les boutons de
+    // chaque page. Il ne reste que sur l'accueil ; ailleurs, l'aide est dans
+    // le menu (« Aide & support »). Sur ordinateur, rien ne change.
+    const { url } = usePage();
+    const surAccueil = url.split('?')[0] === '/dashboard';
     const rootRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -54,7 +60,7 @@ export function SupportFab() {
     return (
         <div
             ref={rootRef}
-            className="fixed right-4 bottom-[104px] z-50 flex flex-col items-end gap-2 md:right-6 md:bottom-6"
+            className={`fixed right-3 bottom-[84px] z-50 flex-col items-end gap-2 md:right-6 md:bottom-6 md:flex ${surAccueil ? 'flex' : 'hidden'}`}
             style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
             {open && (
@@ -96,7 +102,7 @@ export function SupportFab() {
                 onClick={() => setOpen((v) => !v)}
                 aria-expanded={open}
                 aria-label={t('support.title', 'Aide & support')}
-                className="flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lg transition-transform duration-200 active:scale-90"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-white shadow-lg md:h-12 md:w-12 transition-transform duration-200 active:scale-90"
                 style={{ background: open ? '#128C7E' : '#25D366', boxShadow: '0 8px 22px rgba(37,211,102,0.4)' }}
             >
                 {open ? (

@@ -197,7 +197,7 @@ export default function WritingCorrector() {
                         <div className="min-w-0">
                             <p className="studio-kicker mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">Ton atelier d’écriture</p>
                             <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Fais progresser ta plume.</h1>
-                            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                            <p className="hero-detail mt-2 text-sm leading-relaxed text-muted-foreground">
                                 Écris, importe une photo, puis découvre ce que tu peux améliorer — et pourquoi.
                             </p>
                         </div>

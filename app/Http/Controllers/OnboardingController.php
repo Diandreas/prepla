@@ -110,12 +110,26 @@ class OnboardingController extends Controller
     {
         $validated = $request->validate([
             'exam_id' => ['required', 'exists:exams,id', new \App\Rules\ExamenDuCentre($request->user()->center())],
+            // « Je ne sais pas quel examen passer » : l'eleve a donne sa raison
+            // et l'ecran lui a conseille cet examen.
+            'raison' => ['nullable', 'in:etudes,travail,pays,progresser'],
         ]);
 
         $profile = UserProfile::updateOrCreate(
             ['user_id' => $request->user()->id],
             ['target_exam_id' => $validated['exam_id']]
         );
+
+        $preferences = $profile->learning_preferences ?? [];
+        if (! empty($validated['raison'])) {
+            $preferences['raison_apprentissage'] = $validated['raison'];
+            $preferences['examen_conseille'] = true;
+        } else {
+            unset($preferences['examen_conseille']);
+        }
+        if ($preferences !== ($profile->learning_preferences ?? [])) {
+            $profile->update(['learning_preferences' => $preferences]);
+        }
 
         // Langue maternelle = langue de l'examen : presque toujours une erreur de
         // saisie (des francophones ont coche « English » avant de choisir le

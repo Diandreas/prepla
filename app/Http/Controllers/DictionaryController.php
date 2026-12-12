@@ -29,6 +29,8 @@ class DictionaryController extends Controller
             'de' => 'de', 'german' => 'de', 'deutsch' => 'de', 'allemand' => 'de', 'german (deutsch)' => 'de',
             'fr' => 'fr', 'french' => 'fr', 'français' => 'fr', 'francais' => 'fr',
             'es' => 'es', 'spanish' => 'es', 'español' => 'es', 'espagnol' => 'es',
+            'it' => 'it', 'italian' => 'it', 'italiano' => 'it', 'italien' => 'it',
+            'zh' => 'zh', 'chinese' => 'zh', 'chinois' => 'zh', 'chinois mandarin' => 'zh', '中文' => 'zh',
         ];
 
         return $map[mb_strtolower(trim((string) $language))] ?? 'en';
@@ -37,7 +39,7 @@ class DictionaryController extends Controller
     /** The language written out, for a prompt the AI has to answer in. */
     private static function languageName(string $isoCode): string
     {
-        return ['de' => 'allemand', 'fr' => 'français', 'es' => 'espagnol'][$isoCode] ?? 'anglais';
+        return ['de' => 'allemand', 'fr' => 'français', 'es' => 'espagnol', 'it' => 'italien', 'zh' => 'chinois mandarin (caractères simplifiés)'][$isoCode] ?? 'anglais';
     }
 
     /** CEFR levels at or below the given level (so we never suggest words above the learner). */

@@ -38,24 +38,24 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
     return (
         <AppLayout>
             <Head title="Résultats" />
-            <div className="mx-auto max-w-4xl space-y-6 px-4 py-5 sm:py-8">
-                <section className="relative overflow-hidden rounded-3xl border border-sky-200/70 bg-gradient-to-br from-sky-50 via-white to-emerald-50 p-5 dark:border-sky-900/70 dark:from-sky-950/60 dark:via-card dark:to-emerald-950/30 sm:p-7">
+            <div className="mx-auto max-w-4xl space-y-4 px-4 py-4 sm:space-y-6 sm:py-8">
+                <section className="relative overflow-hidden rounded-3xl border border-sky-200/70 bg-gradient-to-br from-sky-50 via-white to-emerald-50 p-5 dark:border-sky-900/70 dark:from-sky-950/60 dark:via-card dark:to-emerald-950/30 sm:p-7 max-sm:p-4">
                     <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full border-[24px] border-sky-100/70 dark:border-sky-800/20" />
                     <div className="relative flex items-start gap-4 sm:gap-6">
-                        <ArtIcon name="trophy" size={68} tone="amber" className="shrink-0" />
+                        <ArtIcon name="trophy" size={68} tone="amber" className="hidden shrink-0 sm:flex" />
                         <div className="min-w-0">
-                            <p className="mb-2 text-[11px] font-black uppercase tracking-[0.18em] text-sky-700 dark:text-sky-300">Ton carnet de progression</p>
-                            <h1 className="text-2xl font-black leading-tight tracking-tight text-foreground sm:text-3xl">
+                            <p className="mb-1 text-[11px] font-black uppercase tracking-[0.18em] text-sky-700 sm:mb-2 dark:text-sky-300">Ton carnet de progression</p>
+                            <h1 className="text-xl font-black leading-tight tracking-tight text-foreground sm:text-3xl">
                                 {totalAttempts > 0 ? 'Chaque séance te fait avancer.' : 'Le premier pas compte.'}
                             </h1>
-                            <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
+                            <p className="hero-detail mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
                                 {totalAttempts > 0
                                     ? 'Repère tes points forts, observe tes progrès et choisis ce que tu veux travailler ensuite.'
                                     : 'Termine un exercice pour découvrir tes points forts et construire ta progression, à ton rythme.'}
                             </p>
                         </div>
                     </div>
-                    <div className="relative mt-6 grid grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card/80 py-4">
+                    <div className="relative mt-3 grid grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card/80 py-3 sm:mt-6 sm:py-4">
                         <div className="px-2 text-center">
                             <p className="text-xl font-black text-foreground sm:text-2xl">{totalAttempts}</p>
                             <p className="mt-1 text-[11px] font-semibold text-muted-foreground">{totalAttempts === 1 ? 'exercice terminé' : 'exercices terminés'}</p>
@@ -71,43 +71,9 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
                     </div>
                 </section>
 
-                <section aria-labelledby="skill-results-heading">
-                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                        <h2 id="skill-results-heading" className="text-lg font-black text-foreground">Tes quatre compétences</h2>
-                        <span className="text-xs text-muted-foreground">Taux de réussite moyen</span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                        {skills.map(skill => {
-                            const stat = skillStats[skill.key];
-                            const hasAttempts = Number(stat?.count) > 0;
-                            const percent = accuracy(stat?.avg_accuracy);
-                            return (
-                                <div key={skill.key} className="duo-card flex flex-col p-4">
-                                    <ArtIcon name={skill.icon} tone={skill.tone} size={48} className="mb-3" />
-                                    <h3 className="text-sm font-bold text-foreground">{skill.label}</h3>
-                                    <p className="mt-2 text-2xl font-black text-foreground">{hasAttempts ? `${percent.toFixed(0)} %` : '—'}</p>
-                                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                                        {hasAttempts ? `${stat.count} ${Number(stat.count) === 1 ? 'exercice' : 'exercices'} · ${stat.total_xp} XP` : 'À découvrir lors d’une séance'}
-                                    </p>
-                                    <div
-                                        role="progressbar"
-                                        aria-label={`Réussite en ${skill.label.toLowerCase()}`}
-                                        aria-valuemin={0}
-                                        aria-valuemax={100}
-                                        aria-valuenow={hasAttempts ? Math.round(percent) : 0}
-                                        aria-valuetext={hasAttempts ? `${percent.toFixed(0)} %` : 'Aucun exercice terminé'}
-                                        className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted"
-                                    >
-                                        <div className={`h-full rounded-full ${skill.bar}`} style={{ width: `${hasAttempts ? percent : 0}%` }} />
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </section>
-
+                {/* L'action d'abord : le defi du jour passe avant les statistiques. */}
                 {nextSkill && (
-                    <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                         <div className="flex items-start gap-3">
                             <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" aria-hidden="true" />
                             <div>
@@ -120,6 +86,43 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
                         <Link href="/practice" className="duo-btn-primary shrink-0 text-sm">Pratiquer <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
                     </div>
                 )}
+                <section aria-labelledby="skill-results-heading">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <h2 id="skill-results-heading" className="text-lg font-black text-foreground">Tes quatre compétences</h2>
+                        <span className="hidden text-xs text-muted-foreground sm:inline">Taux de réussite moyen</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                        {skills.map(skill => {
+                            const stat = skillStats[skill.key];
+                            const hasAttempts = Number(stat?.count) > 0;
+                            const percent = accuracy(stat?.avg_accuracy);
+                            return (
+                                <div key={skill.key} className="duo-card flex flex-col p-3 sm:p-4">
+                                    <div className="flex items-center gap-2 sm:block">
+                                        <ArtIcon name={skill.icon} tone={skill.tone} size={32} className="sm:mb-3" />
+                                        <h3 className="text-sm font-bold text-foreground">{skill.label}</h3>
+                                    </div>
+                                    <p className="mt-2 text-xl font-black text-foreground sm:text-2xl">{hasAttempts ? `${percent.toFixed(0)} %` : '—'}</p>
+                                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                                        {hasAttempts ? `${stat.count} ${Number(stat.count) === 1 ? 'exercice' : 'exercices'} · ${stat.total_xp} XP` : 'À découvrir lors d’une séance'}
+                                    </p>
+                                    <div
+                                        role="progressbar"
+                                        aria-label={`Réussite en ${skill.label.toLowerCase()}`}
+                                        aria-valuemin={0}
+                                        aria-valuemax={100}
+                                        aria-valuenow={hasAttempts ? Math.round(percent) : 0}
+                                        aria-valuetext={hasAttempts ? `${percent.toFixed(0)} %` : 'Aucun exercice terminé'}
+                                        className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted sm:mt-4"
+                                    >
+                                        <div className={`h-full rounded-full ${skill.bar}`} style={{ width: `${hasAttempts ? percent : 0}%` }} />
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </section>
+
 
                 <section className="duo-card overflow-hidden p-0" aria-labelledby="recent-attempts-heading">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">

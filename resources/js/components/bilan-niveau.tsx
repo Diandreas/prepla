@@ -61,18 +61,18 @@ export function BilanNiveauCarte({ bilan }: { bilan: BilanNiveau }) {
                         : t('bilan.intro_a0', { minimum: bilan.reception.minimum, seuil: bilan.reception.seuil })
                     : t(bilan.pret ? 'bilan.pret' : 'bilan.intro', { niveau: bilan.niveau, suivant: bilan.niveau_suivant, seuil: bilan.examen_seuil })}
             </p>
-            <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <ul className="mt-3 grid grid-cols-2 gap-2">
                 {ORDRE.map((cle) => {
                     const { texte, ok } = phrase(cle);
                     return (
-                        <li key={cle} className="flex items-center gap-3 rounded-xl border border-border/60 p-2">
-                            <img src={`/illustrations/competences/${cle}.webp`} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-lg object-cover" />
+                        <li key={cle} className="flex items-start gap-2 rounded-xl border border-border/60 p-2 sm:items-center sm:gap-3">
+                            <img src={`/illustrations/competences/${cle}.webp`} alt="" width={44} height={44} className="hidden h-11 w-11 shrink-0 rounded-lg object-cover sm:block" />
                             <div className="min-w-0">
                                 <p className="text-sm font-semibold text-foreground">
                                     {t(`bilan.competence.${cle}`)}{' '}
                                     <span className={ok ? 'text-green-600' : 'text-amber-600'}>{ok ? t('bilan.ok') : t('bilan.a_faire')}</span>
                                 </p>
-                                <p className="text-xs text-muted-foreground">{texte}</p>
+                                <p className="text-[11px] leading-snug text-muted-foreground sm:text-xs">{texte}</p>
                             </div>
                         </li>
                     );

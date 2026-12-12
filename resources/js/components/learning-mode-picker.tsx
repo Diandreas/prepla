@@ -12,7 +12,7 @@ export function LearningModePicker() {
         <legend className="mb-2 text-muted-foreground">Dans mon parcours, autoriser :</legend>
         {([{ key: 'speaking_enabled', label: 'Parler au micro' }, { key: 'audio_enabled', label: 'Écouter de l’audio' }] as const).map(({ key, label }) => <button
             key={key} type="button" aria-pressed={preferences?.[key] !== false}
-            className={`rounded-full border px-3 py-2 font-semibold ${preferences?.[key] !== false ? 'border-primary/30 bg-primary/10 text-primary' : 'border-border text-muted-foreground'}`}
+            className={`min-h-10 rounded-full border px-3 py-2 font-semibold ${preferences?.[key] !== false ? 'border-primary/30 bg-primary/10 text-primary' : 'border-border text-muted-foreground'}`}
             onClick={() => router.patch(route('learning.preferences'), { [key]: preferences?.[key] === false }, { preserveScroll: true, onStart: () => setSaving(true), onFinish: () => setSaving(false) })}
         >{preferences?.[key] !== false ? '✓ ' : ''}{label}</button>)}
     </fieldset></div>;

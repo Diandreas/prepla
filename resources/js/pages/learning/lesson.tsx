@@ -413,7 +413,8 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                 {phase === 'lesson' && sectionIndex === 0 && (
                     <LearningScene
                         compact
-                        className="mb-5"
+                        // Decor : sur telephone, la lecon commence tout de suite.
+                        className="mb-5 max-sm:hidden"
                         variant="lesson"
                         subtitle={lesson.status === 'consolidation'
                             ? 'On reprend ce point autrement, avec des repères simples pour l’ancrer.'

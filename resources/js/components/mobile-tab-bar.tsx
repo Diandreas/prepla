@@ -71,7 +71,7 @@ export function MobileTabBar() {
 
     return (
         <nav className="app-mobile-nav fixed bottom-0 left-0 right-0 z-50 border-t border-border/60 bg-background/85 backdrop-blur-xl md:hidden">
-            <div className="flex min-h-[76px] items-center justify-around gap-1 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+            <div className="flex min-h-[64px] items-center justify-around gap-1 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
                 {tabs.map((tab) => {
                     const isActive = url === tab.href || url.startsWith(tab.href + '/');
 
@@ -83,9 +83,9 @@ export function MobileTabBar() {
                             cacheFor="1m"
                             onClick={() => playSound('click')}
                             aria-current={isActive ? 'page' : undefined}
-                            className="app-mobile-link group flex flex-1 flex-col items-center justify-center gap-1.5 rounded-xl text-muted-foreground"
+                            className="app-mobile-link group flex min-h-11 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-muted-foreground"
                         >
-                            <ArtIcon name={tab.icon} size={32} tone={tab.isCenter ? 'amber' : 'blue'} />
+                            <ArtIcon name={tab.icon} size={28} tone={tab.isCenter ? 'amber' : 'blue'} />
                             <span
                                 className={`text-[10px] font-bold tracking-wide transition-colors ${isActive ? 'text-foreground' : 'text-muted-foreground'}`}
                             >

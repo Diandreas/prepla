@@ -113,7 +113,7 @@ export default function SectionDrills({ exam, section, exerciseTypes = [], learn
                             <h1 className="text-foreground text-2xl font-black tracking-tight sm:text-3xl">{section.name}</h1>
                         </div>
                     </div>
-                    <p className="text-muted-foreground mt-4 max-w-xl text-sm leading-relaxed">
+                    <p className="hero-detail text-muted-foreground mt-4 max-w-xl text-sm leading-relaxed">
                         {t(
                             'practice.drills_intro',
                             'Choisis un format pour t’entraîner. Un exercice sera sélectionné pour toi, ou préparé s’il n’est pas encore disponible.',

@@ -111,18 +111,19 @@ test('le test de secours couvre tous les paliers, du A0 au C2', function () {
 
 test('une langue sans test de secours renvoie vers la declaration', function () {
     // Plutot que d'attribuer un niveau mesure dans une autre langue.
-    [$u] = apprenantEnInscription('italian');
+    [$u] = apprenantEnInscription('portuguese');
 
     $this->actingAs($u)->get('/onboarding/placement')
         ->assertRedirect(route('onboarding.goal'))
         ->assertSessionHas('error');
 });
 
-test('les trois langues servies sont bien servables', function () {
+test('les langues servies sont bien servables', function () {
     $service = app(PlacementTestService::class);
 
     expect($service->estServable('Allemand'))->toBeTrue()
         ->and($service->estServable('Français'))->toBeTrue()
         ->and($service->estServable('Anglais'))->toBeTrue()
-        ->and($service->estServable('Italien'))->toBeFalse();
+        ->and($service->estServable('Italien'))->toBeTrue()
+        ->and($service->estServable('Portugais'))->toBeFalse();
 });

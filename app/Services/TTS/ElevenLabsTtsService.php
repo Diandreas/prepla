@@ -41,6 +41,11 @@ class ElevenLabsTtsService
         'fr' => ['CqTrL0ThT2GJVJEIiLcY', 'onwK4e9ZLuTAKqWW03F9'],   // Océane, Daniel
         'de' => ['DEZHhPbmb8LVZmWufkCh', 'JBFqnCBsd6RMkjVDRZzb'],   // Anna, George
         'en' => ['Xb7hH8MSUJpSbSDYk0k2', 'onwK4e9ZLuTAKqWW03F9'],   // Alice, Daniel
+        // Le modele multilingue lit aussi l'espagnol, l'italien et le mandarin ;
+        // faute de voix native choisie, les memes voix « premade » servent.
+        'es' => ['Xb7hH8MSUJpSbSDYk0k2', 'onwK4e9ZLuTAKqWW03F9'],
+        'it' => ['Xb7hH8MSUJpSbSDYk0k2', 'onwK4e9ZLuTAKqWW03F9'],
+        'zh' => ['Xb7hH8MSUJpSbSDYk0k2', 'onwK4e9ZLuTAKqWW03F9'],
     ];
 
     /** Le modèle multilingue : la même voix sait lire le français, l'anglais et l'allemand. */

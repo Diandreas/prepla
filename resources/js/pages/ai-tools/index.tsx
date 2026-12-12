@@ -42,10 +42,10 @@ export default function AiToolsIndex() {
                             <p className="studio-kicker mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary">
                                 <Sparkles className="h-4 w-4" aria-hidden="true" /> Ton atelier de langues
                             </p>
-                            <h1 className="text-2xl font-black leading-tight tracking-tight text-foreground sm:text-4xl">
-                                Un coup de pouce.<br />Un vrai déclic.
+                            <h1 className="text-xl font-black leading-tight tracking-tight text-foreground sm:text-4xl">
+                                Un coup de pouce.<br className="hidden sm:block" /> Un vrai déclic.
                             </h1>
-                            <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
+                            <p className="hero-detail mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
                                 Trouve les mots, comprends les règles, puis reprends ton élan. Deux outils pour avancer là où tu en as besoin.
                             </p>
                         </div>
@@ -56,21 +56,21 @@ export default function AiToolsIndex() {
                 <section aria-labelledby="choose-tool">
                     <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
                         <h2 id="choose-tool" className="text-lg font-bold tracking-tight text-foreground">De quoi as-tu besoin ?</h2>
-                        <span className="text-xs font-medium text-muted-foreground">À utiliser en complément de ton parcours</span>
+                        <span className="hidden text-xs font-medium text-muted-foreground sm:inline">À utiliser en complément de ton parcours</span>
                     </div>
-                    <div className="grid gap-5 md:grid-cols-2">
+                    <div className="grid gap-3 sm:gap-5 md:grid-cols-2">
                         {tools.map((tool) => (
                             <Link
                                 key={tool.href}
                                 href={tool.href}
-                                className="studio-card group flex flex-col rounded-[1.75rem] border border-border bg-card p-5 text-card-foreground transition duration-200 hover:border-primary/40 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background motion-safe:hover:-translate-y-1 sm:p-6"
+                                className="studio-card group flex flex-col rounded-[1.75rem] border border-border bg-card p-4 text-card-foreground transition duration-200 hover:border-primary/40 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background motion-safe:hover:-translate-y-1 sm:p-6"
                             >
-                                <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6">
-                                    <ArtIcon name={tool.icon} size={56} tone={tool.tone} />
+                                <div className="mb-3 flex items-center justify-between gap-3 sm:mb-6">
+                                    <ArtIcon name={tool.icon} size={44} tone={tool.tone} />
                                     <span className={`rounded-full px-3 py-1.5 text-[11px] font-bold ${tool.accent}`}>{tool.label}</span>
                                 </div>
-                                <h3 className="text-xl font-extrabold tracking-tight text-foreground">{tool.title}</h3>
-                                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{tool.description}</p>
+                                <h3 className="text-lg font-extrabold tracking-tight text-foreground sm:text-xl">{tool.title}</h3>
+                                <p className="mt-1 text-sm leading-snug text-muted-foreground sm:mt-2 sm:leading-relaxed">{tool.description}</p>
                                 <div className={`my-5 hidden rounded-2xl px-4 py-4 text-sm font-medium leading-relaxed sm:block ${tool.accent}`}>
                                     {tool.example}
                                 </div>
@@ -82,7 +82,7 @@ export default function AiToolsIndex() {
                                         </li>
                                     ))}
                                 </ul>
-                                <div className="mt-4 flex items-center justify-between border-t border-border pt-4 text-sm font-bold text-foreground sm:mt-auto">
+                                <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-sm font-bold text-foreground sm:mt-auto sm:pt-4">
                                     {tool.action}
                                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                                         <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -52,7 +52,7 @@ class VocabularyController extends Controller
     {
         $user = auth()->user();
         $langMap = [
-            'english' => 'en', 'french' => 'fr', 'german' => 'de', 'spanish' => 'es'
+            'english' => 'en', 'french' => 'fr', 'german' => 'de', 'spanish' => 'es', 'italian' => 'it', 'chinese' => 'zh',
         ];
         $isoCode = $langMap[$languageSlug] ?? 'en';
 

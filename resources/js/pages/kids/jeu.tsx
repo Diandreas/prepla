@@ -2,9 +2,10 @@ import { Link } from '@inertiajs/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import KidsLayout, { type ProfilEnfant, RENARD, Renard, TXT, Visuel } from '@/layouts/kids-layout';
 import { formatEnregistrement, nomFichierAudio } from '@/lib/format-audio';
-import { getCachedTtsUrl, normalizeTtsLang, rememberTtsUrl } from '@/lib/tts-cache';
+import { getCachedTtsUrl, rememberTtsUrl } from '@/lib/tts-cache';
 
-interface Mot { image: string; fichier?: string | null; mot: string; aide: string | null }
+// pinyin : en chinois, l'aide de lecture affichee sous les caracteres. La voix lit « mot », jamais le pinyin.
+interface Mot { image: string; fichier?: string | null; mot: string; pinyin?: string | null; aide: string | null }
 type Activite = 'decouvrir' | 'ecoute' | 'lis' | 'paires' | 'dis';
 interface Fin { etoiles: number; gagnees: number; total: number; serie: number }
 
@@ -45,16 +46,45 @@ function son(juste: boolean) {
     } catch { /* pas de son : le jeu continue */ }
 }
 
-/** Prononce un mot : la voix du serveur (mise en cache), sinon celle du navigateur. */
+const LOCALES: Record<string, string> = { en: 'en-GB', fr: 'fr-FR', de: 'de-DE', es: 'es-ES', it: 'it-IT', zh: 'zh-CN' };
+const CODES: Record<string, string> = { english: 'en', french: 'fr', german: 'de', spanish: 'es', italian: 'it', chinese: 'zh' };
+
+/** « es-ES », « spanish » ou « es » -> « es ». */
+function langueCourte(lang: string): string {
+    const l = lang.toLowerCase();
+    return CODES[l] ?? l.slice(0, 2);
+}
+
+/** La voix du navigateur pour cette langue, si l'appareil en a une (« zh-CN », « zh_CN », « cmn-CN »...). */
+function voixNavigateur(court: string): SpeechSynthesisVoice | undefined {
+    const voix = window.speechSynthesis.getVoices();
+    const locale = (LOCALES[court] ?? '').toLowerCase();
+    const norme = (v: SpeechSynthesisVoice) => v.lang.replace('_', '-').toLowerCase();
+    return voix.find((v) => norme(v) === locale)
+        ?? voix.find((v) => norme(v).startsWith(`${court}-`) || norme(v) === court || (court === 'zh' && norme(v).startsWith('cmn')));
+}
+
+/** Les langues que la voix du serveur a refusees (422) : on ne les lui redemande plus. */
+const languesRefusees = new Set<string>();
+
+/**
+ * Prononce un mot : la voix du serveur (mise en cache), sinon celle du navigateur.
+ * Le code court exact (« es », « it », « zh ») est envoye : un serveur qui ne
+ * connait pas la langue la refuse, et c'est la voix du navigateur qui parle,
+ * plutot qu'une voix anglaise lisant de l'espagnol.
+ */
 async function chercherVoix(texte: string, lang: string): Promise<string | null> {
+    const court = langueCourte(lang);
+    if (languesRefusees.has(court)) return null;
     const deja = getCachedTtsUrl(texte, lang);
     if (deja) return deja;
     try {
         const res = await fetch(route('kids.voix'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-XSRF-TOKEN': csrf(), 'X-Requested-With': 'XMLHttpRequest' },
-            body: JSON.stringify({ text: texte, lang: normalizeTtsLang(lang) }),
+            body: JSON.stringify({ text: texte, lang: court }),
         });
+        if (res.status === 422) languesRefusees.add(court);
         const data = res.ok ? await res.json() : null;
         if (typeof data?.audio_url === 'string') { rememberTtsUrl(texte, lang, data.audio_url); return data.audio_url; }
     } catch { /* la voix du navigateur prendra le relais */ }
@@ -66,6 +96,8 @@ function useVoix(lang: string, textes: string[]) {
     // Les mots du theme sont prepares a l'avance, un a un : le premier toucher parle tout de suite.
     useEffect(() => {
         let annule = false;
+        // Chrome charge ses voix en arriere-plan : les demander tot les rend pretes au premier mot.
+        if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
         (async () => { for (const tx of textes) { if (annule) break; await chercherVoix(tx, lang); } })();
         return () => { annule = true; };
     }, [lang, textes]);
@@ -79,8 +111,11 @@ function useVoix(lang: string, textes: string[]) {
             return;
         }
         if ('speechSynthesis' in window) {
+            const court = langueCourte(lang);
             const u = new SpeechSynthesisUtterance(texte);
-            u.lang = { en: 'en-GB', fr: 'fr-FR', de: 'de-DE' }[normalizeTtsLang(lang)] ?? 'en-GB';
+            u.lang = LOCALES[court] ?? 'en-GB';
+            const voix = voixNavigateur(court);
+            if (voix) u.voice = voix;
             u.rate = 0.85;
             window.speechSynthesis.cancel();
             window.speechSynthesis.speak(u);
@@ -110,6 +145,7 @@ function Decouvrir({ mots, dire, t, onFin }: { mots: Mot[]; dire: (s: string) =>
             <button type="button" onClick={() => dire(m.mot)} className="mx-auto flex w-full max-w-sm flex-col items-center gap-3 rounded-[2.5rem] bg-white p-8 shadow-xl transition active:scale-95">
                 <Visuel image={m.image} fichier={m.fichier} className="h-44 w-44" texte="text-[8rem]" />
                 <span className="text-4xl font-black">{m.mot}</span>
+                {m.pinyin && <span className="text-2xl font-bold text-sky-600">{m.pinyin}</span>}
                 {m.aide && <span className="text-lg font-semibold text-slate-400">{m.aide}</span>}
                 <span className="rounded-full bg-sky-100 px-4 py-1.5 text-sm font-bold text-sky-700">🔊 {t.reecouter}</span>
             </button>
@@ -166,7 +202,10 @@ function Quiz({ mots, dire, t, lecture, onFin }: { mots: Mot[]; dire: (s: string
                 <div className="h-full rounded-full bg-emerald-400 transition-all" style={{ width: `${(i / tours.length) * 100}%` }} />
             </div>
             {lecture ? (
-                <p className="text-5xl font-black tracking-tight sm:text-6xl">{tour.cible.mot}</p>
+                <div>
+                    <p className="text-5xl font-black tracking-tight sm:text-6xl">{tour.cible.mot}</p>
+                    {tour.cible.pinyin && <p className="mt-2 text-2xl font-bold text-sky-600">{tour.cible.pinyin}</p>}
+                </div>
             ) : (
                 <button type="button" onClick={() => dire(tour.cible.mot)} className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-sky-500 text-6xl text-white shadow-[0_6px_0_0_#0369a1] active:translate-y-1 active:shadow-none" aria-label={t.reecouter}>
                     🔊
@@ -341,6 +380,7 @@ function Dis({ mots, dire, t, theme, onFin }: { mots: Mot[]; dire: (s: string) =
             >
                 <Visuel image={tour.image} fichier={tour.fichier} className="h-36 w-36" texte="text-[7rem]" />
                 <span className="text-3xl font-black">{tour.mot}</span>
+                {tour.pinyin && <span className="text-xl font-bold text-sky-600">{tour.pinyin}</span>}
                 <span className="text-sm font-bold text-sky-600">🔊 {t.reecouter}</span>
             </button>
 
@@ -377,7 +417,10 @@ function Dis({ mots, dire, t, theme, onFin }: { mots: Mot[]; dire: (s: string) =
 // ---------------------------------------------------------------- Memory
 function Paires({ mots, dire, t, onFin }: { mots: Mot[]; dire: (s: string) => void; t: typeof TXT.fr; onFin: (score: number, rates: string[]) => void }) {
     const choisis = useMemo(() => melanger(mots).slice(0, 6), [mots]);
-    const cartes = useMemo(() => melanger(choisis.flatMap((m, k) => [{ id: `i${k}`, cle: m.mot, face: m.image, fichier: m.fichier, image: true }, { id: `m${k}`, cle: m.mot, face: m.mot, fichier: null, image: false }])), [choisis]);
+    const cartes = useMemo(() => melanger(choisis.flatMap((m, k) => [
+        { id: `i${k}`, cle: m.mot, face: m.image, fichier: m.fichier, pinyin: null, image: true },
+        { id: `m${k}`, cle: m.mot, face: m.mot, fichier: null, pinyin: m.pinyin ?? null, image: false },
+    ])), [choisis]);
     const [ouvertes, setOuvertes] = useState<string[]>([]);
     const [trouvees, setTrouvees] = useState<string[]>([]);
     const [essais, setEssais] = useState(0);
@@ -419,7 +462,12 @@ function Paires({ mots, dire, t, onFin }: { mots: Mot[]; dire: (s: string) => vo
                             className={`flex aspect-[4/5] items-center justify-center rounded-3xl p-2 shadow-[0_5px_0_0_rgba(0,0,0,0.1)] transition ${visible ? 'bg-white' : 'bg-gradient-to-br from-amber-300 to-orange-400'} ${trouvees.includes(c.cle) ? 'opacity-60 ring-4 ring-emerald-400' : ''}`}
                         >
                             {visible ? (
-                                c.image ? <Visuel image={c.face} fichier={c.fichier} className="h-4/5 w-4/5" texte="text-6xl" /> : <span className="text-xl font-black leading-tight sm:text-2xl">{c.face}</span>
+                                c.image ? <Visuel image={c.face} fichier={c.fichier} className="h-4/5 w-4/5" texte="text-6xl" /> : (
+                                    <span className="flex flex-col items-center">
+                                        <span className="text-xl font-black leading-tight sm:text-2xl">{c.face}</span>
+                                        {c.pinyin && <span className="text-sm font-bold text-sky-600">{c.pinyin}</span>}
+                                    </span>
+                                )
                             ) : (
                                 <img src={RENARD} alt="" className="h-3/5 w-auto object-contain opacity-90" />
                             )}

@@ -321,6 +321,15 @@ PROMPT;
         string $examName,
         string $nativeLanguage
     ): array {
+        // Le chinois n'a pas d'espaces entre les mots : les longueurs se
+        // donnent en caracteres, et le texte lu a voix haute ecrit ses nombres
+        // en caracteres pour que la synthese vocale les prononce bien.
+        $regleChinois = $this->cle($language) === 'chinese'
+            ? "\n- Chinese: Mandarin in SIMPLIFIED characters only (no traditional characters, no pinyin in the sentences). "
+                .'The passage is about 120-180 characters, audio_text about 75-135 characters in short sentences, '
+                .'and numbers are written in characters (七点, not 7点). Levels follow HSK 1-6 mapped onto A1-C2.'
+            : '';
+
         $prompt = <<<PROMPT
 You are a language testing expert. Generate a placement test for {$examName} ({$language}).
 The student's native language is {$nativeLanguage} — do not test skills obvious in that language.
@@ -357,7 +366,7 @@ Rules:
 - options are full text strings (NOT letters); correct_answer is the letter
   "A","B","C" or "D" matching the correct option (A=first, B=second...).
   Vary the position of the correct answer.
-- Language content in {$language}; instructions may be in {$language} or French.
+- Language content in {$language}; instructions may be in {$language} or French.{$regleChinois}
 - Return ONLY the JSON, no markdown, no explanation
 PROMPT;
 
@@ -429,7 +438,7 @@ PROMPT;
             ? $this->dropInvalidQuestions($ecoute['questions'])
             : [];
 
-        if (count(preg_split('/\s+/u', $texte, -1, PREG_SPLIT_NO_EMPTY)) < 20 || count($questions) < 2) {
+        if ($this->nombreDeMots($texte) < 20 || count($questions) < 2) {
             return $this->ecouteDeSecours($language);
         }
 
@@ -540,7 +549,7 @@ PROMPT;
             $niveau = $palier;
         }
 
-        $mots = count(preg_split('/\s+/u', trim($essayText), -1, PREG_SPLIT_NO_EMPTY));
+        $mots = $this->nombreDeMots($essayText);
         $rang = array_search($niveau, self::PALIERS, true);
 
         // Moins de 40 mots (copie vide comprise) : pas plus haut que A2.
@@ -603,6 +612,43 @@ PROMPT;
             ['C1', 'Hätte ich von dem Treffen gewusst, ___ ich teilgenommen.', ['hätte', 'würde', 'wäre', 'sollte'], 'A'],
             ['C2', 'Ungeachtet ___ Einwände wurde das Projekt genehmigt.', ['dem', 'den', 'der', 'die'], 'C'],
         ],
+        'spanish' => [
+            ['A0', 'tres', ['2', '3', '4', '5'], 'B', 'Quel chiffre correspond à ce mot ?'],
+            ['A1', 'Yo ___ estudiante.', ['soy', 'eres', 'es', 'ser'], 'A'],
+            ['A1', 'Este es ___ libro.', ['yo', 'mi', 'me', 'mío'], 'B'],
+            ['A2', 'Ella ___ al colegio todos los días.', ['va', 'vas', 'ir', 'ido'], 'A'],
+            ['A2', 'Vivo aquí ___ hace cinco años.', ['desde', 'durante', 'por', 'en'], 'A'],
+            ['B1', 'Si ___ más dinero, viajaría más.', ['tengo', 'tuviera', 'tendré', 'tenía'], 'B'],
+            ['B1', 'La reunión fue ___ por la tormenta.', ['cancelada', 'cancelando', 'cancelar', 'cancela'], 'A'],
+            ['B2', 'Es necesario que ___ antes del viernes.', ['vienes', 'vendrás', 'vengas', 'venir'], 'C'],
+            ['C1', '___ esté cansado, terminaré este trabajo.', ['Aunque', 'Sin embargo', 'Por eso', 'Además'], 'A'],
+            ['C2', 'De ___ sabido la verdad, no habría firmado el contrato.', ['haber', 'había', 'hubiera', 'habría'], 'A'],
+        ],
+        'italian' => [
+            ['A0', 'tre', ['2', '3', '4', '5'], 'B', 'Quel chiffre correspond à ce mot ?'],
+            ['A1', 'Io ___ studente.', ['sono', 'sei', 'è', 'essere'], 'A'],
+            ['A1', 'Questo è il ___ libro.', ['io', 'mio', 'mi', 'me'], 'B'],
+            ['A2', 'Lei ___ a scuola ogni giorno.', ['va', 'vai', 'andare', 'andata'], 'A'],
+            ['A2', 'Abito qui ___ cinque anni.', ['da', 'per', 'fra', 'in'], 'A'],
+            ['B1', 'Se ___ più soldi, viaggerei di più.', ['ho', 'avessi', 'avrò', 'avevo'], 'B'],
+            ['B1', 'La riunione è stata ___ a causa del temporale.', ['annullata', 'annullando', 'annullare', 'annulla'], 'A'],
+            ['B2', 'Bisogna che tu ___ prima di venerdì.', ['vieni', 'verrai', 'venga', 'venire'], 'C'],
+            ['C1', '___ sia stanco, finirò questo lavoro.', ['Benché', 'Però', 'Quindi', 'Invece'], 'A'],
+            ['C2', 'Qualora ___ dei problemi, contatti il servizio clienti.', ['sorgessero', 'sorgono', 'sorgeranno', 'sorgerebbero'], 'A'],
+        ],
+        // Chinois : caracteres simplifies, niveaux HSK 1 a 6 ramenes sur A1 a C2.
+        'chinese' => [
+            ['A0', '三', ['2', '3', '4', '5'], 'B', 'Quel chiffre correspond à ce mot ?'],
+            ['A1', '我___学生。', ['是', '有', '在', '很'], 'A'],
+            ['A1', '这是___书。', ['我', '我的', '我们', '我是'], 'B'],
+            ['A2', '她每天坐公共汽车___学校。', ['去', '在', '从', '给'], 'A'],
+            ['A2', '我在这儿住了五年___。', ['了', '过', '着', '的'], 'A'],
+            ['B1', '他汉语说___很流利。', ['得', '的', '地', '着'], 'A'],
+            ['B1', '我已经把作业___完了。', ['做', '做了', '在做', '做过'], 'A'],
+            ['B2', '虽然下着大雨，___他还是准时到了。', ['但是', '所以', '因为', '而且'], 'A'],
+            ['C1', '该方案尚___获得批准，暂时不能实施。', ['未', '没', '不', '非'], 'A'],
+            ['C2', '与其坐以待毙，___奋起一搏。', ['不如', '而且', '何况', '甚至'], 'A'],
+        ],
     ];
 
     /** Le texte de la comprehension ecrite et ses questions, dans la langue visee. */
@@ -621,6 +667,21 @@ PROMPT;
             ['A2', 'Worum geht es im Text vor allem?', ['Ums Kochen', 'Um Technik und Arbeit', 'Um Flugreisen', 'Um Profisport'], 'B'],
             ['B1', 'Was machen viele Firmen?', ['Sie verbieten digitale Werkzeuge', 'Sie schließen abends die Büros', 'Sie vereinbaren Regeln für Nachrichten am Abend', 'Sie bezahlen Überstunden'], 'C'],
             ['B2', 'Welches Problem nennt der Text?', ['Die Werkzeuge sind zu teuer', 'Beruf und Privatleben sind schwerer zu trennen', 'Die Kollegen wohnen zu weit weg', 'Nachrichten gehen verloren'], 'B'],
+        ]],
+        'spanish' => ['La tecnología ha cambiado la forma de trabajar. Las herramientas a distancia permiten que compañeros de distintas ciudades colaboren, pero también difuminan la frontera entre el trabajo y la vida privada. Por eso, muchas empresas establecen ahora normas para que un mensaje enviado por la noche no tenga que responderse hasta la mañana siguiente.', [
+            ['A2', '¿De qué trata principalmente el texto?', ['De la cocina', 'De la tecnología y el trabajo', 'De los viajes en avión', 'Del deporte profesional'], 'B'],
+            ['B1', '¿Qué hacen muchas empresas?', ['Prohíben el trabajo a distancia', 'Cierran las oficinas por la noche', 'Establecen normas para los mensajes de la noche', 'Pagan las horas extra'], 'C'],
+            ['B2', '¿Qué problema menciona el texto?', ['Las herramientas son demasiado caras', 'Es más difícil separar el trabajo de la vida privada', 'Los compañeros viven demasiado lejos', 'Los mensajes se pierden'], 'B'],
+        ]],
+        'italian' => ['La tecnologia ha cambiato il modo di lavorare. Gli strumenti a distanza permettono a colleghi di città diverse di collaborare, ma rendono anche più sfumato il confine tra lavoro e vita privata. Per questo molte aziende stabiliscono ora delle regole: a un messaggio inviato la sera non si deve rispondere prima della mattina seguente.', [
+            ['A2', 'Di che cosa parla soprattutto il testo?', ['Di cucina', 'Di tecnologia e lavoro', 'Di viaggi in aereo', 'Di sport professionistico'], 'B'],
+            ['B1', 'Che cosa fanno molte aziende?', ['Vietano il lavoro a distanza', 'Chiudono gli uffici la sera', 'Stabiliscono regole per i messaggi serali', 'Pagano gli straordinari'], 'C'],
+            ['B2', 'Quale problema cita il testo?', ['Gli strumenti costano troppo', 'È più difficile separare lavoro e vita privata', 'I colleghi abitano troppo lontano', 'I messaggi si perdono'], 'B'],
+        ]],
+        'chinese' => ['科技改变了人们的工作方式。有了远程工具，不同城市的同事可以一起工作，但是工作和私人生活之间的界线也变得越来越模糊。所以，现在很多公司规定：晚上收到的消息，可以等到第二天早上再回复。', [
+            ['A2', '这段话主要讲什么？', ['做饭', '科技和工作', '坐飞机旅行', '职业体育'], 'B'],
+            ['B1', '现在很多公司怎么做？', ['禁止使用远程工具', '晚上关闭办公室', '规定晚上的消息可以第二天再回复', '给加班的人发钱'], 'C'],
+            ['B2', '文中提到了什么问题？', ['远程工具太贵', '工作和私人生活越来越难分开', '同事住得太远', '消息经常丢失'], 'B'],
         ]],
     ];
 
@@ -644,6 +705,22 @@ PROMPT;
             ['A2', 'Wann beginnt der Film?', ['Um sechs Uhr', 'Um halb sieben', 'Um sieben Uhr', 'Um acht Uhr'], 'C'],
             ['B1', 'Warum kann Sarah heute Abend nicht kommen?', ['Sie ist krank', 'Sie muss lange arbeiten', 'Sie hat kein Geld', 'Sie hat den Film schon gesehen'], 'B'],
         ]],
+        'spanish' => ['Hola, Tom, soy Sara. Lo siento, esta noche no puedo ir al cine porque tengo que trabajar hasta tarde. ¿Podemos ir el sábado? La película empieza a las siete, así que quedamos a las seis y media delante del cine.', [
+            ['A1', '¿Quién llama?', ['Tom', 'Sara', 'El cine', 'Una compañera'], 'B'],
+            ['A2', '¿A qué hora empieza la película?', ['A las seis', 'A las seis y media', 'A las siete', 'A las ocho'], 'C'],
+            ['B1', '¿Por qué no puede ir Sara esta noche?', ['Está enferma', 'Tiene que trabajar hasta tarde', 'No tiene dinero', 'Ya ha visto la película'], 'B'],
+        ]],
+        'italian' => ['Ciao Tom, sono Sara. Mi dispiace, stasera non posso venire al cinema perché devo lavorare fino a tardi. Possiamo andarci sabato? Il film comincia alle sette, quindi vediamoci alle sei e mezza davanti al cinema.', [
+            ['A1', 'Chi telefona?', ['Tom', 'Sara', 'Il cinema', 'Una collega'], 'B'],
+            ['A2', 'A che ora comincia il film?', ['Alle sei', 'Alle sei e mezza', 'Alle sette', 'Alle otto'], 'C'],
+            ['B1', 'Perché Sara non può venire stasera?', ['È malata', 'Deve lavorare fino a tardi', 'Non ha soldi', 'Ha già visto il film'], 'B'],
+        ]],
+        // Phrases courtes et nombres en caracteres : le texte est synthetise.
+        'chinese' => ['喂，小王，我是丽丽。对不起，今天晚上我不能去看电影了。我要加班，很晚才下班。我们星期六去，好吗？电影七点开始。我们六点半在电影院门口见吧。', [
+            ['A1', '谁打的电话？', ['小王', '丽丽', '电影院', '一个同事'], 'B'],
+            ['A2', '电影几点开始？', ['六点', '六点半', '七点', '八点'], 'C'],
+            ['B1', '丽丽今天晚上为什么不能去？', ['她生病了', '她要加班', '她没有钱', '她已经看过这个电影了'], 'B'],
+        ]],
     ];
 
     /** Les consignes de redaction, dans la langue visee. */
@@ -651,6 +728,9 @@ PROMPT;
         'english' => 'Write about 150 words on the advantages and drawbacks of social media in everyday life. Give your own opinion and support it with examples.',
         'french' => "Rédigez environ 150 mots sur les avantages et les inconvénients des réseaux sociaux dans la vie quotidienne. Donnez votre opinion et justifiez-la par des exemples.",
         'german' => 'Schreiben Sie etwa 150 Wörter über die Vor- und Nachteile sozialer Netzwerke im Alltag. Äußern Sie Ihre eigene Meinung und begründen Sie sie mit Beispielen.',
+        'spanish' => 'Escriba unas 150 palabras sobre las ventajas y los inconvenientes de las redes sociales en la vida cotidiana. Dé su opinión y justifíquela con ejemplos.',
+        'italian' => 'Scriva circa 150 parole sui vantaggi e sugli svantaggi dei social network nella vita quotidiana. Esprima la sua opinione e la motivi con degli esempi.',
+        'chinese' => '请写一篇两百字左右的短文，谈谈社交媒体在日常生活中的好处和坏处。请表达你自己的看法，并举例说明。',
     ];
 
     /**
@@ -664,14 +744,39 @@ PROMPT;
         return isset(self::REPLIS[$this->cle($language)]);
     }
 
+    /**
+     * La cle de la langue, d'apres son slug, son code ISO ou son nom (le
+     * controleur passe le nom affiche, « Espagnol », « Chinois »...).
+     */
     private function cle(string $language): string
     {
         return match (mb_strtolower(trim($language))) {
-            'english', 'anglais' => 'english',
-            'french', 'français', 'francais' => 'french',
-            'german', 'allemand', 'deutsch' => 'german',
+            'english', 'anglais', 'en' => 'english',
+            'french', 'français', 'francais', 'fr' => 'french',
+            'german', 'allemand', 'deutsch', 'de' => 'german',
+            'spanish', 'espagnol', 'español', 'espanol', 'es' => 'spanish',
+            'italian', 'italien', 'italiano', 'it' => 'italian',
+            'chinese', 'chinois', 'chinois mandarin', 'mandarin', '中文', '汉语', 'zh' => 'chinese',
             default => '',
         };
+    }
+
+    /**
+     * Le nombre de mots d'un texte. Le chinois ne separe pas ses mots par des
+     * espaces : on y compte un mot pour un caractere et demi (longueur moyenne
+     * d'un mot en chinois moderne). Sans caractere chinois, le compte reste
+     * celui d'avant (les blancs separent les mots).
+     */
+    private function nombreDeMots(string $texte): int
+    {
+        $texte = trim($texte);
+        $han = preg_match_all('/\p{Han}/u', $texte);
+        if ($han === 0) {
+            return count(preg_split('/\s+/u', $texte, -1, PREG_SPLIT_NO_EMPTY));
+        }
+        $reste = preg_replace('/[\p{Han}\p{P}]+/u', ' ', $texte);
+
+        return (int) round($han / 1.5) + count(preg_split('/\s+/u', trim($reste), -1, PREG_SPLIT_NO_EMPTY));
     }
 
     private function ecouteDeSecours(string $language): array

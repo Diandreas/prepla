@@ -20,7 +20,7 @@ return [
 
     'defaut' => [
         'titre' => "Préparation aux examens de langue avec l'IA",
-        'description' => "Prépare ton examen d'anglais, de français ou d'allemand (IELTS, TOEFL, DELF, Goethe…) avec des exercices personnalisés générés par IA, un test de niveau et un parcours adapté. Essai gratuit 7 jours.",
+        'description' => "Prépare ton examen d'anglais, de français, d'allemand, d'espagnol, d'italien ou de chinois (IELTS, TOEFL, DELF, Goethe, DELE, CILS, HSK…) avec des exercices personnalisés générés par IA, un test de niveau et un parcours adapté. Essai gratuit 7 jours.",
         'image' => 'og/prepla.png',
         'indexable' => true,
     ],
@@ -29,7 +29,7 @@ return [
 
         'home' => [
             'titre' => "Préparation aux examens de langue avec l'IA",
-            'description' => "Prépare ton examen d'anglais, de français ou d'allemand — IELTS, TOEFL, Cambridge, DELF-DALF, TCF, TEF, Goethe, ÖSD, telc, TestDaF. Test de niveau, parcours adapté et exercices générés par IA. Essai gratuit 7 jours.",
+            'description' => "Prépare ton examen d'anglais, de français, d'allemand, d'espagnol, d'italien ou de chinois — IELTS, TOEFL, Cambridge, DELF-DALF, TCF, TEF, Goethe, ÖSD, telc, TestDaF, DELE, SIELE, CILS, CELI, HSK. Test de niveau, parcours adapté et exercices générés par IA. Essai gratuit 7 jours.",
             'image' => 'og/prepla.png',
         ],
 

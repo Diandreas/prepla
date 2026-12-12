@@ -112,20 +112,20 @@ export default function ExamDashboard({
     return (
         <AppLayout>
             <Head title={`${exam.name} - ${t('page_titles.practice')}`} />
-            <div className="studio-page mx-auto w-full max-w-5xl space-y-7 px-4 py-6 sm:px-6 sm:py-8">
-                <section className="studio-hero border-border relative overflow-hidden rounded-3xl border p-5 sm:p-7">
+            <div className="studio-page mx-auto w-full max-w-5xl space-y-4 px-4 py-4 sm:space-y-7 sm:px-6 sm:py-8">
+                <section className="studio-hero border-border relative overflow-hidden rounded-3xl border p-4 sm:p-7">
                     <div className="relative flex items-center justify-between gap-5">
                         <div className="max-w-xl min-w-0">
-                            <div className="studio-kicker text-muted-foreground mb-3 flex items-center gap-2 text-xs font-bold tracking-widest uppercase">
+                            <div className="studio-kicker text-muted-foreground mb-1.5 flex sm:mb-3 items-center gap-2 text-xs font-bold tracking-widest uppercase">
                                 {exam.language?.flag && <FlagImg flag={exam.language.flag} />}
                                 <span>
                                     {exam.name} · {t('page_titles.practice')}
                                 </span>
                             </div>
-                            <h1 className="text-foreground text-2xl font-black tracking-tight sm:text-3xl">
+                            <h1 className="text-foreground text-xl font-black tracking-tight sm:text-3xl">
                                 {t('practice.studio_title', 'À chaque exercice, un pas de plus.')}
                             </h1>
-                            <p className="text-muted-foreground mt-3 max-w-lg text-sm leading-relaxed">
+                            <p className="text-muted-foreground mt-3 hidden max-w-lg text-sm leading-relaxed sm:block">
                                 {isBeginner ? `Des exercices au niveau ${learnerLevel}, une compétence à la fois. Commence par ton parcours si tu préfères être guidé.` : t(
                                     'practice.studio_description',
                                     'Travaille une compétence à ton rythme, puis mets-toi en situation avec un examen blanc.',
@@ -136,7 +136,7 @@ export default function ExamDashboard({
                             <ArtIcon name="target" size={108} tone="blue" />
                         </div>
                     </div>
-                    <div className="text-muted-foreground relative mt-5 flex flex-wrap gap-2 text-xs font-semibold">
+                    <div className="text-muted-foreground relative mt-5 hidden flex-wrap gap-2 text-xs font-semibold sm:flex">
                         <span className="border-border bg-background/70 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5">
                             <Layers3 className="h-3.5 w-3.5" aria-hidden="true" />
                             {t('practice.skill_count', { count: availableSections.length, defaultValue: '{{count}} compétences' })}
@@ -175,19 +175,19 @@ export default function ExamDashboard({
                 )}
 
                 {prochain && (
-                    <section aria-labelledby="practice-continuer" className="border-primary/25 bg-primary/5 rounded-3xl border p-5">
+                    <section aria-labelledby="practice-continuer" className="border-primary/25 bg-primary/5 rounded-3xl border p-4 sm:p-5">
                         <h2 id="practice-continuer" className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
                             On continue
                         </h2>
-                        <p className="text-foreground mt-2 text-base leading-relaxed font-bold">{prochain.pourquoi}</p>
+                        <p className="text-foreground mt-1.5 text-sm leading-snug font-bold sm:mt-2 sm:text-base sm:leading-relaxed">{prochain.pourquoi}</p>
                         <Link
                             href={route('practice.continuer', exam.id)}
-                            className="bg-primary text-primary-foreground focus-visible:ring-ring mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-base font-extrabold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none sm:w-auto"
+                            className="bg-primary text-primary-foreground focus-visible:ring-ring mt-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 sm:mt-4 sm:py-3.5 text-base font-extrabold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none sm:w-auto"
                         >
                             Commencer
                             <ArrowRight className="h-5 w-5" aria-hidden="true" />
                         </Link>
-                        <p className="text-muted-foreground mt-3 text-xs leading-relaxed">
+                        <p className="text-muted-foreground mt-3 hidden text-xs leading-relaxed sm:block">
                             Tu peux aussi choisir toi-même, plus bas.
                         </p>
                     </section>
@@ -195,11 +195,11 @@ export default function ExamDashboard({
 
                 {partsBySection.length > 0 && (
                     <section aria-labelledby="practice-exam-parts-title">
-                        <div className="mb-4">
+                        <div className="mb-3 sm:mb-4">
                             <h2 id="practice-exam-parts-title" className="text-foreground text-lg font-extrabold">
                                 Les épreuves du {exam.name} &middot; {learnerLevel}
                             </h2>
-                            <p className="text-muted-foreground mt-1 text-sm">
+                            <p className="text-muted-foreground mt-1 hidden text-sm sm:block">
                                 {allPartsOfficial
                                     ? "Chaque partie telle qu'elle tombe à l'examen, dans l'ordre, avec son nombre de questions et ses points."
                                     : "Chaque partie telle qu'elle tombe à l'examen, dans l'ordre. Le nombre de parties et les durées viennent des documents officiels de l'examen ; là où il ne publie pas le détail de chaque tâche, nous l'avons reconstitué, et nous n'annonçons alors ni nombre de questions ni points."}
@@ -208,12 +208,12 @@ export default function ExamDashboard({
                                 assurance sans adresse : dire quel document l'atteste, et
                                 quand il a été lu, sépare une référence d'une affirmation. */}
                             {attestation?.document && (
-                                <p className="text-muted-foreground/80 mt-1 text-xs">
+                                <p className="text-muted-foreground/80 mt-1 line-clamp-1 text-xs break-all sm:line-clamp-none sm:break-normal">
                                     Vérifié le {attestation.date} sur&nbsp;: {attestation.document}
                                 </p>
                             )}
                         </div>
-                        <div className="space-y-4">
+                        <div className="space-y-3 sm:space-y-4">
                             {partsBySection.map((group) => (
                                 <div key={group.slug} className="border-border bg-card overflow-hidden rounded-2xl border">
                                     <div className="border-border bg-muted/40 flex items-center gap-2 border-b px-4 py-2.5">
@@ -236,7 +236,7 @@ export default function ExamDashboard({
                                                         <span className="text-foreground text-sm font-bold">{label}</span>
                                                         {part.name_fr && <span className="text-muted-foreground text-xs">{part.name_fr}</span>}
                                                     </div>
-                                                    {part.task && <p className="text-muted-foreground mt-1 text-xs leading-relaxed">{part.task}</p>}
+                                                    {part.task && <p className="text-muted-foreground mt-1 line-clamp-2 text-xs leading-relaxed sm:line-clamp-none">{part.task}</p>}
                                                     <div className="text-muted-foreground mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-semibold">
                                                         {part.items != null && (
                                                             <span>
@@ -269,7 +269,7 @@ export default function ExamDashboard({
                                                     {part.exercise_type_id ? (
                                                         <Link
                                                             href={route('practice.drill.type', [exam.id, part.exercise_type_id]) + (part.part ? '?partie=' + part.part : '')}
-                                                            className="group hover:bg-muted/40 focus-visible:ring-ring flex items-start gap-3 px-4 py-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                                                            className="group hover:bg-muted/40 focus-visible:ring-ring flex items-start gap-3 px-3 py-2.5 transition-colors sm:px-4 sm:py-3 focus-visible:ring-2 focus-visible:outline-none"
                                                         >
                                                             <div className="min-w-0 flex-1">{corps}</div>
                                                             <ChevronRight

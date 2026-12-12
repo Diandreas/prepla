@@ -152,3 +152,13 @@ Comptes Gmail gratuits : les réunions Meet de groupe sont limitées à 60 minut
 - Plus de « PrePla » visible sur app.fszentrum.com : écran hors ligne, page Kids (404 quand `MARQUE_MASQUER_KIDS`), pages d'erreur sans renard (logo carré à la place), icônes des notifications, images d'aperçu des liens.
 - Contact du support par instance : `MARQUE_TELEPHONE` et `MARQUE_EMAIL_CONTACT` (PrePla par défaut). Tant que le .env de FSZ ne les pose pas, ses élèves voient le WhatsApp et l'e-mail de PrePla.
 - Pour lancer Pest sur une machine neuve : poser une valeur factice à `MISTRAL_API_KEY` dans `.env`, sinon 10 tests d'IA échouent.
+
+## Mise à jour du 2026-12-12 : espagnol, italien, chinois ; mobile ; « je ne sais pas quel examen »
+- **Trois langues ajoutées** dans `config/languages.php` (la source de vérité ; `LanguageSeeder` les active) : espagnol (DELE, SIELE), italien (CILS, CELI), chinois (HSK, niveaux HSK 1 à 6 rangés sur A1..C2). Structures dans `config/exams/{dele,siele,cils,celi,hsk}.php`. Les noms affichés sont en français (« Espagnol », « Italien », « Chinois ») : **le code compare les slugs**, jamais les noms.
+- **Voix** (vérifiées contre la vraie API le 2026-12-12, HTTP 200) : espagnol `aura-2-carina-es` / `aura-2-nestor-es`, italien `aura-2-livia-it` / `aura-2-dionisio-it` (Aura-2, `/v1/speak`). Le mandarin n'existe qu'en **Flux** : `flux-wenjing-zh` / `flux-jian-zh`, servi par **`/v2/speak`** (`DeepgramTtsService::urlPour()`), marqué « Early Access » chez Deepgram.
+- **Ancien son espagnol et chinois** : fabriqué avec la voix ANGLAISE (aucune voix de ces langues n'existait). À refaire avec `php artisan prepla:fabriquer-medias --son --exam=dele --exam=siele --exam=hsk --refaire`.
+- **Kids** : six langues. Chaque mot est `[emoji, en, fr, de, es, it, zh, pinyin]` ; le pinyin est affiché, jamais lu ni comparé.
+- **Onboarding** : « Je ne sais pas quel examen passer » sous la liste des examens. L'élève donne sa raison (études, travail, vivre dans le pays, progresser) et l'écran conseille un examen (`CONSEILS` dans `exam-select.tsx`). La raison est gardée dans `learning_preferences.raison_apprentissage`.
+- **Écoute dès A0** : une séance de parcours de débutant (A0 à A2) a toujours une écoute (`NodeStartController::avecUneEcoute`), sauf si l'élève a coupé le son.
+- **Mobile** : accueil (cartes en défilement horizontal), onboarding (boutons collés en bas), tableau de bord et « Pratiquer » resserrés.
+- **Déploiement** : compiler sur le PC (`npm run build`), envoyer `public/build`, ne plus compiler sur le VPS (panne du 8 décembre). `/root/deploy2.sh` compile encore sur le VPS : ne pas l'utiliser tel quel.

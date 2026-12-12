@@ -23,7 +23,7 @@ class StarterPracticeLibrary
         }
 
         $language = $exam->language?->slug;
-        if (!in_array($language, ['english', 'french', 'german'], true)) {
+        if (!in_array($language, ['english', 'french', 'german', 'spanish', 'italian', 'chinese'], true)) {
             return null;
         }
         $this->catalogues[$language] ??= require resource_path("content/practice-starters/{$language}.php");

@@ -35,7 +35,9 @@ interface Props {
     examenChoisi?: string | null;
 }
 
-const NOMS: Record<string, string> = { english: 'Anglais', french: 'Français', german: 'Allemand' };
+const NOMS: Record<string, string> = {
+    english: 'Anglais', french: 'Français', german: 'Allemand', spanish: 'Espagnol', italian: 'Italien', chinese: 'Chinois',
+};
 
 const COMPETENCES: Record<string, { nom: string; icone: typeof BookOpen }> = {
     reading: { nom: 'Lecture', icone: BookOpen },

@@ -6,7 +6,7 @@
 @section('content')
 
     <p>Les présentes conditions régissent l'utilisation de {{ config('marque.nom') }}, plateforme de
-    préparation aux examens de langue (anglais, français, allemand) avec exercices
+    préparation aux examens de langue (anglais, français, allemand, espagnol, italien, chinois) avec exercices
     générés par IA. En créant un compte, vous acceptez ces conditions.</p>
 
     <h2>1. Le service</h2>

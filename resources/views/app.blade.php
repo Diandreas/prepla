@@ -39,7 +39,7 @@
             "url": "{{ url('/') }}",
             "applicationCategory": "EducationalApplication",
             "operatingSystem": "Web",
-            "description": "Plateforme de préparation aux examens de langue (anglais, français, allemand) : test de niveau, plan de révision et exercices corrigés.",
+            "description": "Plateforme de préparation aux examens de langue (anglais, français, allemand, espagnol, italien, chinois) : test de niveau, plan de révision et exercices corrigés.",
             "inLanguage": ["fr", "en", "de"],
             "offers": {
                 "@@type": "Offer",

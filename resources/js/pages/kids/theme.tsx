@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import KidsLayout, { type ProfilEnfant, TXT, Visuel } from '@/layouts/kids-layout';
 
 interface Activite { slug: string; nom: string; icone: string; etoiles: number }
-interface Mot { image: string; fichier?: string | null; mot: string; aide: string | null }
+interface Mot { image: string; fichier?: string | null; mot: string; pinyin?: string | null; aide: string | null }
 
 /** Un theme : ses quatre jeux et leurs etoiles, puis les mots a decouvrir. */
 export default function Theme({ enfant, theme, activites, mots }: {
@@ -43,6 +43,7 @@ export default function Theme({ enfant, theme, activites, mots }: {
                     {mots.map((m) => (
                         <span key={m.mot} className="flex items-center gap-2 rounded-2xl bg-white/80 px-3 py-2 font-bold shadow-sm">
                             <Visuel image={m.image} fichier={m.fichier} className="h-8 w-8" texte="text-2xl" /> {m.mot}
+                            {m.pinyin && <span className="text-sm font-semibold text-sky-600">{m.pinyin}</span>}
                         </span>
                     ))}
                 </div>

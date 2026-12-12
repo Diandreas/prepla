@@ -128,7 +128,7 @@ class ExercicesDEssai
                         ->all(),
                 ];
             })
-            ->sortBy(fn (array $langue) => array_search($langue['slug'], ['english', 'french', 'german'], true) ?? 99)
+            ->sortBy(fn (array $langue) => array_search($langue['slug'], ['english', 'french', 'german', 'spanish', 'italian', 'chinese'], true) ?? 99)
             ->values()
             ->all();
     }

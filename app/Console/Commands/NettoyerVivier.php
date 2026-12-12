@@ -562,11 +562,7 @@ class NettoyerVivier extends Command
             return true;
         }
 
-        $langue = match ($exercice->exam?->language?->name) {
-            'Allemand' => 'de',
-            'Français' => 'fr',
-            default => 'en',
-        };
+        $langue = \App\Services\TTS\DeepgramTtsService::langueCourte($exercice->exam?->language?->slug ?? 'english');
 
         return str_contains($adresse, md5(trim($passage).$langue));
     }
@@ -761,6 +757,9 @@ class NettoyerVivier extends Command
                 'french' => 'French',
                 'german' => 'German',
                 'english' => 'English',
+                'spanish' => 'Spanish',
+                'italian' => 'Italian',
+                'chinese' => 'Mandarin Chinese',
                 default => (string) ($exercice->exam?->language?->name ?: 'French'),
             };
 

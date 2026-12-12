@@ -83,6 +83,13 @@ class NodeStartController extends Controller
             $exercises = $exercises->concat($generic->filter($compatible));
         }
 
+        // DES LE A0, UNE ECOUTE PAR SEANCE. Les exercices deja ecrits (ceux du
+        // noeud, puis ceux du vivier) sortaient souvent tous en lecture : un
+        // debutant pouvait finir des seances entieres sans entendre la langue.
+        if ($canListen && ! $isLevelExam && ! $isRemedial && $exercises->isNotEmpty()) {
+            $exercises = $this->avecUneEcoute($exercises, $node, $compatible);
+        }
+
         // 4. Génération IA si toujours pas assez d'exercices
         // On ne génère QUE si le nœud n'a jamais eu d'exercices générés (évite de reconsommer des tokens)
         $alreadyGenerated = Exercise::where('node_id', $node->id)->where('is_ai_generated', true)->exists();
@@ -108,13 +115,18 @@ class NodeStartController extends Controller
 
             // skill_type is a direct column on exercise_types (not via section), and
             // the types aren't scoped by exam_id — so we filter on the column directly.
-            $pickBySkill = function (array $skills, array $excludeIds = []) use ($shortComponents, $listeningComponents, $canSpeak, $canListen) {
+            // Un debutant ecoute des formats ou l'on repond sans ecrire de phrase :
+            // choisir, vrai/faux, image, repeter, dictee courte.
+            $isBeginner = in_array($node->level, ['A0', 'A1', 'A2'], true);
+            $ecoutesDebutant = ['mcq', 'true-false-ng', 'picture-mcq', 'listen-choose-response', 'listen-repeat', 'dictation'];
+
+            $pickBySkill = function (array $skills, array $excludeIds = []) use ($shortComponents, $listeningComponents, $ecoutesDebutant, $isBeginner, $canSpeak, $canListen) {
                 $skills = array_values(array_filter($skills, fn ($skill) => ($canSpeak || $skill !== 'speaking') && ($canListen || $skill !== 'listening')));
                 if (! $skills) {
                     $skills = ['grammar', 'reading'];
                 }
                 // En listening pur, restreindre aux composants adaptés à l'écoute.
-                $pool = ($skills === ['listening']) ? $listeningComponents : $shortComponents;
+                $pool = ($skills === ['listening']) ? ($isBeginner ? $ecoutesDebutant : $listeningComponents) : $shortComponents;
 
                 return ExerciseType::whereIn('component_key', $pool)
                     ->when(! $canSpeak, fn ($q) => $q->whereNotIn('component_key', ['listen-repeat', 'speaking-recorder', 'oral-debate', 'negotiation', 'speaking-elicitation']))
@@ -138,7 +150,6 @@ class NodeStartController extends Controller
             // LANGUAGE — the examiner's lines, the scenario, everything. A beginner
             // (A0/A1/A2) can't parse that yet, so speaking must be rare for them.
             // From B1 up, the learner can actually follow it, so keep the usual mix.
-            $isBeginner = in_array($node->level, ['A0', 'A1', 'A2'], true);
             $speakingOdds = $isBeginner ? 8 : 3; // beginner: ~1/8 · intermediate+: ~1/3
 
             if ($isRemedial) {
@@ -163,8 +174,11 @@ class NodeStartController extends Controller
                 }
                 // 3) round it out with a different skill so the session isn't monotone:
                 //    a listening turn, or occasionally a speaking turn (rarer for beginners).
-                $thirdSkills = random_int(1, $speakingOdds) === 1 ? ['speaking'] : ['listening'];
-                if ($third = $pickBySkill($thirdSkills, $picked->pluck('id')->all())) {
+                //    Un debutant a TOUJOURS son ecoute : c'est elle qui lui fait entendre
+                //    la langue des le A0 ; l'oral en langue cible lui reste trop dur.
+                $thirdSkills = (! $isBeginner && random_int(1, $speakingOdds) === 1) ? ['speaking'] : ['listening'];
+                if ($third = $pickBySkill($thirdSkills, $picked->pluck('id')->all())
+                    ?? ($thirdSkills === ['listening'] ? null : $pickBySkill(['listening'], $picked->pluck('id')->all()))) {
                     $picked->push($third);
                 }
             } else {
@@ -392,6 +406,39 @@ class NodeStartController extends Controller
      * noeud (« Begrussungen ») arrivait dans une seance qui n'en parlait pas.
      * Le meilleur contenu passe d'abord (voir Exercise::scopeMeilleurDAbord).
      */
+    /**
+     * Garantit au moins un exercice d'ecoute dans la seance, si l'examen en a un
+     * pret a ce niveau : il remplace le dernier exercice qui n'en est pas un.
+     * Rien ne change quand aucune ecoute n'existe encore (elle sera generee).
+     */
+    private function avecUneEcoute($exercises, LearningPathNode $node, callable $compatible)
+    {
+        $estEcoute = static fn ($e) => ($e->exerciseType?->skill_type === 'listening') || $e->exerciseType?->component_key === 'dictation';
+        if ($exercises->contains($estEcoute)) {
+            return $exercises;
+        }
+
+        $ecoute = Exercise::where('exam_id', $node->exam_id)
+            ->where('difficulty', $node->level === 'A0' ? 'A1' : $node->level)
+            ->whereNull('center_id')->whereNull('lesson_id')->whereNull('mock_exam_id')
+            ->whereNotIn('id', $exercises->pluck('id')->all())
+            ->whereHas('exerciseType', fn ($q) => $q->where('skill_type', 'listening'))
+            ->expliqueDansLaLangueDe(Exercise::langueDExplicationDe(auth()->user()))
+            ->with(['exerciseType', 'exam.language'])
+            ->inRandomOrder()
+            ->get()
+            ->filter($compatible)
+            ->first();
+
+        if (! $ecoute) {
+            return $exercises;
+        }
+
+        return $exercises->count() >= 3
+            ? $exercises->slice(0, $exercises->count() - 1)->push($ecoute)->values()
+            : $exercises->push($ecoute)->values();
+    }
+
     private function genericExercises(LearningPathNode $node, ?string $level, int $limit = 3, array $excludeIds = [])
     {
         return Exercise::where('exam_id', $node->exam_id)

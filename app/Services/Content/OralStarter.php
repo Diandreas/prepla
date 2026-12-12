@@ -9,7 +9,7 @@ class OralStarter
     public function ensure(Exam $exam, string $level): void
     {
         $language = $exam->language->slug;
-        if (!in_array($level, ['A0', 'A1', 'A2'], true) || !in_array($language, ['english', 'french', 'german'], true)) {
+        if (!in_array($level, ['A0', 'A1', 'A2'], true) || !in_array($language, ['english', 'french', 'german', 'spanish', 'italian', 'chinese'], true)) {
             return;
         }
         $section = ExamSection::where('exam_id', $exam->id)->where('skill_type', 'speaking')->first()
@@ -17,7 +17,7 @@ class OralStarter
         $type = ExerciseType::firstOrCreate(['section_id' => $section->id, 'slug' => 'guided-introduction'], [
             'component_key' => 'speaking-recorder', 'skill_type' => 'speaking', 'name' => 'Me présenter à voix haute',
         ]);
-        $languageLabel = ['english' => 'anglais', 'french' => 'français', 'german' => 'allemand'][$language];
+        $languageLabel = ['english' => 'anglais', 'french' => 'français', 'german' => 'allemand', 'spanish' => 'espagnol', 'italian' => 'italien', 'chinese' => 'chinois'][$language];
         $prompts = [
             "Présente-toi en {$languageLabel} avec deux phrases : ton prénom et le pays d’où tu viens.",
             "En {$languageLabel}, dis où tu habites et si tu travailles ou étudies. Utilise deux phrases courtes.",

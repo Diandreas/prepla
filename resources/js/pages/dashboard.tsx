@@ -345,7 +345,7 @@ export default function Dashboard() {
                             <button
                                 onClick={() => setViewedChapterIdx(i => Math.max(0, i - 1))}
                                 disabled={viewedChapterIdx === 0}
-                                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-muted disabled:opacity-20 transition flex-shrink-0"
+                                className="-m-1.5 w-10 h-10 flex items-center justify-center rounded-full hover:bg-muted disabled:opacity-20 transition flex-shrink-0"
                                 aria-label="Chapitre précédent"
                             >
                                 <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -373,7 +373,7 @@ export default function Dashboard() {
                             <button
                                 onClick={() => setViewedChapterIdx(i => Math.min(chapters.length - 1, i + 1))}
                                 disabled={viewedChapterIdx >= chapters.length - 1 || viewedChapterIdx >= activeChapterIdx}
-                                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-muted disabled:opacity-20 transition flex-shrink-0"
+                                className="-m-1.5 w-10 h-10 flex items-center justify-center rounded-full hover:bg-muted disabled:opacity-20 transition flex-shrink-0"
                                 aria-label="Chapitre suivant"
                             >
                                 <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -404,7 +404,7 @@ export default function Dashboard() {
                             </div>
                             <Link
                                 href="/lessons"
-                                className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-black border border-border text-muted-foreground hover:bg-accent transition"
+                                className="flex min-h-10 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-black border border-border text-muted-foreground hover:bg-accent transition"
                             >
                                 Mes leçons
                                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="2" width="10" height="1.5" rx="0.75" fill="currentColor" /><rect x="1" y="5.25" width="10" height="1.5" rx="0.75" fill="currentColor" /><rect x="1" y="8.5" width="10" height="1.5" rx="0.75" fill="currentColor" /></svg>

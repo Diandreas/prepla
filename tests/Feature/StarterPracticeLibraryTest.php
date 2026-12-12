@@ -155,7 +155,7 @@ test('ensuring a starter is idempotent and does not overwrite an existing catalo
 test('the library refuses unsupported levels languages skills types and foreign exam types', function () {
     [$exam, , $type] = starterPracticeFixture();
     [$audioExam, , $audioType] = starterPracticeFixture('german', 'mcq', 'listening');
-    [$otherLanguage, , $otherLanguageType] = starterPracticeFixture('spanish');
+    [$otherLanguage, , $otherLanguageType] = starterPracticeFixture('portuguese');
     [$unsupportedExam, , $unsupportedType] = starterPracticeFixture('german', 'short-answer');
     $library = app(StarterPracticeLibrary::class);
 
