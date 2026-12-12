@@ -1,5 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
+import { Illustration } from '@/components/illustration';
 import BandeauLive from '@/components/live/bandeau-live';
 import { ArrowRight, CheckCircle2, Circle, Lock } from 'lucide-react';
 
@@ -62,13 +63,17 @@ export default function MonParcours({ classe, parcours, devoirsEnAttente }: { cl
                 )}
 
                 {!classe ? (
-                    <div className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
-                        Tu n’es dans aucune classe pour le moment.{' '}
-                        <Link href={route('center.join')} className="font-semibold text-primary hover:underline">Rejoindre une classe</Link>
+                    <div className="flex items-center gap-3 rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+                        <Illustration src="/illustrations/etats/premiere-lecon.webp" alt="" size={64} className="mx-0 shrink-0" />
+                        <p className="min-w-0 flex-1">
+                            Tu n’es dans aucune classe pour le moment.{' '}
+                            <Link href={route('center.join')} className="font-semibold text-primary hover:underline">Rejoindre une classe</Link>
+                        </p>
                     </div>
                 ) : !parcours || parcours.total === 0 ? (
-                    <div className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
-                        Ton centre n’a pas encore préparé le parcours de ta classe. Ton enseignant te donnera bientôt du travail.
+                    <div className="flex items-center gap-3 rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+                        <Illustration src="/illustrations/etats/carnet-vide.webp" alt="" size={64} className="mx-0 shrink-0" />
+                        <p className="min-w-0 flex-1">Ton centre n’a pas encore préparé le parcours de ta classe. Ton enseignant te donnera bientôt du travail.</p>
                     </div>
                 ) : (
                     <section aria-labelledby="etapes" className="space-y-3">

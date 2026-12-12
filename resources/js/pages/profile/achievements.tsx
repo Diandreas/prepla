@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import type { AchievementRecord } from '@/types';
 import { Illustration } from '@/components/illustration';
+import { instanceCourante } from '@/lib/instance';
 
 // La medaille de chaque badge ; un badge sans medaille garde son icone.
 const MEDAILLES: Record<string, string> = {
@@ -54,7 +55,7 @@ export default function Achievements({ achievements, earnedIds }: Props) {
                                 className={earned ? '' : 'opacity-50'}
                             >
                                 <CardContent className="flex items-start gap-3 p-4">
-                                    {MEDAILLES[achievement.slug] ? (
+                                    {instanceCourante().mascotte && MEDAILLES[achievement.slug] ? (
                                         <Illustration src={MEDAILLES[achievement.slug]} alt="" size={56} className={`mx-0 shrink-0 ${earned ? '' : 'grayscale'}`} />
                                     ) : (
                                     <div className={`flex h-10 w-10 items-center justify-center rounded-full ${

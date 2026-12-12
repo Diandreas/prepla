@@ -1,3 +1,4 @@
+import { EtatVide } from '@/components/center/liste-centre';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -5,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { Plus, Route } from 'lucide-react';
 
 interface Ligne { id: number; titre: string; statut: 'brouillon' | 'publie'; classe: string | null; classroom_id: number | null; seances: number; modifie_le: string | null }
 
@@ -54,7 +55,7 @@ export default function CoursIndex({ parcours, classes, classeChoisie }: { parco
                 </Card>
 
                 <div className="space-y-2">
-                    {parcours.length === 0 && <p className="text-sm text-muted-foreground">{t('Aucun parcours pour le moment.')}</p>}
+                    {parcours.length === 0 && <EtatVide icone={Route} illustration="/illustrations/centre/parcours-vide.webp" titre={t('Aucun parcours pour le moment.')} />}
                     {parcours.map((p) => (
                         <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3">
                             <div className="min-w-0">

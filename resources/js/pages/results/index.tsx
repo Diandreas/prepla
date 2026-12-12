@@ -2,6 +2,8 @@ import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, History, Sparkles } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { ArtIcon } from '@/components/art-icon';
+import { Illustration } from '@/components/illustration';
+import { instanceCourante } from '@/lib/instance';
 import type { UserProfile, ExerciseAttempt } from '@/types';
 
 interface SkillStat {
@@ -133,7 +135,11 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
                     </div>
                     {recentAttempts.length === 0 ? (
                         <div className="flex flex-col items-center px-5 py-8 text-center">
-                            <ArtIcon name="book" size={60} tone="blue" className="mb-4" />
+                            {instanceCourante().mascotte ? (
+                                <Illustration src="/illustrations/etats/premiere-lecon.webp" alt="" size={120} className="mb-3" />
+                            ) : (
+                                <ArtIcon name="book" size={60} tone="blue" className="mb-4" />
+                            )}
                             <p className="font-bold text-foreground">Ton histoire commence ici.</p>
                             <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">Après chaque exercice, retrouve ton score et les points gagnés dans cet espace.</p>
                         </div>

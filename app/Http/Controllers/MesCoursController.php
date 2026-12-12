@@ -94,6 +94,9 @@ class MesCoursController extends Controller
                 ]];
             })->values(),
             'retourUrl' => route('cours.show', $parcours),
+            // Calculee a la demande : l'ecran de fin la recharge seule (la
+            // seance suivante peut s'ouvrir quand celle-ci vient d'etre finie).
+            'suivanteUrl' => fn () => $this->suivanteUrl($user, $parcours, $seance),
         ]);
     }
 
@@ -200,7 +203,13 @@ class MesCoursController extends Controller
             'score' => $p->score,
             'ecoutes' => $p->ecoutes,
             'pourcentage_vu' => $p->pourcentage_vu,
-        ]);
+        ] + (in_array($bloc->type, ['ecrit', 'oral'], true) ? ['correction' => [
+            // L'ecran montre tout de suite « Envoye » (et le premier avis automatique).
+            'statut' => $p->correction_statut,
+            'ia' => $p->correction_ia,
+            'commentaire' => $p->commentaire_enseignant,
+            'note' => $p->note_enseignant,
+        ]] : []));
     }
 
     /** @return Collection<int, CoursePath> */
@@ -219,6 +228,21 @@ class MesCoursController extends Controller
     private function autoriser(User $user, CoursePath $parcours): void
     {
         abort_unless($this->sesParcours($user)->contains('id', $parcours->id), 404);
+    }
+
+    /** La seance suivante du parcours (modules puis seances), si elle est ouverte a l'eleve ; null sinon. */
+    private function suivanteUrl(User $user, CoursePath $parcours, CourseSession $seance): ?string
+    {
+        $seances = $this->progression->seances($parcours);
+        $position = $seances->search(fn (CourseSession $s) => $s->id === $seance->id);
+        $suivante = $position === false ? null : $seances->get($position + 1);
+        if ($suivante === null) {
+            return null;
+        }
+        $etats = $this->progression->etatsDesBlocs($seances->flatMap(fn ($s) => $s->blocks), collect([$user->id]))[$user->id] ?? [];
+        [$ouverte] = $this->progression->ouvertures($seances, $etats)[$suivante->id] ?? [false];
+
+        return $ouverte ? route('cours.seance', $suivante) : null;
     }
 
     /** Le parcours si la seance est ouverte a cet eleve ; null si elle est fermee. 404 si elle ne le concerne pas. */

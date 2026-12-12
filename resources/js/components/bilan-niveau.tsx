@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { instanceCourante } from '@/lib/instance';
 
 interface Competence { seances: number; moyenne: number | null; exige: boolean }
 interface Partie { seances: number; moyenne: number | null; minimum: number; seuil: number; ok: boolean }
@@ -66,7 +67,9 @@ export function BilanNiveauCarte({ bilan }: { bilan: BilanNiveau }) {
                     const { texte, ok } = phrase(cle);
                     return (
                         <li key={cle} className="flex items-start gap-2 rounded-xl border border-border/60 p-2 sm:items-center sm:gap-3">
-                            <img src={`/illustrations/competences/${cle}.webp`} alt="" width={44} height={44} className="hidden h-11 w-11 shrink-0 rounded-lg object-cover sm:block" />
+                            {instanceCourante().mascotte && (
+                                <img src={`/illustrations/competences/${cle}.webp`} alt="" width={44} height={44} className="hidden h-11 w-11 shrink-0 rounded-lg object-cover sm:block" />
+                            )}
                             <div className="min-w-0">
                                 <p className="text-sm font-semibold text-foreground">
                                     {t(`bilan.competence.${cle}`)}{' '}

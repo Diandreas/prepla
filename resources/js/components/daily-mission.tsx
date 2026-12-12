@@ -32,7 +32,11 @@ export function DailyMission({ action, name, level, serie = 0, seriePerdue = fal
     const etape = action.etape;
     return <section className="mx-auto max-w-5xl px-4 pt-4 sm:pt-5" aria-labelledby="daily-mission-title">
         <header className="mb-3 flex items-start justify-between gap-3">
-            <p className="text-lg font-bold tracking-tight sm:text-xl">Bonjour{name ? `, ${name.split(' ')[0]}` : ''} <span className="text-primary">!</span></p>
+            <div className="flex min-w-0 items-center gap-2">
+                {/* Le renard salue (ou fete la serie en cours) ; marges negatives : la ligne ne grandit pas. */}
+                <Renard pose={serie > 0 ? 'serie' : 'welcome'} size={48} decoratif className="mx-0 -my-2 h-12 w-12 shrink-0 drop-shadow-none" />
+                <p className="min-w-0 text-lg font-bold tracking-tight sm:text-xl">Bonjour{name ? `, ${name.split(' ')[0]}` : ''} <span className="text-primary">!</span></p>
+            </div>
             {level && <span className="mt-1 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-xs font-bold text-primary-texte">Niveau {level}</span>}
         </header>
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#193b67] via-[#173458] to-[#14243e] p-4 text-white shadow-[0_12px_32px_-16px_rgba(20,45,80,0.5)] sm:p-6">
@@ -82,7 +86,7 @@ export function DailyMission({ action, name, level, serie = 0, seriePerdue = fal
                     </Link>
                     {preparing && <p className="mt-2 text-xs text-blue-100/85">Tes exercices sont en cours d’écriture, cela peut prendre une trentaine de secondes.</p>}
                 </div>
-                <div className="relative shrink-0"><div aria-hidden="true" className="absolute inset-3 rounded-full bg-blue-300/10 blur-xl" />{/* Une serie en cours : le renard la fete. Retombee a zero : il console. Sinon, il accueille. */}<Renard pose={serie > 0 ? 'serie' : seriePerdue ? 'serie-perdue' : 'welcome'} size={160} decoratif className="relative h-24 w-16 min-[400px]:w-20 sm:h-36 sm:w-32" /></div>
+                <div className="relative shrink-0"><div aria-hidden="true" className="absolute inset-3 rounded-full bg-blue-300/10 blur-xl" />{/* Serie retombee a zero : il console. Sinon il encourage (le salut et la serie en cours sont a cote de « Bonjour »). */}<Renard pose={serie === 0 && seriePerdue ? 'serie-perdue' : 'encourage'} size={160} decoratif className="relative h-24 w-16 min-[400px]:w-20 sm:h-36 sm:w-32" /></div>
             </div>
         </div>
     </section>;

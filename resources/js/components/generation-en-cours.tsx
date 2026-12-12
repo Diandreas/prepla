@@ -1,3 +1,4 @@
+import { Renard, type PoseRenard } from '@/components/renard';
 import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
@@ -74,9 +75,11 @@ type Props = {
     /** En plein ecran (au-dessus de la page) ou dans le flux. */
     pleinEcran?: boolean;
     titre?: string;
+    /** Le renard qui travaille a cote des messages d'etape (reflechit par defaut). */
+    pose?: PoseRenard;
 };
 
-export function GenerationEnCours({ etapes, actif = true, pleinEcran = false, titre }: Props) {
+export function GenerationEnCours({ etapes, actif = true, pleinEcran = false, titre, pose = 'reflechit' }: Props) {
     const index = useEtapeQuiAvance(etapes.length, actif);
     if (!actif) return null;
 
@@ -84,15 +87,19 @@ export function GenerationEnCours({ etapes, actif = true, pleinEcran = false, ti
         <div className="w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-lg">
             {titre && <p className="mb-3 text-[0.9375rem] font-bold text-foreground">{titre}</p>}
             <Squelette />
-            <div role="status" aria-live="polite" className="mt-4">
-                <p key={index} className="text-[0.9375rem] font-medium text-foreground motion-safe:animate-in motion-safe:fade-in">
-                    {etapes[index]}
-                </p>
-                <ol aria-hidden="true" className="mt-3 flex gap-1.5">
-                    {etapes.map((_, i) => (
-                        <li key={i} className={`h-1.5 flex-1 rounded-full ${i <= index ? 'bg-primary' : 'bg-muted'}`} />
-                    ))}
-                </ol>
+            <div className="mt-4 flex items-center gap-3">
+                {/* Le renard est la, une seule entree (pas de boucle) : ce sont les messages qui avancent. */}
+                <Renard pose={pose} size={64} decoratif className="mx-0 shrink-0 drop-shadow-none" />
+                <div role="status" aria-live="polite" className="min-w-0 flex-1">
+                    <p key={index} className="text-[0.9375rem] font-medium text-foreground motion-safe:animate-in motion-safe:fade-in">
+                        {etapes[index]}
+                    </p>
+                    <ol aria-hidden="true" className="mt-3 flex gap-1.5">
+                        {etapes.map((_, i) => (
+                            <li key={i} className={`h-1.5 flex-1 rounded-full ${i <= index ? 'bg-primary' : 'bg-muted'}`} />
+                        ))}
+                    </ol>
+                </div>
             </div>
         </div>
     );

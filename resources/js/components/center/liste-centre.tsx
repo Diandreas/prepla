@@ -1,4 +1,5 @@
 import { Illustration } from '@/components/illustration';
+import { instanceCourante } from '@/lib/instance';
 import { Link, router } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
 import { DataTable, type Column } from '@/components/ui/data-table';
@@ -226,7 +227,8 @@ export function EtatVide({
 }) {
     return (
         <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
-            {illustration ? (
+            {/* Sans mascotte (marque blanche), l'icone reprend sa place. */}
+            {illustration && instanceCourante().mascotte ? (
                 <Illustration src={illustration} alt="" size={128} className="mb-4" />
             ) : (
                 <span className="relative mb-4 flex h-16 w-16 items-center justify-center">

@@ -1,8 +1,10 @@
+import { Renard } from '@/components/renard';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { appel } from '@/lib/cours-api';
+import { instanceCourante } from '@/lib/instance';
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight, Check, Download, ExternalLink, Eye, EyeOff, Lock, Mic, RotateCw, Square, Video, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Download, ExternalLink, Eye, EyeOff, Lock, Mic, RotateCw, Square, Video, X } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -22,6 +24,8 @@ interface Props {
     seance: { id: number; titre: string; description: string | null; duree_minutes: number | null; blocs_ordre_impose: boolean };
     blocs: BlocEleve[];
     retourUrl: string;
+    /** La seance suivante du parcours si elle est ouverte (rechargee a l'ecran de fin) ; null en apercu. */
+    suivanteUrl?: string | null;
 }
 
 const ETAT_VIDE: Etat = { fait: false, score: null, ecoutes: 0, pourcentage_vu: 0, reponse: null, correction: null };
@@ -39,13 +43,15 @@ const attenteVideo = (b: BlocEleve | undefined) =>
     b?.type === 'video' && !videoFichier(b) ? Math.round(((b.contenu?.duree_secondes ?? 0) * (b.contenu?.seuil_visionnage ?? 0)) / 100) : 0;
 
 /** Le lecteur de seance : plein ecran, bloc par bloc, completion enregistree, reprise au premier bloc non fait. */
-export default function Seance({ apercu, parcours, seance, blocs, retourUrl }: Props) {
+export default function Seance({ apercu, parcours, seance, blocs, retourUrl, suivanteUrl = null }: Props) {
     const { t } = useTranslation();
     const [etats, setEtats] = useState<Record<number, Etat>>(() => Object.fromEntries(blocs.map((b) => [b.id, b.etat ?? ETAT_VIDE])));
     const premierNonFait = blocs.findIndex((b) => !(b.etat?.fait ?? false));
     const [index, setIndex] = useState(premierNonFait === -1 ? 0 : premierNonFait);
     const [erreur, setErreur] = useState<string | null>(null);
     const [envoi, setEnvoi] = useState(false);
+    // Ecran de fin : la seance est terminee, on fete avant de repartir.
+    const [terminee, setTerminee] = useState(false);
     // Compte a rebours de la video integree, remonte ici pour piloter le bouton du bas.
     const [reste, setReste] = useState(() => attenteVideo(blocs[index]));
 
@@ -74,7 +80,7 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl }: P
         }
         try {
             const r = await appel<any>(`/mes-cours/blocs/${b.id}`, 'POST', corps);
-            majEtat(b.id, { fait: r.fait, score: r.score, ecoutes: r.ecoutes, pourcentage_vu: r.pourcentage_vu });
+            majEtat(b.id, { fait: r.fait, score: r.score, ecoutes: r.ecoutes, pourcentage_vu: r.pourcentage_vu, ...(r.correction ? { correction: r.correction } : {}) });
             return r;
         } catch (e) {
             setErreur((e as Error).message);
@@ -89,11 +95,20 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl }: P
 
     const aller = (i: number) => {
         setErreur(null);
+        // Depuis l'ecran de fin, toucher une etape du haut la rouvre.
+        setTerminee(false);
         setReste(attenteVideo(blocs[i]));
         setIndex(i);
     };
     const dernier = index === blocs.length - 1;
-    const suivant = () => (dernier ? router.visit(retourUrl) : aller(index + 1));
+    /** L'ecran de fin ; la seance suivante a pu s'ouvrir a l'instant : on recharge son adresse. */
+    const terminer = () => {
+        setErreur(null);
+        setTerminee(true);
+        window.scrollTo(0, 0);
+        if (!apercu) router.reload({ only: ['suivanteUrl'] });
+    };
+    const suivant = () => (dernier ? (finie ? terminer() : router.visit(retourUrl)) : aller(index + 1));
 
     /** Enregistre l'etape « a lire » puis avance, seulement si l'enregistrement a reussi. */
     const validerPuisAvancer = async () => {
@@ -103,8 +118,10 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl }: P
         if (!r) return;
         // L'etat renvoye, pas celui du rendu en cours (pas encore mis a jour).
         const apres = { ...etats, [bloc.id]: { ...(etats[bloc.id] ?? ETAT_VIDE), fait: Boolean(r.fait) } };
-        if (dernier) router.visit(retourUrl);
-        else if (accessibleSelon(index + 1, apres)) aller(index + 1);
+        if (dernier) {
+            if (blocs.every((b) => !b.obligatoire || apres[b.id]?.fait)) terminer();
+            else router.visit(retourUrl);
+        } else if (accessibleSelon(index + 1, apres)) aller(index + 1);
     };
 
     const enTete = apercu ? 'pt-[calc(5.5rem+env(safe-area-inset-top))]' : 'pt-[calc(4rem+env(safe-area-inset-top))]';
@@ -132,7 +149,7 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl }: P
                     <h1 className="min-w-0 flex-1 truncate text-[15px] font-semibold">{seance.titre}</h1>
                     {blocs.length > 0 && (
                         <span className="shrink-0 px-2 text-[13px] font-medium tabular-nums text-muted-foreground">
-                            {index + 1}/{blocs.length}
+                            {terminee ? blocs.filter((b) => etats[b.id]?.fait).length : index + 1}/{blocs.length}
                         </span>
                     )}
                 </div>
@@ -148,13 +165,13 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl }: P
                                         type="button"
                                         disabled={!ouvert}
                                         onClick={() => aller(i)}
-                                        aria-current={i === index ? 'step' : undefined}
+                                        aria-current={i === index && !terminee ? 'step' : undefined}
                                         aria-label={`${t('courses.step_n', 'Étape {{n}}', { n: i + 1 })} : ${nom}${fait ? ` (${t('courses.done', 'Fait')})` : ''}${!ouvert ? ` (${t('courses.locked', 'Verrouillée')})` : ''}`}
                                         title={nom}
                                         className="relative flex h-6 w-full items-center disabled:cursor-not-allowed"
                                     >
                                         <span
-                                            className={`block h-1 w-full rounded-full transition-colors ${i === index ? 'bg-primary' : fait ? 'bg-emerald-500' : ouvert ? 'bg-muted-foreground/25' : 'bg-muted-foreground/10'}`}
+                                            className={`block h-1 w-full rounded-full transition-colors ${i === index && !terminee ? 'bg-primary' : fait ? 'bg-emerald-500' : ouvert ? 'bg-muted-foreground/25' : 'bg-muted-foreground/10'}`}
                                         />
                                         {!ouvert && (
                                             <Lock className="absolute left-1/2 top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-background text-muted-foreground" aria-hidden="true" />
@@ -168,7 +185,9 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl }: P
             </header>
 
             <main className={`mx-auto w-full max-w-[720px] ${enTete} pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pt-24`}>
-                {blocs.length === 0 ? (
+                {terminee ? (
+                    <FinDeSeance blocs={blocs} etats={etats} />
+                ) : blocs.length === 0 ? (
                     <p className="px-4 pt-3 text-sm text-muted-foreground">{t('courses.empty_session', 'Cette séance est vide pour le moment.')}</p>
                 ) : (
                     <section
@@ -176,8 +195,16 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl }: P
                         key={bloc.id}
                         aria-labelledby={`bloc-${bloc.id}`}
                     >
-                        <div className="mb-3 flex items-start gap-2">
-                            <h2 id={`bloc-${bloc.id}`} className="min-w-0 flex-1 text-[17px] font-semibold leading-snug">
+                        <div className={`flex items-start gap-2 ${bloc.type === 'texte' ? 'mb-1.5' : 'mb-3'}`}>
+                            {/* Bloc texte : son contenu a deja son vrai titre (h2) ; le titre de bloc devient un sur-titre. */}
+                            <h2
+                                id={`bloc-${bloc.id}`}
+                                className={
+                                    bloc.type === 'texte'
+                                        ? 'min-w-0 flex-1 text-xs font-semibold uppercase leading-5 tracking-wide text-muted-foreground'
+                                        : 'min-w-0 flex-1 text-[17px] font-semibold leading-snug'
+                                }
+                            >
                                 {bloc.titre || t(`courses.type.${bloc.type}`, LIBELLES[bloc.type] ?? bloc.type)}
                             </h2>
                             {etats[bloc.id]?.fait ? (
@@ -195,7 +222,13 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl }: P
 
             {/* ── Barre d'action, collee en bas, hors de la section animee (un parent
                 transforme deviendrait le repere du position:fixed). ── */}
-            {blocs.length > 0 && (
+            {terminee ? (
+                <BarreFin
+                    suivanteUrl={suivanteUrl}
+                    retourUrl={retourUrl}
+                    revoir={() => aller(0)}
+                />
+            ) : blocs.length > 0 && (
                 <BarreAction
                     bloc={bloc}
                     etat={etats[bloc.id] ?? ETAT_VIDE}
@@ -207,7 +240,6 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl }: P
                     reste={reste}
                     envoi={envoi}
                     erreur={erreur}
-                    retourUrl={retourUrl}
                     precedent={() => aller(index - 1)}
                     suivant={suivant}
                     valider={validerPuisAvancer}
@@ -227,10 +259,10 @@ type Envoyer = (b: BlocEleve, corps: Record<string, unknown> | FormData) => Prom
 
 /** Le seul bouton principal de l'ecran, avec Precedent en icone a gauche. */
 function BarreAction({
-    bloc, etat, apercu, index, dernier, finie, suivantOuvert, reste, envoi, erreur, retourUrl, precedent, suivant, valider, envoyer,
+    bloc, etat, apercu, index, dernier, finie, suivantOuvert, reste, envoi, erreur, precedent, suivant, valider, envoyer,
 }: {
     bloc: BlocEleve; etat: Etat; apercu: boolean; index: number; dernier: boolean; finie: boolean; suivantOuvert: boolean; reste: number;
-    envoi: boolean; erreur: string | null; retourUrl: string; precedent: () => void; suivant: () => void; valider: () => void; envoyer: Envoyer;
+    envoi: boolean; erreur: string | null; precedent: () => void; suivant: () => void; valider: () => void; envoyer: Envoyer;
 }) {
     const { t } = useTranslation();
     const c = bloc.contenu ?? {};
@@ -240,7 +272,11 @@ function BarreAction({
     // Bouton « passer » en icone : blocs a lien encore non faits, et video en
     // attente (sans lui, une video facultative bloquait l'etape suivante).
     let passer = false;
-    const libellePasser = dernier ? t('courses.skip_to_path', 'Passer et revenir au parcours') : t('courses.skip_step', 'Passer cette étape');
+    const libellePasser = dernier
+        ? finie
+            ? t('courses.skip_and_finish', 'Passer et terminer la séance')
+            : t('courses.skip_to_path', 'Passer et revenir au parcours')
+        : t('courses.skip_step', 'Passer cette étape');
 
     let bouton: ReactNode;
     const boutonSuivant = (secondaire = false, raison?: string) => (
@@ -311,15 +347,7 @@ function BarreAction({
         // Le bouton Verifier / Envoyer du contenu reste l'action principale : Suivant passe en secondaire.
         bouton = boutonSuivant(true, t('courses.finish_step_first', 'Terminez cette étape pour continuer'));
     } else {
-        bouton = dernier ? (
-            <Button asChild className={principal}>
-                <Link href={retourUrl}>
-                    <span className="truncate">{libelleSuivant}</span> {flecheSuivant}
-                </Link>
-            </Button>
-        ) : (
-            boutonSuivant()
-        );
+        bouton = boutonSuivant();
     }
 
     return (
@@ -351,9 +379,74 @@ function BarreAction({
                         aria-label={libellePasser}
                         title={libellePasser}
                     >
-                        {/* Au dernier bloc, passer ramene au parcours : le libelle le dit. */}
+                        {/* Au dernier bloc, passer termine la seance (ou ramene au parcours) : le libelle le dit. */}
                         <ArrowRight aria-hidden="true" />
                     </Button>
+                )}
+            </div>
+        </nav>
+    );
+}
+
+/** L'ecran de fin : le renard fete la seance, un resume court, puis la suite. */
+function FinDeSeance({ blocs, etats }: { blocs: BlocEleve[]; etats: Record<number, Etat> }) {
+    const { t } = useTranslation();
+    const faites = blocs.filter((b) => etats[b.id]?.fait).length;
+    const scores = blocs.filter((b) => b.type === 'quiz').map((b) => etats[b.id]?.score).filter((n): n is number => n !== null && n !== undefined);
+    const score = scores.length ? Math.round(scores.reduce((a, n) => a + n, 0) / scores.length) : null;
+    return (
+        <section
+            className="flex flex-col items-center px-4 pt-6 text-center duration-300 animate-in fade-in zoom-in-95 motion-reduce:animate-none md:pt-10"
+            aria-labelledby="fin-seance"
+            aria-live="polite"
+        >
+            {instanceCourante().mascotte ? (
+                <Renard pose="lecon-finie" size={150} decoratif />
+            ) : (
+                <CheckCircle2 className="size-16 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            )}
+            <h2 id="fin-seance" className="mt-3 text-2xl font-bold tracking-tight">
+                {t('courses.session_done_title', 'Séance terminée !')}
+            </h2>
+            <p className="mt-1 text-[15px] text-muted-foreground">{t('courses.session_done_text', 'Beau travail ! Continue comme ça.')}</p>
+            <dl className="mt-5 flex items-stretch justify-center gap-3">
+                <div className="min-w-28 rounded-2xl bg-muted/60 px-4 py-3">
+                    <dt className="text-xs text-muted-foreground">{t('courses.steps_done_label', 'Étapes faites')}</dt>
+                    <dd className="text-xl font-bold tabular-nums">{faites}/{blocs.length}</dd>
+                </div>
+                {score !== null && (
+                    <div className="min-w-28 rounded-2xl bg-emerald-50 px-4 py-3 dark:bg-emerald-950/50">
+                        <dt className="text-xs text-emerald-800 dark:text-emerald-300">{t('courses.quiz_score_label', 'Quiz')}</dt>
+                        <dd className="text-xl font-bold tabular-nums text-emerald-800 dark:text-emerald-300">{score} %</dd>
+                    </div>
+                )}
+            </dl>
+        </section>
+    );
+}
+
+/** La barre du bas de l'ecran de fin : la seance suivante si elle est ouverte, sinon le parcours. */
+function BarreFin({ suivanteUrl, retourUrl, revoir }: { suivanteUrl: string | null; retourUrl: string; revoir: () => void }) {
+    const { t } = useTranslation();
+    const principal = 'h-12 w-full rounded-xl text-base font-semibold [&_svg]:size-5';
+    const secondaire = 'inline-flex min-h-11 items-center justify-center px-3 text-sm font-medium text-primary-texte hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg';
+    return (
+        <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/90 backdrop-blur-xl" aria-label={t('courses.step_actions', 'Actions de l’étape')}>
+            <div className="mx-auto flex max-w-[720px] flex-col items-stretch px-4 pt-2 pb-[calc(0.25rem+env(safe-area-inset-bottom))]">
+                <Button asChild className={principal}>
+                    <Link href={suivanteUrl ?? retourUrl}>
+                        <span className="truncate">{suivanteUrl ? t('courses.next_session', 'Séance suivante') : t('courses.back_to_path', 'Retour au parcours')}</span>
+                        <ArrowRight aria-hidden="true" />
+                    </Link>
+                </Button>
+                {suivanteUrl ? (
+                    <Link href={retourUrl} className={secondaire}>
+                        {t('courses.back_to_path', 'Retour au parcours')}
+                    </Link>
+                ) : (
+                    <button type="button" onClick={revoir} className={secondaire}>
+                        {t('courses.review_steps', 'Revoir les étapes')}
+                    </button>
                 )}
             </div>
         </nav>
@@ -682,16 +775,19 @@ function LecteurQuiz({ bloc, etat, envoyer, apercu }: { bloc: BlocEleve; etat: E
             </div>
             {apercu && <p className="text-xs text-muted-foreground">{t('courses.preview_quiz', 'En aperçu, le quiz n’est pas corrigé.')}</p>}
             {(resultat || etat.score !== null) && (
-                <p
-                    className={`rounded-lg px-3 py-2 text-sm font-medium ${(resultat ? resultat.reussi : etat.fait) ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-amber-50 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200'}`}
+                <div
+                    className={`flex items-center gap-2 rounded-lg py-1 pr-3 text-sm font-medium ${instanceCourante().mascotte ? 'pl-1' : 'pl-3 py-2'} ${(resultat ? resultat.reussi : etat.fait) ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-amber-50 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200'}`}
                     role="status"
                 >
+                    <Renard pose={(resultat ? resultat.reussi : etat.fait) ? 'bravo' : 'encourage'} size={48} decoratif className="mx-0 shrink-0 drop-shadow-none" />
+                    <p className="min-w-0 flex-1">
                     {resultat
                         ? resultat.reussi
                             ? t('courses.quiz_passed', 'Réussi : {{n}} %', { n: resultat.score })
                             : t('courses.quiz_failed', '{{n}} % : pas encore le seuil, réessayez.', { n: resultat.score })
                         : t('courses.best_score', 'Meilleur score : {{n}} %', { n: etat.score })}
-                </p>
+                    </p>
+                </div>
             )}
         </form>
     );
@@ -702,7 +798,9 @@ function Correction({ etat }: { etat: Etat }) {
     const c = etat.correction;
     if (!c) return null;
     return (
-        <div className="space-y-1 rounded-lg bg-muted/60 px-3 py-2 text-sm">
+        <div className={`flex items-start gap-2 rounded-lg bg-muted/60 py-2 pr-3 text-sm ${instanceCourante().mascotte ? 'pl-2' : 'pl-3'}`}>
+            <Renard pose={c.statut === 'corrige' ? 'bravo' : 'merci'} size={48} decoratif className="mx-0 shrink-0 drop-shadow-none" />
+            <div className="min-w-0 flex-1 space-y-1 self-center">
             {c.statut === 'corrige' ? (
                 <>
                     <p className="font-medium">{t('courses.teacher_feedback', 'Correction de votre enseignant')}{c.note !== null ? ` · ${c.note}/20` : ''}</p>
@@ -712,6 +810,17 @@ function Correction({ etat }: { etat: Etat }) {
                 <p>{t('courses.waiting_teacher', 'Envoyé : votre enseignant va corriger.')}</p>
             )}
             {c.ia?.feedback && <p className="line-clamp-6 text-muted-foreground"><span className="font-medium">{t('courses.ai_feedback', 'Premier avis automatique')} :</span> {String(c.ia.feedback)}</p>}
+            </div>
+        </div>
+    );
+}
+
+/** Pendant l'envoi d'une production : le renard lit ou ecoute (l'analyse automatique peut prendre quelques secondes). */
+function AttenteProduction({ pose, texte }: { pose: 'reflechit' | 'ecoute'; texte: string }) {
+    return (
+        <div className={`flex items-center gap-2 rounded-lg bg-muted/60 py-1 pr-3 text-sm ${instanceCourante().mascotte ? 'pl-1' : 'pl-3'}`} role="status">
+            <Renard pose={pose} size={48} decoratif className="mx-0 shrink-0 drop-shadow-none" />
+            <p className="min-w-0 flex-1 py-2 text-muted-foreground">{texte}</p>
         </div>
     );
 }
@@ -751,7 +860,7 @@ function ProductionEcrite({ bloc, etat, envoyer }: { bloc: BlocEleve; etat: Etat
                     {etat.fait ? t('courses.resend', 'Renvoyer') : t('courses.send', 'Envoyer')}
                 </Button>
             </div>
-            <Correction etat={etat} />
+            {envoi ? <AttenteProduction pose="reflechit" texte={t('courses.reading_text', 'Je lis ton texte, un instant…')} /> : <Correction etat={etat} />}
         </form>
     );
 }
@@ -763,6 +872,7 @@ function ProductionOrale({ bloc, etat, envoyer }: { bloc: BlocEleve; etat: Etat;
     const [blob, setBlob] = useState<Blob | null>(null);
     const [secondes, setSecondes] = useState(0);
     const [erreurMicro, setErreurMicro] = useState<string | null>(null);
+    const [envoi, setEnvoi] = useState(false);
     const recorder = useRef<MediaRecorder | null>(null);
     const minuterie = useRef<number | null>(null);
     const apercuUrl = useMemo(() => (blob ? URL.createObjectURL(blob) : null), [blob]);
@@ -821,18 +931,22 @@ function ProductionOrale({ bloc, etat, envoyer }: { bloc: BlocEleve; etat: Etat;
             {blob && (
                 <Button
                     className="h-11 w-full"
+                    disabled={envoi}
                     onClick={async () => {
                         const f = new FormData();
                         f.append('action', 'oral');
                         f.append('audio', new File([blob], 'enregistrement.webm', { type: blob.type }));
-                        if (await envoyer(bloc, f)) setBlob(null);
+                        setEnvoi(true);
+                        const r = await envoyer(bloc, f);
+                        setEnvoi(false);
+                        if (r) setBlob(null);
                     }}
                 >
                     {t('courses.send', 'Envoyer')}
                 </Button>
             )}
             {etat.reponse?.audio_url && !blob && <audio controls src={etat.reponse.audio_url} className="h-11 w-full" />}
-            <Correction etat={etat} />
+            {envoi ? <AttenteProduction pose="ecoute" texte={t('courses.listening_audio', 'J’écoute ton enregistrement…')} /> : <Correction etat={etat} />}
         </div>
     );
 }

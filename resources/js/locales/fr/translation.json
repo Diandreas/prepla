@@ -466,9 +466,21 @@
     "finish_step_first": "Terminez cette étape pour continuer",
     "skip_step": "Passer cette étape",
     "skip_to_path": "Passer et revenir au parcours",
+    "skip_and_finish": "Passer et terminer la séance",
     "step_actions": "Actions de l’étape",
     "in_progress": "En cours",
-    "flip_hint": "Touchez une carte pour voir la traduction."
+    "flip_hint": "Touchez une carte pour voir la traduction.",
+    "session_done_title": "Séance terminée !",
+    "session_done_text": "Beau travail ! Continue comme ça.",
+    "steps_done_label": "Étapes faites",
+    "quiz_score_label": "Quiz",
+    "next_session": "Séance suivante",
+    "review_steps": "Revoir les étapes",
+    "reading_text": "Je lis ton texte, un instant…",
+    "listening_audio": "J’écoute ton enregistrement…",
+    "none_title": "Pas encore de cours",
+    "path_done_title": "Bravo, parcours terminé !",
+    "path_done_text": "Tu as fait toutes les séances. Tu peux les revoir quand tu veux."
   },
   "achievements": {
     "title": "Mes badges",

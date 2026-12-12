@@ -465,9 +465,21 @@
     "finish_step_first": "Schließe diesen Schritt ab, um weiterzumachen",
     "skip_step": "Schritt überspringen",
     "skip_to_path": "Überspringen und zurück zum Lernpfad",
+    "skip_and_finish": "Überspringen und Einheit beenden",
     "step_actions": "Aktionen des Schritts",
     "in_progress": "In Bearbeitung",
-    "flip_hint": "Tippe auf eine Karte, um die Übersetzung zu sehen."
+    "flip_hint": "Tippe auf eine Karte, um die Übersetzung zu sehen.",
+    "session_done_title": "Einheit abgeschlossen!",
+    "session_done_text": "Gut gemacht! Weiter so.",
+    "steps_done_label": "Erledigte Schritte",
+    "quiz_score_label": "Quiz",
+    "next_session": "Nächste Einheit",
+    "review_steps": "Schritte wiederholen",
+    "reading_text": "Ich lese deinen Text, einen Moment…",
+    "listening_audio": "Ich höre mir deine Aufnahme an…",
+    "none_title": "Noch keine Kurse",
+    "path_done_title": "Super, Kurs abgeschlossen!",
+    "path_done_text": "Du hast alle Einheiten gemacht. Du kannst sie jederzeit wiederholen."
   },
   "achievements": {
     "title": "Abzeichen",

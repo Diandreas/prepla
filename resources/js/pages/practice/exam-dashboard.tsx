@@ -1,5 +1,6 @@
 import { ArtIcon } from '@/components/art-icon';
 import { Illustration } from '@/components/illustration';
+import { instanceCourante } from '@/lib/instance';
 import AppLayout from '@/layouts/app-layout';
 import type { ExamRecord, ExamSection, SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
@@ -314,7 +315,7 @@ export default function ExamDashboard({
                                     href={route('practice.section', [exam.id, section.id])}
                                     className="studio-card group border-border bg-card hover:border-primary/50 focus-visible:ring-ring flex gap-4 rounded-2xl border p-4 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:p-5"
                                 >
-                                    {skillScenes[section.skill_type] ? (
+                                    {instanceCourante().mascotte && skillScenes[section.skill_type] ? (
                                         <Illustration src={skillScenes[section.skill_type]} alt="" size={64} className="mx-0 h-16 w-16 shrink-0" />
                                     ) : (
                                         <ArtIcon name={skill.icon} size={58} tone={skill.tone} />

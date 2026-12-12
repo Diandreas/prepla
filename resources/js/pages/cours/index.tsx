@@ -1,4 +1,7 @@
+import { Illustration } from '@/components/illustration';
+import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
+import { instanceCourante } from '@/lib/instance';
 import { Head, Link } from '@inertiajs/react';
 import { CheckCircle2, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +15,13 @@ export default function MesCours({ parcours }: { parcours: ParcoursEleve[] }) {
             <Head title={t('courses.my_courses', 'Mes cours')} />
             <div className="mx-auto w-full max-w-3xl space-y-3 p-4 md:p-6">
                 <h1 className="text-xl font-bold tracking-tight">{t('courses.my_courses', 'Mes cours')}</h1>
-                {parcours.length === 0 && <p className="text-sm text-muted-foreground">{t('courses.none', 'Votre centre n’a pas encore publié de cours pour votre classe.')}</p>}
+                {parcours.length === 0 && (
+                    <div className="flex flex-col items-center px-4 py-8 text-center">
+                        <Illustration src="/illustrations/etats/premiere-lecon.webp" alt="" size={140} className="mb-3" />
+                        <p className="text-base font-semibold">{t('courses.none_title', 'Pas encore de cours')}</p>
+                        <p className="mt-1 max-w-sm text-sm text-muted-foreground">{t('courses.none', 'Votre centre n’a pas encore publié de cours pour votre classe.')}</p>
+                    </div>
+                )}
                 {parcours.map((p) => {
                     const pct = p.total ? Math.round((p.finies / p.total) * 100) : 0;
                     return (
@@ -39,7 +48,8 @@ export default function MesCours({ parcours }: { parcours: ParcoursEleve[] }) {
                             </Link>
                             {p.termine ? (
                                 <p className="flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400">
-                                    <CheckCircle2 className="size-4" aria-hidden="true" /> {t('courses.path_done', 'Parcours terminé, bravo !')}
+                                    <Renard pose="bravo" size={40} decoratif className="mx-0 -my-1 shrink-0 drop-shadow-none" />
+                                    {!instanceCourante().mascotte && <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />} {t('courses.path_done', 'Parcours terminé, bravo !')}
                                 </p>
                             ) : (
                                 <ProchainCours parcours={p} />

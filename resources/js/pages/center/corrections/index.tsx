@@ -76,6 +76,7 @@ export default function ACorriger({ productions, classes, filtres }: Props) {
                 {productions.length === 0 ? (
                     <EtatVide
                         icone={ClipboardCheck}
+                        illustration={filtres.vue === 'revues' ? '/illustrations/etats/carnet-vide.webp' : '/illustrations/etats/zero-erreur.webp'}
                         titre={filtres.vue === 'revues' ? t('Aucune production corrigée') : t('Rien à corriger pour le moment')}
                         texte={t('Les rédactions et prises de parole de vos élèves apparaissent ici dès qu’ils les envoient.')}
                     />

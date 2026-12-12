@@ -1,4 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
+import { Illustration } from '@/components/illustration';
+import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 
@@ -67,7 +69,16 @@ export default function MesDevoirs({ aFaire, termines, contenuCentre, sansClasse
                 <section aria-labelledby="a-faire" className="space-y-2">
                     <h2 id="a-faire" className="text-sm font-bold">À faire</h2>
                     {aFaire.length === 0 ? (
-                        <div className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+                        <div className="flex items-start gap-3 rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+                            {/* Le renard dit l'etat : porte a ouvrir (sans classe), bravo (tout fait), carnet (rien recu). */}
+                            {sansClasse ? (
+                                <Illustration src="/illustrations/etats/premiere-lecon.webp" alt="" size={72} className="mx-0 shrink-0" />
+                            ) : termines.length > 0 ? (
+                                <Renard pose="bravo" size={72} decoratif className="mx-0 shrink-0 drop-shadow-none" />
+                            ) : (
+                                <Illustration src="/illustrations/etats/carnet-vide.webp" alt="" size={72} className="mx-0 shrink-0" />
+                            )}
+                            <div className="min-w-0 flex-1 self-center">
                             <p>{videMessage}</p>
                             <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
                                 {sansClasse ? (
@@ -79,6 +90,7 @@ export default function MesDevoirs({ aFaire, termines, contenuCentre, sansClasse
                                     <Link href={route('practice.index')} className="font-semibold text-primary hover:underline">M’entraîner en attendant</Link>
                                 )}
                             </p>
+                            </div>
                         </div>
                     ) : (
                         aFaire.map((d) => <LigneDevoir key={d.id} devoir={d} />)

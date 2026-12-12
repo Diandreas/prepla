@@ -1,5 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
+import { Illustration } from '@/components/illustration';
+import { instanceCourante } from '@/lib/instance';
 import { Badge } from '@/components/ui/badge';
 import * as Flags from 'country-flag-icons/react/3x2';
 import type { ExerciseAttempt } from '@/types';
@@ -41,7 +43,11 @@ export default function Attempts({ attempts }: Props) {
 
                 {attempts.data.length === 0 ? (
                     <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border py-16 text-center">
-                        <img src="/icons/tasks.png" alt="" width={48} height={48} className="mb-4 opacity-40" style={{ objectFit: 'contain' }} />
+                        {instanceCourante().mascotte ? (
+                            <Illustration src="/illustrations/etats/carnet-vide.webp" alt="" size={128} className="mb-3" />
+                        ) : (
+                            <img src="/icons/tasks.png" alt="" width={48} height={48} className="mb-4 opacity-40" style={{ objectFit: 'contain' }} />
+                        )}
                         <p className="text-lg font-semibold text-muted-foreground">Aucune tentative pour le moment</p>
                         <p className="mt-1 text-sm text-muted-foreground/70">Complétez des exercices pour voir vos résultats ici</p>
                         <Link

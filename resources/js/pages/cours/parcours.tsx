@@ -1,3 +1,4 @@
+import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
@@ -192,7 +193,14 @@ export default function Parcours({ parcours }: { parcours: ParcoursEleve }) {
                 {flash?.error && <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200" role="alert">{flash.error}</div>}
 
                 {parcours.termine ? (
-                    <p className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm font-medium text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">{t('courses.path_done', 'Parcours terminé, bravo !')}</p>
+                    // A la place du « Prochain cours » : le renard fete le parcours fini.
+                    <div className="flex min-h-16 items-center gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 py-1.5 pl-1.5 pr-3 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300" role="status">
+                        <Renard pose="bravo" size={64} decoratif className="mx-0 shrink-0 drop-shadow-none" />
+                        <div className="min-w-0 flex-1 py-1.5">
+                            <p className="text-[15px] font-semibold">{t('courses.path_done_title', 'Bravo, parcours terminé !')}</p>
+                            <p className="text-xs opacity-85">{t('courses.path_done_text', 'Tu as fait toutes les séances. Tu peux les revoir quand tu veux.')}</p>
+                        </div>
+                    </div>
                 ) : (
                     <ProchainCours parcours={parcours} />
                 )}
