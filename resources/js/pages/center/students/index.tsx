@@ -352,19 +352,12 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                     ))}
                 </div>
             )}
-            <div className="grid grid-cols-3 gap-2 rounded-lg bg-muted/40 p-2.5">
-                <div>
-                    <p className="text-[11px] uppercase tracking-wide text-muted-foreground">XP</p>
-                    {xpDe(s)}
-                </div>
-                <div>
-                    <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{t('Série')}</p>
-                    <Serie jours={s.serie} />
-                </div>
-                <div className="min-w-0">
-                    <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{t('Précision')}</p>
-                    <Precision valeur={s.periodes[periode].precision} />
-                </div>
+            {/* Une ligne de chiffres au lieu d'un bloc de trois cases : la fiche
+                passe d'environ 180 a 110 px, et la liste se lit d'un coup d'oeil. */}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                <span className="flex items-center gap-1"><span className="text-muted-foreground">XP</span> {xpDe(s)}</span>
+                <span className="flex items-center gap-1"><span className="text-muted-foreground">{t('Série')}</span> <Serie jours={s.serie} /></span>
+                <span className="flex min-w-0 items-center gap-1"><span className="text-muted-foreground">{t('Précision')}</span> <Precision valeur={s.periodes[periode].precision} /></span>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                 {niveauDe(s)}
@@ -403,7 +396,7 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
     return (
         <AppLayout>
             <Head title={t('Élèves')} />
-            <div className="mx-auto w-full max-w-6xl space-y-5 p-4 md:p-6">
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4 md:gap-5 md:p-6">
                 <EnTetePage
                     titre={t('Élèves')}
                     sousTitre={sousTitre}
@@ -411,12 +404,12 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                         <>
                             <Button asChild variant="outline">
                                 <Link href={route('center.import.page')}>
-                                    <Upload className="mr-1.5 h-4 w-4" /> {t('Importer des élèves (CSV)')}
+                                    <Upload className="mr-1.5 h-4 w-4" /> <span className="sm:hidden">{t('Importer')}</span><span className="hidden sm:inline">{t('Importer des élèves (CSV)')}</span>
                                 </Link>
                             </Button>
                             {students.length > 0 && (
                                 <Button type="button" variant="outline" onClick={exporter} disabled={filtres.length === 0}>
-                                    <Download className="mr-1.5 h-4 w-4" /> {t('Exporter (CSV)')}
+                                    <Download className="mr-1.5 h-4 w-4" /> <span className="sm:hidden">{t('Exporter')}</span><span className="hidden sm:inline">{t('Exporter (CSV)')}</span>
                                 </Button>
                             )}
                         </>
@@ -467,7 +460,8 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                             />
                         </div>
 
-                        <section className="overflow-hidden rounded-2xl border border-border bg-card">
+                        {/* Telephone : le classement passe apres la liste, qui est la tache principale. */}
+                        <section className="overflow-hidden rounded-2xl border border-border bg-card max-lg:order-last">
                             <div className="flex flex-col gap-3 border-b border-border bg-gradient-to-r from-amber-500/10 via-transparent to-sky-500/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                                 <div className="flex items-center gap-2.5">
                                     <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">

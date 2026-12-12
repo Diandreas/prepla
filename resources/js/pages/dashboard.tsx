@@ -367,7 +367,7 @@ export default function Dashboard() {
                                         Ch. {viewedChapterIdx + 1}/{chapters.length}
                                     </span>
                                     {isViewingActive && (
-                                        <span className="rounded-full px-1.5 py-0.5 text-xs font-bold" style={{ background: '#dcfce7', color: '#16a34a' }}>EN COURS</span>
+                                        <span className="rounded-full px-1.5 py-0.5 text-xs font-bold" style={{ background: '#dcfce7', color: '#166534' }}>EN COURS</span>
                                     )}
                                     {!isViewingActive && viewedChapterIdx < activeChapterIdx && (
                                         <span className="rounded-full px-1.5 py-0.5 text-xs font-bold" style={{ background: '#fef3c7', color: '#d97706' }}>TERMINÉ</span>
@@ -495,7 +495,7 @@ export default function Dashboard() {
                                                     aria-current={isActive ? 'step' : undefined}
                                                 >
                                                     <div className="min-w-0 flex-1">
-                                                        <p className="text-xs font-bold uppercase tracking-widest mb-0.5" style={{ color: isActive ? SKY : undefined }}>
+                                                        <p className="text-xs font-bold uppercase tracking-widest mb-0.5" style={{ color: isActive ? 'var(--primary-texte)' : undefined }}>
                                                             <span className={isActive ? '' : 'text-muted-foreground'}>Étape {idx + 1}</span>
                                                         </p>
                                                         <p className={`text-sm font-bold ${isLocked ? 'text-muted-foreground' : 'text-foreground'}`}>

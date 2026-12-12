@@ -59,7 +59,7 @@ export function ListenChooseResponse({ question, onAnswer, selectedAnswer, disab
                                 : sel ? 'border-primary bg-primary/5' : 'border-border'}`}>
                             <button onClick={() => !disabled && onAnswer(question.id, letter)} disabled={disabled}
                                 className="flex flex-1 items-center gap-2.5 text-left text-sm">
-                                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${sel || isCorrect ? 'bg-primary text-white' : 'bg-muted'}`}>{letter}</span>
+                                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${sel || isCorrect ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>{letter}</span>
                                 {opt}
                             </button>
                             <button onClick={() => speak(opt, lang)} className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:text-primary" title="Écouter cette réponse">

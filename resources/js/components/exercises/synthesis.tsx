@@ -42,7 +42,7 @@ export function Synthesis({ question, onAnswer, selectedAnswer, disabled }: Synt
                                 className="flex w-full items-center justify-between bg-muted/30 px-4 py-3 text-left"
                             >
                                 <div className="flex items-center gap-2">
-                                    <span className="flex h-6 w-6 items-center justify-center rounded bg-primary text-[10px] font-bold text-primary-foreground">
+                                    <span className="flex h-6 w-6 items-center justify-center rounded bg-primary text-[11px] font-bold text-primary-foreground">
                                         {i + 1}
                                     </span>
                                     <span className="text-sm font-semibold">{title}</span>

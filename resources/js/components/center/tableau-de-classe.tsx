@@ -180,7 +180,7 @@ function Courbe({ semaines }: { semaines: Semaine[] }) {
                 {/* Lignes de repere : 0, 50 et 100 % de precision. */}
                 {[0, 50, 100].map((g) => (
                     <div key={g} className="pointer-events-none absolute inset-x-0 border-t border-dashed border-border" style={{ bottom: `${g}%` }}>
-                        <span className="absolute -top-2 right-0 bg-card pl-1 text-[10px] text-muted-foreground">{g} %</span>
+                        <span className="absolute -top-2 right-0 bg-card pl-1 text-[11px] text-muted-foreground">{g} %</span>
                     </div>
                 ))}
                 <div className="absolute inset-0 flex items-end pr-8">
@@ -222,7 +222,7 @@ function Courbe({ semaines }: { semaines: Semaine[] }) {
             </div>
             <div className="mt-2 flex pr-8">
                 {semaines.map((s, i) => (
-                    <span key={s.debut} className={cn('flex-1 truncate text-center text-[10px] sm:text-xs', i === derniere ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
+                    <span key={s.debut} className={cn('flex-1 truncate text-center text-[11px] sm:text-xs', i === derniere ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
                         {libelleSemaine(s.debut, i === derniere)}
                     </span>
                 ))}
@@ -480,12 +480,12 @@ export default function TableauDeClasse({ classroomId }: { classroomId: number }
                                                         </Link>
                                                         <div className="flex flex-wrap items-center gap-1 pt-0.5">
                                                             {regulier && (
-                                                                <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700 dark:text-sky-300" title={t('{n} jours d’activité sur la période', { n: e.jours_actifs })}>
+                                                                <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300" title={t('{n} jours d’activité sur la période', { n: e.jours_actifs })}>
                                                                     <CalendarCheck className="h-3 w-3" aria-hidden />{t('Plus régulier')}
                                                                 </span>
                                                             )}
                                                             {progresse && (
-                                                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                                                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                                                                     <TrendingUp className="h-3 w-3" aria-hidden />{t('Meilleure progression')}
                                                                 </span>
                                                             )}

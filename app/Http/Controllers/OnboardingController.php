@@ -150,6 +150,8 @@ class OnboardingController extends Controller
         $exam = $profile?->targetExam;
 
         return Inertia::render('onboarding/goal-setting', [
+            // La fiche CECRL de reference : le nom et ce que sait faire chaque niveau.
+            'cecrl' => \App\Support\Cecrl::fiche(),
             'exam' => $exam?->load('language'),
             'profile' => $profile,
             // LES NIVEAUX QUE CET EXAMEN PROPOSE VRAIMENT. Proposer le C2 a un

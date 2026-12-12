@@ -287,3 +287,25 @@
         border-radius: 1.25rem !important;
     }
 }
+
+/*
+ * Champs de saisie : 16 px minimum sur telephone. En dessous, Safari sur
+ * iPhone zoome la page des qu'on touche le champ, et l'utilisateur doit
+ * dezoomer a la main (recommandation reprise par UXCam, Apple, WebKit).
+ */
+@media (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}
+
+/* Un retour visible a chaque toucher : les boutons et liens s'enfoncent un peu. */
+@media (hover: none) {
+    button:not(:disabled):active,
+    a[href]:active,
+    [role='button']:active {
+        transform: scale(0.98);
+    }
+}

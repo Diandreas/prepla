@@ -60,10 +60,19 @@ export function ListenRepeat({ question, onAnswer, selectedAnswer, disabled, lan
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             const heard = (data.transcription ?? '').toString();
-            // Fidelity = word overlap with the target (simple, robust, language-agnostic).
-            const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\s]/gu, '').split(/\s+/).filter(Boolean);
+            // Fidelite = part des mots de la phrase retrouves dans ce qui a ete entendu.
+            // Le chinois s'ecrit sans espace : on compare alors caractere par
+            // caractere (sinon la phrase entiere comptait pour un seul « mot » et la
+            // note tombait a 0 ou 100). La transcription ecrit les nombres en
+            // chiffres (« 7 ») : on les remet en caracteres (« 七 ») avant.
+            const CHIFFRES_HAN: Record<string, string> = { '0': '零', '1': '一', '2': '二', '3': '三', '4': '四', '5': '五', '6': '六', '7': '七', '8': '八', '9': '九', '10': '十' };
+            const chinois = /\p{Script=Han}/u.test(target);
+            const norm = (s: string) => chinois
+                ? [...s.replace(/\d+/g, (n) => CHIFFRES_HAN[n] ?? n).replace(/[^\p{Script=Han}]/gu, '')]
+                : s.toLowerCase().replace(/[^\p{L}\s]/gu, '').split(/\s+/).filter(Boolean);
             const t = norm(target), h = norm(heard);
-            const hit = t.filter(w => h.includes(w)).length;
+            const restants = [...h];
+            const hit = t.filter((w) => { const i = restants.indexOf(w); if (i < 0) return false; restants.splice(i, 1); return true; }).length;
             const score = t.length ? Math.round((hit / t.length) * 100) : (data.accuracy ?? 0);
             setResult({ score, heard });
             onAnswer(question.id, `repeat:${score}`);
@@ -115,13 +124,13 @@ export function ListenRepeat({ question, onAnswer, selectedAnswer, disabled, lan
                 <div className="flex flex-wrap items-center gap-2">
                     <button
                         onClick={() => (isRecording ? stopRecording() : startRecording())}
-                        className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white ${isRecording ? 'bg-red-500 animate-pulse' : 'bg-primary'}`}
+                        className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold ${isRecording ? 'bg-red-600 text-white animate-pulse' : 'bg-primary text-primary-foreground'}`}
                     >
                         <div className={`h-3 w-3 rounded-full ${isRecording ? 'bg-white' : 'bg-white/60'}`} />
                         {isRecording ? 'Stop' : 'Répéter (enregistrer)'}
                     </button>
                     {audioUrl && !isRecording && (
-                        <button onClick={submit} className="rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-white">Valider</button>
+                        <button onClick={submit} className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white">Valider</button>
                     )}
                 </div>
             )}

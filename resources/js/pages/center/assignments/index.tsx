@@ -214,7 +214,7 @@ export default function AssignmentsIndex({ assignments, classrooms = [] }: { ass
                         {a.creator && (
                             <>
                                 <span aria-hidden>·</span>
-                                <AvatarInitiales nom={a.creator} taille="sm" className="!h-5 !w-5 !text-[9px]" />
+                                <AvatarInitiales nom={a.creator} taille="sm" className="!h-5 !w-5 !text-[11px]" />
                                 <span className="truncate">{a.creator}</span>
                             </>
                         )}

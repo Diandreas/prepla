@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import OnboardingLayout, { choiceClass, OnboardingCta, OnboardingTitle } from '@/layouts/onboarding-layout';
 import { useMemo, useState } from 'react';
 import * as Flags from 'country-flag-icons/react/3x2';
-import type { ExamWithLanguage, UserProfile } from '@/types';
+import type { ExamWithLanguage, FicheCecrl, UserProfile } from '@/types';
 
 function flagEmojiToCode(flag: string): string {
     const points = [...flag].map(c => c.codePointAt(0)! - 0x1F1E6);
@@ -26,6 +26,8 @@ interface Props {
     profile: UserProfile | null;
     /** Les niveaux que cet examen propose vraiment. */
     niveauxProposes?: string[];
+    /** La fiche CECRL de reference (config/cecrl.php). */
+    cecrl?: FicheCecrl;
 }
 
 /**
@@ -44,7 +46,8 @@ const SENS_DES_NIVEAUX: Record<string, string> = {
     C2: 'Je comprends tout sans effort et je nuance ce que je dis.',
 };
 
-export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Props) {
+export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl }: Props) {
+    const niveauCecrl = (code: string) => cecrl?.niveaux.find((n) => n.code === code);
     const [targetScore, setTargetScore] = useState<string>(
         profile?.target_score?.toString() ?? ''
     );
@@ -137,7 +140,10 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
                     <div className="grid grid-cols-2 gap-2">
                         {ligne('TEST', 'Je ne sais pas, fais-moi passer le test', 'Une dizaine de minutes, et on situe ton niveau.')}
                         {ligne('A0', "Je n'ai jamais étudié cette langue", 'On partira vraiment du début.')}
-                        {niveaux.map((n) => (
+                        {niveaux.map((n) => {
+                            // Le nom officiel de la fiche CECRL (« Seuil », « Autonome »…).
+                            const nom = niveauCecrl(n)?.nom;
+                            return (
                             <button
                                 key={n}
                                 type="button"
@@ -146,13 +152,40 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
                                 title={SENS_DES_NIVEAUX[n] ?? ''}
                                 className={choiceClass(currentLevel === n, 'flex min-h-14 flex-col justify-center px-3 py-2')}
                             >
-                                <span className="block text-[15px] font-semibold">Niveau {n}</span>
+                                <span className="block text-[15px] font-semibold">
+                                    Niveau {n}
+                                    {nom && <span className="font-medium text-muted-foreground"> · {nom}</span>}
+                                </span>
                                 {SENS_DES_NIVEAUX[n] && (
                                     <span className="line-clamp-2 block text-[12px] leading-snug text-muted-foreground">{SENS_DES_NIVEAUX[n]}</span>
                                 )}
                             </button>
-                        ))}
+                            );
+                        })}
                     </div>
+
+                    {/* Verifier son choix : ce que sait faire un apprenant de ce
+                        niveau, selon la fiche CECRL de reference. */}
+                    {(() => {
+                        const n = niveauCecrl(currentLevel ?? '');
+                        if (!n) return null;
+                        return (
+                            <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-[13px] leading-snug" role="status">
+                                <p className="font-bold text-foreground">
+                                    {n.code} · {n.nom} — à ce niveau, on…
+                                </p>
+                                <ul className="mt-1.5 space-y-1 text-muted-foreground">
+                                    <li><strong className="text-foreground">Comprend :</strong> {n.comprendre}</li>
+                                    <li><strong className="text-foreground">Parle :</strong> {n.parler}</li>
+                                    <li><strong className="text-foreground">Écrit :</strong> {n.ecrire}</li>
+                                </ul>
+                                {/* Nouvel onglet : l'onboarding en cours n'est pas perdu. */}
+                                <a href={`${route('niveaux')}#${n.code}`} target="_blank" rel="noopener" className="mt-1.5 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-2">
+                                    Comparer les six niveaux
+                                </a>
+                            </div>
+                        );
+                    })()}
                 </>
             ) : (
                 <>

@@ -54,7 +54,7 @@ export default function Accueil({ connecte, enfants, langues }: { connecte: bool
                         ))}
                     </div>
                     <div className="flex flex-col gap-3 sm:flex-row sm:justify-center md:justify-start">
-                        <Link href={route('kids.inscription')} className="flex h-14 items-center justify-center rounded-2xl bg-amber-400 px-6 text-lg font-black text-white shadow-[0_5px_0_0_#d97706] transition active:translate-y-1 active:shadow-none">
+                        <Link href={route('kids.inscription')} className="flex h-14 items-center justify-center rounded-2xl bg-amber-400 px-6 text-lg font-black text-amber-950 shadow-[0_5px_0_0_#d97706] transition active:translate-y-1 active:shadow-none">
                             {connecte ? 'Ajouter mon enfant' : 'Créer mon compte parent'}
                         </Link>
                         {!connecte && (

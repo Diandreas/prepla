@@ -67,7 +67,8 @@ class KidsController extends Controller
         abort_if(KidsEnfant::where('parent_id', $request->user()->id)->count() >= 6, 422, 'Six enfants au plus par compte.');
         $enfant = KidsEnfant::create($data + ['parent_id' => $request->user()->id]);
 
-        return back()->with('success', "{$enfant->prenom} est prêt à jouer !");
+        // Sans accord masculin par defaut : « Léa est prêt » sonnait faux.
+        return back()->with('success', "C'est parti pour {$enfant->prenom} !");
     }
 
     public function update(Request $request, KidsEnfant $enfant): RedirectResponse

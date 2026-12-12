@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { Renard } from '@/components/renard';
 import { ArrowRight, History, Sparkles } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { ArtIcon } from '@/components/art-icon';
@@ -44,7 +45,10 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
                 <section className="relative overflow-hidden rounded-3xl border border-sky-200/70 bg-gradient-to-br from-sky-50 via-white to-emerald-50 p-5 dark:border-sky-900/70 dark:from-sky-950/60 dark:via-card dark:to-emerald-950/30 sm:p-7 max-sm:p-4">
                     <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full border-[24px] border-sky-100/70 dark:border-sky-800/20" />
                     <div className="relative flex items-start gap-4 sm:gap-6">
-                        <ArtIcon name="trophy" size={68} tone="amber" className="hidden shrink-0 sm:flex" />
+                        {totalAttempts > 0
+                            ? <ArtIcon name="trophy" size={68} tone="amber" className="hidden shrink-0 sm:flex" />
+                            // Rien encore : la mascotte encourage, visible aussi sur telephone.
+                            : <Renard pose="encourage" size={80} decoratif className="h-14 w-14 shrink-0 sm:h-20 sm:w-20" />}
                         <div className="min-w-0">
                             <p className="mb-1 text-[11px] font-black uppercase tracking-[0.18em] text-sky-700 sm:mb-2 dark:text-sky-300">Ton carnet de progression</p>
                             <h1 className="text-xl font-black leading-tight tracking-tight text-foreground sm:text-3xl">
@@ -57,6 +61,11 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
                             </p>
                         </div>
                     </div>
+                    {profile?.current_level && (
+                        <Link href={`${route('niveaux')}#${profile.current_level}`} className="relative mt-2 inline-flex min-h-9 items-center text-xs font-semibold text-sky-700 underline-offset-2 hover:underline dark:text-sky-300">
+                            Ton niveau : {profile.current_level} — ce qu’il veut dire (CECRL) →
+                        </Link>
+                    )}
                     <div className="relative mt-3 grid grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card/80 py-3 sm:mt-6 sm:py-4">
                         <div className="px-2 text-center">
                             <p className="text-xl font-black text-foreground sm:text-2xl">{totalAttempts}</p>

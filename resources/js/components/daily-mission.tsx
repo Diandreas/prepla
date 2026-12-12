@@ -37,13 +37,14 @@ export function DailyMission({ action, name, level, serie = 0, seriePerdue = fal
                 <Renard pose={serie > 0 ? 'serie' : 'welcome'} size={48} decoratif className="mx-0 -my-2 h-12 w-12 shrink-0 drop-shadow-none" />
                 <p className="min-w-0 text-lg font-bold tracking-tight sm:text-xl">Bonjour{name ? `, ${name.split(' ')[0]}` : ''} <span className="text-primary">!</span></p>
             </div>
-            {level && <span className="mt-1 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-xs font-bold text-primary-texte">Niveau {level}</span>}
+            {/* Le niveau mene a la fiche CECRL, ouverte sur ce niveau. */}
+            {level && <Link href={`${route('niveaux')}#${level}`} className="mt-1 inline-flex min-h-9 shrink-0 items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-xs font-bold text-primary-texte hover:bg-primary/10" aria-label={`Niveau ${level} : voir ce que ce niveau veut dire`}>Niveau {level}</Link>}
         </header>
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#193b67] via-[#173458] to-[#14243e] p-4 text-white shadow-[0_12px_32px_-16px_rgba(20,45,80,0.5)] sm:p-6">
             <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[32px] border-white/[0.04]" />
             <div className="relative flex items-center gap-3 sm:gap-7">
                 <div className="min-w-0 flex-1">
-                    <p className="mb-2 inline-flex items-center gap-2 text-[11px] font-semibold text-blue-100"><Sparkles size={13} aria-hidden="true" />{missionLabel}</p>
+                    <p className="mb-2 inline-flex items-center gap-2 text-xs font-semibold text-blue-100"><Sparkles size={13} aria-hidden="true" />{missionLabel}</p>
                     <h1 id="daily-mission-title" className="max-w-xl text-xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">{action.title}</h1>
                     <p className="mt-2 max-w-lg text-xs leading-relaxed text-blue-100/85 sm:text-sm">{action.description}</p>
                     {devoir && (

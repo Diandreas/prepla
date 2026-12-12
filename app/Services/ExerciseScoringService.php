@@ -40,6 +40,12 @@ class ExerciseScoringService
         $s = trim(mb_strtolower((string)$s));
         $s = str_replace(['’', '`'], "'", $s);
 
+        // Chinois : ni espace ni ponctuation pleine chasse (。，！？) ne changent
+        // une reponse ; « 本。» ou « 本 » valent « 本 ».
+        if (preg_match('/\p{Han}/u', $s)) {
+            $s = preg_replace('/[\s\x{3000}\x{3001}\x{3002}\x{FF0C}\x{FF01}\x{FF1F}\x{FF1B}\x{FF1A}.,!?;:]+/u', '', $s);
+        }
+
         return str_replace('ß', 'ss', $s);
     }
 

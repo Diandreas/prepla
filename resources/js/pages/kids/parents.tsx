@@ -70,7 +70,7 @@ function Formulaire({ enfant, avatars, langues, onFini }: { enfant?: Enfant; ava
             </fieldset>
             <div className="flex gap-2">
                 <button type="button" onClick={onFini} className="h-12 rounded-2xl bg-slate-100 px-5 font-bold text-slate-600">Annuler</button>
-                <button type="submit" disabled={form.processing} className="h-12 flex-1 rounded-2xl bg-sky-500 font-black text-white">{enfant ? 'Enregistrer' : 'Ajouter'}</button>
+                <button type="submit" disabled={form.processing} className="h-12 flex-1 rounded-2xl bg-sky-700 font-black text-white">{enfant ? 'Enregistrer' : 'Ajouter'}</button>
             </div>
         </form>
     );
@@ -96,7 +96,7 @@ export default function Parents({ enfants, langues, avatars, premium, gratuits, 
                         <p className="font-medium text-slate-600">Ajoutez vos enfants, puis laissez-les jouer : vous suivez ici leurs progrès.</p>
                     </div>
                     {enfants.length > 0 && (
-                        <Link href={route('kids.accueil')} className="flex h-12 items-center rounded-2xl bg-amber-400 px-5 font-black text-white shadow-[0_4px_0_0_#d97706]">▶ Faire jouer un enfant</Link>
+                        <Link href={route('kids.accueil')} className="flex h-12 items-center rounded-2xl bg-amber-400 px-5 font-black text-amber-950 shadow-[0_4px_0_0_#d97706]">▶ Faire jouer un enfant</Link>
                     )}
                 </div>
 
@@ -120,7 +120,7 @@ export default function Parents({ enfants, langues, avatars, premium, gratuits, 
                                 <p className="font-semibold text-slate-500">Apprend : <Drapeau langue={e.langue} /> {langues[e.langue]?.nom}</p>
                             </div>
                             <div className="flex w-full gap-2 sm:w-auto">
-                                <button type="button" onClick={() => router.post(route('kids.jouer', e.id))} className="h-11 flex-1 rounded-2xl bg-sky-500 px-4 font-black text-white sm:flex-none">▶ Jouer</button>
+                                <button type="button" onClick={() => router.post(route('kids.jouer', e.id))} className="h-11 flex-1 rounded-2xl bg-sky-700 px-4 font-black text-white sm:flex-none">▶ Jouer</button>
                                 <button type="button" onClick={() => setEdition(edition === e.id ? null : e.id)} className="h-11 rounded-2xl bg-slate-100 px-4 font-bold text-slate-600">Modifier</button>
                             </div>
                         </div>

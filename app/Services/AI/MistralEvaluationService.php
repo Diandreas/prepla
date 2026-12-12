@@ -14,7 +14,7 @@ class MistralEvaluationService
     public function evaluate(string $prompt, string $userAnswer, string $language = 'German', ?string $cefrLevel = null): array
     {
         $levelCalibration = $cefrLevel
-            ? " The student's CEFR level is $cefrLevel — calibrate your expectations to what a $cefrLevel learner should realistically produce, and do not penalise for advanced structures/vocabulary they are not expected to master yet."
+            ? " The student's CEFR level is $cefrLevel — calibrate your expectations to what a $cefrLevel learner should realistically produce, and do not penalise for advanced structures/vocabulary they are not expected to master yet.".\App\Support\Cecrl::consigneIa($cefrLevel, 'writing')
             : '';
 
         $messages = [
@@ -134,7 +134,7 @@ ERROR CATEGORIES TAXONOMY (use these exact categories):
         }
 
         $levelCalibration = $cefrLevel
-            ? " The student's CEFR level is $cefrLevel — calibrate your expectations to what a $cefrLevel learner should realistically produce, and do not penalise for advanced structures/vocabulary they are not expected to master yet."
+            ? " The student's CEFR level is $cefrLevel — calibrate your expectations to what a $cefrLevel learner should realistically produce, and do not penalise for advanced structures/vocabulary they are not expected to master yet.".\App\Support\Cecrl::consigneIa($cefrLevel, 'speaking')
             : '';
 
         $messages = [

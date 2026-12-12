@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { Check, CheckCircle2, Clock, Sparkles, TrendingUp, TriangleAlert, X } from 'lucide-react';
 import { CeQuilFautRetenir } from '@/components/exercises/ce-quil-faut-retenir';
 import { cn } from '@/lib/utils';
+import { Renard } from '@/components/renard';
 
 // AI-evaluated question types (essay/speaking/short-answer) return `explanation`
 // as an object ({concept,evidence,hint,french_translation}), not a string.
@@ -191,23 +192,24 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
             <Head title={`Résultats : ${nodeTitle}`} />
             {passed && accuracy >= 80 && <ConfettiBurst />}
 
-            <div className="palette-lecteur mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+            <div className="palette-lecteur mx-auto max-w-4xl px-4 py-4 sm:px-6 sm:py-12 lg:px-8">
                 <motion.div
                     variants={container}
                     initial="hidden"
                     animate="show"
-                    className="space-y-8"
+                    className="space-y-5 sm:space-y-8"
                 >
                     {/* En-tete : statut, titre, message, anneau de score */}
-                    <motion.section variants={item} className="relative overflow-hidden rounded-3xl border-[1.5px] border-border bg-card p-6 sm:p-8">
-                        <div className="flex flex-col items-center gap-6 md:flex-row md:items-center md:gap-8">
-                            {/* Animated trophy / encouragement based on accuracy */}
-                            <img
-                                src={accuracy >= 80 ? '/animation/winner.gif' : passed ? '/animation/big-trophy.gif' : '/animation/Fire.gif'}
-                                alt=""
-                                width={120}
-                                height={120}
-                                className="shrink-0"
+                    <motion.section variants={item} className="relative overflow-hidden rounded-3xl border-[1.5px] border-border bg-card p-4 sm:p-8">
+                        <div className="flex flex-col items-center gap-3 sm:gap-6 md:flex-row md:items-center md:gap-8">
+                            {/* La mascotte reagit au score, comme a la fin d'une lecon : elle
+                                applaudit, fete, ou encourage. (Les GIF de trophee generiques
+                                ne disaient rien de plus et n'etaient pas la mascotte.) */}
+                            <Renard
+                                pose={accuracy >= 80 ? 'bravo' : passed ? 'lecon-finie' : 'encourage'}
+                                size={120}
+                                decoratif
+                                className="h-20 w-20 shrink-0 sm:h-28 sm:w-28"
                             />
                             <div className="min-w-0 flex-1 text-center md:text-left">
                                 <span

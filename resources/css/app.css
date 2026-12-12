@@ -252,21 +252,27 @@
     --card-foreground: hsl(218, 47%, 19%);
     --popover: hsl(0, 0%, 100%);
     --popover-foreground: hsl(218, 47%, 19%);
-    --primary: hsl(215, 71%, 42%);          /* #1F5FB8     */
+    /* Contraste (WCAG 4,5:1) : le bleu ciel #4A90E2 ne portait un texte blanc
+       qu'a 3,2:1. Le bleu des boutons est celui des liens de l'accueil
+       (#1f5fb8, 6,2:1 avec le blanc) ; le bleu ciel reste dans les decors. */
+    --primary: #1f5fb8;
     --primary-foreground: hsl(0, 0%, 100%);
     /* En clair, le primaire est deja assez contraste pour un petit texte. */
     --primary-texte: var(--primary);
     --secondary: hsl(216, 28%, 95%);
     --secondary-foreground: hsl(218, 47%, 19%);
     --muted: hsl(216, 25%, 95%);
-    --muted-foreground: hsl(218, 20%, 45%);
+    /* 5,8:1 sur le gris clair des badges, 6,6:1 sur le blanc (l'ancien 45 % : 4,7:1). */
+    --muted-foreground: hsl(218, 22%, 39%);
     --accent: hsl(37, 91%, 55%);            /* Gold        */
-    --accent-foreground: hsl(0, 0%, 100%);
-    --destructive: hsl(0, 84.2%, 60.2%);
-    --destructive-foreground: hsl(0, 0%, 98%);
+    /* Sur l'or, un texte marine (8,4:1) : le blanc n'y tenait qu'a 2:1. */
+    --accent-foreground: hsl(218, 47%, 19%);
+    /* Rouge fonce : 5,9:1 avec le blanc (l'ancien rouge vif, 3,8:1). */
+    --destructive: hsl(0, 72%, 45%);
+    --destructive-foreground: hsl(0, 0%, 100%);
     --border: hsl(218, 20%, 88%);
     --input: hsl(218, 20%, 90%);
-    --ring: hsl(215, 71%, 42%);
+    --ring: #1f5fb8;
     --chart-1: hsl(212, 72%, 59%);          /* Sky Blue    */
     --chart-2: hsl(37, 91%, 55%);           /* Gold        */
     --chart-3: hsl(218, 47%, 19%);          /* Oxford Blue */
@@ -275,7 +281,7 @@
     --radius: 0.75rem;
     --sidebar-background: hsl(0, 0%, 100%);
     --sidebar-foreground: hsl(218, 47%, 19%);
-    --sidebar-primary: hsl(215, 71%, 42%);
+    --sidebar-primary: #1f5fb8;
     --sidebar-primary-foreground: hsl(0, 0%, 100%);
     --sidebar-accent: hsl(218, 20%, 96%);
     --sidebar-accent-foreground: hsl(218, 47%, 19%);
@@ -311,26 +317,28 @@
     --card-foreground: hsl(210, 40%, 94%);
     --popover: hsl(218, 40%, 16%);
     --popover-foreground: hsl(210, 40%, 94%);
-    /* Le texte blanc reste pose sur le bleu (bg-primary text-white a plusieurs
-       endroits) : hsl(214, 72%, 48%) donne 4,9:1 avec le blanc et 3,5:1 sur le
-       fond sombre (assez pour un contour ou un gros texte). */
-    --primary: hsl(214, 72%, 48%);
-    --primary-foreground: hsl(0, 0%, 100%);
-    /* Petit texte bleu sur fond sombre : le primaire n'y fait que 3,5:1. On
-       l'eclaircit vers le blanc (environ 6:1), a partir du --primary courant pour
-       suivre la couleur d'un centre en marque blanche. */
-    --primary-texte: color-mix(in oklab, var(--primary) 60%, white);
+    --primary: hsl(212, 72%, 65%);          /* Lighter Sky Blue */
+    /* En sombre, le bleu clair porte un texte marine (6,9:1) ; le blanc n'y
+       tenait qu'a 2,7:1. */
+    --primary-foreground: #0b1322;
+    /* Petit texte bleu sur fond sombre : ce bleu clair y fait deja 6,4:1 (5,8:1
+       sur les cartes). Le bleu fonce 48 % (texte blanc 4,9:1) n'y faisait que
+       3,5:1 pour les 146 text-primary de l'appli : on garde le bleu clair et
+       son texte marine. */
+    --primary-texte: var(--primary);
     --secondary: hsl(218, 35%, 22%);
     --secondary-foreground: hsl(210, 40%, 90%);
     --muted: hsl(218, 30%, 20%);
-    --muted-foreground: hsl(218, 20%, 60%);
+    /* 5:1 sur le gris fonce des badges (l'ancien 60 % : 4,4:1). */
+    --muted-foreground: hsl(218, 22%, 66%);
     --accent: hsl(37, 91%, 55%);            /* Gold stays */
     --accent-foreground: hsl(218, 47%, 12%);
-    --destructive: hsl(0, 84%, 60%);
-    --destructive-foreground: hsl(0, 0%, 98%);
+    /* 4,9:1 avec le blanc (l'ancien rouge, 3,8:1). */
+    --destructive: hsl(0, 72%, 50%);
+    --destructive-foreground: hsl(0, 0%, 100%);
     --border: hsl(218, 30%, 24%);
     --input: hsl(218, 30%, 22%);
-    --ring: hsl(214, 72%, 48%);
+    --ring: hsl(212, 72%, 65%);
     --chart-1: hsl(212, 72%, 65%);
     --chart-2: hsl(37, 91%, 55%);
     --chart-3: hsl(152, 55%, 50%);
@@ -338,12 +346,12 @@
     --chart-5: hsl(0, 72%, 60%);
     --sidebar-background: hsl(218, 47%, 10%);
     --sidebar-foreground: hsl(210, 40%, 80%);
-    --sidebar-primary: hsl(214, 72%, 48%);
-    --sidebar-primary-foreground: hsl(0, 0%, 100%);
+    --sidebar-primary: hsl(212, 72%, 65%);
+    --sidebar-primary-foreground: #0b1322;
     --sidebar-accent: hsl(218, 40%, 22%);
     --sidebar-accent-foreground: hsl(210, 40%, 90%);
     --sidebar-border: hsl(218, 35%, 18%);
-    --sidebar-ring: hsl(214, 72%, 48%);
+    --sidebar-ring: hsl(212, 72%, 65%);
 }
 
 @layer base {
@@ -903,8 +911,9 @@
         letter-spacing: 0.04em;
         border: none;
         border-radius: 1rem;
-        background: #4A90E2;
-        box-shadow: 0 5px 0 0 #2a6fc0;
+        /* Bleu fonce : texte blanc a 6,2:1 (le bleu ciel #4A90E2 : 3,3:1). */
+        background: #1f5fb8;
+        box-shadow: 0 5px 0 0 #154685;
         cursor: pointer;
         transition: transform 0.12s cubic-bezier(.2,.8,.4,1),
                     box-shadow 0.12s cubic-bezier(.2,.8,.4,1),
@@ -912,12 +921,12 @@
     }
     .duo-btn-primary:hover {
         transform: translateY(-2px);
-        box-shadow: 0 7px 0 0 #2a6fc0;
+        box-shadow: 0 7px 0 0 #154685;
         filter: brightness(1.08);
     }
     .duo-btn-primary:active {
         transform: translateY(4px);
-        box-shadow: 0 1px 0 0 #2a6fc0;
+        box-shadow: 0 1px 0 0 #154685;
         filter: brightness(0.95);
     }
 

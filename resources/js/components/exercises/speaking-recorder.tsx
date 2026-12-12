@@ -209,7 +209,7 @@ export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled,
                         <p className={`text-2xl font-black tabular-nums ${isWarning ? 'text-red-500 animate-pulse' : ''}`}>
                             {formatTime(countdown)}
                         </p>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                             {phase === 'prep' ? 'Préparation' : micStalled ? 'En attente' : phase === 'recording' ? 'Enregistrement' : 'Terminé'}
                         </p>
                     </div>
@@ -256,7 +256,7 @@ export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled,
                 {phase === 'recording' && isRecording && !disabled && (
                     <button
                         onClick={handleStopEarly}
-                        className="duo-press rounded-xl bg-red-500 px-6 py-3 text-sm font-bold text-white"
+                        className="duo-press rounded-xl bg-red-600 px-6 py-3 text-sm font-bold text-white"
                         style={{ boxShadow: '0 4px 0 0 #b91c1c' }}
                     >
                         Arrêter l'enregistrement

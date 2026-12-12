@@ -48,7 +48,8 @@ interface Props {
 const OXFORD = '#1A2B48';
 const SKY = '#4A90E2';
 const GOLD = '#F5A623';
-const GREEN = '#48b77b';
+// Vert assez fonce pour porter un texte blanc (5,3:1) ; l'ancien #48b77b tenait 2,5:1.
+const GREEN = '#23794a';
 
 const categoryLabels: Record<string, string> = {
     'grammar.tense': 'Temps verbaux',
@@ -118,10 +119,10 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
         <AppLayout>
             <Head title="Mon Parcours" />
             {attenteLecon}
-            <div className="mx-auto max-w-2xl px-4 py-8">
+            <div className="mx-auto max-w-2xl px-4 py-4 sm:py-8">
                 {/* Header */}
-                <div className="mb-8" style={stagger(0)}>
-                    <h1 className="text-2xl font-black tracking-tight" style={{ color: OXFORD }}>
+                <div className="mb-4 sm:mb-8" style={stagger(0)}>
+                    <h1 className="text-2xl font-black tracking-tight text-foreground">
                          Mon Parcours
                     </h1>
                     <p className="mt-1 text-sm font-bold text-muted-foreground">
@@ -177,10 +178,10 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                 {skeleton && (
                     <div className="duo-card mb-6 p-5" style={stagger(2)}>
                         <div className="mb-3 flex items-center justify-between">
-                            <p className="text-xs font-black uppercase tracking-widest" style={{ color: OXFORD, opacity: 0.5 }}>
+                            <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
                                 Progression du programme
                             </p>
-                            <span className="text-sm font-black" style={{ color: SKY }}>
+                            <span className="text-sm font-black text-primary">
                                 {skeleton.progress_percent}%
                             </span>
                         </div>
@@ -207,14 +208,15 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                                         className="flex items-center gap-3 rounded-xl px-3 py-2 transition-all min-w-0 overflow-hidden"
                                         style={{
                                             background: isCurrent ? 'rgba(74,144,226,0.08)' : 'transparent',
-                                            borderLeft: isCurrent ? `3px solid ${SKY}` : isDone ? `3px solid ${GREEN}` : '3px solid #e5e7eb',
+                                            borderLeft: isCurrent ? '3px solid var(--primary)' : isDone ? `3px solid ${GREEN}` : '3px solid var(--border)',
                                         }}
                                     >
                                         <div
-                                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-black"
+                                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-black"
                                             style={{
-                                                background: isDone ? GREEN : isCurrent ? SKY : '#e5e7eb',
-                                                color: isDone || isCurrent ? '#fff' : '#9ca3af',
+                                                // Variables du theme : lisible en clair comme en sombre.
+                                                background: isDone ? GREEN : isCurrent ? 'var(--primary)' : 'var(--muted)',
+                                                color: isDone ? '#fff' : isCurrent ? 'var(--primary-foreground)' : 'var(--muted-foreground)',
                                                 boxShadow: isCurrent ? `0 0 10px ${SKY}44` : 'none',
                                             }}
                                         >
@@ -223,14 +225,14 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                                         <p
                                             className="min-w-0 flex-1 text-xs font-bold truncate"
                                             style={{
-                                                color: isDone ? '#9ca3af' : isCurrent ? SKY : OXFORD,
+                                                color: isDone ? 'var(--muted-foreground)' : isCurrent ? 'var(--primary)' : 'var(--foreground)',
                                                 textDecoration: isDone || isSkipped ? 'line-through' : 'none',
                                             }}
                                         >
                                             {obj.title}
                                         </p>
                                         {obj.priority === 'high' && (
-                                            <span className="ml-auto shrink-0 rounded bg-red-100 px-1.5 py-0.5 text-[9px] font-black text-red-600">
+                                            <span className="ml-auto shrink-0 rounded bg-red-100 px-1.5 py-0.5 text-[11px] font-black text-red-600">
                                                 PRIORITÉ
                                             </span>
                                         )}
@@ -245,10 +247,10 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                 {errorStats && errorStats.length > 0 && (
                     <div className="duo-card mb-6 overflow-hidden p-0" style={stagger(3)}>
                         <div className="border-b-2 border-gray-100 px-5 py-3 flex items-center justify-between">
-                            <p className="text-xs font-black uppercase tracking-widest" style={{ color: OXFORD, opacity: 0.5 }}>
+                            <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
                                  Tes points faibles
                             </p>
-                            <Link href="/errors" className="text-[10px] font-bold" style={{ color: SKY }}>
+                            <Link href="/errors" className="text-[11px] font-bold text-primary">
                                 Voir tout →
                             </Link>
                         </div>
@@ -261,11 +263,11 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                                             style={{ background: getCategoryColor(stat.error_category) }}
                                         />
                                         <div>
-                                            <p className="text-xs font-bold" style={{ color: OXFORD }}>
+                                            <p className="text-xs font-bold text-foreground">
                                                 {getCategoryLabel(stat.error_category)}
                                             </p>
                                             {stat.subcategory && (
-                                                <p className="text-[10px] text-muted-foreground">
+                                                <p className="text-[11px] text-muted-foreground">
                                                     {stat.subcategory.replace(/_/g, ' ')}
                                                 </p>
                                             )}
@@ -273,9 +275,10 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <span
-                                            className="rounded-lg px-2 py-0.5 text-[10px] font-black text-white"
+                                            className="rounded-lg px-2 py-0.5 text-[11px] font-black text-white"
                                             style={{
-                                                background: stat.count >= 5 ? '#E74C3C' : stat.count >= 3 ? '#E67E22' : '#9ca3af',
+                                                // Rouge, orange et gris fonces : texte blanc lisible (4,5:1 minimum).
+                                                background: stat.count >= 5 ? '#c0392b' : stat.count >= 3 ? '#b85a12' : '#5f6b7a',
                                             }}
                                         >
                                             {stat.count} erreur{stat.count > 1 ? 's' : ''}
@@ -290,7 +293,7 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                 {/* Recent lessons */}
                 <div className="duo-card overflow-hidden p-0" style={stagger(4)}>
                     <div className="border-b-2 border-gray-100 px-5 py-3">
-                        <p className="text-xs font-black uppercase tracking-widest" style={{ color: OXFORD, opacity: 0.5 }}>
+                        <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
                             Leçons récentes
                         </p>
                     </div>
@@ -322,20 +325,20 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                                             {(lesson.title || '?').charAt(0).toUpperCase()}
                                         </div>
                                         <div>
-                                            <p className="text-sm font-bold" style={{ color: OXFORD }}>
+                                            <p className="text-sm font-bold text-foreground">
                                                 {lesson.title}
                                             </p>
-                                            <p className="text-[10px] text-muted-foreground">
+                                            <p className="text-[11px] text-muted-foreground">
                                                 {new Date(lesson.created_at).toLocaleDateString('fr-FR')}
                                                 {lesson.status === 'consolidation' && (
-                                                    <span className="ml-1.5 rounded bg-orange-100 px-1 py-0.5 text-[9px] font-bold text-orange-600">
+                                                    <span className="ml-1.5 rounded bg-orange-100 px-1 py-0.5 text-[11px] font-bold text-orange-600">
                                                         Consolidation
                                                     </span>
                                                 )}
                                             </p>
                                         </div>
                                     </div>
-                                    <span className="text-base font-black transition-transform group-hover:translate-x-1" style={{ color: SKY }}>→</span>
+                                    <span className="text-base font-black transition-transform group-hover:translate-x-1 text-primary">→</span>
                                 </Link>
                             ))}
                         </div>

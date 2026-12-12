@@ -266,3 +266,24 @@ export interface LearningPathNode {
 export interface UserLearningProgress {
     status: 'locked' | 'available' | 'in_progress' | 'completed';
 }
+
+/** Un niveau de la fiche CECRL de reference (config/cecrl.php). */
+export interface NiveauCecrl {
+    code: string;
+    groupe: 'A' | 'B' | 'C';
+    nom: string;
+    profil: string;
+    comprendre: string;
+    parler: string;
+    ecrire: string;
+    heures?: string;
+}
+
+export interface FicheCecrl {
+    source: string;
+    lien_officiel: string;
+    groupes: Record<'A' | 'B' | 'C', { nom: string; couleur: string }>;
+    niveaux: NiveauCecrl[];
+    A0: { nom: string; profil: string };
+    reperes: string;
+}

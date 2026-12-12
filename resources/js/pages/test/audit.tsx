@@ -439,7 +439,7 @@ export default function AuditPage() {
                         <h2 className="text-2xl font-black text-slate-800 tracking-tight">{audit?.name}</h2>
                         <button 
                             onClick={() => setShowInspector(!showInspector)}
-                            className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${showInspector ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}
+                            className={`px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all ${showInspector ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}
                         >
                             Inspecteur
                         </button>
@@ -543,13 +543,13 @@ export default function AuditPage() {
                         </div>
                         <div className="grid grid-cols-2 gap-10">
                             <div className="space-y-4">
-                                <span className="text-indigo-400 uppercase font-black text-[10px] tracking-widest">Mock Correct Data</span>
+                                <span className="text-indigo-400 uppercase font-black text-[11px] tracking-widest">Mock Correct Data</span>
                                 <pre className="bg-slate-900 p-6 rounded-2xl border border-white/5 max-h-[300px] overflow-y-auto shadow-inner">
                                     {JSON.stringify(audit?.question, null, 2)}
                                 </pre>
                             </div>
                             <div className="space-y-4">
-                                <span className="text-emerald-400 uppercase font-black text-[10px] tracking-widest">User Input State</span>
+                                <span className="text-emerald-400 uppercase font-black text-[11px] tracking-widest">User Input State</span>
                                 <pre className="bg-slate-900 p-6 rounded-2xl border border-white/5 max-h-[300px] overflow-y-auto shadow-inner">
                                     {JSON.stringify(answers[audit?.question?.id] || "No answer yet", null, 2)}
                                 </pre>

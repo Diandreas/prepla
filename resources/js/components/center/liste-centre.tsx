@@ -66,7 +66,7 @@ export function CarteKpi({
             </span>
         </>
     );
-    const classe = `flex items-start gap-2.5 rounded-xl border bg-card px-3 py-2.5 text-left shadow-xs transition-colors sm:gap-3 sm:p-4 ${
+    const classe = `flex min-h-11 items-start gap-2.5 rounded-xl border bg-card px-3 py-2.5 text-left shadow-xs transition-colors sm:gap-3 sm:p-4 ${
         actif ? 'border-primary ring-1 ring-primary' : 'border-border'
     }`;
 

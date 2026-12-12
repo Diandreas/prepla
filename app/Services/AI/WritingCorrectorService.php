@@ -30,6 +30,7 @@ OFFICIAL CRITERIA for this exam paper — judge the text against these, and name
 
         $levelCalibration = $cefrLevel
             ? "\n\nIMPORTANT — level calibration:\n- The student's CEFR level is {$cefrLevel}. Calibrate your expectations and scoring to what a {$cefrLevel} learner should realistically produce — do not penalise for advanced structures/vocabulary they are not expected to master yet.\n"
+                .\App\Support\Cecrl::consigneIa($cefrLevel, 'writing')."\n"
             : '';
 
         $systemPrompt = "You are an expert $examType examiner. Evaluate the user's writing text based on the standard $examType grading criteria.

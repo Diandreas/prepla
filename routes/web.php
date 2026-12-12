@@ -55,6 +55,13 @@ Route::get('/account-deletion', fn () => view('legal.account-deletion'))->name('
 // des documents de l'organisme sans avoir a s'inscrire.
 Route::get('/structures', StructuresPubliquesController::class)->name('structures');
 
+// Les six niveaux du CECRL, tels que PrePla les emploie partout (config/cecrl.php).
+// Ouverte sans compte ; un apprenant connecte y voit son niveau mis en avant.
+Route::get('/niveaux', fn () => \Inertia\Inertia::render('niveaux', [
+    'fiche' => \App\Support\Cecrl::fiche(),
+    'niveauActuel' => auth()->user()?->profile?->current_level,
+]))->name('niveaux');
+
 // Essayer avant de s'inscrire : on ne force pas quelqu'un a creer un compte pour
 // decouvrir ce qu'il achete. Rien n'y est enregistre, et la correction est
 // freinee — elle reste publique, donc a portee d'un robot.
@@ -72,6 +79,7 @@ Route::get('/sitemap.xml', function () {
         ['loc' => url('/'), 'priority' => '1.0'],
         ['loc' => url('/register'), 'priority' => '0.8'],
         ['loc' => url('/essayer'), 'priority' => '0.9'],
+        ['loc' => url('/niveaux'), 'priority' => '0.6'],
         // /login n'y figure plus : la page est en noindex (config/seo.php), et un
         // sitemap qui annonce une page que la page elle-meme refuse envoie aux
         // moteurs deux consignes contraires.

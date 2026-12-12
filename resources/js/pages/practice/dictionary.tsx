@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import axios from 'axios';
+import { Renard } from '@/components/renard';
 
 function Icon({ name, size = 20, className }: { name: string; size?: number; className?: string }) {
     return <img src={`/icons/${name}.png`} alt="" width={size} height={size} className={className} style={{ objectFit: 'contain' }} />;
@@ -107,7 +108,7 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                             });
                         }}
                         disabled={isDiscovering}
-                        className="duo-press flex flex-1 items-center justify-center gap-2 px-4 py-2.5 bg-orange-500 text-white text-sm font-black rounded-xl disabled:opacity-50"
+                        className="duo-press flex flex-1 items-center justify-center gap-2 px-4 py-2.5 bg-orange-700 text-white text-sm font-black rounded-xl disabled:opacity-50"
                         style={{ boxShadow: '0 4px 0 0 #c2620a' }}
                     >
                         <Icon name="sparkles" size={18} className="brightness-0 invert" />
@@ -151,11 +152,18 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                     </div>
                 )}
 
-                {learningWords.length === 0 && masteredWords.length === 0 && (
-                    <p className="text-center text-slate-400 font-medium py-12">
-                        Aucun mot pour l'instant. Clique sur « Découvrir » pour commencer.
-                    </p>
-                )}
+                {learningWords.length === 0 && masteredWords.length === 0 && (words.length === 0 ? (
+                    // Ecran vide : la mascotte invite a commencer, au lieu d'une phrase grise seule.
+                    <div className="flex flex-col items-center px-4 py-8 text-center">
+                        <Renard pose="reflechit" size={112} decoratif className="h-24 w-24" />
+                        <p className="mt-3 font-bold text-foreground">Ton carnet de mots est vide</p>
+                        <p className="mt-1 max-w-xs text-sm text-muted-foreground">
+                            Touche « Découvrir » : tu reçois quelques mots utiles pour ton niveau, avec un exemple. Les mots de tes séances s’ajoutent aussi ici.
+                        </p>
+                    </div>
+                ) : (
+                    <p className="py-10 text-center text-sm text-muted-foreground">Aucun mot ne correspond à ta recherche.</p>
+                ))}
             </div>
         </AppLayout>
     );
@@ -182,7 +190,7 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                             {item.dictionary_word.translation}
                         </p>
                     </div>
-                    <span className="shrink-0 px-1.5 py-0.5 bg-slate-50 text-slate-400 text-[9px] font-black rounded uppercase tracking-wider">
+                    <span className="shrink-0 px-1.5 py-0.5 bg-slate-50 text-slate-400 text-[11px] font-black rounded uppercase tracking-wider">
                         {item.dictionary_word.skill_level}
                     </span>
                 </div>
