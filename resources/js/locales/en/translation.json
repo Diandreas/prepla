@@ -455,7 +455,17 @@
     "watch_threshold": "Watch at least {{n}}% of the video to complete it.",
     "watched": "I’ve watched the video",
     "word_count": "{{n}} words",
-    "your_text": "Your text"
+    "your_text": "Your text",
+    "preview_short": "Student preview: nothing is saved",
+    "close_preview": "Close preview",
+    "step_n": "Step {{n}}",
+    "finish": "Finish",
+    "listened": "I listened",
+    "watch_needed": "Watch {{n}}% of the video",
+    "open_link": "Open the link",
+    "finish_step_first": "Complete this step to continue",
+    "skip_step": "Skip this step",
+    "flip_hint": "Tap a card to see the translation."
   },
   "live": {
     "titre": "Live class",

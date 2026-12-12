@@ -1,9 +1,10 @@
 import { Link, usePage } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { playSound } from '@/hooks/use-sound';
-import { ArtIcon } from '@/components/art-icon';
 
-interface Tab { labelKey: string; label?: string; href: string; icon: string; isCenter?: boolean }
+// `aussi` : d'autres adresses qui allument l'onglet (ex. les cours du centre
+// sous « Mon parcours »).
+interface Tab { labelKey: string; label?: string; href: string; icon: string; isCenter?: boolean; aussi?: string[] }
 
 const LEARNER_TABS: Tab[] = [
     { labelKey: 'sidebar.home', href: '/dashboard', icon: 'home' },
@@ -31,7 +32,7 @@ const STUDENT_TABS: Tab[] = [
 // « Mes mots » à la place des Outils IA, qui lui sont fermés.
 const STUDENT_CENTRE_TABS: Tab[] = STUDENT_TABS.map((tab) =>
     tab.href === '/practice'
-        ? { labelKey: 'sidebar.my_path', label: 'Mon parcours', href: '/mon-parcours', icon: 'puzzle' }
+        ? { labelKey: 'sidebar.my_path', label: 'Mon parcours', href: '/mon-parcours', icon: 'puzzle', aussi: ['/mes-cours'] }
         : tab.href === '/ai-tools'
           ? { labelKey: 'sidebar.my_words', label: 'Mes mots', href: '/dictionary', icon: 'book' }
           : tab,
@@ -49,6 +50,28 @@ const ADMIN_TABS: Tab[] = [
     { labelKey: 'sidebar.centers', href: '/admin/centers', icon: 'layout-grid' },
     { labelKey: 'sidebar.profile', href: '/settings/profile', icon: 'profile' },
 ];
+
+// `href` correspond a `chemin` : meme adresse, ou une page en dessous.
+const correspond = (chemin: string, href: string) => chemin === href || chemin.startsWith(href + '/');
+
+/**
+ * L'onglet a allumer : l'adresse d'Inertia porte la requete (?page=2…), qu'on
+ * retire, puis on garde l'onglet dont l'adresse correspond le plus longuement.
+ * Sans ca, « Accueil » (/center) restait allume sur /center/classes, a cote de
+ * « Classes ».
+ */
+export function ongletActif(tabs: Tab[], url: string): string | undefined {
+    const chemin = url.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+    let meilleur: { href: string; longueur: number } | undefined;
+    for (const tab of tabs) {
+        for (const href of [tab.href, ...(tab.aussi ?? [])]) {
+            if (correspond(chemin, href) && (!meilleur || href.length > meilleur.longueur)) {
+                meilleur = { href: tab.href, longueur: href.length };
+            }
+        }
+    }
+    return meilleur?.href;
+}
 
 export function MobileTabBar() {
     const { t } = useTranslation();
@@ -69,11 +92,13 @@ export function MobileTabBar() {
                     : STUDENT_TABS
                 : LEARNER_TABS;
 
+    const actif = ongletActif(tabs, url);
+
     return (
-        <nav className="app-mobile-nav fixed bottom-0 left-0 right-0 z-50 border-t border-border/60 bg-background/85 backdrop-blur-xl md:hidden">
-            <div className="flex min-h-[64px] items-center justify-around gap-1 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
+        <nav className="app-mobile-nav fixed inset-x-0 bottom-0 z-50 md:hidden">
+            <div className="flex h-[var(--app-tabbar-h)] items-stretch justify-around px-1">
                 {tabs.map((tab) => {
-                    const isActive = url === tab.href || url.startsWith(tab.href + '/');
+                    const isActive = tab.href === actif;
 
                     return (
                         <Link
@@ -83,12 +108,13 @@ export function MobileTabBar() {
                             cacheFor="1m"
                             onClick={() => playSound('click')}
                             aria-current={isActive ? 'page' : undefined}
-                            className="app-mobile-link group flex min-h-11 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-muted-foreground"
+                            className="app-mobile-link group flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
                         >
-                            <ArtIcon name={tab.icon} size={28} tone={tab.isCenter ? 'amber' : 'blue'} />
-                            <span
-                                className={`text-[10px] font-bold tracking-wide transition-colors ${isActive ? 'text-foreground' : 'text-muted-foreground'}`}
-                            >
+                            {/* L'icone seule, sans tuile : la pastille de l'onglet actif suffit. */}
+                            <span className="app-mobile-icon" aria-hidden="true">
+                                <img src={`/icons/${tab.icon}.png`} alt="" width={24} height={24} className="h-6 w-6 object-contain" />
+                            </span>
+                            <span className="app-mobile-label max-w-full truncate px-0.5 text-[11px] leading-tight font-semibold text-muted-foreground">
                                 {t(tab.labelKey, tab.label ?? tab.labelKey)}
                             </span>
                         </Link>

@@ -454,7 +454,17 @@
     "watch_threshold": "Sieh mindestens {{n}} % des Videos an, um es abzuschließen.",
     "watched": "Ich habe das Video gesehen",
     "word_count": "{{n}} Wörter",
-    "your_text": "Dein Text"
+    "your_text": "Dein Text",
+    "preview_short": "Schülervorschau: nichts wird gespeichert",
+    "close_preview": "Vorschau schließen",
+    "step_n": "Schritt {{n}}",
+    "finish": "Fertig",
+    "listened": "Ich habe zugehört",
+    "watch_needed": "Sieh dir {{n}} % des Videos an",
+    "open_link": "Link öffnen",
+    "finish_step_first": "Schließe diesen Schritt ab, um weiterzumachen",
+    "skip_step": "Schritt überspringen",
+    "flip_hint": "Tippe auf eine Karte, um die Übersetzung zu sehen."
   },
   "achievements": {
     "title": "Abzeichen",

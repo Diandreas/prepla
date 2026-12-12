@@ -53,17 +53,19 @@ export function CarteKpi({
 }) {
     const contenu = (
         <>
-            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${TON_ICONE[ton]}`}>
-                <Icone className="h-5 w-5" />
+            {/* Sur telephone, la carte se fait compacte : quatre chiffres tiennent
+                en deux rangees sans pousser la liste hors de l'ecran. */}
+            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-10 sm:w-10 sm:rounded-xl ${TON_ICONE[ton]}`}>
+                <Icone className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
             <span className="min-w-0">
-                <span className="block text-2xl font-bold leading-tight tabular-nums">{valeur}</span>
-                <span className="block text-sm text-muted-foreground">{libelle}</span>
-                {detail && <span className="mt-0.5 block text-xs text-muted-foreground">{detail}</span>}
+                <span className="block text-xl font-bold leading-tight tabular-nums sm:text-2xl">{valeur}</span>
+                <span className="block text-xs leading-snug text-muted-foreground sm:text-sm">{libelle}</span>
+                {detail && <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{detail}</span>}
             </span>
         </>
     );
-    const classe = `flex items-start gap-3 rounded-xl border bg-card p-4 text-left shadow-xs transition-colors ${
+    const classe = `flex items-start gap-2.5 rounded-xl border bg-card p-3 text-left shadow-xs transition-colors sm:gap-3 sm:p-4 ${
         actif ? 'border-primary ring-1 ring-primary' : 'border-border'
     }`;
 
