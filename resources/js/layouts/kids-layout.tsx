@@ -97,7 +97,7 @@ function PorteParent({ aide, onFermer }: { aide: 'fr' | 'en'; onFermer: () => vo
                 {erreur && <p className="text-sm font-semibold text-rose-600">{t.faux}</p>}
                 <div className="flex gap-2">
                     <button type="button" onClick={onFermer} className="h-12 flex-1 rounded-2xl bg-slate-100 font-bold text-slate-600">{t.annuler}</button>
-                    <button type="submit" className="h-12 flex-1 rounded-2xl bg-sky-500 font-black text-white">{t.valider}</button>
+                    <button type="submit" className="h-12 flex-1 rounded-2xl bg-sky-700 font-black text-white">{t.valider}</button>
                 </div>
             </form>
         </div>
@@ -120,7 +120,7 @@ export default function KidsLayout({ titre, enfant, children, retour }: { titre:
                         <img src={RENARD} alt="" className="h-12 w-12 object-contain" />
                     )}
                     <span className={`whitespace-nowrap text-lg font-black tracking-tight ${enfant ? 'hidden sm:inline' : ''}`}>
-                        PrePla <span className="rounded-lg bg-amber-400 px-1.5 text-white">Kids</span>
+                        PrePla <span className="rounded-lg bg-amber-400 px-1.5 text-amber-950">Kids</span>
                     </span>
                     {enfant && (
                         <div className="ml-auto flex items-center gap-2">

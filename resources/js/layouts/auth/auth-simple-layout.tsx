@@ -36,7 +36,10 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
     const cardBorder   = isDark ? 'rgba(255,255,255,0.08)'       : 'rgba(26,43,72,0.1)';
     const cardShadow   = isDark ? '0 8px 40px rgba(0,0,0,0.3)'  : '0 8px 40px rgba(26,43,72,0.1)';
     const titleColor   = isDark ? '#f4f7f6'                      : '#1A2B48';
-    const descColor    = isDark ? 'rgba(244,247,246,0.55)'       : 'rgba(26,43,72,0.5)';
+    // Contraste WCAG : 0,5 donnait 2,9:1 sur le fond clair.
+    const descColor    = isDark ? 'rgba(244,247,246,0.7)'        : 'rgba(26,43,72,0.75)';
+    // L'or de la marque ne tient pas sur fond clair (1,8:1) : un or plus fonce en clair.
+    const goldLisible  = isDark ? GOLD                           : '#9a5d00';
     const logoText     = isDark ? '#f4f7f6'                      : '#1A2B48';
     const glowSky      = isDark ? 'rgba(74,144,226,0.08)'        : 'rgba(74,144,226,0.14)';
     const glowGold     = isDark ? 'rgba(245,166,35,0.06)'        : 'rgba(245,166,35,0.1)';
@@ -87,8 +90,8 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
                         ) : (
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: 0 }}>
                             <span style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontSize: '1.85rem', fontWeight: 700, fontStyle: 'italic', color: logoText, lineHeight: 1, letterSpacing: '-0.02em', transition: 'color 0.3s ease' }}>Pre</span>
-                            <span style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontSize: '1.85rem', fontWeight: 700, fontStyle: 'italic', color: GOLD, lineHeight: 1, letterSpacing: '-0.02em' }}>Pla</span>
-                            <span style={{ marginLeft: '0.4rem', padding: '0.2rem 0.45rem', borderRadius: '0.3rem', fontSize: '0.55rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', background: `${GOLD}15`, border: `1px solid ${GOLD}22`, color: GOLD, fontFamily: '"Plus Jakarta Sans", sans-serif' }}>IA</span>
+                            <span style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontSize: '1.85rem', fontWeight: 700, fontStyle: 'italic', color: goldLisible, lineHeight: 1, letterSpacing: '-0.02em' }}>Pla</span>
+                            <span style={{ marginLeft: '0.4rem', padding: '0.2rem 0.45rem', borderRadius: '0.3rem', fontSize: '0.55rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', background: `${GOLD}15`, border: `1px solid ${GOLD}22`, color: goldLisible, fontFamily: '"Plus Jakarta Sans", sans-serif' }}>IA</span>
                         </div>
                         )}
                     </Link>

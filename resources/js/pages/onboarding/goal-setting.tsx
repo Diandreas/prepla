@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import OnboardingLayout from '@/layouts/onboarding-layout';
 import { useMemo, useState } from 'react';
 import * as Flags from 'country-flag-icons/react/3x2';
-import type { ExamWithLanguage, UserProfile } from '@/types';
+import type { ExamWithLanguage, FicheCecrl, UserProfile } from '@/types';
 
 function Icon({ name, size = 20, className, style }: { name: string; size?: number; className?: string; style?: React.CSSProperties }) {
     return <img src={`/icons/${name}.png`} alt="" width={size} height={size} className={className} style={{ objectFit: 'contain', ...style }} />;
@@ -32,6 +32,8 @@ interface Props {
     profile: UserProfile | null;
     /** Les niveaux que cet examen propose vraiment. */
     niveauxProposes?: string[];
+    /** La fiche CECRL de reference (config/cecrl.php). */
+    cecrl?: FicheCecrl;
 }
 
 /**
@@ -50,7 +52,8 @@ const SENS_DES_NIVEAUX: Record<string, string> = {
     C2: 'Je comprends tout sans effort et je nuance ce que je dis.',
 };
 
-export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Props) {
+export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl }: Props) {
+    const niveauCecrl = (code: string) => cecrl?.niveaux.find((n) => n.code === code);
     const [targetScore, setTargetScore] = useState<string>(
         profile?.target_score?.toString() ?? ''
     );
@@ -158,7 +161,8 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
                                     ...(niveauxProposes.length > 0 ? niveauxProposes : ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']).map((n) => ({
                                         id: n,
                                         label: `Niveau ${n}`,
-                                        sens: SENS_DES_NIVEAUX[n] ?? '',
+                                        // Le nom officiel de la fiche CECRL (« Seuil », « Autonome »…).
+                                        sens: niveauCecrl(n)?.nom ?? SENS_DES_NIVEAUX[n] ?? '',
                                         icon: 'writing',
                                     })),
                                     { id: 'TEST', label: "Je ne sais pas, faites-moi passer le test", sens: 'Une dizaine de minutes, et on situe ton niveau.', icon: 'file-edit' }
@@ -189,6 +193,29 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [] }: Pro
                                     </button>
                                 ))}
                             </div>
+
+                            {/* Verifier son choix : ce que sait faire un apprenant de ce
+                                niveau, selon la fiche CECRL de reference. */}
+                            {(() => {
+                                const n = niveauCecrl(currentLevel ?? '');
+                                if (!n) return null;
+                                return (
+                                    <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 text-xs leading-snug" role="status">
+                                        <p className="font-bold text-foreground">
+                                            {n.code} · {n.nom} — à ce niveau, on…
+                                        </p>
+                                        <ul className="mt-1.5 space-y-1 text-muted-foreground">
+                                            <li><strong className="text-foreground">Comprend :</strong> {n.comprendre}</li>
+                                            <li><strong className="text-foreground">Parle :</strong> {n.parler}</li>
+                                            <li><strong className="text-foreground">Écrit :</strong> {n.ecrire}</li>
+                                        </ul>
+                                        {/* Nouvel onglet : l'onboarding en cours n'est pas perdu. */}
+                                        <a href={`${route('niveaux')}#${n.code}`} target="_blank" rel="noopener" className="mt-1.5 inline-block font-semibold text-primary underline underline-offset-2">
+                                            Comparer les six niveaux
+                                        </a>
+                                    </div>
+                                );
+                            })()}
                         </div>
 
                         <div className="space-y-2">

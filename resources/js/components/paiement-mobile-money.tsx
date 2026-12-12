@@ -143,7 +143,7 @@ export default function PaiementMobileMoney({ mobileMoney }: { mobileMoney: Mobi
                                 href={lienWhatsapp}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] text-base font-black text-white shadow-md transition hover:bg-[#1ebe5a]"
+                                className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#0f7a43] text-base font-black text-white shadow-md transition hover:bg-[#0d6b3b]"
                             >
                                 Envoyer la capture sur WhatsApp
                             </a>

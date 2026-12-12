@@ -155,7 +155,7 @@ function Decouvrir({ mots, dire, t, onFin }: { mots: Mot[]; dire: (s: string) =>
             <button
                 type="button"
                 onClick={() => (i < mots.length - 1 ? setI(i + 1) : onFin(100, []))}
-                className="h-14 rounded-2xl bg-sky-500 px-10 text-xl font-black text-white shadow-[0_5px_0_0_#0369a1] active:translate-y-1 active:shadow-none"
+                className="h-14 rounded-2xl bg-sky-700 px-10 text-xl font-black text-white shadow-[0_5px_0_0_#0c4a6e] active:translate-y-1 active:shadow-none"
             >
                 {i < mots.length - 1 ? `${t.suivantMot} →` : t.fini}
             </button>
@@ -207,7 +207,7 @@ function Quiz({ mots, dire, t, lecture, onFin }: { mots: Mot[]; dire: (s: string
                     {tour.cible.pinyin && <p className="mt-2 text-2xl font-bold text-sky-600">{tour.cible.pinyin}</p>}
                 </div>
             ) : (
-                <button type="button" onClick={() => dire(tour.cible.mot)} className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-sky-500 text-6xl text-white shadow-[0_6px_0_0_#0369a1] active:translate-y-1 active:shadow-none" aria-label={t.reecouter}>
+                <button type="button" onClick={() => dire(tour.cible.mot)} className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-sky-700 text-6xl text-white shadow-[0_6px_0_0_#0c4a6e] active:translate-y-1 active:shadow-none" aria-label={t.reecouter}>
                     🔊
                 </button>
             )}
@@ -361,7 +361,7 @@ function Dis({ mots, dire, t, theme, onFin }: { mots: Mot[]; dire: (s: string) =
             <div className="mx-auto max-w-md space-y-4 rounded-[2rem] bg-white p-6 text-center shadow-lg">
                 <p className="text-6xl">🎤</p>
                 <p className="text-lg font-bold text-slate-700">{t.micro}</p>
-                <button type="button" onClick={() => setMicroKo(false)} className="h-12 w-full rounded-2xl bg-sky-500 font-black text-white">{t.reessaie}</button>
+                <button type="button" onClick={() => setMicroKo(false)} className="h-12 w-full rounded-2xl bg-sky-700 font-black text-white">{t.reessaie}</button>
                 <button type="button" onClick={() => onFin(0, [])} className="font-bold text-slate-500">{t.passer}</button>
             </div>
         );
@@ -389,7 +389,7 @@ function Dis({ mots, dire, t, theme, onFin }: { mots: Mot[]; dire: (s: string) =
                 onClick={parler}
                 disabled={etat === 'envoi' || etat === 'juste'}
                 aria-label={t.appuie}
-                className={`mx-auto flex h-28 w-28 items-center justify-center rounded-full text-6xl text-white shadow-[0_6px_0_0_rgba(0,0,0,0.2)] transition active:translate-y-1 active:shadow-none disabled:opacity-60 ${micro.actif ? 'animate-pulse bg-rose-500' : 'bg-emerald-500'}`}
+                className={`mx-auto flex h-28 w-28 items-center justify-center rounded-full text-6xl text-white shadow-[0_6px_0_0_rgba(0,0,0,0.2)] transition active:translate-y-1 active:shadow-none disabled:opacity-60 ${micro.actif ? 'animate-pulse bg-rose-500' : 'bg-emerald-700'}`}
             >
                 {etat === 'envoi' ? '⏳' : etat === 'juste' ? '🎉' : '🎤'}
             </button>
@@ -522,11 +522,11 @@ export default function Jeu({ enfant, theme, activite, mots, tts }: {
                     {fin.gagnees > 0 && <p className="text-lg font-black text-amber-600">+{fin.gagnees} {t.nouvelles}</p>}
                     <div className="flex flex-col gap-3">
                         {suivant && (
-                            <Link href={route('kids.jeu', [theme.slug, suivant])} className="flex h-14 items-center justify-center rounded-2xl bg-amber-400 text-xl font-black text-white shadow-[0_5px_0_0_#d97706]">
+                            <Link href={route('kids.jeu', [theme.slug, suivant])} className="flex h-14 items-center justify-center rounded-2xl bg-amber-400 text-xl font-black text-amber-950 shadow-[0_5px_0_0_#d97706]">
                                 {t.suivant} →
                             </Link>
                         )}
-                        <button type="button" onClick={rejouer} className="h-14 rounded-2xl bg-sky-500 text-xl font-black text-white shadow-[0_5px_0_0_#0369a1]">↻ {t.rejouer}</button>
+                        <button type="button" onClick={rejouer} className="h-14 rounded-2xl bg-sky-700 text-xl font-black text-white shadow-[0_5px_0_0_#0c4a6e]">↻ {t.rejouer}</button>
                         <Link href={route('kids.theme', theme.slug)} className="font-bold text-slate-500">{t.retourTheme}</Link>
                     </div>
                 </div>

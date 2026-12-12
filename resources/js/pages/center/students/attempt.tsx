@@ -228,7 +228,7 @@ export default function TentativeShow({ student, tentative }: { student: { id: n
                             >
                                 <div className="flex items-start gap-3">
                                     <span
-                                        className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white ${etat === 'juste' ? 'bg-emerald-500' : etat === 'faux' ? 'bg-rose-500' : 'bg-muted-foreground'}`}
+                                        className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white ${etat === 'juste' ? 'bg-emerald-700' : etat === 'faux' ? 'bg-rose-500' : 'bg-muted-foreground'}`}
                                         aria-label={etat === 'juste' ? t('Juste') : etat === 'faux' ? t('Faux') : t('Non corrigé')}
                                     >
                                         {etat === 'juste' ? <Check className="h-4 w-4" /> : etat === 'faux' ? <X className="h-4 w-4" /> : <Minus className="h-4 w-4" />}

@@ -196,7 +196,7 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
                         <ArtIcon name="credit-card" size={36} tone="amber" />
                         <div className="min-w-0">
                             <p className="text-sm font-black truncate">{isPremium ? avecMarque('PrePla Plus') : avecMarque('PrePla Standard')}</p>
-                            <p className="text-[10px] font-bold opacity-70">{isPremium ? t('profile.premium_active', 'Premium actif') : t('profile.go_premium', 'Passe au Premium')}</p>
+                            <p className="text-[11px] font-bold opacity-70">{isPremium ? t('profile.premium_active', 'Premium actif') : t('profile.go_premium', 'Passe au Premium')}</p>
                         </div>
                     </div>
                     <span className="shrink-0 rounded-lg bg-white/15 px-3 py-1.5 text-[11px] font-black">{t('profile.manage', 'Gérer')}</span>
@@ -238,21 +238,24 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
                         {/* Level & Goal */}
                         <div className="p-4 grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground ml-1">{t('profile.current_level', 'Niveau actuel')}</Label>
+                                <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground ml-1">{t('profile.current_level', 'Niveau actuel')}</Label>
                                 {/* Niveau en lecture seule : défini par le test de placement,
                                     non modifiable ici. */}
                                 <div className="flex h-11 items-center justify-between rounded-md bg-muted/30 px-3">
-                                    <span className="text-base font-black">{learningForm.data.current_level}</span>
+                                    {/* Le niveau mene a la fiche CECRL, ouverte sur ce niveau. */}
+                                    <Link href={`${route('niveaux')}#${learningForm.data.current_level}`} className="text-base font-black underline-offset-2 hover:underline" title="Ce que veut dire ce niveau">
+                                        {learningForm.data.current_level}
+                                    </Link>
                                     <Link
                                         href={route('onboarding.placement')}
-                                        className="text-[10px] font-bold text-primary hover:underline"
+                                        className="text-[11px] font-bold text-primary hover:underline"
                                     >
                                         {t('profile.retake_test', 'Repasser le test')}
                                     </Link>
                                 </div>
                             </div>
                             <div className="space-y-2">
-                                <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground ml-1">{t('profile.target_score', 'Score visé')}</Label>
+                                <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground ml-1">{t('profile.target_score', 'Score visé')}</Label>
                                 <Input
                                     type="number"
                                     step="0.1"
@@ -367,7 +370,7 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
                                     <p className="text-xs text-muted-foreground">{t('profile.security_status', 'Statut de sécurité')}</p>
                                 </div>
                             </div>
-                            <Badge variant="outline" className="text-[10px] text-emerald-600 border-emerald-200 bg-emerald-50 font-bold">{t('profile.active', 'ACTIF')}</Badge>
+                            <Badge variant="outline" className="text-[11px] text-emerald-600 border-emerald-200 bg-emerald-50 font-bold">{t('profile.active', 'ACTIF')}</Badge>
                         </div>
                     </div>
                 </div>
@@ -417,7 +420,7 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
                     </div>
                 </div>
 
-                <p className="text-center text-[10px] text-muted-foreground uppercase tracking-widest font-black opacity-40">
+                <p className="text-center text-[11px] text-muted-foreground uppercase tracking-widest font-black opacity-40">
                     {instanceCourante().nom} v1.2.0 • {t('profile.made_with', 'Made with')}  {t('profile.for_success', 'for success')}
                 </p>
             </div>
@@ -441,7 +444,7 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
                         </AlertDialogCancel>
                         <AlertDialogAction
                             onClick={confirmExamChange}
-                            className="bg-red-500 hover:bg-red-600 text-white font-bold"
+                            className="bg-red-600 hover:bg-red-700 text-white font-bold"
                         >
                             Oui, changer et recommencer
                         </AlertDialogAction>

@@ -79,14 +79,14 @@ function BarLineChart({ data }: { data: ChartData }) {
                                             opacity: 0.85,
                                         }}
                                     >
-                                        <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-[9px] font-bold text-foreground">
+                                        <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-[11px] font-bold text-foreground">
                                             {val}
                                         </span>
                                     </div>
                                 );
                             })}
                         </div>
-                        <span className="text-[10px] font-medium text-muted-foreground text-center leading-tight">
+                        <span className="text-[11px] font-medium text-muted-foreground text-center leading-tight">
                             {label}
                         </span>
                     </div>

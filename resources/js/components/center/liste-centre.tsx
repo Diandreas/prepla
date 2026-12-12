@@ -53,17 +53,17 @@ export function CarteKpi({
 }) {
     const contenu = (
         <>
-            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${TON_ICONE[ton]}`}>
+            <span className={`hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:flex ${TON_ICONE[ton]}`}>
                 <Icone className="h-5 w-5" />
             </span>
             <span className="min-w-0">
-                <span className="block text-2xl font-bold leading-tight tabular-nums">{valeur}</span>
-                <span className="block text-sm text-muted-foreground">{libelle}</span>
-                {detail && <span className="mt-0.5 block text-xs text-muted-foreground">{detail}</span>}
+                <span className="block text-xl font-bold leading-tight tabular-nums sm:text-2xl">{valeur}</span>
+                <span className="block text-xs text-muted-foreground sm:text-sm">{libelle}</span>
+                {detail && <span className="mt-0.5 hidden text-xs text-muted-foreground sm:block">{detail}</span>}
             </span>
         </>
     );
-    const classe = `flex items-start gap-3 rounded-xl border bg-card p-4 text-left shadow-xs transition-colors ${
+    const classe = `flex min-h-11 items-start gap-3 rounded-xl border bg-card p-3 text-left shadow-xs transition-colors sm:p-4 ${
         actif ? 'border-primary ring-1 ring-primary' : 'border-border'
     }`;
 

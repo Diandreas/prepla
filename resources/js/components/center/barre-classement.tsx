@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { AT, CH, DE, FR, GB } from 'country-flag-icons/react/3x2';
-import { Search, X } from 'lucide-react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ecrireEtat, entreeHistorique, lireEtat, type Option } from '@/lib/classement-centre';
 import { useT } from '@/lib/i18n/traduire';
@@ -93,11 +93,15 @@ export function BarreClassement({
 }) {
     const { t } = useT();
     const actif = recherche !== '' || regroupement !== '' || filtres.some((f) => valeurs[f.nom]);
+    const nbFiltres = filtres.filter((f) => valeurs[f.nom]).length + (regroupement ? 1 : 0);
+    // Telephone : cinq menus empiles repoussaient la liste d'un ecran. Ils se
+    // replient derriere un bouton qui dit combien sont poses.
+    const [ouverts, setOuverts] = useState(false);
 
     return (
         <div className="space-y-2 rounded-xl border border-border bg-card p-3">
             <div className="flex flex-wrap items-center gap-2">
-                <label className="relative min-w-0 flex-1 basis-56">
+                <label className="relative min-w-0 flex-1 basis-40 sm:basis-56">
                     <span className="sr-only">{t('Rechercher')}</span>
                     <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <input
@@ -108,7 +112,16 @@ export function BarreClassement({
                         className={`${champ} border-border pl-8 sm:w-full`}
                     />
                 </label>
-                <label className="flex min-w-0 items-center gap-2 text-sm">
+                <button
+                    type="button"
+                    onClick={() => setOuverts((o) => !o)}
+                    aria-expanded={ouverts}
+                    className={`inline-flex h-11 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium sm:hidden ${nbFiltres ? 'border-primary text-primary' : 'border-border'}`}
+                >
+                    <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                    {t('Filtres')}{nbFiltres ? ` (${nbFiltres})` : ''}
+                </button>
+                <label className={`min-w-0 items-center gap-2 text-sm ${ouverts ? 'flex' : 'hidden'} sm:flex`}>
                     <span className="shrink-0 text-muted-foreground">{t('Regrouper par')}</span>
                     <select
                         value={regroupement}
@@ -125,7 +138,7 @@ export function BarreClassement({
                 </label>
                 {actions}
             </div>
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+            <div className={`grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center ${ouverts ? 'grid' : 'hidden'}`}>
                 {filtres.map((f) => {
                     const valeur = valeurs[f.nom] ?? '';
                     // Une valeur venue d'un lien mais absente des donnees reste visible, pour pouvoir l'enlever.

@@ -219,7 +219,7 @@ export default function Subscription({ currentPlan, stripeEnabled, isSubscribed,
                                     onClick={() => setSelectedPlan('annual')}
                                     className={`flex-1 rounded-xl border-2 p-3 text-center transition-all relative ${selectedPlan === 'annual' ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border'}`}
                                 >
-                                    <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-emerald-500 text-white text-[10px] font-bold px-2 rounded-full">-33%</div>
+                                    <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-emerald-700 text-white text-[11px] font-bold px-2 rounded-full">-33%</div>
                                     <div className="text-2xl font-black text-amber-600">{formatPrice(plans?.annual)}</div>
                                     <div className="text-xs text-muted-foreground">/ an</div>
                                 </button>

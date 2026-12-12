@@ -170,7 +170,7 @@ export default function ExamSelect({ languages }: Props) {
                                         <div className="flex items-center justify-between gap-2">
                                             <p className="font-semibold">{exam.name}</p>
                                             {exam.levels && exam.levels.length > 0 && (
-                                                <Badge variant="outline" className="shrink-0 text-[10px] tabular-nums">
+                                                <Badge variant="outline" className="shrink-0 text-[11px] tabular-nums">
                                                     {exam.levels[0]}
                                                     {exam.levels.length > 1 ? ` → ${exam.levels[exam.levels.length - 1]}` : ''}
                                                 </Badge>

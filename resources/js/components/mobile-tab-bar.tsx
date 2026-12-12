@@ -87,7 +87,7 @@ export function MobileTabBar() {
                         >
                             <ArtIcon name={tab.icon} size={28} tone={tab.isCenter ? 'amber' : 'blue'} />
                             <span
-                                className={`text-[10px] font-bold tracking-wide transition-colors ${isActive ? 'text-foreground' : 'text-muted-foreground'}`}
+                                className={`text-[11px] font-bold tracking-wide transition-colors ${isActive ? 'text-foreground' : 'text-muted-foreground'}`}
                             >
                                 {t(tab.labelKey, tab.label ?? tab.labelKey)}
                             </span>

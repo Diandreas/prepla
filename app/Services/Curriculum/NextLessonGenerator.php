@@ -379,8 +379,13 @@ class NextLessonGenerator
             (int) ($context['position'] ?? 0), (int) ($context['total'] ?? 0), $upperLevel
         );
 
+        // Le descripteur CECRL de reference (config/cecrl.php), pour que la lecon
+        // vise ce qu'un apprenant de ce niveau sait vraiment faire.
+        $descripteurCecrl = trim(\App\Support\Cecrl::consigneIa($upperLevel));
+
         $prompt = <<<PROMPT
 You are a {$context['language']} teacher for a {$context['level']} student whose native language is {$context['native_language']}.
+{$descripteurCecrl}
 The student is preparing for: {$context['exam_name']}.
 
 Current learning objective: {$objective['title']}

@@ -33,7 +33,8 @@ export function DailyMission({ action, name, level, serie = 0, seriePerdue = fal
     return <section className="mx-auto max-w-5xl px-4 pt-4 sm:pt-5" aria-labelledby="daily-mission-title">
         <header className="mb-3 flex items-start justify-between gap-3">
             <p className="text-lg font-bold tracking-tight sm:text-xl">Bonjour{name ? `, ${name.split(' ')[0]}` : ''} <span className="text-primary">!</span></p>
-            {level && <span className="mt-1 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-xs font-bold text-primary">Niveau {level}</span>}
+            {/* Le niveau mene a la fiche CECRL, ouverte sur ce niveau. */}
+            {level && <Link href={`${route('niveaux')}#${level}`} className="mt-1 inline-flex min-h-9 items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary/10" aria-label={`Niveau ${level} : voir ce que ce niveau veut dire`}>Niveau {level}</Link>}
         </header>
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#193b67] via-[#173458] to-[#14243e] p-4 text-white shadow-[0_12px_32px_-16px_rgba(20,45,80,0.5)] sm:p-6">
             <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[32px] border-white/[0.04]" />

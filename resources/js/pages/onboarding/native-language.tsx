@@ -95,7 +95,7 @@ export default function NativeLanguage({ currentNativeLanguage, langueDeLExamen 
                                         {lang.nativeName}
                                     </p>
                                     {lang.nativeName !== lang.name && (
-                                        <p className="text-[10px] font-medium text-muted-foreground leading-tight">
+                                        <p className="text-[11px] font-medium text-muted-foreground leading-tight">
                                             {lang.name}
                                         </p>
                                     )}

@@ -353,17 +353,17 @@ export default function Dashboard() {
 
                             <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2">
-                                    <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground truncate">
+                                    <span className="text-[11px] font-black uppercase tracking-widest text-muted-foreground truncate">
                                         Ch. {viewedChapterIdx + 1}/{chapters.length}
                                     </span>
                                     {isViewingActive && (
-                                        <span className="rounded-full px-1.5 py-0.5 text-[9px] font-black" style={{ background: '#dcfce7', color: '#16a34a' }}>EN COURS</span>
+                                        <span className="rounded-full px-1.5 py-0.5 text-[11px] font-black" style={{ background: '#dcfce7', color: '#166534' }}>EN COURS</span>
                                     )}
                                     {!isViewingActive && viewedChapterIdx < activeChapterIdx && (
-                                        <span className="rounded-full px-1.5 py-0.5 text-[9px] font-black" style={{ background: '#fef3c7', color: '#d97706' }}>TERMINÉ</span>
+                                        <span className="rounded-full px-1.5 py-0.5 text-[11px] font-black" style={{ background: '#fef3c7', color: '#d97706' }}>TERMINÉ</span>
                                     )}
                                     {!isViewingActive && viewedChapterIdx > activeChapterIdx && (
-                                        <span className="rounded-full px-1.5 py-0.5 text-[9px] font-black" style={{ background: '#f3f4f6', color: '#9ca3af' }}>VERROUILLÉ</span>
+                                        <span className="rounded-full px-1.5 py-0.5 text-[11px] font-black" style={{ background: '#f3f4f6', color: '#9ca3af' }}>VERROUILLÉ</span>
                                     )}
                                 </div>
                                 <h2 className="text-base font-black truncate text-foreground">{viewedChapter.name}</h2>
@@ -386,7 +386,7 @@ export default function Dashboard() {
                                 <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
                                     <div className="h-full rounded-full transition-all duration-700" style={{ width: `${chapterPct}%`, background: SKY }} />
                                 </div>
-                                <p className="mt-1 text-[10px] font-bold text-muted-foreground">{completedInChapter} / {totalInChapter} étapes</p>
+                                <p className="mt-1 text-[11px] font-bold text-muted-foreground">{completedInChapter} / {totalInChapter} étapes</p>
                             </div>
                         </div>
                     </div>
@@ -485,7 +485,7 @@ export default function Dashboard() {
                                                     aria-current={isActive ? 'step' : undefined}
                                                 >
                                                     <div className="min-w-0 flex-1">
-                                                        <p className="text-[10px] font-black uppercase tracking-widest mb-0.5" style={{ color: isActive ? SKY : undefined }}>
+                                                        <p className="text-[11px] font-black uppercase tracking-widest mb-0.5" style={{ color: isActive ? 'var(--primary)' : undefined }}>
                                                             <span className={isActive ? '' : 'text-muted-foreground'}>Étape {idx + 1}</span>
                                                         </p>
                                                         <p className={`text-sm font-black ${isLocked ? 'text-muted-foreground' : 'text-foreground'}`}>
@@ -522,7 +522,7 @@ export default function Dashboard() {
                                     <Icon name="trophy" size={26} style={{ }} />
                                 </div>
                                 <div className="flex-1">
-                                    <p className="text-[10px] font-black uppercase tracking-widest text-amber-600">Boss du chapitre</p>
+                                    <p className="text-[11px] font-black uppercase tracking-widest text-amber-600">Boss du chapitre</p>
                                     <p className="text-sm font-black text-amber-900">Synthèse — Tous les concepts</p>
                                     <p className="text-xs text-amber-700/70 mt-0.5">≥60% pour valider définitivement</p>
                                 </div>
@@ -541,9 +541,9 @@ export default function Dashboard() {
                     >
                         <div className="flex items-center gap-3">
                             <div className="flex-1 min-w-0">
-                                <p className="text-[9px] font-black uppercase tracking-widest opacity-80">Objectif atteint</p>
+                                <p className="text-[11px] font-black uppercase tracking-widest opacity-80">Objectif atteint</p>
                                 <p className="text-sm font-black">Bravo, ton parcours est terminé !</p>
-                                <p className="text-[10px] opacity-80">Continue en mode entretien : révise ton vocabulaire et tes erreurs.</p>
+                                <p className="text-[11px] opacity-80">Continue en mode entretien : révise ton vocabulaire et tes erreurs.</p>
                             </div>
                         </div>
                     </Link>
@@ -569,7 +569,7 @@ export default function Dashboard() {
                                 <div className="absolute inset-0 bg-white/20" style={{ animation: 'pulse 2s infinite' }} />
                             </div>
                         </div>
-                        <p className="mt-1.5 text-[10px] font-bold text-muted-foreground">{stats.completed_nodes} / {stats.total_nodes} étapes complétées</p>
+                        <p className="mt-1.5 text-[11px] font-bold text-muted-foreground">{stats.completed_nodes} / {stats.total_nodes} étapes complétées</p>
                     </div>
                     )}
                     {nextAction && <MissionExtras reviewCount={wordReviewCount ?? 0} dueErrorsCount={dueErrorsCount ?? 0} centreSeul={!!contenuCentre} />}

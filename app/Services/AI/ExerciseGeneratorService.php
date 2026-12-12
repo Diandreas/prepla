@@ -1794,6 +1794,9 @@ TARGET THIS WEAKNESS: the learner keeps getting «{$faiblesse}» wrong. "
         }
 
         $levelGuard = "\n\nLEVEL: Keep vocabulary, grammar and topics appropriate for CEFR {$difficulty}. Do not use structures or rare vocabulary clearly above {$difficulty}."
+            // Le descripteur CECRL de la fiche de reference (config/cecrl.php) :
+            // ce que sait faire un apprenant de ce niveau dans cette competence.
+            .\App\Support\Cecrl::consigneIa($difficulty, $skillType)
             // La difficulte a l'interieur du niveau, selon les derniers resultats
             // de l'apprenant (voir PalierDeDifficulte).
             .($palier !== null ? \App\Services\Content\PalierDeDifficulte::consigne($palier, $difficulty) : '')

@@ -51,7 +51,7 @@ export function DiagramLabeling({ question, onAnswer, selectedAnswer, disabled }
                     {labels.map((label, i) => (
                         <div
                             key={label.id}
-                            className="absolute flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shadow-md"
+                            className="absolute flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground shadow-md"
                             style={{
                                 left: `${label.x}%`,
                                 top: `${label.y}%`,

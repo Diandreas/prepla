@@ -88,7 +88,7 @@ export default function OnboardingLayout({
                                             <img src="/icons/check-circle.png" alt="" width={14} height={14} style={{ objectFit: 'contain', }} />
                                         ) : (
                                             <span
-                                                className={`flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold transition-all duration-300 ${
+                                                className={`flex h-4 w-4 items-center justify-center rounded-full text-[11px] font-bold transition-all duration-300 ${
                                                     active
                                                         ? 'bg-primary text-primary-foreground shadow-md shadow-primary/30'
                                                         : 'bg-muted text-muted-foreground'

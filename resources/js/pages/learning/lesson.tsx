@@ -440,7 +440,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                             >
                                 {['lesson', 'quiz', 'results'].indexOf(phase) > i ? '✓' : i + 1}
                             </div>
-                            <span className="text-[10px] font-bold uppercase tracking-wider" style={{
+                            <span className="text-[11px] font-bold uppercase tracking-wider" style={{
                                 color: phase === p ? OXFORD : 'var(--muted-foreground)'
                             }}>
                                 {p === 'lesson' ? 'Leçon' : p === 'quiz' ? 'Quiz' : 'Résultat'}
@@ -616,7 +616,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                                                     disabled={submittingQuiz}
                                                     className={`duo-press flex w-full items-start gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring ${selected ? 'border-sky-500 bg-sky-50 text-sky-800 dark:bg-sky-950/50 dark:text-sky-200' : 'border-border bg-muted/40 text-foreground hover:bg-muted'}`}
                                                 >
-                                                    <span aria-hidden="true" className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-black ${selected ? 'border-sky-600 bg-sky-600 text-white' : 'border-border text-muted-foreground'}`}>
+                                                    <span aria-hidden="true" className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-black ${selected ? 'border-sky-600 bg-sky-600 text-white' : 'border-border text-muted-foreground'}`}>
                                                         {selected ? '✓' : String.fromCharCode(65 + oIndex)}
                                                     </span>
                                                     <span dangerouslySetInnerHTML={{ __html: inlineMd(opt.replace(/^[A-Z][).]\s*/, '')) }} />
@@ -671,7 +671,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                             }}
                         >
                             {/* Le renard reagit au resultat : fete si reussi, encourage sinon. */}
-                            <Renard pose={quizResults.passed ? 'lecon-finie' : 'encourage'} size={120} className="mb-2" />                            <p className="text-[10px] font-black uppercase tracking-widest opacity-80">
+                            <Renard pose={quizResults.passed ? 'lecon-finie' : 'encourage'} size={120} className="mb-2" />                            <p className="text-[11px] font-black uppercase tracking-widest opacity-80">
                                 {quizResults.passed ? 'Réussi' : 'À retravailler'}
                             </p>
                             <p className="text-3xl font-black mt-1">{quizResults.accuracy}%</p>

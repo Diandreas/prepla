@@ -369,7 +369,7 @@ export default function ExamDashboard({
                     <div className="flex flex-1 items-center gap-4">
                         <ArtIcon name="clock" size={56} tone="amber" />
                         <div>
-                            <p className="text-muted-foreground mb-1 text-[10px] font-bold tracking-widest uppercase">
+                            <p className="text-muted-foreground mb-1 text-[11px] font-bold tracking-widest uppercase">
                                 {isBeginner ? 'À ton rythme' : t('practice.test_yourself', 'Le grand entraînement')}
                             </p>
                             <h2 className="text-foreground font-extrabold">{isBeginner ? `Entraînement préparé au niveau ${learnerLevel}` : t('practice.exam_mode_title')}</h2>

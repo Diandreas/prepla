@@ -103,7 +103,7 @@ export default function VocabularyLearn({ language }: Props) {
 
                                 <div className="space-y-4">
                                     <div className="p-6 bg-slate-50 dark:bg-slate-800/50 rounded-[32px] relative group">
-                                        <div className="absolute -top-3 left-6 px-3 py-1 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-full text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                                        <div className="absolute -top-3 left-6 px-3 py-1 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-full text-[11px] font-black uppercase text-slate-400 tracking-wider">
                                             {t('vocabulary.definition', 'Définition')}
                                         </div>
                                         <p className="text-lg text-slate-700 dark:text-slate-300 font-medium leading-relaxed italic">
@@ -113,7 +113,7 @@ export default function VocabularyLearn({ language }: Props) {
 
                                     {word.examples && word.examples.length > 0 && (
                                         <div className="text-left space-y-2 px-4">
-                                            <p className="text-[10px] font-black uppercase text-slate-400 tracking-wider ml-2">
+                                            <p className="text-[11px] font-black uppercase text-slate-400 tracking-wider ml-2">
                                                 {t('vocabulary.example', 'Exemple')}
                                             </p>
                                             <p className="text-slate-500 dark:text-slate-400 leading-relaxed font-medium">

@@ -53,7 +53,7 @@ export default function MonCode({ delegue, bilan, etudiants }: Props) {
                                 href={`https://wa.me/?text=${encodeURIComponent(message)}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex h-11 items-center justify-center rounded-xl bg-[#25D366] px-4 text-sm font-black text-white"
+                                className="flex h-11 items-center justify-center rounded-xl bg-[#0f7a43] px-4 text-sm font-black text-white"
                             >
                                 Partager sur WhatsApp
                             </a>

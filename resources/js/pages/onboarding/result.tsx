@@ -426,7 +426,7 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                                         transitionDelay: `${1700 + i * 120}ms`,
                                     }}
                                 >
-                                    <div className={`absolute -left-5 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br ${gradient} text-[10px] font-bold text-white shadow`}>
+                                    <div className={`absolute -left-5 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br ${gradient} text-[11px] font-bold text-white shadow`}>
                                         {i + 1}
                                     </div>
                                     <div>

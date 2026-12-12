@@ -73,7 +73,7 @@ function NoteEnseignant({ correction }: { correction: CorrectionEnseignant }) {
     return (
         <div className="duo-card space-y-2 border-emerald-300 p-4 dark:border-emerald-800" data-testid="note-enseignant">
             <div className="flex items-baseline justify-between gap-2">
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                <p className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">
                     {correction.enseignant
                         ? t('correction_enseignant.titre_nomme', { nom: correction.enseignant })
                         : t('correction_enseignant.titre')}
@@ -133,7 +133,7 @@ function NoteOfficielle({ grille }: { grille: GrilleOfficielle }) {
     return (
         <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-3 dark:border-sky-900 dark:bg-sky-950/30">
             <div className="flex items-baseline justify-between gap-2">
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Échelle {grille.examen}</p>
+                <p className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Échelle {grille.examen}</p>
                 <p className="text-xl font-black tabular-nums text-foreground">{grille.affichage}</p>
             </div>
             {(grille.criteres ?? []).length > 0 && (
@@ -162,7 +162,7 @@ function CorrectionRedaction({ item }: { item: { band_score?: number; sub_scores
             {item.grille_officielle && <NoteOfficielle grille={item.grille_officielle} />}
             <div className="rounded-xl border border-border bg-card p-3">
                 <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Note d'entraînement</p>
+                    <p className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Note d'entraînement</p>
                     <p className="text-xl font-black tabular-nums text-foreground">
                         {Number(item.band_score).toFixed(1).replace('.', ',')}
                         <span className="text-sm font-bold text-muted-foreground"> / 9</span>
@@ -187,7 +187,7 @@ function CorrectionRedaction({ item }: { item: { band_score?: number; sub_scores
 
             {corrections.length > 0 && (
                 <div className="rounded-xl border border-border bg-card p-3">
-                    <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                    <p className="mb-2 text-[11px] font-black uppercase tracking-widest text-muted-foreground">
                         {corrections.length} correction{corrections.length > 1 ? 's' : ''}
                     </p>
                     <ul className="space-y-2.5">
@@ -204,7 +204,7 @@ function CorrectionRedaction({ item }: { item: { band_score?: number; sub_scores
 
             {tendances.length > 0 && (
                 <div className="rounded-xl border border-border bg-card p-3">
-                    <p className="mb-1.5 text-[10px] font-black uppercase tracking-widest text-muted-foreground">À travailler</p>
+                    <p className="mb-1.5 text-[11px] font-black uppercase tracking-widest text-muted-foreground">À travailler</p>
                     <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
                         {tendances.slice(0, 3).map((t, k) => <li key={k}>{t}</li>)}
                     </ul>
@@ -225,7 +225,7 @@ function CorrectionOrale({ item }: { item: { accuracy?: number; covered_points?:
         <div className="mt-3 space-y-3">
             <div className="rounded-xl border border-border bg-card p-3">
                 <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Ta prise de parole</p>
+                    <p className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Ta prise de parole</p>
                     {typeof item.accuracy === 'number' && <p className="text-xl font-black tabular-nums text-foreground">{Math.round(item.accuracy)} %</p>}
                 </div>
                 <ul className="mt-2 space-y-1.5 text-[13px]">
@@ -240,14 +240,14 @@ function CorrectionOrale({ item }: { item: { accuracy?: number; covered_points?:
 
             {item.model_answer && (
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 dark:border-emerald-900 dark:bg-emerald-950/30">
-                    <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-emerald-800 dark:text-emerald-300">Exemple de réponse</p>
+                    <p className="mb-1 text-[11px] font-black uppercase tracking-widest text-emerald-800 dark:text-emerald-300">Exemple de réponse</p>
                     <p className="break-words text-[13px] italic leading-snug text-foreground">{item.model_answer}</p>
                 </div>
             )}
 
             {tendances.length > 0 && (
                 <div className="rounded-xl border border-border bg-card p-3">
-                    <p className="mb-1.5 text-[10px] font-black uppercase tracking-widest text-muted-foreground">L'analyse de l'IA</p>
+                    <p className="mb-1.5 text-[11px] font-black uppercase tracking-widest text-muted-foreground">L'analyse de l'IA</p>
                     <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
                         {tendances.slice(0, 3).map((t, k) => <li key={k}>{t}</li>)}
                     </ul>
@@ -432,7 +432,7 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                                 ? (correctionEnseignant.grille?.affichage ?? `${Math.round((correctionEnseignant.note / 9) * 100)} / 100`)
                                 : `${Number(attempt.accuracy_percent ?? 0).toFixed(0)}%`}
                         </div>
-                        <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">
+                        <p className="text-[11px] font-black uppercase tracking-wider text-muted-foreground">
                             {correctionEnseignant ? t('correction_enseignant.carte') : 'Précision'}
                         </p>
                     </div>
@@ -442,14 +442,14 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                             <ArtIcon name="zap" size={28} tone="amber" className="hidden sm:inline-flex" />
                             {attempt.xp_earned}
                         </div>
-                        <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">XP gagnés</p>
+                        <p className="text-[11px] font-black uppercase tracking-wider text-muted-foreground">XP gagnés</p>
                     </div>
                     <div className="duo-card flex flex-col items-center justify-center gap-1 p-3 sm:p-5">
                         <div className="flex items-center gap-1 text-2xl font-black text-foreground sm:text-3xl">
                             <ArtIcon name="clock" size={28} className="hidden sm:inline-flex" />
                             {mins}:{String(secs).padStart(2, '0')}
                         </div>
-                        <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Temps</p>
+                        <p className="text-[11px] font-black uppercase tracking-wider text-muted-foreground">Temps</p>
                     </div>
                 </div>
 
@@ -516,7 +516,7 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                                             {item.explanation && (
                                                 <div className="mt-3 rounded-xl border border-dashed border-border bg-card/80 p-3 sm:p-4">
                                                     <div className="flex items-center justify-between mb-2">
-                                                        <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-indigo-700 dark:text-indigo-300">
+                                                        <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-indigo-700 dark:text-indigo-300">
                                                             <ArtIcon name="sparkles" size={26} />
                                                             Explication pédagogique
                                                         </div>

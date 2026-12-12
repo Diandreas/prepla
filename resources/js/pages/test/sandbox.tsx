@@ -204,12 +204,12 @@ export default function Sandbox() {
                     <aside className="hidden max-h-[calc(100vh-9rem)] overflow-y-auto rounded-2xl border bg-card p-2 shadow-sm md:sticky md:top-4 md:block">
                         {Array.from(new Set(CATALOG.map((entry) => entry.family))).map((family) => (
                             <section key={family} className="mb-3 last:mb-0">
-                                <h2 className="px-3 py-2 text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">{family}</h2>
+                                <h2 className="px-3 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">{family}</h2>
                                 <div className="space-y-1">
                                     {CATALOG.filter((entry) => entry.family === family).map((entry) => (
                                         <button key={entry.key} type="button" onClick={() => select(entry.key)} className={`w-full rounded-xl px-3 py-2.5 text-left transition ${selected.key === entry.key ? 'bg-primary text-primary-foreground shadow-sm' : 'hover:bg-muted'}`}>
                                             <span className="block text-xs font-bold">{entry.label}</span>
-                                            <span className={`block text-[10px] ${selected.key === entry.key ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>{entry.key}</span>
+                                            <span className={`block text-[11px] ${selected.key === entry.key ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>{entry.key}</span>
                                         </button>
                                     ))}
                                 </div>
@@ -221,7 +221,7 @@ export default function Sandbox() {
                         <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
                             <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/35 px-4 py-3 sm:px-5">
                                 <div><p className="text-sm font-black">{selected.label}</p><p className="text-[11px] text-muted-foreground">{selected.key} · {selected.family}</p></div>
-                                <span className="rounded-full border bg-background px-2.5 py-1 text-[10px] font-bold text-muted-foreground">{CATALOG.findIndex((entry) => entry.key === selected.key) + 1} / {CATALOG.length}</span>
+                                <span className="rounded-full border bg-background px-2.5 py-1 text-[11px] font-bold text-muted-foreground">{CATALOG.findIndex((entry) => entry.key === selected.key) + 1} / {CATALOG.length}</span>
                             </div>
                             <div className="p-4 sm:p-6">
                                 <ExerciseErrorBoundary resetKey={selected.key} onSkip={() => setAnswers({ [question.id]: '__skipped__' })}>

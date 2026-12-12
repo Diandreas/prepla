@@ -73,7 +73,7 @@ export default function VocabularyIndex({ words, dueCount }: Props) {
                         {dueCount > 0 && (
                             <Link
                                 href={route('vocabulary.review')}
-                                className="flex items-center gap-2 px-5 py-3 bg-amber-500 text-white font-black rounded-2xl shadow-lg shadow-amber-200 hover:scale-105 active:scale-95 transition-all"
+                                className="flex items-center gap-2 px-5 py-3 bg-amber-500 text-amber-950 font-black rounded-2xl shadow-lg shadow-amber-200 hover:scale-105 active:scale-95 transition-all"
                             >
                                 <Icon name="review" size={18} style={{ filter: 'brightness(0) invert(1)' }} />
                                 {t('vocabulary.review_due', 'Réviser')} ({dueCount})
@@ -142,11 +142,11 @@ export default function VocabularyIndex({ words, dueCount }: Props) {
                                     </div>
                                     <div className="flex items-center gap-1.5 shrink-0">
                                         {isDue(word) && (
-                                            <span className="px-2 py-0.5 bg-amber-100 text-amber-700 text-[10px] font-black rounded-lg uppercase">
+                                            <span className="px-2 py-0.5 bg-amber-100 text-amber-700 text-[11px] font-black rounded-lg uppercase">
                                                 À réviser
                                             </span>
                                         )}
-                                        <span className={`px-2 py-0.5 text-[10px] font-black rounded-lg uppercase ${sourceBadge[word.source] ?? 'bg-slate-100 text-slate-500'}`}>
+                                        <span className={`px-2 py-0.5 text-[11px] font-black rounded-lg uppercase ${sourceBadge[word.source] ?? 'bg-slate-100 text-slate-500'}`}>
                                             {word.source}
                                         </span>
                                     </div>

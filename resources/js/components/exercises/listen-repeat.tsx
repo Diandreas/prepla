@@ -115,13 +115,13 @@ export function ListenRepeat({ question, onAnswer, selectedAnswer, disabled, lan
                 <div className="flex flex-wrap items-center gap-2">
                     <button
                         onClick={() => (isRecording ? stopRecording() : startRecording())}
-                        className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white ${isRecording ? 'bg-red-500 animate-pulse' : 'bg-primary'}`}
+                        className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white ${isRecording ? 'bg-red-600 animate-pulse' : 'bg-primary'}`}
                     >
                         <div className={`h-3 w-3 rounded-full ${isRecording ? 'bg-white' : 'bg-white/60'}`} />
                         {isRecording ? 'Stop' : 'Répéter (enregistrer)'}
                     </button>
                     {audioUrl && !isRecording && (
-                        <button onClick={submit} className="rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-white">Valider</button>
+                        <button onClick={submit} className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white">Valider</button>
                     )}
                 </div>
             )}

@@ -239,7 +239,7 @@ export default function SectionDrills({ exam, section, exerciseTypes = [], learn
                                                 {type.exam_part_name ?? type.name}
                                             </h3>
                                             {type.exam_part_name ? (
-                                                <span className="mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-sky-100 px-2 py-1 text-[10px] font-bold text-sky-900 dark:bg-sky-900/50 dark:text-sky-100">
+                                                <span className="mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-sky-100 px-2 py-1 text-[11px] font-bold text-sky-900 dark:bg-sky-900/50 dark:text-sky-100">
                                                     {type.exam_part_source === 'officiel'
                                                         ? "Partie de l'épreuve"
                                                         : type.exam_part_source === 'architecture'
@@ -247,12 +247,12 @@ export default function SectionDrills({ exam, section, exerciseTypes = [], learn
                                                           : "Partie de l'épreuve · tâche reconstituée"}
                                                 </span>
                                             ) : (
-                                                <span className="text-muted-foreground mt-2 inline-flex w-fit items-center rounded-full border px-2 py-1 text-[10px] font-bold">
+                                                <span className="text-muted-foreground mt-2 inline-flex w-fit items-center rounded-full border px-2 py-1 text-[11px] font-bold">
                                                     Exercice d'entraînement
                                                 </span>
                                             )}
                                             {type.starter_available && (
-                                                <span className="mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-100">
+                                                <span className="mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-[11px] font-bold text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-100">
                                                     <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
                                                     {t('practice.starter_badge', 'Prêt sans IA')}
                                                 </span>

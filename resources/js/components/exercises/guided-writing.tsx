@@ -37,7 +37,7 @@ export function GuidedWriting({ question, onAnswer, selectedAnswer, disabled }: 
         <div className="space-y-3">
             {question.source_text && (
                 <div className="rounded-xl border bg-muted/30 p-4 text-sm leading-relaxed">
-                    <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-indigo-400">Texte source</p>
+                    <p className="mb-1 text-[11px] font-black uppercase tracking-widest text-indigo-400">Texte source</p>
                     {question.source_text}
                 </div>
             )}

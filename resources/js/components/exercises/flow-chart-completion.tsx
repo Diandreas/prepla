@@ -76,7 +76,7 @@ export function FlowChartCompletion({ question, onAnswer, selectedAnswer, disabl
                             {/* Step card */}
                             {blank ? (
                                 <div className="w-full max-w-md rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 p-3">
-                                    <div className="mb-1 text-center text-[10px] font-bold uppercase tracking-wider text-primary/60">
+                                    <div className="mb-1 text-center text-[11px] font-bold uppercase tracking-wider text-primary/60">
                                         Étape {i + 1}
                                     </div>
                                     <input

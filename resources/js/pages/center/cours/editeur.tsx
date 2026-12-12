@@ -287,7 +287,7 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
                                             <button type="button" onClick={() => setChoisie(s.id)} className="min-w-0 flex-1 truncate text-left" aria-current={s.id === choisie ? 'true' : undefined}>
                                                 {s.titre}
                                             </button>
-                                            {s.statut === 'brouillon' && <Badge variant="secondary" className="text-[10px]">{t('Brouillon')}</Badge>}
+                                            {s.statut === 'brouillon' && <Badge variant="secondary" className="text-[11px]">{t('Brouillon')}</Badge>}
                                             <BoutonIcone label={t('Monter la séance')} onClick={() => si > 0 ? deplacerSeance(s.id, m.id, si - 1) : mi > 0 && deplacerSeance(s.id, p.modules[mi - 1].id, p.modules[mi - 1].seances.length)} disabled={si === 0 && mi === 0}><ArrowUp className="size-3" /></BoutonIcone>
                                             <BoutonIcone label={t('Descendre la séance')} onClick={() => si < m.seances.length - 1 ? deplacerSeance(s.id, m.id, si + 1) : mi < p.modules.length - 1 && deplacerSeance(s.id, p.modules[mi + 1].id, 0)} disabled={si === m.seances.length - 1 && mi === p.modules.length - 1}><ArrowDown className="size-3" /></BoutonIcone>
                                         </li>

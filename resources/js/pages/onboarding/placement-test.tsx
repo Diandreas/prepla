@@ -97,7 +97,7 @@ function QuestionTimer({
                     style={{ transition: 'stroke-dasharray 1s linear, stroke 0.3s' }}
                 />
             </svg>
-            <span className="absolute text-[10px] font-black tabular-nums" style={{ color }}>
+            <span className="absolute text-[11px] font-black tabular-nums" style={{ color }}>
                 {remaining}
             </span>
         </div>
@@ -299,7 +299,7 @@ function SectionBar({ label, state }: { label: string; state: 'done' | 'active' 
                 />
             </div>
             <span
-                className={`text-[10px] font-bold ${state === 'active' ? 'text-foreground' : ''}`}
+                className={`text-[11px] font-bold ${state === 'active' ? 'text-foreground' : ''}`}
                 style={state === 'active' ? undefined : { color: state === 'done' ? '#22c55e' : '#94a3b8' }}
             >
                 {label}
@@ -546,7 +546,7 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
                         </p>
                     </div>
                     <div className="flex items-center gap-3">
-                        <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-black ${levelColors[question?.level ?? 'B1'] ?? ''}`}>
+                        <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-black ${levelColors[question?.level ?? 'B1'] ?? ''}`}>
                             {question?.level}
                         </span>
                         <QuestionTimer
@@ -570,7 +570,7 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
                 {ecoute && question?.audio_text && (
                     <div className="flex items-center justify-between gap-3 rounded-2xl border bg-muted/30 p-5 text-sm">
                         <div>
-                            <p className="text-foreground text-[10px] font-black uppercase tracking-wider mb-1" style={{ opacity: 0.6 }}>Message à écouter</p>
+                            <p className="text-foreground text-[11px] font-black uppercase tracking-wider mb-1" style={{ opacity: 0.6 }}>Message à écouter</p>
                             <p className="text-xs text-muted-foreground">Écoute le message, puis réponds. Tu peux le réécouter.</p>
                         </div>
                         <button
@@ -586,7 +586,7 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
 
                 {section === 'B' && !ecoute && (
                     <div className="rounded-2xl border bg-muted/30 p-5 text-sm leading-relaxed max-h-48 overflow-y-auto">
-                        <p className="text-foreground text-[10px] font-black uppercase tracking-wider mb-2" style={{ opacity: 0.6 }}>Texte à lire</p>
+                        <p className="text-foreground text-[11px] font-black uppercase tracking-wider mb-2" style={{ opacity: 0.6 }}>Texte à lire</p>
                         <p>{sectionB.passage}</p>
                     </div>
                 )}

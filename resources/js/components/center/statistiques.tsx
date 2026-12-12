@@ -169,7 +169,7 @@ export function CourbeSemaines({ semaines, comparaison = null, barres = 'exercic
                     </svg>
                     <div className="mt-1 flex">
                         {semaines.map((s, i) => (
-                            <span key={s.debut} className={cn('flex-1 truncate text-center text-[10px] sm:text-xs', i === n - 1 ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
+                            <span key={s.debut} className={cn('flex-1 truncate text-center text-[11px] sm:text-xs', i === n - 1 ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
                                 {libelleSemaineLangue(s.debut, i === n - 1, langue, locale)}
                             </span>
                         ))}
@@ -191,7 +191,7 @@ export function BarresMinutes({ semaines }: { semaines: SemaineStat[] }) {
             <div className="flex h-28 items-end gap-1.5" role="img" aria-label={t('Minutes de travail par semaine')}>
                 {semaines.map((s, i) => (
                     <div key={s.debut} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                        <span className="text-[10px] tabular-nums text-muted-foreground">{s.minutes || ''}</span>
+                        <span className="text-[11px] tabular-nums text-muted-foreground">{s.minutes || ''}</span>
                         <div
                             className={cn('w-full max-w-8 rounded-t-md', i === n - 1 ? 'bg-primary' : 'bg-primary/40')}
                             style={{ height: `${s.minutes ? Math.max(6, (s.minutes / max) * 75) : 2}%` }}
@@ -202,7 +202,7 @@ export function BarresMinutes({ semaines }: { semaines: SemaineStat[] }) {
             </div>
             <div className="mt-1 flex gap-1.5">
                 {semaines.map((s, i) => (
-                    <span key={s.debut} className={cn('flex-1 truncate text-center text-[10px] sm:text-xs', i === n - 1 ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
+                    <span key={s.debut} className={cn('flex-1 truncate text-center text-[11px] sm:text-xs', i === n - 1 ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
                         {libelleSemaineLangue(s.debut, i === n - 1, langue, locale)}
                     </span>
                 ))}
@@ -261,7 +261,7 @@ export function HistogrammeJours({ jours, pic }: { jours: { jour: string; exerci
             <div className="flex h-24 items-end gap-1.5" role="img" aria-label={t('Exercices par jour de la semaine')}>
                 {jours.map((j) => (
                     <div key={j.jour} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                        <span className="text-[10px] tabular-nums text-muted-foreground">{j.exercices || ''}</span>
+                        <span className="text-[11px] tabular-nums text-muted-foreground">{j.exercices || ''}</span>
                         <div
                             className={cn('w-full max-w-8 rounded-t-md', j === meilleur ? 'bg-primary' : 'bg-primary/35')}
                             style={{ height: `${j.exercices ? Math.max(6, (j.exercices / max) * 75) : 2}%` }}
@@ -271,7 +271,7 @@ export function HistogrammeJours({ jours, pic }: { jours: { jour: string; exerci
                 ))}
             </div>
             <div className="mt-1 flex gap-1.5">
-                {jours.map((j) => <span key={j.jour} className="flex-1 text-center text-[10px] text-muted-foreground sm:text-xs">{t(j.jour).slice(0, 3)}</span>)}
+                {jours.map((j) => <span key={j.jour} className="flex-1 text-center text-[11px] text-muted-foreground sm:text-xs">{t(j.jour).slice(0, 3)}</span>)}
             </div>
             <p className="mt-3 text-sm text-muted-foreground">
                 {t('Jour le plus travaillé :')} <span className="font-medium text-foreground">{langue === 'en' ? t(meilleur.jour) : meilleur.jour.toLowerCase()}</span>. {t('Créneau le plus fréquent :')}{' '}
@@ -303,7 +303,7 @@ export function CalendrierRegularite({ jours }: { jours: JourCalendrier[] }) {
     return (
         <div>
             <div className="flex gap-1.5">
-                <div className="grid grid-rows-7 gap-1 pr-0.5 text-[10px] leading-none text-muted-foreground" aria-hidden>
+                <div className="grid grid-rows-7 gap-1 pr-0.5 text-[11px] leading-none text-muted-foreground" aria-hidden>
                     {(langue === 'en' ? INITIALES_EN : INITIALES).map((l, i) => <span key={i} className="flex h-5 items-center sm:h-6">{l}</span>)}
                 </div>
                 <div className="grid flex-1 gap-1" style={{ gridTemplateColumns: `repeat(${semaines.length}, minmax(0, 1fr))` }} role="img" aria-label={t('{actifs} jours actifs sur {passes}', { actifs, passes })}>

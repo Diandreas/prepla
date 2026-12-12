@@ -415,7 +415,7 @@ export default function ErrorsPractice({ errors }: Props) {
 
                                     <button
                                         onClick={() => dismiss(error)}
-                                        className="duo-press w-full py-2.5 rounded-xl bg-green-500 text-white font-bold text-sm"
+                                        className="duo-press w-full py-2.5 rounded-xl bg-green-700 text-white font-bold text-sm"
                                         style={{ boxShadow: '0 4px 0 0 #2d7d52' }}
                                     >
                                         {t('errors.continue', 'Continuer')}
