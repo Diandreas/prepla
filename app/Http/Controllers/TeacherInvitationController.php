@@ -281,7 +281,7 @@ class TeacherInvitationController extends Controller
         Auth::login($user);
 
         return redirect()->route('center.dashboard')
-            ->with('success', "Bienvenue ! Ton espace et ta première classe sont prêts, avec leur code d'invitation.");
+            ->with('success', "Bienvenue ! Votre espace et votre première classe sont prêts, avec leur code d'invitation.");
     }
 
     private function uniqueSlug(string $name): string

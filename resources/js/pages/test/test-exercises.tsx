@@ -19,6 +19,7 @@ import { TrueFalseNg } from '@/components/exercises/true-false-ng';
 import { WordFormation } from '@/components/exercises/word-formation';
 import AppLayout from '@/layouts/app-layout';
 import { Head } from '@inertiajs/react';
+import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 
 // Mock data generator for different exercise types
@@ -126,6 +127,30 @@ const COMPONENTS: Record<string, ExerciseRenderer> = {
     'academic-discussion': AcademicDiscussion,
 };
 
+// Noms lisibles pour l'ecran (la cle technique reste affichee en petit).
+const LABELS: Record<string, string> = {
+    mcq: 'Choix multiple (QCM)',
+    'true-false-ng': 'Vrai / Faux / Non mentionné',
+    'gap-fill': 'Texte à trous',
+    matching: 'Association',
+    'essay-editor': 'Rédaction / essai',
+    'note-completion': 'Compléter des notes',
+    'short-answer': 'Réponse courte',
+    'sentence-completion': 'Compléter une phrase',
+    ordering: 'Remettre dans l’ordre',
+    'form-completion': 'Compléter un formulaire',
+    'table-completion': 'Compléter un tableau',
+    'word-formation': 'Formation de mots',
+    'flow-chart-completion': 'Diagramme de flux',
+    'summary-completion': 'Compléter un résumé',
+    'diagram-labeling': 'Annoter un schéma',
+    'integrated-task': 'Tâche intégrée',
+    synthesis: 'Synthèse',
+    'academic-discussion': 'Discussion académique',
+};
+
+const labelDe = (type: string) => LABELS[type] ?? type.replace(/-/g, ' ');
+
 export default function TestExercises() {
     const [selectedType, setSelectedType] = useState('mcq');
     const [answers, setAnswers] = useState<Record<string, unknown>>({});
@@ -133,68 +158,101 @@ export default function TestExercises() {
 
     const Component = COMPONENTS[selectedType] || Mcq;
     const mock = MOCK_DATA[selectedType] || MOCK_DATA['mcq'];
+    const types = Object.keys(COMPONENTS);
+
+    const choisir = (type: string) => {
+        setSelectedType(type);
+        setAnswers({});
+        setIsChecked(false);
+    };
 
     return (
         <AppLayout>
             <Head title="Audit de Composants" />
 
-            <div className="flex h-[calc(100vh-64px)] overflow-hidden">
-                {/* Sidebar */}
-                <div className="w-64 overflow-y-auto border-r bg-slate-50 p-4">
-                    <h3 className="mb-4 px-2 text-xs font-black tracking-widest text-slate-400 uppercase">Composants</h3>
-                    <div className="space-y-1">
-                        {Object.keys(COMPONENTS).map((type) => (
-                            <button
-                                key={type}
-                                onClick={() => {
-                                    setSelectedType(type);
-                                    setAnswers({});
-                                    setIsChecked(false);
-                                }}
-                                className={`w-full rounded-lg px-3 py-2 text-left text-sm font-bold transition-all ${
-                                    selectedType === type ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 hover:bg-slate-200'
-                                }`}
-                            >
-                                {type.replace(/-/g, ' ')}
-                            </button>
+            <main className="mx-auto w-full max-w-6xl px-4 pt-4 pb-6 sm:px-6 md:pt-6">
+                <header className="mb-4">
+                    <h1 className="text-foreground text-xl font-bold sm:text-2xl">Audit des composants</h1>
+                    <p className="text-muted-foreground mt-1 text-[15px]">Test de rendu et d’interaction, avec des données fictives.</p>
+                </header>
+
+                {/* Telephone : selecteur pleine largeur a la place de la barre laterale */}
+                <div className="mb-4 md:hidden">
+                    <label htmlFor="composant-teste" className="text-foreground mb-1.5 block text-sm font-semibold">
+                        Composant
+                    </label>
+                    <select
+                        id="composant-teste"
+                        value={selectedType}
+                        onChange={(event) => choisir(event.target.value)}
+                        className="border-border bg-background text-foreground h-12 w-full rounded-xl border px-3 text-base font-medium"
+                    >
+                        {types.map((type) => (
+                            <option key={type} value={type}>
+                                {labelDe(type)}
+                            </option>
                         ))}
-                    </div>
+                    </select>
                 </div>
 
-                {/* Preview Area */}
-                <div className="flex-1 overflow-y-auto bg-slate-100 p-8">
-                    <div className="mx-auto max-w-2xl">
-                        <div className="mb-6 flex items-center justify-between">
-                            <div>
-                                <h1 className="text-2xl font-black text-slate-800 capitalize">{selectedType.replace(/-/g, ' ')}</h1>
-                                <p className="text-sm font-medium text-slate-500">Test de rendu et d'interaction</p>
-                            </div>
-                            <div className="flex gap-2">
+                <div className="grid gap-5 md:grid-cols-[240px_minmax(0,1fr)]">
+                    <nav
+                        aria-label="Composants"
+                        className="border-border bg-card hidden max-h-[calc(100vh-9rem)] overflow-y-auto rounded-2xl border p-2 md:sticky md:top-4 md:block"
+                    >
+                        <div className="space-y-0.5">
+                            {types.map((type) => (
                                 <button
+                                    key={type}
+                                    type="button"
+                                    onClick={() => choisir(type)}
+                                    aria-current={selectedType === type ? 'true' : undefined}
+                                    className={`min-h-11 w-full rounded-xl px-3 py-2 text-left text-sm font-semibold transition-colors ${
+                                        selectedType === type ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
+                                    }`}
+                                >
+                                    {labelDe(type)}
+                                </button>
+                            ))}
+                        </div>
+                    </nav>
+
+                    <div className="min-w-0 space-y-4">
+                        <section className="border-border bg-card overflow-hidden rounded-2xl border">
+                            <div className="border-border flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
+                                <div className="min-w-0">
+                                    <h2 className="text-foreground text-base font-bold">{labelDe(selectedType)}</h2>
+                                    <p className="text-muted-foreground font-mono text-xs">{selectedType}</p>
+                                </div>
+                                <button
+                                    type="button"
                                     onClick={() => setIsChecked(!isChecked)}
-                                    className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold shadow-sm hover:bg-slate-50"
+                                    aria-pressed={isChecked}
+                                    className="border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring inline-flex h-11 shrink-0 items-center rounded-xl border px-4 text-[15px] font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none"
                                 >
                                     {isChecked ? 'Réinitialiser' : 'Vérifier'}
                                 </button>
                             </div>
-                        </div>
+                            <div className="p-4 sm:p-6">
+                                <Component
+                                    question={mock.question}
+                                    onAnswer={(id: string, val: unknown) => setAnswers((prev) => ({ ...prev, [id]: val }))}
+                                    selectedAnswer={answers[mock.question.id]}
+                                    disabled={isChecked}
+                                    answers={answers}
+                                    isChecked={isChecked}
+                                    isCorrect={isChecked ? true : null}
+                                />
+                            </div>
+                        </section>
 
-                        <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-200/50">
-                            <Component
-                                question={mock.question}
-                                onAnswer={(id: string, val: unknown) => setAnswers((prev) => ({ ...prev, [id]: val }))}
-                                selectedAnswer={answers[mock.question.id]}
-                                disabled={isChecked}
-                                answers={answers}
-                                isChecked={isChecked}
-                                isCorrect={isChecked ? true : null}
-                            />
-                        </div>
-
-                        {/* Data inspector */}
-                        <div className="mt-12 overflow-x-auto rounded-2xl bg-slate-900 p-6 font-mono text-xs text-indigo-300">
-                            <h4 className="mb-4 font-sans font-bold text-white">État du composant</h4>
-                            <pre>
+                        {/* Etat du composant, repliable */}
+                        <details className="group border-border bg-card rounded-2xl border">
+                            <summary className="text-foreground flex h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
+                                État du composant
+                                <ChevronDown className="text-muted-foreground size-5 transition-transform group-open:rotate-180" aria-hidden />
+                            </summary>
+                            <pre className="border-border bg-muted/50 text-foreground max-h-80 overflow-auto rounded-b-2xl border-t p-4 font-mono text-xs leading-relaxed">
                                 {JSON.stringify(
                                     {
                                         type: selectedType,
@@ -205,10 +263,10 @@ export default function TestExercises() {
                                     2,
                                 )}
                             </pre>
-                        </div>
+                        </details>
                     </div>
                 </div>
-            </div>
+            </main>
         </AppLayout>
     );
 }

@@ -99,10 +99,26 @@ async function poster<T>(url: string, body?: object): Promise<T> {
     return data as T;
 }
 
-/** Repère la première occurrence de `part` dans `text` (sans tenir compte des majuscules). */
+/**
+ * Position de `part` dans `text`, comme mot entier (« a » n'est pas le « a » de
+ * « have »), sans tenir compte des majuscules. -1 si absente ou présente
+ * plusieurs fois : souligner au hasard montrerait le mauvais endroit.
+ */
+function positionDuMot(text: string, part: string): number {
+    const bout = part.trim();
+    if (!bout) return -1;
+    const echappe = bout.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const avant = /^[\p{L}\p{N}]/u.test(bout) ? '(?<![\\p{L}\\p{N}])' : '';
+    const apres = /[\p{L}\p{N}]$/u.test(bout) ? '(?![\\p{L}\\p{N}])' : '';
+    const trouves = [...text.matchAll(new RegExp(avant + echappe + apres, 'giu'))];
+    return trouves.length === 1 ? (trouves[0].index ?? -1) : -1;
+}
+
+/** Souligne `part` dans `text` quand on sait où il est (une seule fois, mot entier). */
 function Reperee({ text, part, tone }: { text: string; part?: string | null; tone: 'faute' | 'juste' }) {
-    const i = part ? text.toLowerCase().indexOf(part.toLowerCase()) : -1;
+    const i = part ? positionDuMot(text, part) : -1;
     if (!part || i < 0) return <>{text}</>;
+    const longueur = part.trim().length;
     const classe =
         tone === 'faute'
             ? 'rounded bg-red-100 px-0.5 text-red-900 underline decoration-red-500 decoration-wavy decoration-2 underline-offset-4 dark:bg-red-950/70 dark:text-red-100 dark:decoration-red-400'
@@ -110,8 +126,8 @@ function Reperee({ text, part, tone }: { text: string; part?: string | null; ton
     return (
         <>
             {text.slice(0, i)}
-            <mark className={classe}>{text.slice(i, i + part.length)}</mark>
-            {text.slice(i + part.length)}
+            <mark className={classe}>{text.slice(i, i + longueur)}</mark>
+            {text.slice(i + longueur)}
         </>
     );
 }
@@ -454,8 +470,9 @@ function Etiquettes({ item }: { item: Item }) {
 function ExerciceEcrit({ item, valeur, onChange }: { item: Item; valeur: string; onChange: (v: string) => void }) {
     const { t } = useTranslation();
     const phrase = item.sentence ?? item.prompt;
-    // Pas de partie précise repérée : c'est la réponse entière qui est à corriger.
-    const toute = !item.fault || item.fault.trim() === phrase.trim();
+    // Pas de partie précise repérée (absente, ou présente plusieurs fois : rien
+    // n'est souligné) : c'est la réponse entière qui est à corriger.
+    const toute = !item.fault || item.fault.trim() === phrase.trim() || positionDuMot(phrase, item.fault) < 0;
     return (
         <>
             <h2 id="consigne" className="text-lg leading-snug font-bold">

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\UserError;
 use App\Services\AI\MistralService;
+use App\Services\Content\ErreursDeRedaction;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -171,13 +172,20 @@ class RevisionDEcrit
         $coupeFin = str_ends_with($texte, '…') || str_ends_with($texte, '...');
         $texte = trim(preg_replace('/^(…|\.\.\.)|(…|\.\.\.)$/u', '', $texte));
 
-        if ($faute === '' || mb_stripos($texte, $faute) === false) {
+        // La faute est un mot entier : « a » n'est pas le « a » de « have ».
+        $positions = ErreursDeRedaction::positionsDuMot($texte, $faute);
+        if ($positions === []) {
             return $faute !== '' ? $faute : $texte;
+        }
+        // Une ancienne erreur ou la faute revient plusieurs fois dans l'extrait :
+        // on ne sait pas laquelle est la bonne, on montre l'extrait sans le couper.
+        if (count($positions) > 1) {
+            return ($coupeDebut ? '…' : '').$texte.($coupeFin ? '…' : '');
         }
 
         // Un extrait ancien commence et finit souvent au milieu d'un mot ou d'une
         // autre phrase : on garde la phrase qui contient la faute.
-        $position = mb_stripos($texte, $faute);
+        $position = $positions[0];
         $avant = mb_substr($texte, 0, $position);
         $apres = mb_substr($texte, $position + mb_strlen($faute));
 
@@ -200,7 +208,8 @@ class RevisionDEcrit
 
     /**
      * La phrase corrigée attendue : la faute remplacée par sa correction.
-     * Vide si l'erreur n'a pas de correction connue.
+     * Vide si l'erreur n'a pas de correction connue, ou si la faute revient
+     * plusieurs fois dans la phrase (on ne sait pas laquelle corriger).
      */
     public static function phraseAttendue(UserError $error, string $phrase): string
     {
@@ -209,10 +218,17 @@ class RevisionDEcrit
         if ($juste === '') {
             return '';
         }
-        $position = $faute === '' ? false : mb_stripos($phrase, $faute);
-        if ($position === false) {
+        $positions = ErreursDeRedaction::positionsDuMot($phrase, $faute);
+        if ($positions === []) {
             return $juste;
         }
+        // La faute revient plusieurs fois : remplacer la première au hasard
+        // enseignerait une correction fausse. Pas de phrase attendue sûre :
+        // l'apprenant corrige, voit la correction, et s'évalue.
+        if (count($positions) > 1) {
+            return '';
+        }
+        $position = $positions[0];
 
         return mb_substr($phrase, 0, $position).$juste.mb_substr($phrase, $position + mb_strlen($faute));
     }
@@ -240,7 +256,7 @@ class RevisionDEcrit
                 ->whereNotNull('correct_answer')->where('correct_answer', '!=', '')
                 ->latest()->limit(50)->get()
                 ->filter(fn (UserError $autre) => trim((string) $autre->user_answer) !== ''
-                    && mb_stripos($attendue, trim((string) $autre->user_answer)) !== false)
+                    && count(ErreursDeRedaction::positionsDuMot($attendue, (string) $autre->user_answer)) === 1)
                 ->take(5);
 
             $toutes = $attendue;

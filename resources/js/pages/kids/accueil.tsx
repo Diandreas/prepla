@@ -29,13 +29,13 @@ export default function Accueil({ connecte, enfants, langues }: { connecte: bool
                         <Illustration src={RENARD} alt="" size={72} className="mx-0 h-[72px] w-auto" />
                         <h1 className="text-3xl font-black tracking-tight">Qui joue ?</h1>
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="flex flex-wrap justify-center gap-3">
                         {enfants.map((e) => (
                             <button
                                 key={e.id}
                                 type="button"
                                 onClick={() => router.post(route('kids.jouer', e.id))}
-                                className="flex flex-col items-center gap-1 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-sky-100 transition hover:ring-4 hover:ring-amber-300 focus-visible:ring-4 focus-visible:ring-sky-400 focus-visible:outline-none active:scale-95"
+                                className="flex w-[calc(50%-0.375rem)] flex-col items-center gap-1 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-sky-100 transition hover:ring-4 hover:ring-amber-300 focus-visible:ring-4 focus-visible:ring-sky-400 focus-visible:outline-none active:scale-95"
                             >
                                 <span className="text-6xl leading-none">{e.avatar}</span>
                                 <span className="text-xl font-black">{e.prenom}</span>

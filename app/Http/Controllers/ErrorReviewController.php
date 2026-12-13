@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ExerciseType;
 use App\Models\UserError;
+use App\Services\Content\ErreursDeRedaction;
 use App\Services\AI\ExerciseGeneratorService;
 use App\Services\ErrorReviewItems;
 use App\Services\ErrorSpacedRepetitionService;
@@ -381,6 +382,15 @@ class ErrorReviewController extends Controller
         }
 
         $attendue = (string) (($pose['complete'] ?? '') !== '' ? $pose['complete'] : ($pose['attendue'] ?? ''));
+        // Pas de phrase corrigée sûre (faute repérée plusieurs fois) : on montre
+        // au moins la partie corrigée, avec ce qu'elle remplace.
+        if ($attendue === '') {
+            $attendue = trim((string) $error->correct_answer);
+            $faute = trim((string) $error->user_answer);
+            if ($attendue !== '' && $faute !== '' && count(ErreursDeRedaction::positionsDuMot((string) ($pose['phrase'] ?? ''), $faute)) > 1) {
+                $attendue = $faute.' → '.$attendue;
+            }
+        }
 
         return response()->json([
             'success' => true,

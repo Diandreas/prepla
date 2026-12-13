@@ -108,7 +108,7 @@ class TeacherSpaceController extends Controller
         $user->choisirCentre($center->id);
 
         return redirect()->route('center.dashboard')
-            ->with('success', "Espace « {$center->name} » ouvert. Ta première classe a son code d'invitation.");
+            ->with('success', "Espace « {$center->name} » ouvert. Votre première classe a son code d'invitation.");
     }
 
     private function uniqueSlug(string $name): string

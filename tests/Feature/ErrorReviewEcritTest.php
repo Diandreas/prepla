@@ -356,3 +356,47 @@ test('corriger aussi les autres fautes connues de la phrase reste juste', functi
         ->postJson(route('errors.submit-review', $erreur), ['answer' => 'Je suis interessé par les cours du soir parce que je travaille la journée.'])
         ->assertJsonPath('verdict', 'juste');
 });
+
+test('la faute est cherchee comme un mot entier, pas dans un autre mot', function () {
+    $user = apprenantEcrit();
+    app(ErreursDeRedaction::class)->memoriser($user, [[
+        'original' => 'a', 'corrected' => 'an', 'category' => 'grammar', 'subcategory' => 'article',
+    ]], 'I have a idea for the weekend.');
+
+    $erreur = UserError::where('user_id', $user->id)->firstOrFail();
+    $phrase = RevisionDEcrit::phrase($erreur);
+
+    // Le « a » de « have » n'est pas la faute.
+    expect($phrase)->toBe('I have a idea for the weekend.')
+        ->and(RevisionDEcrit::phraseAttendue($erreur, $phrase))->toBe('I have an idea for the weekend.');
+});
+
+test('une faute qui revient plusieurs fois n enseigne pas une correction au mauvais endroit', function () {
+    $user = apprenantEcrit();
+    app(ErreursDeRedaction::class)->memoriser($user, [[
+        'original' => 'in', 'corrected' => 'im', 'category' => 'grammar', 'subcategory' => 'preposition',
+    ]], 'Ich wohne in Berlin. Ich bin in Sommer gekommen.');
+
+    $erreur = UserError::where('user_id', $user->id)->firstOrFail();
+
+    // On ne sait pas quel « in » l'IA a corrige : pas de « Ich wohne im Berlin ».
+    // L'extrait garde le contexte, et la revision passe a l'auto-evaluation.
+    expect($erreur->question_text)->toBe('Dans ta rédaction : « Ich wohne in Berlin. Ich bin in Sommer gekommen. »')
+        ->and(RevisionDEcrit::phraseAttendue($erreur, RevisionDEcrit::phrase($erreur)))->toBe('');
+
+    $this->actingAs($user)->get(route('errors.practice'))->assertOk();
+    $this->actingAs($user)
+        ->postJson(route('errors.submit-review', $erreur), ['answer' => 'Ich wohne in Berlin. Ich bin im Sommer gekommen.'])
+        ->assertJsonPath('verdict', 'a_juger')
+        ->assertJsonPath('correct_answer', 'in → im');
+
+    // Un long texte : l'extrait resserre garde les deux occurrences.
+    $long = 'Ich wohne in Berlin und arbeite dort seit vielen Jahren als Lehrer an einer grossen Schule mit sehr vielen Kindern, Kollegen und Eltern aus aller Welt, die jeden Tag kommen und gehen, ohne Pause und ohne Ende, wirklich jeden einzelnen Tag des Jahres '.'Ich bin in Sommer gekommen.';
+    expect(ErreursDeRedaction::positionsDuMot(ErreursDeRedaction::enonce('in', $long), 'in'))->toHaveCount(2);
+
+    // Une ancienne erreur dont l'extrait contient la faute deux fois : pas de phrase attendue devinee.
+    $ancienne = new UserError(['question_text' => 'Dans ta rédaction : « Ich wohne in Berlin. Ich bin in Sommer gekommen. »', 'user_answer' => 'in', 'correct_answer' => 'im']);
+    $phrase = RevisionDEcrit::phrase($ancienne);
+    expect($phrase)->toBe('Ich wohne in Berlin. Ich bin in Sommer gekommen.')
+        ->and(RevisionDEcrit::phraseAttendue($ancienne, $phrase))->toBe('');
+});
