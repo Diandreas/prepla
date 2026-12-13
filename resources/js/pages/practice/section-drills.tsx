@@ -4,7 +4,7 @@ import AppLayout from '@/layouts/app-layout';
 import { rememberOwner, savePack } from '@/lib/offline/db';
 import type { ExamRecord, ExamSection, SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock3, Download, Info, LoaderCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Download, Info, LoaderCircle } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -96,72 +96,41 @@ export default function SectionDrills({ exam, section, exerciseTypes = [], learn
     return (
         <AppLayout>
             <Head title={`${section.name} - ${exam.name}`} />
-            <div className="studio-page mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
-                <Link
-                    href={route('practice.exam', exam.id)}
-                    className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none"
-                >
-                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                    {t('practice.back_to_skills', 'Toutes les compétences')}
-                </Link>
-
-                <section className="studio-hero border-border rounded-3xl border p-5 sm:p-7">
-                    <div className="flex items-center gap-4 sm:gap-6">
-                        <ArtIcon name={skill.icon} size={72} tone={skill.tone} />
-                        <div className="min-w-0">
-                            <p className="studio-kicker text-muted-foreground mb-2 text-xs font-bold tracking-widest uppercase">{exam.name}</p>
-                            <h1 className="text-foreground text-2xl font-black tracking-tight sm:text-3xl">{section.name}</h1>
-                        </div>
+            <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pt-2 pb-6 sm:px-6 sm:py-8">
+                <header className="flex items-center gap-2">
+                    <Link
+                        href={route('practice.exam', exam.id)}
+                        aria-label={t('practice.back_to_skills', 'Toutes les compétences')}
+                        className="hover:bg-muted focus-visible:ring-ring -ml-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
+                    >
+                        <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+                    </Link>
+                    <ArtIcon name={skill.icon} size={36} tone={skill.tone} />
+                    <div className="min-w-0 flex-1">
+                        <h1 className="text-foreground truncate text-lg leading-tight font-extrabold sm:text-2xl">{section.name}</h1>
+                        <p className="text-muted-foreground truncate text-xs font-semibold">
+                            {exam.name} · {t('practice.section_exercise_types', { count: exerciseTypes.length })}
+                            {!['A0', 'A1', 'A2'].includes(learnerLevel) && section.time_limit != null && section.time_limit > 0 && (
+                                <> · {t('practice.section_exam_duration', { minutes: section.time_limit, defaultValue: '{{minutes}} min à l’examen' })}</>
+                            )}
+                        </p>
                     </div>
-                    <p className="hero-detail text-muted-foreground mt-4 max-w-xl text-sm leading-relaxed">
-                        {t(
-                            'practice.drills_intro',
-                            'Choisis un format pour t’entraîner. Un exercice sera sélectionné pour toi, ou préparé s’il n’est pas encore disponible.',
-                        )}
-                    </p>
-                    <div className="text-muted-foreground mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold">
-                        <span className="inline-flex items-center gap-1.5">
-                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            {t('practice.section_exercise_types', { count: exerciseTypes.length })}
-                        </span>
-                        {!['A0', 'A1', 'A2'].includes(learnerLevel) && section.time_limit != null && section.time_limit > 0 && (
-                            <span className="inline-flex items-center gap-1.5">
-                                <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
-                                {t('practice.section_exam_duration', { minutes: section.time_limit, defaultValue: '{{minutes}} min à l’examen' })}
-                            </span>
-                        )}
-                    </div>
-                </section>
+                </header>
 
                 {flash?.error && (
                     <div
                         role="alert"
-                        className="flex gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+                        className="flex gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
                     >
                         <Info className="h-5 w-5 shrink-0" aria-hidden="true" />
                         <p>{flash.error}</p>
                     </div>
                 )}
 
-                {exerciseTypes.some((type) => type.starter_available) && (
-                    <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-100">
-                        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-                        <div>
-                            <p className="text-sm font-bold">{t('practice.starter_title', 'Des exercices prêts à lancer')}</p>
-                            <p className="mt-1 text-xs leading-relaxed">
-                                {t(
-                                    'practice.starter_hint',
-                                    `Les formats « Prêt sans IA » proposent un entraînement général à ton niveau, avec correction. Une connexion à ${nomDuSiteCourant()} reste nécessaire ; ce ne sont pas des sujets officiels d’examen.`,
-                                )}
-                            </p>
-                        </div>
-                    </div>
-                )}
-
                 {exerciseTypes.length === 0 ? (
-                    <div className="studio-card border-border bg-card flex flex-col items-center rounded-3xl border px-6 py-10 text-center">
-                        <ArtIcon name="courses" size={76} tone="blue" />
-                        <h2 className="text-foreground mt-5 text-lg font-extrabold">
+                    <div className="border-border flex flex-col items-center rounded-2xl border px-5 py-8 text-center">
+                        <ArtIcon name="courses" size={60} tone="blue" />
+                        <h2 className="text-foreground mt-4 text-lg font-extrabold">
                             {t('practice.no_types', 'Cette compétence se prépare encore')}
                         </h2>
                         <p className="text-muted-foreground mt-2 max-w-md text-sm leading-relaxed">
@@ -172,7 +141,7 @@ export default function SectionDrills({ exam, section, exerciseTypes = [], learn
                         </p>
                         <Link
                             href={route('practice.exam', exam.id)}
-                            className="bg-primary text-primary-foreground mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold"
+                            className="bg-primary text-primary-foreground mt-5 inline-flex h-12 items-center gap-2 rounded-xl px-5 text-base font-bold"
                         >
                             {t('practice.other_skill', 'Choisir une autre compétence')}
                             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -180,32 +149,32 @@ export default function SectionDrills({ exam, section, exerciseTypes = [], learn
                     </div>
                 ) : (
                     <section aria-labelledby="drill-formats-title">
-                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                            <h2 id="drill-formats-title" className="text-foreground text-lg font-extrabold">
+                        <div className="mb-1 flex items-center justify-between gap-2 px-1">
+                            <h2 id="drill-formats-title" className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
                                 {t('practice.exercise_formats', 'À toi de choisir')}
                             </h2>
                             <a
                                 href="/telechargements"
-                                className="text-primary focus-visible:ring-ring inline-flex items-center gap-1.5 rounded-lg text-xs font-bold focus-visible:ring-2 focus-visible:outline-none"
+                                className="text-primary-texte focus-visible:ring-ring inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-bold focus-visible:ring-2 focus-visible:outline-none"
                             >
-                                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                                <Download className="h-4 w-4" aria-hidden="true" />
                                 {t('practice.my_downloads', 'Mes téléchargements')}
                             </a>
                         </div>
                         {downloadError && (
                             <p
                                 role="alert"
-                                className="mb-3 rounded-2xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-900 dark:border-red-800 dark:bg-red-950/40 dark:text-red-100"
+                                className="mb-2 rounded-2xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-900 dark:border-red-800 dark:bg-red-950/40 dark:text-red-100"
                             >
                                 {downloadError}
                             </p>
                         )}
-                        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                        <ul className="border-border divide-border divide-y overflow-hidden rounded-2xl border">
                             {exerciseTypes.map((type) => {
                                 const presentation = exercisePresentation(type.component_key);
                                 const busy = launching === type.id;
                                 return (
-                                    <div key={type.id} className="flex h-full min-w-0 flex-col gap-2">
+                                    <li key={type.id} className={`flex items-stretch ${launching !== null && !busy ? 'opacity-60' : ''}`}>
                                         <Link
                                             href={route('practice.drill.type', [exam.id, type.id])}
                                             onBefore={() => {
@@ -219,51 +188,41 @@ export default function SectionDrills({ exam, section, exerciseTypes = [], learn
                                             }}
                                             aria-disabled={launching !== null}
                                             aria-busy={busy}
-                                            className={`studio-card group bg-card focus-visible:ring-ring flex h-full min-w-0 flex-col rounded-2xl border p-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:p-5 ${busy ? 'border-primary ring-primary/20 ring-1' : 'border-border hover:border-primary/50'} ${launching !== null && !busy ? 'opacity-60' : ''}`}
+                                            className={`group focus-visible:ring-ring flex min-h-16 min-w-0 flex-1 items-center gap-3 px-3 py-2.5 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset ${busy ? 'bg-primary/5' : 'hover:bg-muted/50'}`}
                                         >
-                                            <div className="mb-4 flex items-center justify-between gap-3">
-                                                <ArtIcon name={presentation.icon} size={52} tone={skill.tone} />
-                                                {busy ? (
-                                                    <LoaderCircle
-                                                        className="text-primary h-5 w-5 animate-spin motion-reduce:animate-none"
-                                                        aria-hidden="true"
-                                                    />
-                                                ) : (
-                                                    <ArrowRight
-                                                        className="text-muted-foreground h-4 w-4 transition-transform motion-safe:group-hover:translate-x-1"
-                                                        aria-hidden="true"
-                                                    />
-                                                )}
+                                            <ArtIcon name={presentation.icon} size={36} tone={skill.tone} />
+                                            <div className="min-w-0 flex-1">
+                                                <h3 className="text-foreground text-[15px] leading-tight font-bold">{type.exam_part_name ?? type.name}</h3>
+                                                <p className="text-muted-foreground mt-0.5 line-clamp-2 text-xs leading-snug">
+                                                    {type.exam_part_task ?? t(`practice.format_hint_${presentation.key}`, presentation.hint)}
+                                                </p>
+                                                <p className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-xs font-semibold">
+                                                    {type.exam_part_name ? (
+                                                        <span className="text-sky-800 dark:text-sky-200">
+                                                            {type.exam_part_source === 'officiel'
+                                                                ? "Partie de l'épreuve"
+                                                                : type.exam_part_source === 'architecture'
+                                                                  ? "Partie de l'épreuve · reconstituée"
+                                                                  : "Partie de l'épreuve · tâche reconstituée"}
+                                                        </span>
+                                                    ) : (
+                                                        <span className="text-muted-foreground">Exercice d'entraînement</span>
+                                                    )}
+                                                    {type.starter_available && (
+                                                        <span className="inline-flex items-center gap-1 text-emerald-800 dark:text-emerald-200">
+                                                            <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                                            {t('practice.starter_badge', 'Prêt sans IA')}
+                                                        </span>
+                                                    )}
+                                                </p>
                                             </div>
-                                            <h3 className="text-foreground text-sm leading-snug font-extrabold">
-                                                {type.exam_part_name ?? type.name}
-                                            </h3>
-                                            {type.exam_part_name ? (
-                                                <span className="mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-sky-100 px-2 py-1 text-[11px] font-bold text-sky-900 dark:bg-sky-900/50 dark:text-sky-100">
-                                                    {type.exam_part_source === 'officiel'
-                                                        ? "Partie de l'épreuve"
-                                                        : type.exam_part_source === 'architecture'
-                                                          ? "Partie de l'épreuve · reconstituée"
-                                                          : "Partie de l'épreuve · tâche reconstituée"}
-                                                </span>
+                                            {busy ? (
+                                                <LoaderCircle className="text-primary-texte h-5 w-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                                             ) : (
-                                                <span className="text-muted-foreground mt-2 inline-flex w-fit items-center rounded-full border px-2 py-1 text-[11px] font-bold">
-                                                    Exercice d'entraînement
-                                                </span>
+                                                <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden="true" />
                                             )}
-                                            {type.starter_available && (
-                                                <span className="mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-[11px] font-bold text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-100">
-                                                    <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
-                                                    {t('practice.starter_badge', 'Prêt sans IA')}
-                                                </span>
-                                            )}
-                                            <p className="text-muted-foreground mt-2 flex-1 text-xs leading-relaxed">
-                                                {type.exam_part_task ?? t(`practice.format_hint_${presentation.key}`, presentation.hint)}
-                                            </p>
-                                            <span className="text-primary mt-4 text-xs font-bold">
-                                                {busy
-                                                    ? t('practice.preparing_drill', 'Préparation en cours…')
-                                                    : t('practice.launch_drill', 'M’entraîner')}
+                                            <span className="sr-only">
+                                                {busy ? t('practice.preparing_drill', 'Préparation en cours…') : t('practice.launch_drill', 'M’entraîner')}
                                             </span>
                                         </Link>
                                         {type.starter_available && (
@@ -271,33 +230,37 @@ export default function SectionDrills({ exam, section, exerciseTypes = [], learn
                                                 type="button"
                                                 onClick={() => void downloadPack(type.id)}
                                                 disabled={downloading !== null || downloaded[type.id] === true}
-                                                className="border-border text-muted-foreground hover:border-primary/50 focus-visible:ring-ring inline-flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-[11px] font-bold transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-70"
+                                                aria-label={
+                                                    downloaded[type.id]
+                                                        ? t('practice.offline_ready', 'Disponible hors ligne')
+                                                        : downloading === type.id
+                                                          ? t('practice.offline_downloading', 'Téléchargement…')
+                                                          : t('practice.offline_download', 'Télécharger hors ligne')
+                                                }
+                                                title={t('practice.offline_download', 'Télécharger hors ligne')}
+                                                className="border-border text-muted-foreground hover:text-foreground hover:bg-muted/50 focus-visible:ring-ring flex w-12 shrink-0 items-center justify-center border-l transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset disabled:opacity-70"
                                             >
                                                 {downloaded[type.id] ? (
-                                                    <>
-                                                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                                        {t('practice.offline_ready', 'Disponible hors ligne')}
-                                                    </>
+                                                    <CheckCircle2 className="h-5 w-5 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
                                                 ) : downloading === type.id ? (
-                                                    <>
-                                                        <LoaderCircle
-                                                            className="h-3.5 w-3.5 shrink-0 animate-spin motion-reduce:animate-none"
-                                                            aria-hidden="true"
-                                                        />
-                                                        {t('practice.offline_downloading', 'Téléchargement…')}
-                                                    </>
+                                                    <LoaderCircle className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                                                 ) : (
-                                                    <>
-                                                        <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                                        {t('practice.offline_download', 'Télécharger hors ligne')}
-                                                    </>
+                                                    <Download className="h-5 w-5" aria-hidden="true" />
                                                 )}
                                             </button>
                                         )}
-                                    </div>
+                                    </li>
                                 );
                             })}
-                        </div>
+                        </ul>
+                        {exerciseTypes.some((type) => type.starter_available) && (
+                            <p className="text-muted-foreground mt-2 px-1 text-xs leading-snug">
+                                {t(
+                                    'practice.starter_hint',
+                                    `Les formats « Prêt sans IA » proposent un entraînement général à ton niveau, avec correction. Une connexion à ${nomDuSiteCourant()} reste nécessaire ; ce ne sont pas des sujets officiels d’examen.`,
+                                )}
+                            </p>
+                        )}
                     </section>
                 )}
                 <p role="status" aria-live="polite" className="text-muted-foreground min-h-5 text-center text-xs leading-relaxed">

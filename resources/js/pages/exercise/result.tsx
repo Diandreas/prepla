@@ -7,6 +7,7 @@ import { normalizeOptions } from '@/components/exercises/normalize-options';
 import { normalizeTtsLang } from '@/lib/tts-cache';
 import type { ExerciseAttempt } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
+import { ArrowRight, CheckCircle2, X, XCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -100,8 +101,6 @@ function NoteEnseignant({ correction }: { correction: CorrectionEnseignant }) {
     );
 }
 
-const SKY = '#4A90E2';
-const GOLD = '#F5A623';
 
 const CRITERES: Record<string, string> = {
     task_achievement: 'Réponse à la consigne',
@@ -349,277 +348,231 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
 
     const stagger = (i: number) => ({
         opacity: mounted ? 1 : 0,
-        transform: mounted ? 'translateY(0)' : 'translateY(16px)',
-        transition: `all 0.5s cubic-bezier(0.22, 1, 0.36, 1) ${i * 100}ms`,
+        transform: mounted ? 'translateY(0)' : 'translateY(12px)',
+        transition: `opacity 0.4s ease ${i * 80}ms, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) ${i * 80}ms`,
     });
+
+    // LA SUITE, toujours visible : une barre collée en bas comme dans la
+    // séance — une action secondaire courte, l'action principale en pleine largeur.
+    const secondaire = 'border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-4 text-[15px] font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none';
+    const principal = 'bg-primary text-primary-foreground focus-visible:ring-ring inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-base font-bold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none';
+    let actionSecondaire: { label: string; href: string };
+    let actionPrincipale: { label: string; href: string };
+    if (nodeProgress && !nodeCompleted) {
+        actionSecondaire = { label: 'Parcours', href: '/dashboard' };
+        actionPrincipale = { label: `Continuer (${exercisesDone}/${exercisesRequired})`, href: `/node/${nodeProgress.node_id}/start` };
+    } else if (nodeCompleted) {
+        actionSecondaire = { label: 'Pratiquer', href: '/practice' };
+        actionPrincipale = { label: 'Voir le parcours', href: '/dashboard' };
+    } else if (isStarter && exercise) {
+        actionSecondaire = { label: 'Autre format', href: `/practice/${exercise.exam_id}` };
+        actionPrincipale = { label: 'Revoir cet exercice', href: route('exercise.show', exercise.id) };
+    } else if (exercise?.exam_id && exercise?.exercise_type_id) {
+        // « Autre exercice » du même type (bibliothèque d'abord, sinon généré).
+        actionSecondaire = { label: 'Pratiquer', href: '/practice' };
+        actionPrincipale = { label: 'Autre exercice', href: route('practice.drill.type', [exercise.exam_id, exercise.exercise_type_id]) };
+    } else {
+        actionSecondaire = { label: 'Pratiquer', href: '/practice' };
+        actionPrincipale = { label: 'Retour au parcours', href: '/dashboard' };
+    }
+    const reussies = feedback.filter((item) => item.correct).length;
+    const fermer = nodeProgress ? '/dashboard' : exercise?.exam_id ? `/practice/${exercise.exam_id}` : '/practice';
 
     return (
         <>
             <Head title="Résultats" />
-            <div className="mx-auto max-w-2xl space-y-6 px-4 py-8 text-foreground">
-                {/* Header */}
-                <div className="rounded-3xl border border-border bg-card px-5 py-7 text-center" style={stagger(0)}>
-                    <div className="mb-4 flex justify-center">
-                        <Renard pose={isSuccess ? 'bravo' : 'encourage'} size={112} />
-                    </div>
-                    <h1 className="text-3xl font-black tracking-tight text-foreground">
-                        {isSuccess ? 'Excellent !' : 'Exercice terminé !'}
-                    </h1>
-                    <p className="mt-2 text-sm font-bold text-foreground">{exerciseTitle}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        {isStarter ? `${exercise?.exam?.language?.name ?? 'Langue'} · Niveau ${exercise?.difficulty}` : exercise?.exam?.name}
-                    </p>
-                    {isStarter && (
-                        <p className="mt-4 inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-                            Bibliothèque {nomDuSiteCourant()} · entraînement général
-                        </p>
+
+            {/* ── Barre haute fine : fermer, titre, bilan ── */}
+            <header className="border-border/70 bg-background/90 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+                <div className="mx-auto flex h-12 max-w-2xl items-center gap-1 px-1">
+                    <Link
+                        href={fermer}
+                        aria-label="Fermer les résultats"
+                        className="text-foreground hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                    >
+                        <X className="size-5" aria-hidden="true" />
+                    </Link>
+                    <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">{exerciseTitle ?? 'Résultats'}</p>
+                    {feedback.length > 0 && (
+                        <span className="text-muted-foreground shrink-0 px-3 text-[13px] font-medium tabular-nums">
+                            {reussies}/{feedback.length}
+                        </span>
                     )}
                 </div>
+            </header>
 
-                {/* Node progress banner */}
+            <main className="text-foreground mx-auto max-w-2xl space-y-4 px-4 pt-[calc(3.75rem+env(safe-area-inset-top))] pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
+                {/* Le score et le renard */}
+                <section className="flex items-center gap-4" style={stagger(0)}>
+                    <Renard pose={isSuccess ? 'bravo' : 'encourage'} size={96} className="mx-0 h-24 w-24 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                        <h1 className="text-foreground text-2xl leading-tight font-black tracking-tight">
+                            {isSuccess ? 'Excellent !' : 'Exercice terminé !'}
+                        </h1>
+                        <p className="text-muted-foreground mt-1 text-sm leading-snug">
+                            {isStarter ? `${exercise?.exam?.language?.name ?? 'Langue'} · Niveau ${exercise?.difficulty}` : exercise?.exam?.name}
+                        </p>
+                        {isStarter && (
+                            <p className="bg-primary/10 text-primary-texte mt-1.5 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold">
+                                Bibliothèque {nomDuSiteCourant()} · entraînement général
+                            </p>
+                        )}
+                    </div>
+                </section>
+
+                {/* Les chiffres, en une bande : pas trois cartes */}
+                <div className="border-border divide-border grid grid-cols-3 divide-x rounded-2xl border" style={stagger(1)}>
+                    <div className="flex flex-col items-center justify-center px-2 py-2.5">
+                        <p className="text-xl font-black text-sky-700 tabular-nums dark:text-sky-300">
+                            {correctionEnseignant
+                                ? (correctionEnseignant.grille?.affichage ?? `${Math.round((correctionEnseignant.note / 9) * 100)} / 100`)
+                                : `${Number(attempt.accuracy_percent ?? 0).toFixed(0)}%`}
+                        </p>
+                        <p className="text-muted-foreground text-xs font-semibold">
+                            {correctionEnseignant ? t('correction_enseignant.carte') : 'Précision'}
+                        </p>
+                    </div>
+                    <div ref={carteXp} className="relative flex flex-col items-center justify-center px-2 py-2.5">
+                        <XpEnvol xp={Number(attempt.xp_earned ?? 0)} />
+                        <p className="text-xl font-black text-amber-700 tabular-nums dark:text-amber-300">+{attempt.xp_earned}</p>
+                        <p className="text-muted-foreground text-xs font-semibold">XP gagnés</p>
+                    </div>
+                    <div className="flex flex-col items-center justify-center px-2 py-2.5">
+                        <p className="text-foreground text-xl font-black tabular-nums">
+                            {mins}:{String(secs).padStart(2, '0')}
+                        </p>
+                        <p className="text-muted-foreground text-xs font-semibold">Temps</p>
+                    </div>
+                </div>
+
+                {/* La progression de l'étape du parcours, en une ligne */}
                 {nodeProgress && (
                     <div
-                        className="duo-card overflow-hidden p-0"
-                        style={{
-                            borderColor: nodeCompleted ? GOLD : SKY,
-                            ...stagger(1),
-                        }}
+                        className={`flex items-center gap-3 rounded-2xl border p-3 ${nodeCompleted ? 'border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30' : 'border-border'}`}
+                        style={stagger(2)}
                     >
-                        {nodeCompleted ? (
-                            <div
-                                className="flex flex-col items-center gap-2 p-5"
-                                style={{ background: 'rgba(245,166,35,0.06)' }}
-                            >
-                                <ArtIcon name="award" size={48} tone="amber" />
-                                <p className="text-lg font-black text-foreground">Étape complétée !</p>
-                                <p className="text-sm font-bold text-muted-foreground">La prochaine étape est débloquée</p>
-                            </div>
-                        ) : (
-                            <div className="flex flex-col items-center gap-2 p-5">
-                                <div className="flex gap-1.5">
-                                    {Array.from({ length: exercisesRequired }).map((_, i) => (
-                                        <span key={i} className={i < exercisesDone ? '' : 'opacity-30'}>
-                                            <ArtIcon name="star" size={32} tone="amber" />
-                                        </span>
-                                    ))}
+                        <ArtIcon name={nodeCompleted ? 'award' : 'star'} size={36} tone="amber" />
+                        <div className="min-w-0 flex-1">
+                            <p className="text-foreground text-[15px] font-bold">
+                                {nodeCompleted ? 'Étape complétée !' : `${exercisesDone}/${exercisesRequired} exercices complétés`}
+                            </p>
+                            {nodeCompleted ? (
+                                <p className="text-muted-foreground text-sm">La prochaine étape est débloquée</p>
+                            ) : (
+                                <div
+                                    className="bg-muted mt-1.5 h-2 overflow-hidden rounded-full"
+                                    role="progressbar"
+                                    aria-label="Progression de l’étape"
+                                    aria-valuemin={0}
+                                    aria-valuemax={exercisesRequired}
+                                    aria-valuenow={exercisesDone}
+                                >
+                                    <div className="h-full rounded-full bg-amber-500" style={{ width: `${(exercisesDone / exercisesRequired) * 100}%` }} />
                                 </div>
-                                <p className="text-sm font-black text-foreground">
-                                    {exercisesDone}/{exercisesRequired} exercices complétés
-                                </p>
-                                {/* Mini progress */}
-                                <div className="duo-progress mt-1 w-48" style={{ height: '0.5rem' }}>
-                                    <div
-                                        className="h-full rounded-full"
-                                        style={{
-                                            width: `${(exercisesDone / exercisesRequired) * 100}%`,
-                                            background: `linear-gradient(180deg, #FFC24A 0%, ${GOLD} 40%, #e08c10 100%)`,
-                                            boxShadow: 'inset 0 -2px 0 rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.3)',
-                                        }}
-                                    />
-                                </div>
-                            </div>
-                        )}
+                            )}
+                        </div>
                     </div>
                 )}
 
                 {correctionEnseignant && <NoteEnseignant correction={correctionEnseignant} />}
 
-                {/* Score cards */}
-                <div className="grid gap-3 grid-cols-3" style={stagger(2)}>
-                    <div className="duo-card flex flex-col items-center justify-center gap-1 p-3 sm:p-5">
-                        <div className="text-2xl font-black text-sky-700 dark:text-sky-300 sm:text-3xl">
-                            {correctionEnseignant
-                                ? (correctionEnseignant.grille?.affichage ?? `${Math.round((correctionEnseignant.note / 9) * 100)} / 100`)
-                                : `${Number(attempt.accuracy_percent ?? 0).toFixed(0)}%`}
-                        </div>
-                        <p className="text-[11px] font-black uppercase tracking-wider text-muted-foreground">
-                            {correctionEnseignant ? t('correction_enseignant.carte') : 'Précision'}
-                        </p>
-                    </div>
-                    <div ref={carteXp} className="duo-card relative flex flex-col items-center justify-center gap-1 p-3 sm:p-5">
-                        <XpEnvol xp={Number(attempt.xp_earned ?? 0)} />
-                        <div className="flex items-center gap-1 text-2xl font-black text-amber-700 dark:text-amber-300 sm:text-3xl">
-                            <ArtIcon name="zap" size={28} tone="amber" className="hidden sm:inline-flex" />
-                            {attempt.xp_earned}
-                        </div>
-                        <p className="text-[11px] font-black uppercase tracking-wider text-muted-foreground">XP gagnés</p>
-                    </div>
-                    <div className="duo-card flex flex-col items-center justify-center gap-1 p-3 sm:p-5">
-                        <div className="flex items-center gap-1 text-2xl font-black text-foreground sm:text-3xl">
-                            <ArtIcon name="clock" size={28} className="hidden sm:inline-flex" />
-                            {mins}:{String(secs).padStart(2, '0')}
-                        </div>
-                        <p className="text-[11px] font-black uppercase tracking-wider text-muted-foreground">Temps</p>
-                    </div>
-                </div>
-
                 {/* Question review */}
-                <div className="space-y-3" style={stagger(3)}>
-                    <h2 className="text-lg font-black text-foreground">Comprendre tes réponses</h2>
+                <section className="space-y-2" aria-labelledby="revoir-reponses" style={stagger(3)}>
+                    <h2 id="revoir-reponses" className="text-muted-foreground px-1 pt-1 text-xs font-bold tracking-wider uppercase">
+                        Comprendre tes réponses
+                    </h2>
                     {ttsError && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">{ttsError}</p>}
                     {feedback.map((item, i) => {
                         const question = questions.find((q) => q.id === item.question_id) ?? questions[i];
                         const expectedAnswer = readableAnswer(item.correct_answer, question?.options);
                         const givenAnswer = readableAnswer(attempt.answers?.[item.question_id], question?.options);
                         return (
-                            <div
+                            <article
                                 key={item.question_id}
-                                className="duo-card overflow-hidden p-0"
-                                style={{
-                                    borderColor: item.correct ? '#48b77b' : '#ef4444',
-                                    boxShadow: item.correct ? '0 4px 0 0 #2d7d52' : '0 4px 0 0 #dc2626',
-                                }}
+                                className={`rounded-2xl border border-l-4 p-3 ${item.correct ? 'border-border border-l-emerald-500' : 'border-red-200 border-l-red-500 bg-red-50/50 dark:border-red-900 dark:bg-red-950/20'}`}
                             >
-                                <div
-                                    className="p-4"
-                                    style={{
-                                        background: item.correct ? 'rgba(72,183,123,0.06)' : 'rgba(239,68,68,0.06)',
-                                    }}
-                                >
-                                    <div className="flex items-start gap-3">
-                                        {item.correct ? (
-                                            <ArtIcon name="check-circle" size={32} tone="mint" className="shrink-0" />
-                                        ) : (
-                                            <ArtIcon name="x-circle" size={32} tone="rose" className="shrink-0" />
+                                <div className="flex items-start gap-2.5">
+                                    {item.correct ? (
+                                        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                                    ) : (
+                                        <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
+                                    )}
+                                    <div className="min-w-0 flex-1 space-y-1">
+                                        <p className={`text-xs font-bold ${item.correct ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>
+                                            Question {i + 1} · {item.correct ? 'Bonne réponse' : 'À revoir'}
+                                        </p>
+                                        <p className="text-foreground text-[15px] leading-snug font-bold break-words">
+                                            {question?.text ?? question?.prompt ?? `Question ${i + 1}`}
+                                        </p>
+                                        <p className="text-muted-foreground text-sm break-words">
+                                            {item.transcription
+                                                ? <>Ce que l'IA a entendu : <span className="text-foreground italic">« {item.transcription} »</span></>
+                                                : <>Ta réponse : {givenAnswer || 'Aucune réponse'}</>}
+                                        </p>
+                                        {(item.covered_points?.length || item.missing_points?.length) ? <CorrectionOrale item={item} /> : null}
+                                        {!item.correct && expectedAnswer.length > 0 && (
+                                            <div className="flex items-center justify-between gap-2">
+                                                <p className="text-foreground min-w-0 text-sm break-words">
+                                                    Bonne réponse : <strong className="text-emerald-700 dark:text-emerald-300">{expectedAnswer}</strong>
+                                                </p>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => playTts(expectedAnswer, `correct-${i}`)}
+                                                    disabled={playingTts !== null}
+                                                    aria-label={`Écouter la bonne réponse à la question ${i + 1}`}
+                                                    aria-busy={playingTts === `correct-${i}`}
+                                                    className="hover:bg-muted focus-visible:ring-ring -my-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
+                                                >
+                                                    <ArtIcon name={playingTts === `correct-${i}` ? 'volume-2' : 'volume-1'} size={26} />
+                                                </button>
+                                            </div>
                                         )}
-                                        <div className="min-w-0 flex-1 space-y-1">
-                                            <p className={`text-xs font-bold ${item.correct ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>
-                                                Question {i + 1} · {item.correct ? 'Bonne réponse' : 'À revoir'}
-                                            </p>
-                                            <p className="break-words text-sm font-bold text-foreground">
-                                                {question?.text ?? question?.prompt ?? `Question ${i + 1}`}
-                                            </p>
-                                            <p className="break-words text-xs text-muted-foreground">
-                                                {item.transcription
-                                                    ? <>Ce que l'IA a entendu : <span className="italic text-foreground">« {item.transcription} »</span></>
-                                                    : <>Ta réponse : {givenAnswer || 'Aucune réponse'}</>}
-                                            </p>
-                                            {(item.covered_points?.length || item.missing_points?.length) ? <CorrectionOrale item={item} /> : null}
-                                            {!item.correct && expectedAnswer.length > 0 && (
-                                                <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-border bg-muted/50 p-2">
-                                                    <p className="min-w-0 break-words text-[13px] text-foreground">
-                                                        Bonne réponse : <strong className="text-emerald-700 dark:text-emerald-300">{expectedAnswer}</strong>
-                                                    </p>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => playTts(expectedAnswer, `correct-${i}`)}
-                                                        disabled={playingTts !== null}
-                                                        aria-label={`Écouter la bonne réponse à la question ${i + 1}`}
-                                                        aria-busy={playingTts === `correct-${i}`}
-                                                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-                                                    >
-                                                        <ArtIcon name={playingTts === `correct-${i}` ? 'volume-2' : 'volume-1'} size={30} />
-                                                    </button>
-                                                </div>
-                                            )}
-                                            {typeof item.band_score === 'number' && <CorrectionRedaction item={item} />}
-                                            {item.explanation && (
-                                                <div className="mt-3 rounded-xl border border-dashed border-border bg-card/80 p-3 sm:p-4">
-                                                    <div className="flex items-center justify-between mb-2">
-                                                        <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-indigo-700 dark:text-indigo-300">
-                                                            <ArtIcon name="sparkles" size={26} />
-                                                            Explication pédagogique
-                                                        </div>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => playTts(asText(item.explanation), `expl-${i}`, isStarter ? 'fr' : nodeCode)}
-                                                            disabled={playingTts !== null}
-                                                            aria-label={`Écouter l’explication de la question ${i + 1}`}
-                                                            aria-busy={playingTts === `expl-${i}`}
-                                                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-                                                        >
-                                                            <ArtIcon name={playingTts === `expl-${i}` ? 'volume-2' : 'volume-1'} size={30} />
-                                                        </button>
-                                                    </div>
-                                                    <p className="break-words text-[13px] leading-relaxed text-muted-foreground">
-                                                        {asText(item.explanation).replace(/<\/?evidence>/g, '')}
-                                                    </p>
-                                                </div>
-                                            )}
-                                        </div>
+                                        {typeof item.band_score === 'number' && <CorrectionRedaction item={item} />}
+                                        {item.explanation && (
+                                            <div className="border-border/70 mt-1 flex items-start gap-2 border-t pt-2">
+                                                <p className="text-muted-foreground min-w-0 flex-1 text-sm leading-relaxed break-words">
+                                                    <span className="mr-1 font-bold text-indigo-700 dark:text-indigo-300">Explication :</span>
+                                                    {asText(item.explanation).replace(/<\/?evidence>/g, '')}
+                                                </p>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => playTts(asText(item.explanation), `expl-${i}`, isStarter ? 'fr' : nodeCode)}
+                                                    disabled={playingTts !== null}
+                                                    aria-label={`Écouter l’explication de la question ${i + 1}`}
+                                                    aria-busy={playingTts === `expl-${i}`}
+                                                    className="hover:bg-muted focus-visible:ring-ring -my-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
+                                                >
+                                                    <ArtIcon name={playingTts === `expl-${i}` ? 'volume-2' : 'volume-1'} size={26} />
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
-                            </div>
+                            </article>
                         );
                     })}
-                </div>
+                </section>
 
-                {/* CTA buttons */}
-                <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row sm:flex-wrap" style={stagger(4)}>
-                    {nodeProgress && !nodeCompleted ? (
-                        <>
-                            <button
-                                type="button"
-                                onClick={() => router.visit('/dashboard')}
-                                className="duo-btn-secondary"
-                            >
-                                Retour au parcours
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => router.visit(`/node/${nodeProgress.node_id}/start`)}
-                                className="duo-btn-primary"
-                            >
-                                Continuer ({exercisesDone}/{exercisesRequired})
-                            </button>
-                        </>
-                    ) : nodeCompleted ? (
-                        <button
-                            type="button"
-                            onClick={() => router.visit('/dashboard')}
-                            className="duo-btn-primary"
-                            style={{
-                                background: GOLD,
-                                boxShadow: `0 5px 0 0 #c07a0e`,
-                            }}
-                        >
-                            <ArtIcon name="award" size={28} tone="amber" />
-                            Voir le parcours
-                        </button>
-                    ) : isStarter && exercise ? (
-                        <>
-                            <Link href={`/practice/${exercise.exam_id}`} className="duo-btn-secondary text-center">
-                                Choisir un autre format
-                            </Link>
-                            <Link href={route('exercise.show', exercise.id)} className="duo-btn-primary text-center">
-                                Revoir cet exercice
-                            </Link>
-                            <p className="w-full text-center text-xs leading-relaxed text-muted-foreground">
-                                La bibliothèque propose une série par format et niveau. Rejouer cette série permet de consolider tes acquis.
-                            </p>
-                        </>
-                    ) : (
-                        <>
-                            <button
-                                type="button"
-                                onClick={() => router.visit('/practice')}
-                                className="duo-btn-secondary"
-                            >
-                                Pratiquer
-                            </button>
-                            {/* "Autre exercice" du même type (biblio d'abord, sinon généré) */}
-                            {exercise?.exam_id && exercise?.exercise_type_id ? (
-                                <button
-                                    type="button"
-                                    onClick={() => router.visit(route('practice.drill.type', [exercise.exam_id, exercise.exercise_type_id]))}
-                                    className="duo-btn-primary"
-                                >
-                                    <ArtIcon name="sparkles" size={28} />
-                                    Autre exercice
-                                </button>
-                            ) : (
-                                <button
-                                    type="button"
-                                    onClick={() => router.visit('/dashboard')}
-                                    className="duo-btn-primary"
-                                >
-                                    Retour au parcours
-                                </button>
-                            )}
-                        </>
-                    )}
+                {isStarter && exercise && !nodeProgress && (
+                    <p className="text-muted-foreground px-1 text-center text-xs leading-relaxed">
+                        La bibliothèque propose une série par format et niveau. Rejouer cette série permet de consolider tes acquis.
+                    </p>
+                )}
+            </main>
+
+            {/* ── Barre d'action basse, hors des sections animées (un parent transformé
+                deviendrait le repère du position:fixed) ── */}
+            <nav className="border-border/70 bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl" aria-label="Et maintenant ?">
+                <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+                    <Link href={actionSecondaire.href} className={secondaire}>
+                        {actionSecondaire.label}
+                    </Link>
+                    <button type="button" data-action-principale onClick={() => router.visit(actionPrincipale.href)} className={principal}>
+                        {actionPrincipale.label}
+                        <ArrowRight className="size-5" aria-hidden="true" />
+                    </button>
                 </div>
-            </div>
+            </nav>
         </>
     );
 }

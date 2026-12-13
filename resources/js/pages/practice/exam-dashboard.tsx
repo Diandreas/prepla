@@ -1,11 +1,12 @@
 import { ArtIcon } from '@/components/art-icon';
 import { Illustration } from '@/components/illustration';
+import { Renard } from '@/components/renard';
 import { instanceCourante } from '@/lib/instance';
 import AppLayout from '@/layouts/app-layout';
 import type { ExamRecord, ExamSection, SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 import * as Flags from 'country-flag-icons/react/3x2';
-import { ArrowRight, CheckCircle2, ChevronRight, Clock3, Info, Layers3 } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ChevronDown, ChevronRight, Clock3, Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 function FlagImg({ flag }: { flag: string }) {
@@ -110,49 +111,32 @@ export default function ExamDashboard({
     const allPartsOfficial = examParts.length > 0 && examParts.every((part) => part.source === 'officiel');
     const pedagogicalCount = pedagogicalTypeIds.length;
 
+    // Un module de l'épreuve tient en une ligne repliée : ses parties s'ouvrent
+    // sur demande, la page ne fait plus quatre écrans.
+    const ligne = 'hover:bg-muted/50 focus-visible:ring-ring flex min-h-14 items-center gap-3 px-3 py-2 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset';
+    const titreSection = 'text-muted-foreground mb-2 px-1 text-xs font-bold tracking-wider uppercase';
+
     return (
         <AppLayout>
             <Head title={`${exam.name} - ${t('page_titles.practice')}`} />
-            <div className="studio-page mx-auto w-full max-w-5xl space-y-4 px-4 py-4 sm:space-y-7 sm:px-6 sm:py-8">
-                <section className="studio-hero border-border relative overflow-hidden rounded-3xl border p-4 sm:p-7">
-                    <div className="relative flex items-center justify-between gap-5">
-                        <div className="max-w-xl min-w-0">
-                            <div className="studio-kicker text-muted-foreground mb-1.5 flex sm:mb-3 items-center gap-2 text-xs font-bold tracking-widest uppercase">
-                                {exam.language?.flag && <FlagImg flag={exam.language.flag} />}
-                                <span>
-                                    {exam.name} · {t('page_titles.practice')}
-                                </span>
-                            </div>
-                            <h1 className="text-foreground text-xl font-black tracking-tight sm:text-3xl">
-                                {t('practice.studio_title', 'À chaque exercice, un pas de plus.')}
-                            </h1>
-                            <p className="text-muted-foreground mt-3 hidden max-w-lg text-sm leading-relaxed sm:block">
-                                {isBeginner ? `Des exercices au niveau ${learnerLevel}, une compétence à la fois. Commence par ton parcours si tu préfères être guidé.` : t(
-                                    'practice.studio_description',
-                                    'Travaille une compétence à ton rythme, puis mets-toi en situation avec un examen blanc.',
-                                )}
-                            </p>
-                        </div>
-                        <div className="hidden shrink-0 sm:block">
-                            <ArtIcon name="target" size={108} tone="blue" />
-                        </div>
-                    </div>
-                    <div className="text-muted-foreground relative mt-5 hidden flex-wrap gap-2 text-xs font-semibold sm:flex">
-                        <span className="border-border bg-background/70 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5">
-                            <Layers3 className="h-3.5 w-3.5" aria-hidden="true" />
-                            {t('practice.skill_count', { count: availableSections.length, defaultValue: '{{count}} compétences' })}
-                        </span>
-                        <span className="border-border bg-background/70 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5">
+            <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pt-3 pb-6 sm:space-y-7 sm:px-6 sm:py-8">
+                <header className="flex items-center gap-2">
+                    {exam.language?.flag && <FlagImg flag={exam.language.flag} />}
+                    <h1 className="text-foreground min-w-0 flex-1 truncate text-base font-extrabold sm:text-2xl">
+                        {exam.name} <span className="text-muted-foreground font-bold">· {learnerLevel}</span>
+                    </h1>
+                    {attempts > 0 && (
+                        <span className="text-muted-foreground inline-flex shrink-0 items-center gap-1 text-xs font-semibold">
                             <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                             {t('practice.section_attempts', { count: attempts, defaultValue: '{{count}} tentatives' })}
                         </span>
-                    </div>
-                </section>
+                    )}
+                </header>
 
                 {flash?.error && (
                     <div
                         role="alert"
-                        className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+                        className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-3 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
                     >
                         <Info className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                         <div>
@@ -169,252 +153,243 @@ export default function ExamDashboard({
                 {flash?.success && (
                     <p
                         role="status"
-                        className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100"
+                        className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100"
                     >
                         {flash.success}
                     </p>
                 )}
 
+                {/* CE QU'ON FAIT MAINTENANT : une action, motivée, en haut. */}
                 {prochain && (
-                    <section aria-labelledby="practice-continuer" className="border-primary/25 bg-primary/5 rounded-3xl border p-4 sm:p-5">
-                        <h2 id="practice-continuer" className="text-muted-foreground text-xs font-bold tracking-widest uppercase">
-                            On continue
-                        </h2>
-                        <p className="text-foreground mt-1.5 text-sm leading-snug font-bold sm:mt-2 sm:text-base sm:leading-relaxed">{prochain.pourquoi}</p>
+                    <section aria-labelledby="practice-continuer" className="border-primary/25 bg-primary/5 rounded-2xl border p-3 sm:p-5">
+                        <div className="flex items-center gap-3">
+                            <Renard pose="encourage" size={56} decoratif className="mx-0 h-14 w-14 shrink-0 drop-shadow-none" />
+                            <div className="min-w-0 flex-1">
+                                <h2 id="practice-continuer" className="text-primary-texte text-xs font-bold tracking-wider uppercase">
+                                    On continue
+                                </h2>
+                                <p className="text-foreground mt-0.5 text-[15px] leading-snug font-bold">{prochain.pourquoi}</p>
+                            </div>
+                        </div>
                         <Link
                             href={route('practice.continuer', exam.id)}
-                            className="bg-primary text-primary-foreground focus-visible:ring-ring mt-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 sm:mt-4 sm:py-3.5 text-base font-extrabold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none sm:w-auto"
+                            data-action-principale
+                            className="bg-primary text-primary-foreground focus-visible:ring-ring mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-base font-extrabold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none sm:w-auto"
                         >
                             Commencer
                             <ArrowRight className="h-5 w-5" aria-hidden="true" />
                         </Link>
-                        <p className="text-muted-foreground mt-3 hidden text-xs leading-relaxed sm:block">
-                            Tu peux aussi choisir toi-même, plus bas.
-                        </p>
-                    </section>
-                )}
-
-                {partsBySection.length > 0 && (
-                    <section aria-labelledby="practice-exam-parts-title">
-                        <div className="mb-3 sm:mb-4">
-                            <h2 id="practice-exam-parts-title" className="text-foreground text-lg font-extrabold">
-                                Les épreuves du {exam.name} &middot; {learnerLevel}
-                            </h2>
-                            <p className="text-muted-foreground mt-1 hidden text-sm sm:block">
-                                {allPartsOfficial
-                                    ? "Chaque partie telle qu'elle tombe à l'examen, dans l'ordre, avec son nombre de questions et ses points."
-                                    : "Chaque partie telle qu'elle tombe à l'examen, dans l'ordre. Le nombre de parties et les durées viennent des documents officiels de l'examen ; là où il ne publie pas le détail de chaque tâche, nous l'avons reconstitué, et nous n'annonçons alors ni nombre de questions ni points."}
-                            </p>
-                            {/* D'où vient ce qu'on affirme. « Détail officiel » était une
-                                assurance sans adresse : dire quel document l'atteste, et
-                                quand il a été lu, sépare une référence d'une affirmation. */}
-                            {attestation?.document && (
-                                <p className="text-muted-foreground/80 mt-1 line-clamp-1 text-xs break-all sm:line-clamp-none sm:break-normal">
-                                    Vérifié le {attestation.date} sur&nbsp;: {attestation.document}
-                                </p>
-                            )}
-                        </div>
-                        <div className="space-y-3 sm:space-y-4">
-                            {partsBySection.map((group) => (
-                                <div key={group.slug} className="border-border bg-card overflow-hidden rounded-2xl border">
-                                    <div className="border-border bg-muted/40 flex items-center gap-2 border-b px-4 py-2.5">
-                                        <ArtIcon
-                                            name={(skills[group.skill ?? 'reading'] ?? skills.reading).icon}
-                                            size={28}
-                                            tone={(skills[group.skill ?? 'reading'] ?? skills.reading).tone}
-                                        />
-                                        <h3 className="text-foreground text-sm font-extrabold">{group.name}</h3>
-                                        <span className="text-muted-foreground ml-auto text-[11px] font-semibold">
-                                            {group.parts.length === 1 ? '1 partie' : group.parts.length + ' parties'}
-                                        </span>
-                                    </div>
-                                    <ul className="divide-border divide-y">
-                                        {group.parts.map((part, index) => {
-                                            const label = part.name ?? 'Partie ' + (part.part ?? index + 1);
-                                            const corps = (
-                                                <>
-                                                    <div className="flex items-baseline gap-2">
-                                                        <span className="text-foreground text-sm font-bold">{label}</span>
-                                                        {part.name_fr && <span className="text-muted-foreground text-xs">{part.name_fr}</span>}
-                                                    </div>
-                                                    {part.task && <p className="text-muted-foreground mt-1 line-clamp-2 text-xs leading-relaxed sm:line-clamp-none">{part.task}</p>}
-                                                    <div className="text-muted-foreground mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-semibold">
-                                                        {part.items != null && (
-                                                            <span>
-                                                                {part.items === 1 ? '1 tâche' : part.items + ' questions'}
-                                                                {part.item_range ? ' \u00b7 ' + part.item_range : ''}
-                                                            </span>
-                                                        )}
-                                                        {part.points != null && <span>{part.points} points</span>}
-                                                        {/* Une ou deux écoutes change tout : s'entraîner en réécoutant
-                                                            à volonté, c'est se préparer à un autre examen. */}
-                                                        {part.ecoutes != null && (
-                                                            <span>{part.ecoutes === 1 ? 'une seule écoute' : part.ecoutes + ' écoutes'}</span>
-                                                        )}
-                                                        {part.source === 'officiel' ? (
-                                                            <span className="text-emerald-700 dark:text-emerald-300">détail officiel</span>
-                                                        ) : part.source === 'architecture' ? (
-                                                            <span className="text-amber-700 dark:text-amber-300">partie reconstituée</span>
-                                                        ) : (
-                                                            <span className="text-sky-700 dark:text-sky-300">tâche reconstituée</span>
-                                                        )}
-                                                        {!part.exercise_type_id && (
-                                                            <span>{part.raison ?? 'entraînement pas encore disponible'}</span>
-                                                        )}
-                                                    </div>
-                                                </>
-                                            );
-
-                                            return (
-                                                <li key={part.section_slug + '-' + (part.part ?? index)}>
-                                                    {part.exercise_type_id ? (
-                                                        <Link
-                                                            href={route('practice.drill.type', [exam.id, part.exercise_type_id]) + (part.part ? '?partie=' + part.part : '')}
-                                                            className="group hover:bg-muted/40 focus-visible:ring-ring flex items-start gap-3 px-3 py-2.5 transition-colors sm:px-4 sm:py-3 focus-visible:ring-2 focus-visible:outline-none"
-                                                        >
-                                                            <div className="min-w-0 flex-1">{corps}</div>
-                                                            <ChevronRight
-                                                                className="text-muted-foreground mt-1 h-4 w-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-1"
-                                                                aria-hidden="true"
-                                                            />
-                                                        </Link>
-                                                    ) : (
-                                                        <div className="px-4 py-3 opacity-70">{corps}</div>
-                                                    )}
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
-                                </div>
-                            ))}
-                        </div>
                     </section>
                 )}
 
                 <section aria-labelledby="practice-skills-title">
-                    <div className="mb-4">
-                        <h2 id="practice-skills-title" className="text-foreground text-lg font-extrabold">
-                            {partsBySection.length > 0
-                                ? 'Travailler une compétence, hors format d\u2019examen'
-                                : t('practice.by_skill', 'Quelle compétence veux-tu travailler ?')}
-                        </h2>
-                        <p className="text-muted-foreground mt-1 text-sm">
-                            {partsBySection.length > 0
-                                ? 'Des exercices pour progresser, qui ne reproduisent pas une partie de l\u2019épreuve'
-                                  + (pedagogicalCount > 0 ? ' (' + pedagogicalCount + ' formats).' : '.')
-                                : t('practice.by_skill_hint', 'Choisis ton objectif du moment.')}
-                        </p>
-                    </div>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                        {availableSections.map((section) => {
-                            const skill = skills[section.skill_type] ?? skills.reading;
-                            const count = sectionProgress[section.id] ?? 0;
-                            return (
-                                <Link
-                                    key={section.id}
-                                    href={route('practice.section', [exam.id, section.id])}
-                                    className="studio-card group border-border bg-card hover:border-primary/50 focus-visible:ring-ring flex gap-4 rounded-2xl border p-4 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:p-5"
-                                >
-                                    {instanceCourante().mascotte && skillScenes[section.skill_type] ? (
-                                        <Illustration src={skillScenes[section.skill_type]} alt="" size={64} className="mx-0 h-16 w-16 shrink-0" />
-                                    ) : (
-                                        <ArtIcon name={skill.icon} size={58} tone={skill.tone} />
-                                    )}
-                                    <div className="min-w-0 flex-1">
-                                        <div className="flex items-start justify-between gap-2">
-                                            <h3 className="text-foreground text-base font-extrabold">{section.name}</h3>
-                                            <ChevronRight
-                                                className="text-muted-foreground mt-0.5 h-4 w-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-1"
-                                                aria-hidden="true"
-                                            />
+                    <h2 id="practice-skills-title" className={titreSection}>
+                        {t('practice.by_skill', 'Quelle compétence veux-tu travailler ?')}
+                    </h2>
+                    {availableSections.length > 0 ? (
+                        <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                            {availableSections.map((section) => {
+                                const skill = skills[section.skill_type] ?? skills.reading;
+                                const count = sectionProgress[section.id] ?? 0;
+                                const types = section.exercise_types?.length ?? 0;
+                                return (
+                                    <Link
+                                        key={section.id}
+                                        href={route('practice.section', [exam.id, section.id])}
+                                        className="group border-border bg-card hover:border-primary/50 focus-visible:ring-ring flex min-h-[72px] items-center gap-2.5 rounded-2xl border p-2.5 transition-colors focus-visible:ring-2 focus-visible:outline-none sm:gap-4 sm:p-4"
+                                    >
+                                        {instanceCourante().mascotte && skillScenes[section.skill_type] ? (
+                                            <Illustration src={skillScenes[section.skill_type]} alt="" size={44} className="mx-0 h-11 w-11 shrink-0 drop-shadow-none" />
+                                        ) : (
+                                            <ArtIcon name={skill.icon} size={40} tone={skill.tone} />
+                                        )}
+                                        <div className="min-w-0 flex-1">
+                                            <h3 className="text-foreground line-clamp-2 text-sm leading-tight font-extrabold sm:text-base">{section.name}</h3>
+                                            <p className="text-muted-foreground mt-0.5 truncate text-xs font-semibold">
+                                                {count > 0 ? (
+                                                    <span className="text-emerald-700 dark:text-emerald-300">
+                                                        {t('practice.section_attempts', { count, defaultValue: '{{count}} tentatives' })}
+                                                    </span>
+                                                ) : (
+                                                    t('practice.section_exercise_types', { count: types })
+                                                )}
+                                            </p>
+                                            {/* La description complète reste là où il y a la place. */}
+                                            <p className="text-muted-foreground mt-1 hidden text-xs leading-relaxed sm:block">
+                                                {t(`practice.skill_description_${section.skill_type}`, skill.description)}
+                                                {!isBeginner && section.time_limit != null && section.time_limit > 0 && (
+                                                    <span className="ml-1 inline-flex items-center gap-1">
+                                                        · <Clock3 className="h-3 w-3" aria-hidden="true" /> {section.time_limit} min à l’examen
+                                                    </span>
+                                                )}
+                                            </p>
                                         </div>
-                                        <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
-                                            {t(`practice.skill_description_${section.skill_type}`, skill.description)}
-                                        </p>
-                                        <div className="text-muted-foreground mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-semibold">
-                                            {!isBeginner && section.time_limit != null && section.time_limit > 0 && (
-                                                <span className="inline-flex items-center gap-1">
-                                                    <Clock3 className="h-3 w-3" aria-hidden="true" />
-                                                    Format de l’examen : {section.time_limit} min
-                                                </span>
-                                            )}
-                                            <span>{t('practice.section_exercise_types', { count: section.exercise_types?.length ?? 0 })}</span>
-                                            {count > 0 && (
-                                                <span className="text-emerald-700 dark:text-emerald-300">
-                                                    {t('practice.section_attempts', { count, defaultValue: '{{count}} tentatives' })}
-                                                </span>
-                                            )}
-                                        </div>
-                                    </div>
-                                </Link>
-                            );
-                        })}
-                    </div>
-                    {availableSections.length === 0 && (
-                        <div className="studio-card border-border bg-card text-muted-foreground rounded-2xl border p-6 text-center text-sm">
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <p className="border-border bg-card text-muted-foreground rounded-2xl border p-4 text-center text-sm">
                             {t(
                                 'practice.no_sections',
                                 'Les compétences de cet examen ne sont pas encore disponibles. Retrouve tes leçons dans ton parcours.',
                             )}
-                        </div>
+                        </p>
                     )}
                 </section>
 
-                {!canSimulate ? <section className="rounded-2xl border border-primary/15 bg-primary/5 p-4">
-                    <h2 className="text-sm font-bold">D’abord les bases · niveau {learnerLevel}</h2>
-                    <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Travaille une compétence à la fois. Ton parcours alterne leçon, pratique et validation de palier ; l’examen complet n’est pas la prochaine étape.</p>
-                    <Link href={route('dashboard')} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary">Continuer mon parcours <ArrowRight size={16} aria-hidden="true" /></Link>
-                </section> : <details open className="studio-card rounded-2xl border border-border bg-card p-4">
-                <summary className="cursor-pointer text-sm font-semibold">{levelIsOfficial ? `Épreuve blanche complète · ${learnerLevel}` : `Entraînement au format · ${learnerLevel}`}</summary>
-                <section className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
-                    <div className="flex flex-1 items-center gap-4">
-                        <ArtIcon name="clock" size={56} tone="amber" />
-                        <div>
-                            <p className="text-muted-foreground mb-1 text-[11px] font-bold tracking-widest uppercase">
-                                {isBeginner ? 'À ton rythme' : t('practice.test_yourself', 'Le grand entraînement')}
-                            </p>
-                            <h2 className="text-foreground font-extrabold">{isBeginner ? `Entraînement préparé au niveau ${learnerLevel}` : t('practice.exam_mode_title')}</h2>
-                            <p className="text-muted-foreground mt-1 text-xs">{isBeginner ? 'Uniquement les sujets publiés pour ton niveau. Aucun résultat officiel de certification.' : `Durée de référence : ${totalExamMinutes} min. Le contenu disponible peut ne pas couvrir une épreuve complète.`}</p>
-                        </div>
+                {/* L'ÉPREUVE BLANCHE, en une ligne ; pour un débutant, le rappel du parcours. */}
+                <section aria-labelledby="practice-exam-title">
+                    <h2 id="practice-exam-title" className={titreSection}>
+                        {levelIsOfficial ? 'Épreuve blanche' : 'Entraînement au format'}
+                    </h2>
+                    <div className="border-border bg-card overflow-hidden rounded-2xl border">
+                        {canSimulate ? (
+                            <Link href={route('practice.simulate', exam.id)} className={`group ${ligne}`}>
+                                <ArtIcon name="clock" size={36} tone="amber" />
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-foreground text-[15px] leading-tight font-bold">
+                                        {isBeginner ? `Entraînement préparé au niveau ${learnerLevel}` : t('practice.exam_mode_title')}
+                                    </p>
+                                    <p className="text-muted-foreground mt-0.5 line-clamp-2 text-xs">
+                                        {isBeginner
+                                            ? 'Sujets publiés pour ton niveau, sans résultat officiel.'
+                                            : `Durée de référence : ${totalExamMinutes} min. Le contenu disponible peut ne pas couvrir une épreuve complète.`}
+                                    </p>
+                                </div>
+                                <span className="text-primary-texte shrink-0 text-sm font-bold">{t('practice.exam_mode_start')}</span>
+                            </Link>
+                        ) : (
+                            <Link href={route('dashboard')} className={`group ${ligne}`}>
+                                <ArtIcon name="clock" size={36} tone="amber" />
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-foreground text-[15px] leading-tight font-bold">D’abord les bases · niveau {learnerLevel}</p>
+                                    <p className="text-muted-foreground mt-0.5 line-clamp-2 text-xs">
+                                        L’examen complet n’est pas la prochaine étape : ton parcours alterne leçon, pratique et validation.
+                                    </p>
+                                </div>
+                                <span className="text-primary-texte shrink-0 text-sm font-bold">Mon parcours</span>
+                            </Link>
+                        )}
                     </div>
-                    <Link
-                        href={route('practice.simulate', exam.id)}
-                        className="bg-primary text-primary-foreground focus-visible:ring-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-                    >
-                        {t('practice.exam_mode_start')}
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
                 </section>
-                </details>}
+
+                {partsBySection.length > 0 && (
+                    <section aria-labelledby="practice-exam-parts-title">
+                        <h2 id="practice-exam-parts-title" className={titreSection}>
+                            Partie par partie
+                        </h2>
+                        <div className="border-border bg-card divide-border divide-y overflow-hidden rounded-2xl border">
+                            {partsBySection.map((group) => {
+                                const skill = skills[group.skill ?? 'reading'] ?? skills.reading;
+                                return (
+                                    <details key={group.slug} className="group/module">
+                                        <summary className={`${ligne} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+                                            <ArtIcon name={skill.icon} size={32} tone={skill.tone} />
+                                            <span className="text-foreground min-w-0 flex-1 text-[15px] leading-tight font-bold">{group.name}</span>
+                                            <span className="text-muted-foreground shrink-0 text-xs font-semibold">
+                                                {group.parts.length === 1 ? '1 partie' : group.parts.length + ' parties'}
+                                            </span>
+                                            <ChevronDown
+                                                className="text-muted-foreground h-4 w-4 shrink-0 transition-transform group-open/module:rotate-180"
+                                                aria-hidden="true"
+                                            />
+                                        </summary>
+                                        <ul className="divide-border bg-muted/30 divide-y border-t">
+                                            {group.parts.map((part, index) => {
+                                                const label = part.name ?? 'Partie ' + (part.part ?? index + 1);
+                                                const corps = (
+                                                    <>
+                                                        <p className="text-foreground text-sm leading-tight font-bold">
+                                                            {label}
+                                                            {part.name_fr && <span className="text-muted-foreground ml-1.5 text-xs font-medium">{part.name_fr}</span>}
+                                                        </p>
+                                                        {part.task && <p className="text-muted-foreground mt-0.5 line-clamp-2 text-xs leading-snug sm:line-clamp-none">{part.task}</p>}
+                                                        <p className="text-muted-foreground mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-xs font-semibold">
+                                                            {part.items != null && (
+                                                                <span>
+                                                                    {part.items === 1 ? '1 tâche' : part.items + ' questions'}
+                                                                    {part.item_range ? ' · ' + part.item_range : ''}
+                                                                </span>
+                                                            )}
+                                                            {part.points != null && <span>{part.points} points</span>}
+                                                            {/* Une ou deux écoutes change tout : s'entraîner en réécoutant
+                                                                à volonté, c'est se préparer à un autre examen. */}
+                                                            {part.ecoutes != null && (
+                                                                <span>{part.ecoutes === 1 ? 'une seule écoute' : part.ecoutes + ' écoutes'}</span>
+                                                            )}
+                                                            {part.source === 'officiel' ? (
+                                                                <span className="text-emerald-700 dark:text-emerald-300">détail officiel</span>
+                                                            ) : part.source === 'architecture' ? (
+                                                                <span className="text-amber-700 dark:text-amber-300">partie reconstituée</span>
+                                                            ) : (
+                                                                <span className="text-sky-700 dark:text-sky-300">tâche reconstituée</span>
+                                                            )}
+                                                            {!part.exercise_type_id && <span>{part.raison ?? 'entraînement pas encore disponible'}</span>}
+                                                        </p>
+                                                    </>
+                                                );
+
+                                                return (
+                                                    <li key={part.section_slug + '-' + (part.part ?? index)}>
+                                                        {part.exercise_type_id ? (
+                                                            <Link
+                                                                href={route('practice.drill.type', [exam.id, part.exercise_type_id]) + (part.part ? '?partie=' + part.part : '')}
+                                                                className="group hover:bg-muted/60 focus-visible:ring-ring flex min-h-14 items-center gap-3 py-2 pr-3 pl-4 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                                                            >
+                                                                <div className="min-w-0 flex-1">{corps}</div>
+                                                                <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden="true" />
+                                                            </Link>
+                                                        ) : (
+                                                            <div className="py-2 pr-3 pl-4 opacity-70">{corps}</div>
+                                                        )}
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    </details>
+                                );
+                            })}
+                        </div>
+                        {/* D'où vient ce qu'on affirme : quel document l'atteste, et quand il a été lu. */}
+                        <p className="text-muted-foreground mt-2 px-1 text-xs leading-snug">
+                            {allPartsOfficial
+                                ? 'Chaque partie telle qu’elle tombe à l’examen, avec ses questions et ses points.'
+                                : 'Chaque partie telle qu’elle tombe à l’examen. Là où l’examen ne publie pas le détail d’une tâche, nous l’avons reconstitué, sans annoncer ni questions ni points.'}
+                            {attestation?.document && (
+                                <span className="mt-0.5 block line-clamp-1 break-all sm:line-clamp-none sm:break-normal">
+                                    Vérifié le {attestation.date} sur&nbsp;: {attestation.document}
+                                </span>
+                            )}
+                        </p>
+                        {pedagogicalCount > 0 && (
+                            <p className="text-muted-foreground mt-1 px-1 text-xs leading-snug">
+                                Les compétences ci-dessus proposent aussi {pedagogicalCount} formats d’entraînement qui ne reproduisent pas une partie de l’épreuve.
+                            </p>
+                        )}
+                    </section>
+                )}
 
                 <section aria-labelledby="practice-personal-title">
-                    <h2 id="practice-personal-title" className="text-foreground mb-3 text-lg font-extrabold">
+                    <h2 id="practice-personal-title" className={titreSection}>
                         {t('practice.personalized_title', 'Ton espace personnel')}
                     </h2>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                        <Link
-                            href={route('errors.practice')}
-                            className="studio-card group border-border bg-card hover:border-primary/50 focus-visible:ring-ring flex items-center gap-3 rounded-2xl border p-4 transition-colors focus-visible:ring-2 focus-visible:outline-none"
-                        >
-                            <ArtIcon name="review" size={48} tone="rose" />
+                    <div className="border-border bg-card divide-border grid grid-cols-1 divide-y overflow-hidden rounded-2xl border sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+                        <Link href={route('errors.practice')} className={`group ${ligne}`}>
+                            <ArtIcon name="review" size={32} tone="rose" />
                             <div className="min-w-0 flex-1">
-                                <h3 className="text-foreground text-sm font-bold">
-                                    {t('practice.mistakes_review_title', 'Rebondir après une erreur')}
-                                </h3>
-                                <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
+                                <p className="text-foreground text-[15px] leading-tight font-bold">{t('practice.mistakes_review_title', 'Rebondir après une erreur')}</p>
+                                <p className="text-muted-foreground mt-0.5 truncate text-xs">
                                     {t('practice.mistakes_review_desc', 'Reprends ce qui t’a posé problème et consolide tes acquis.')}
                                 </p>
                             </div>
                             <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden="true" />
                         </Link>
-                        <Link
-                            href={route('dictionary.index')}
-                            className="studio-card group border-border bg-card hover:border-primary/50 focus-visible:ring-ring flex items-center gap-3 rounded-2xl border p-4 transition-colors focus-visible:ring-2 focus-visible:outline-none"
-                        >
-                            <ArtIcon name="vocabulary" size={48} tone="mint" />
+                        <Link href={route('dictionary.index')} className={`group ${ligne}`}>
+                            <ArtIcon name="vocabulary" size={32} tone="mint" />
                             <div className="min-w-0 flex-1">
-                                <h3 className="text-foreground text-sm font-bold">{t('practice.dictionary_title', 'Mon dictionnaire')}</h3>
-                                <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
+                                <p className="text-foreground text-[15px] leading-tight font-bold">{t('practice.dictionary_title', 'Mon dictionnaire')}</p>
+                                <p className="text-muted-foreground mt-0.5 truncate text-xs">
                                     {t('practice.dictionary_desc', 'Retrouve tes mots sauvegardés et révise-les régulièrement.')}
                                 </p>
                             </div>
