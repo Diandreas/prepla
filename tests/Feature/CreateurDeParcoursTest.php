@@ -15,10 +15,12 @@ use App\Models\LanguageCenter;
 use App\Models\User;
 use App\Models\UserExerciseAttempt;
 use App\Models\UserProfile;
+use App\Notifications\Push\CorrectionPreteNotification;
 use App\Services\AI\WritingCorrectorService;
 use App\Services\Center\ParcoursEleveDeCentre;
 use App\Services\Cours\HtmlAssaini;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -469,4 +471,19 @@ it('l enseignant coche une seance faite et le responsable suit les seances faite
 
     $this->actingAs($m['prof'])->post("/center/cours/seances/{$s1->id}/faite", ['faite' => false]);
     expect($s1->fresh()->faite_at)->toBeNull();
+});
+
+it('previent l eleve par notification push quand sa production de parcours est corrigee', function () {
+    Notification::fake();
+    $m = cdpMonde();
+    $m['eleve']->updatePushSubscription('https://fcm.googleapis.com/fcm/send/eleve', 'p', 'a');
+    [$p, [$s]] = cdpParcours($m, [['blocs' => [['type' => 'ecrit', 'contenu' => ['consigne' => 'Décrivez']]]]]);
+    $prod = CourseBlockProgress::create(['course_block_id' => $s->blocks()->first()->id, 'user_id' => $m['eleve']->id,
+        'reponse' => ['texte' => 'Ich wohne in Berlin.'], 'termine_at' => now(), 'correction_statut' => 'a_corriger']);
+
+    $this->actingAs($m['prof'])->patch("/center/cours/productions/{$prod->id}", ['commentaire' => 'Très bien', 'note' => 16])->assertRedirect();
+    $this->actingAs($m['prof'])->patch("/center/cours/productions/{$prod->id}", ['commentaire' => 'Très bien !', 'note' => 17])->assertRedirect();
+
+    Notification::assertSentToTimes($m['eleve'], CorrectionPreteNotification::class, 1);
+    Notification::assertSentTo($m['eleve'], CorrectionPreteNotification::class, fn ($n) => $n->url() === route('cours.seance', $s));
 });

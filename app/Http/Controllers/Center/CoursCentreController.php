@@ -13,9 +13,11 @@ use App\Models\CourseSession;
 use App\Models\Exercise;
 use App\Models\LanguageCenter;
 use App\Models\User;
+use App\Notifications\Push\CorrectionPreteNotification;
 use App\Services\Cours\BlocsDeCours;
 use App\Services\Cours\CreateurDeParcours;
 use App\Services\Cours\ProgressionDeCours;
+use App\Services\NotificationsPush;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -484,12 +486,19 @@ class CoursCentreController extends Controller
             'commentaire' => ['nullable', 'string', 'max:5000'],
             'note' => ['nullable', 'integer', 'min:0', 'max:20'],
         ]);
+        $premiere = $production->correction_statut !== 'corrige';
         $production->update([
             'commentaire_enseignant' => $valide['commentaire'] ?? null,
             'note_enseignant' => $valide['note'] ?? null,
             'correction_statut' => 'corrige',
             'corrige_par' => $request->user()->id,
         ]);
+
+        if ($premiere) {
+            NotificationsPush::envoyer($production->user, new CorrectionPreteNotification(
+                route('cours.seance', $production->block->session), $request->user()->name,
+            ));
+        }
 
         return back()->with('success', 'Correction enregistrée.');
     }

@@ -4,6 +4,8 @@ namespace App\Services\Billing;
 
 use App\Models\ActivationManuelle;
 use App\Models\User;
+use App\Notifications\Push\AccesPlusActiveNotification;
+use App\Services\NotificationsPush;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -42,6 +44,11 @@ class ActivationMobileMoney
 
             // Le delegue qui a amene ce compte touche sa part de chaque paiement.
             Delegues::enregistrerCommission($activation);
+
+            // Prevenir le telephone, une fois l'acces vraiment enregistre : un
+            // paiement Fapshi passe dans une transaction plus large, qui peut
+            // encore etre annulee.
+            DB::afterCommit(fn () => NotificationsPush::envoyer($compte, new AccesPlusActiveNotification($fin)));
 
             return $activation;
         });

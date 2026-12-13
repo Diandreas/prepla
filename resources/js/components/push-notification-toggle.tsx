@@ -28,7 +28,7 @@ export default function PushNotificationToggle({ compact = false, ligne = false 
                     <Bell className="text-foreground size-5 shrink-0" aria-hidden="true" />
                     <span className="min-w-0 flex-1">
                         <span className="text-foreground block text-[15px] font-medium">{t('profile.reminders_title', 'Rappels de pratique')}</span>
-                        <span className="text-muted-foreground block text-[13px]">{t('profile.reminders_desc', 'Reçois une notification quotidienne pour maintenir ton rythme')}</span>
+                        <span className="text-muted-foreground block text-[13px]">{t('profile.reminders_desc', 'Rappel du soir, correction prête, accès Plus activé : quelques notifications utiles, pas plus')}</span>
                     </span>
                     <span aria-hidden="true" className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${isSubscribed ? 'bg-primary' : 'bg-muted-foreground/30'}`}>
                         <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${isSubscribed ? 'translate-x-6' : 'translate-x-1'}`} />
@@ -62,7 +62,7 @@ export default function PushNotificationToggle({ compact = false, ligne = false 
                 </div>
                 <div>
                     <p className="font-semibold text-sm">{t('profile.reminders_title', 'Rappels de pratique')}</p>
-                    <p className="text-xs text-muted-foreground">{t('profile.reminders_desc', 'Reçois une notification quotidienne pour maintenir ton rythme')}</p>
+                    <p className="text-xs text-muted-foreground">{t('profile.reminders_desc', 'Rappel du soir, correction prête, accès Plus activé : quelques notifications utiles, pas plus')}</p>
                 </div>
             </div>
             <Button
