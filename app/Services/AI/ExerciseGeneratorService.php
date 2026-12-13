@@ -68,7 +68,10 @@ class ExerciseGeneratorService
         // des explications pour CE niveau.
         $libellesVraiFaux = $this->libellesVraiFaux($exerciseType, $exam, $partieExamen);
         $langueDesExplications = $this->langueDesExplications($difficulty, $language, $lessonContext);
-        $skillType = $exerciseType->section?->skill_type ?? 'reading';
+        // La section peut arriver chargee sans sa competence (garnir-vivier :
+        // section:id,slug) : tout passait pour de la lecture et les controles
+        // de l'oral et de l'ecrit etaient sautes. Le type porte aussi la sienne.
+        $skillType = $exerciseType->section?->skill_type ?? $exerciseType->skill_type ?? 'reading';
 
         // Up to 2 attempts: if the first generation contains structurally broken
         // MCQ-style questions (duplicate options, correct_answer letter out of
@@ -1599,7 +1602,10 @@ class ExerciseGeneratorService
     private function buildPrompt(ExerciseType $exerciseType, Exam $exam, string $difficulty, string $language, string $languageNative, ?array $lessonContext = null, ?array $partieExamen = null, ?string $faiblesse = null, ?array $demandeDuCentre = null, ?int $palier = null): string
     {
         $componentKey = $exerciseType->component_key;
-        $skillType = $exerciseType->section?->skill_type ?? 'reading';
+        // La section peut arriver chargee sans sa competence (garnir-vivier :
+        // section:id,slug) : tout passait pour de la lecture et les controles
+        // de l'oral et de l'ecrit etaient sautes. Le type porte aussi la sienne.
+        $skillType = $exerciseType->section?->skill_type ?? $exerciseType->skill_type ?? 'reading';
         // La langue de l'apprenant : celle de la lecon, sinon celle de son
         // profil, a defaut le francais. Hors lecon, elle valait toujours
         // « Français », meme pour un apprenant hispanophone.

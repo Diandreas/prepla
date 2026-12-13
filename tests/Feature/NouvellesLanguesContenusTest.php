@@ -478,3 +478,20 @@ test('un court texte de debutant est accepte dans toutes les langues, pas au B1'
     expect($trop('A1'))->toBeFalse()
         ->and($trop('B1'))->toBeTrue();
 });
+
+test('les controles de l ecrit s appliquent aussi quand la section arrive sans sa competence (garnir-vivier)', function () {
+    [$exam, $type] = nlcType('italian', 'essay-editor', 'writing');
+    $reponse = json_encode([
+        'content' => ['instructions' => 'Guarda l’immagine e descrivila in 20-40 parole.'],
+        'questions' => [['id' => 'q1', 'type' => 'essay-editor', 'text' => 'Descrivi questa immagine.', 'correct_answer' => null]],
+    ], JSON_UNESCAPED_UNICODE);
+    $mock = Mockery::mock(MistralService::class);
+    $mock->shouldReceive('chat')->andReturn($reponse);
+    app()->instance(MistralService::class, $mock);
+
+    // Comme garnir-vivier le charge.
+    $partiel = ExerciseType::with('section:id,slug')->find($type->id);
+
+    expect(fn () => app(ExerciseGeneratorService::class)->generate($partiel, $exam, 'A1'))
+        ->toThrow(RuntimeException::class, 'consigne qui renvoie a une image absente');
+});

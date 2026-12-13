@@ -80,7 +80,7 @@ class GarnirVivier extends Command
                 $slugs = collect($plan->sections_config ?? [])->pluck('slug')->filter()->all();
                 $types = ExerciseType::whereHas('section', fn ($q) => $q->where('exam_id', $exam->id)
                     ->when($slugs, fn ($q) => $q->whereIn('slug', $slugs)))
-                    ->with('section:id,slug')->get();
+                    ->with('section:id,slug,skill_type,exam_id')->get();
 
                 foreach ($types as $type) {
                     // Le meme filtre que la page : un A1 n'a pas a recevoir
