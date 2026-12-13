@@ -446,7 +446,7 @@ export default function ErrorsPractice({ errors }: Props) {
                             <Icon name="trophy" size={32} style={{ }} />
                         </div>
                         <p className="font-black text-slate-900 dark:text-white text-lg">{t('errors.all_done', 'Session terminée !')}</p>
-                        <p className="text-slate-500 text-sm">{t('errors.keep_practicing', 'Continuez à pratiquer pour consolider vos acquis.')}</p>
+                        <p className="text-slate-500 text-sm">{t('errors.keep_practicing', 'Continue à pratiquer pour consolider tes acquis.')}</p>
                     </div>
                 )}
             </div>

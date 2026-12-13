@@ -1,10 +1,12 @@
 import { Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import AnalyseIa from '@/components/center/analyse-ia';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { BookOpen, ClipboardList, Download, MessageCircle } from 'lucide-react';
+import { BookOpen, ChevronLeft, ClipboardList, Download, MessageCircle, MoreHorizontal } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { lienWhatsApp } from '@/lib/whatsapp-eleve';
 import { useT } from '@/lib/i18n/traduire';
 import { competence, dateHeure, duree, ilYA } from '@/lib/suivi';
@@ -147,22 +149,65 @@ export default function StudentShow({
     const devoirs = st?.devoirs;
     const devoirsTotal = devoirs ? devoirs.a_temps + devoirs.rendus_en_retard + devoirs.en_retard + devoirs.a_faire : 0;
 
+    // Telephone : les listes longues s'ouvrent a la demande (le detail complet reste sur grand ecran).
+    const [toutHistorique, setToutHistorique] = useState(false);
+    const [toutProfil, setToutProfil] = useState(false);
+    const HISTORIQUE_MOBILE = 6;
+    const PROFIL_MOBILE = 3;
+
     return (
         <AppLayout>
             <Head title={student.name} />
             <div className="mx-auto w-full max-w-4xl space-y-5 p-4 md:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <Link href={route('center.students.index')} className="text-sm text-muted-foreground hover:text-foreground">
-                            ← {t('Élèves')}
+                    <div className="min-w-0">
+                        <Link
+                            href={route('center.students.index')}
+                            className="-ml-1 inline-flex min-h-11 items-center gap-0.5 pr-2 text-sm text-muted-foreground hover:text-foreground sm:min-h-0"
+                        >
+                            <ChevronLeft className="h-4 w-4" aria-hidden /> {t('Élèves')}
                         </Link>
-                        <h1 className="mt-1 text-2xl font-bold tracking-tight">{student.name}</h1>
-                        <p className="text-sm text-muted-foreground">
+                        <h1 className="text-xl font-bold tracking-tight sm:mt-1 sm:text-2xl">{student.name}</h1>
+                        <p className="break-words text-sm text-muted-foreground">
                             {student.email} · {t('Niveau {niveau}', { niveau: student.level ?? '—' })}
                             {student.classes.length > 0 && <> · {student.classes.join(', ')}</>}
                         </p>
                     </div>
-                    <div className="flex flex-wrap gap-2">
+                    {/* Telephone : l'action principale, et les autres dans un menu « … ». */}
+                    <div className="flex w-full gap-2 sm:hidden">
+                        <Button asChild size="touch" className="flex-1">
+                            <Link href={lienDevoir}>
+                                <ClipboardList className="mr-1.5 h-4 w-4" /> {t('Donner un devoir')}
+                            </Link>
+                        </Button>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="outline" size="touch" className="w-11 px-0" aria-label={t('Plus d’actions')}>
+                                    <MoreHorizontal className="h-5 w-5" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-60">
+                                {whatsapp && (
+                                    <DropdownMenuItem asChild className="min-h-11">
+                                        <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+                                            <MessageCircle className="mr-2 h-4 w-4" /> {t('Relancer sur WhatsApp')}
+                                        </a>
+                                    </DropdownMenuItem>
+                                )}
+                                <DropdownMenuItem asChild className="min-h-11">
+                                    <Link href={route('center.students.vocabulaire', student.id)}>
+                                        <BookOpen className="mr-2 h-4 w-4" /> {t('Vocabulaire')}
+                                    </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild className="min-h-11">
+                                    <a href={route('center.students.export', student.id)}>
+                                        <Download className="mr-2 h-4 w-4" /> {t("Exporter l'historique")}
+                                    </a>
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
+                    <div className="hidden flex-wrap gap-2 sm:flex">
                         <Button asChild size="sm">
                             <Link href={lienDevoir}>
                                 <ClipboardList className="mr-1.5 h-4 w-4" /> {t('Donner un devoir')}
@@ -189,44 +234,45 @@ export default function StudentShow({
                 </div>
 
                 {/* Le probleme principal et le levier de progression, d'abord : c'est ce que l'enseignant vient chercher. */}
-                <AnalyseIa sujet="eleve" url={route('center.analyses.eleve', student.id)} />
+                <AnalyseIa sujet="eleve" url={route('center.analyses.eleve', student.id)} repliable />
 
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {/* Quatre chiffres en 2 x 2 sur telephone, en une rangee sur grand ecran. */}
+                <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
                     <Card>
-                        <CardContent className="p-4">
+                        <CardContent className="p-3 sm:p-4">
                             <p className="text-lg font-bold leading-tight">{ilYA(resume.derniere_activite)}</p>
-                            <p className="mt-0.5 text-xs text-muted-foreground">{dateHeure(resume.derniere_activite)}</p>
-                            <p className="mt-1 text-sm text-muted-foreground">{t('Dernière activité')}</p>
+                            <p className="mt-0.5 hidden text-xs text-muted-foreground sm:block">{dateHeure(resume.derniere_activite)}</p>
+                            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{t('Dernière activité')}</p>
                         </CardContent>
                     </Card>
                     <Card>
-                        <CardContent className="p-4">
-                            <p className="text-2xl font-bold">{duree(resume.temps_total_secondes)}</p>
-                            <p className="text-sm text-muted-foreground">{t('Temps de travail total')}</p>
+                        <CardContent className="p-3 sm:p-4">
+                            <p className="text-xl font-bold sm:text-2xl">{duree(resume.temps_total_secondes)}</p>
+                            <p className="text-xs text-muted-foreground sm:text-sm">{t('Temps de travail total')}</p>
                         </CardContent>
                     </Card>
                     <Card>
-                        <CardContent className="p-4">
-                            <p className="text-2xl font-bold">{resume.tentatives}</p>
-                            <p className="text-sm text-muted-foreground">
+                        <CardContent className="p-3 sm:p-4">
+                            <p className="text-xl font-bold sm:text-2xl">{resume.tentatives}</p>
+                            <p className="text-xs text-muted-foreground sm:text-sm">
                                 {t('Exercices réalisés')}
                                 {resume.precision_moyenne !== null && <> · {t('{n}% de réussite', { n: resume.precision_moyenne })}</>}
                             </p>
                         </CardContent>
                     </Card>
                     <Card>
-                        <CardContent className="p-4">
-                            <p className="text-2xl font-bold">{resume.jours_actifs_30}<span className="text-base font-medium text-muted-foreground"> / 30</span></p>
-                            <p className="text-sm text-muted-foreground">{t('Jours actifs ce mois-ci')}</p>
+                        <CardContent className="p-3 sm:p-4">
+                            <p className="text-xl font-bold sm:text-2xl">{resume.jours_actifs_30}<span className="text-base font-medium text-muted-foreground"> / 30</span></p>
+                            <p className="text-xs text-muted-foreground sm:text-sm">{t('Jours actifs ce mois-ci')}</p>
                         </CardContent>
                     </Card>
                 </div>
 
                 <Card>
-                    <CardHeader className="pb-2">
+                    <CardHeader className="pb-2 max-sm:p-4 max-sm:pb-2">
                         <CardTitle className="text-base">{t('Activité des 30 derniers jours')}</CardTitle>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="max-sm:px-4 max-sm:pb-4">
                         <div className="flex h-20 items-end gap-[3px]" role="img" aria-label={t('Exercices réalisés par jour sur les 30 derniers jours')}>
                             {resume.activite_30_jours.map((j) => (
                                 <div
@@ -246,13 +292,13 @@ export default function StudentShow({
 
                 {st && (
                     <Card>
-                        <CardHeader className="pb-2">
+                        <CardHeader className="pb-2 max-sm:p-4 max-sm:pb-2">
                             <CardTitle className="text-base">{t('Progression sur 8 semaines')}</CardTitle>
                             <p className="text-xs text-muted-foreground">
                                 {st.semaines_classe ? t('Sa précision chaque semaine, comparée à la moyenne de sa classe.') : t('Sa précision chaque semaine.')}
                             </p>
                         </CardHeader>
-                        <CardContent className="space-y-3">
+                        <CardContent className="space-y-3 max-sm:px-4 max-sm:pb-4">
                             {saPrecision !== null && (
                                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                                     <span>
@@ -273,39 +319,39 @@ export default function StudentShow({
                 )}
 
                 {st && (
-                    <div className="grid gap-5 md:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 [&>*]:min-w-0">
                         <Card>
-                            <CardHeader className="pb-2">
+                            <CardHeader className="pb-2 max-sm:p-4 max-sm:pb-2">
                                 <CardTitle className="text-base">{t('Réussite par compétence')}</CardTitle>
                                 <p className="text-xs text-muted-foreground">{t('Depuis le début.')}</p>
                             </CardHeader>
-                            <CardContent>
+                            <CardContent className="max-sm:px-4 max-sm:pb-4">
                                 <BarresCompetences competences={st.competences} />
                             </CardContent>
                         </Card>
                         <Card>
-                            <CardHeader className="pb-2">
+                            <CardHeader className="pb-2 max-sm:p-4 max-sm:pb-2">
                                 <CardTitle className="text-base">{t('Régularité')}</CardTitle>
                                 <p className="text-xs text-muted-foreground">{t('Un carré par jour sur 8 semaines, à l’heure du centre.')}</p>
                             </CardHeader>
-                            <CardContent>
+                            <CardContent className="max-sm:px-4 max-sm:pb-4">
                                 <CalendrierRegularite jours={st.calendrier} />
                             </CardContent>
                         </Card>
                         <Card>
-                            <CardHeader className="pb-2">
+                            <CardHeader className="pb-2 max-sm:p-4 max-sm:pb-2">
                                 <CardTitle className="text-base">{t('Temps de travail par semaine')}</CardTitle>
                             </CardHeader>
-                            <CardContent>
+                            <CardContent className="max-sm:px-4 max-sm:pb-4">
                                 <BarresMinutes semaines={st.semaines} />
                             </CardContent>
                         </Card>
                         <Card>
-                            <CardHeader className="pb-2">
+                            <CardHeader className="pb-2 max-sm:p-4 max-sm:pb-2">
                                 <CardTitle className="text-base">{t('Devoirs')}</CardTitle>
                                 <p className="text-xs text-muted-foreground">{t('Ceux de ses classes, publiés.')}</p>
                             </CardHeader>
-                            <CardContent className="space-y-3">
+                            <CardContent className="space-y-3 max-sm:px-4 max-sm:pb-4">
                                 {!devoirs || devoirsTotal === 0 ? (
                                     <p className="text-sm text-muted-foreground">{t('Aucun devoir donné pour le moment.')}</p>
                                 ) : (
@@ -337,45 +383,57 @@ export default function StudentShow({
                 )}
 
                 <Card>
-                    <CardHeader className="flex-row items-baseline justify-between space-y-0 pb-2">
+                    <CardHeader className="flex-row items-baseline justify-between space-y-0 pb-2 max-sm:p-4 max-sm:pb-2">
                         <CardTitle className="text-base">{t('Historique')}</CardTitle>
                         <span className="text-xs text-muted-foreground">{historique.total > 1 ? t('{n} exercices', { n: historique.total }) : t('{n} exercice', { n: historique.total })}</span>
                     </CardHeader>
-                    <CardContent className="space-y-2">
-                        {historique.data.length === 0 && <p className="text-sm text-muted-foreground">{t('Aucun exercice réalisé pour le moment.')}</p>}
-                        {historique.data.map((l) => (
-                            <Link
-                                key={l.id}
-                                href={route('center.students.attempt', { user: student.id, attempt: l.id })}
-                                className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-border p-3 text-sm transition hover:border-primary/40 hover:bg-muted/40"
+                    <CardContent className="max-sm:px-0 max-sm:pb-2">
+                        {historique.data.length === 0 && <p className="text-sm text-muted-foreground max-sm:px-4">{t('Aucun exercice réalisé pour le moment.')}</p>}
+                        {/* Des lignes denses separees par un filet : la date passe sous le titre sur telephone. */}
+                        <ul className="divide-y divide-border sm:rounded-lg sm:border sm:border-border">
+                            {historique.data.map((l, i) => (
+                                <li key={l.id} className={!toutHistorique && i >= HISTORIQUE_MOBILE ? 'max-sm:hidden' : undefined}>
+                                    <Link
+                                        href={route('center.students.attempt', { user: student.id, attempt: l.id })}
+                                        className="flex min-h-14 items-center gap-3 px-4 py-2 text-sm transition hover:bg-muted/40 sm:gap-4 sm:px-3"
+                                    >
+                                        <div className="hidden w-28 shrink-0 text-xs text-muted-foreground tabular-nums sm:block">{dateHeure(l.date)}</div>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="truncate font-medium">{l.exercice}</p>
+                                            <p className="truncate text-xs text-muted-foreground">
+                                                <span className="tabular-nums sm:hidden">{dateHeure(l.date)} · </span>
+                                                {[l.examen, l.niveau, l.partie, comp(l.competence)].filter(Boolean).join(' · ')}
+                                            </p>
+                                        </div>
+                                        <div className="flex shrink-0 items-center gap-4 tabular-nums">
+                                            <span className="hidden text-xs text-muted-foreground sm:inline" title={t('Temps passé')}>{duree(l.temps_secondes)}</span>
+                                            {l.total !== null && <span className="hidden text-xs text-muted-foreground sm:inline">{l.justes}/{l.total}</span>}
+                                            <span className={`w-11 text-right font-semibold ${couleur(l.precision)}`}>
+                                                {l.precision !== null ? `${Math.round(l.precision)}%` : '—'}
+                                            </span>
+                                        </div>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                        {!toutHistorique && historique.data.length > HISTORIQUE_MOBILE && (
+                            <button
+                                type="button"
+                                onClick={() => setToutHistorique(true)}
+                                className="flex min-h-11 w-full items-center justify-center text-sm font-medium text-primary-texte sm:hidden"
                             >
-                                <div className="w-28 shrink-0 text-xs text-muted-foreground tabular-nums">{dateHeure(l.date)}</div>
-                                <div className="min-w-0 flex-1">
-                                    <p className="truncate font-medium">{l.exercice}</p>
-                                    <p className="truncate text-xs text-muted-foreground">
-                                        {[l.examen, l.niveau, l.partie, comp(l.competence)].filter(Boolean).join(' · ')}
-                                    </p>
-                                </div>
-                                <div className="flex items-center gap-4 tabular-nums">
-                                    <span className="text-xs text-muted-foreground" title={t('Temps passé')}>{duree(l.temps_secondes)}</span>
-                                    {l.total !== null && (
-                                        <span className="text-xs text-muted-foreground">{l.justes}/{l.total}</span>
-                                    )}
-                                    <span className={`w-12 text-right font-semibold ${couleur(l.precision)}`}>
-                                        {l.precision !== null ? `${Math.round(l.precision)}%` : '—'}
-                                    </span>
-                                </div>
-                            </Link>
-                        ))}
+                                {t('Afficher les {n} autres', { n: historique.data.length - HISTORIQUE_MOBILE })}
+                            </button>
+                        )}
 
                         {historique.last_page > 1 && (
-                            <div className="flex items-center justify-between pt-2 text-sm">
+                            <div className="flex items-center justify-between pt-2 text-sm max-sm:px-4">
                                 {historique.prev_page_url ? (
-                                    <Link href={historique.prev_page_url} preserveScroll className="text-primary hover:underline">{t('← Plus récents')}</Link>
+                                    <Link href={historique.prev_page_url} preserveScroll className="inline-flex min-h-11 items-center text-primary-texte hover:underline">{t('← Plus récents')}</Link>
                                 ) : <span />}
                                 <span className="text-muted-foreground">{t('Page {page} / {total}', { page: historique.current_page, total: historique.last_page })}</span>
                                 {historique.next_page_url ? (
-                                    <Link href={historique.next_page_url} preserveScroll className="text-primary hover:underline">{t('Plus anciens →')}</Link>
+                                    <Link href={historique.next_page_url} preserveScroll className="inline-flex min-h-11 items-center text-primary-texte hover:underline">{t('Plus anciens →')}</Link>
                                 ) : <span />}
                             </div>
                         )}
@@ -383,13 +441,13 @@ export default function StudentShow({
                 </Card>
 
                 <Card>
-                    <CardHeader className="pb-2">
+                    <CardHeader className="pb-2 max-sm:p-4 max-sm:pb-2">
                         <CardTitle className="text-base">{t("Profil à l'écrit et à l'oral")}</CardTitle>
                         <p className="text-xs text-muted-foreground">
                             {t("Les tendances de fond relevées par l'IA dans ses rédactions et ses prises de parole, preuve à l'appui.")}
                         </p>
                     </CardHeader>
-                    <CardContent className="space-y-2">
+                    <CardContent className="space-y-2 max-sm:px-4 max-sm:pb-4">
                         {profil.length === 0 && (
                             <p className="text-sm text-muted-foreground">
                                 {t("Pas encore de rédaction ni de prise de parole analysée. C'est là que les faiblesses profondes se révèlent.")}
@@ -398,12 +456,12 @@ export default function StudentShow({
                         {profil.map((o, i) => {
                             const g = GRAVITE[o.gravite] ?? GRAVITE.minor;
                             return (
-                                <div key={i} className={`rounded-lg border p-3 text-sm ${g.classe}`}>
+                                <div key={i} className={`rounded-lg border p-3 text-sm ${g.classe} ${!toutProfil && i >= PROFIL_MOBILE ? 'max-sm:hidden' : ''}`}>
                                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                                         <span className="font-medium">{t(o.dimension)}</span>
                                         <span className="text-xs text-muted-foreground">
                                             {t(g.libelle)} · {comp(o.competence)} ·{' '}
-                                            <Link href={route('center.students.attempt', { user: student.id, attempt: o.tentative })} className="underline-offset-2 hover:underline">
+                                            <Link href={route('center.students.attempt', { user: student.id, attempt: o.tentative })} className="underline underline-offset-2 max-sm:inline-block max-sm:py-2">
                                                 {dateHeure(o.date)}
                                             </Link>
                                         </span>
@@ -412,15 +470,24 @@ export default function StudentShow({
                                 </div>
                             );
                         })}
+                        {!toutProfil && profil.length > PROFIL_MOBILE && (
+                            <button
+                                type="button"
+                                onClick={() => setToutProfil(true)}
+                                className="flex min-h-11 w-full items-center justify-center text-sm font-medium text-primary-texte sm:hidden"
+                            >
+                                {t('Afficher les {n} autres', { n: profil.length - PROFIL_MOBILE })}
+                            </button>
+                        )}
                     </CardContent>
                 </Card>
 
                 <Card>
-                    <CardHeader className="pb-2">
+                    <CardHeader className="pb-2 max-sm:p-4 max-sm:pb-2">
                         <CardTitle className="text-base">{t('Faiblesses à travailler')}</CardTitle>
                         <p className="text-xs text-muted-foreground">{t('Chaque faiblesse avec les dernières fautes où elle est apparue.')}</p>
                     </CardHeader>
-                    <CardContent className="space-y-2">
+                    <CardContent className="space-y-2 max-sm:px-4 max-sm:pb-4">
                         {faiblesses.length === 0 && <p className="text-sm text-muted-foreground">{t('Aucune faiblesse récurrente détectée.')}</p>}
                         {faiblesses.map((f, i) => (
                             <details key={i} className="group rounded-lg border border-border text-sm">

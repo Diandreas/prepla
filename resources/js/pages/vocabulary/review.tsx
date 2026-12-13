@@ -37,8 +37,8 @@ export default function VocabularyReview({ words }: Props) {
                     </h1>
                     <p className="text-sm text-muted-foreground mb-8">
                         {words.length === 0
-                            ? 'Tous vos mots sont à jour. Revenez plus tard !'
-                            : `Vous avez révisé ${words.length} mot${words.length > 1 ? 's' : ''}.`}
+                            ? 'Tous tes mots sont à jour. Reviens plus tard !'
+                            : `Tu as révisé ${words.length} mot${words.length > 1 ? 's' : ''}.`}
                     </p>
                     <Link
                         href="/vocabulary"

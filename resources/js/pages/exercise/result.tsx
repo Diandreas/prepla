@@ -74,7 +74,7 @@ function NoteEnseignant({ correction }: { correction: CorrectionEnseignant }) {
     return (
         <div className="duo-card space-y-2 border-emerald-300 p-4 dark:border-emerald-800" data-testid="note-enseignant">
             <div className="flex items-baseline justify-between gap-2">
-                <p className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">
+                <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
                     {correction.enseignant
                         ? t('correction_enseignant.titre_nomme', { nom: correction.enseignant })
                         : t('correction_enseignant.titre')}
@@ -96,7 +96,7 @@ function NoteEnseignant({ correction }: { correction: CorrectionEnseignant }) {
             {correction.commentaire && (
                 <p className="whitespace-pre-line rounded-lg bg-emerald-50 p-3 text-sm dark:bg-emerald-950/30">{correction.commentaire}</p>
             )}
-            <p className="text-[11px] text-muted-foreground">{t('correction_enseignant.prime')}</p>
+            <p className="text-xs text-muted-foreground">{t('correction_enseignant.prime')}</p>
         </div>
     );
 }
@@ -132,7 +132,7 @@ function NoteOfficielle({ grille }: { grille: GrilleOfficielle }) {
     return (
         <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-3 dark:border-sky-900 dark:bg-sky-950/30">
             <div className="flex items-baseline justify-between gap-2">
-                <p className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Échelle {grille.examen}</p>
+                <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">Échelle {grille.examen}</p>
                 <p className="text-xl font-black tabular-nums text-foreground">{grille.affichage}</p>
             </div>
             {(grille.criteres ?? []).length > 0 && (
@@ -146,7 +146,7 @@ function NoteOfficielle({ grille }: { grille: GrilleOfficielle }) {
                 </ul>
             )}
             {grille.commentaire && <p className="mt-2 text-xs text-muted-foreground">{grille.commentaire}</p>}
-            <p className="mt-2 text-[11px] font-semibold text-amber-700 dark:text-amber-300">{grille.mention}</p>
+            <p className="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-300">{grille.mention}</p>
         </div>
     );
 }
@@ -161,7 +161,7 @@ function CorrectionRedaction({ item }: { item: { band_score?: number; sub_scores
             {item.grille_officielle && <NoteOfficielle grille={item.grille_officielle} />}
             <div className="rounded-xl border border-border bg-card p-3">
                 <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Note d'entraînement</p>
+                    <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">Note d'entraînement</p>
                     <p className="text-xl font-black tabular-nums text-foreground">
                         {Number(item.band_score).toFixed(1).replace('.', ',')}
                         <span className="text-sm font-bold text-muted-foreground"> / 9</span>
@@ -186,7 +186,7 @@ function CorrectionRedaction({ item }: { item: { band_score?: number; sub_scores
 
             {corrections.length > 0 && (
                 <div className="rounded-xl border border-border bg-card p-3">
-                    <p className="mb-2 text-[11px] font-black uppercase tracking-widest text-muted-foreground">
+                    <p className="mb-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
                         {corrections.length} correction{corrections.length > 1 ? 's' : ''}
                     </p>
                     <ul className="space-y-2.5">
@@ -203,7 +203,7 @@ function CorrectionRedaction({ item }: { item: { band_score?: number; sub_scores
 
             {tendances.length > 0 && (
                 <div className="rounded-xl border border-border bg-card p-3">
-                    <p className="mb-1.5 text-[11px] font-black uppercase tracking-widest text-muted-foreground">À travailler</p>
+                    <p className="mb-1.5 text-xs font-black uppercase tracking-widest text-muted-foreground">À travailler</p>
                     <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
                         {tendances.slice(0, 3).map((t, k) => <li key={k}>{t}</li>)}
                     </ul>
@@ -224,7 +224,7 @@ function CorrectionOrale({ item }: { item: { accuracy?: number; covered_points?:
         <div className="mt-3 space-y-3">
             <div className="rounded-xl border border-border bg-card p-3">
                 <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Ta prise de parole</p>
+                    <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">Ta prise de parole</p>
                     {typeof item.accuracy === 'number' && <p className="text-xl font-black tabular-nums text-foreground">{Math.round(item.accuracy)} %</p>}
                 </div>
                 <ul className="mt-2 space-y-1.5 text-[13px]">
@@ -239,14 +239,14 @@ function CorrectionOrale({ item }: { item: { accuracy?: number; covered_points?:
 
             {item.model_answer && (
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 dark:border-emerald-900 dark:bg-emerald-950/30">
-                    <p className="mb-1 text-[11px] font-black uppercase tracking-widest text-emerald-800 dark:text-emerald-300">Exemple de réponse</p>
+                    <p className="mb-1 text-xs font-black uppercase tracking-widest text-emerald-800 dark:text-emerald-300">Exemple de réponse</p>
                     <p className="break-words text-[13px] italic leading-snug text-foreground">{item.model_answer}</p>
                 </div>
             )}
 
             {tendances.length > 0 && (
                 <div className="rounded-xl border border-border bg-card p-3">
-                    <p className="mb-1.5 text-[11px] font-black uppercase tracking-widest text-muted-foreground">L'analyse de l'IA</p>
+                    <p className="mb-1.5 text-xs font-black uppercase tracking-widest text-muted-foreground">L'analyse de l'IA</p>
                     <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
                         {tendances.slice(0, 3).map((t, k) => <li key={k}>{t}</li>)}
                     </ul>

@@ -85,7 +85,7 @@ export function FlowChartCompletion({ question, onAnswer, selectedAnswer, disabl
                                         onChange={(e) => setBoth(String(i), e.target.value)}
                                         disabled={disabled}
                                         className="w-full rounded border border-border bg-background px-3 py-2 text-center text-base focus:border-primary focus:outline-none disabled:opacity-50"
-                                        placeholder="Complétez cette étape..."
+                                        placeholder="Complète cette étape..."
                                     />
                                 </div>
                             ) : (

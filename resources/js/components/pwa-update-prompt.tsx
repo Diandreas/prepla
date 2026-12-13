@@ -46,7 +46,7 @@ export function PwaUpdatePrompt() {
                     <div className="min-w-0 flex-1">
                         <p className="text-sm font-bold">Mise à jour disponible</p>
                         <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                            Installez la nouvelle version lorsque vous avez terminé votre exercice.
+                            Installe la nouvelle version quand tu as terminé ton exercice.
                         </p>
                     </div>
                     <button

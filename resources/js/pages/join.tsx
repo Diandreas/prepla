@@ -37,14 +37,14 @@ export default function Join({
                 )}
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight">
-                        {centreInvitant ? `Rejoindre « ${centreInvitant.nom} »` : 'Rejoindre votre centre'}
+                        {centreInvitant ? `Rejoindre « ${centreInvitant.nom} »` : 'Rejoindre ton centre'}
                     </h1>
                     <p className="text-sm text-muted-foreground">
                         {centreInvitant
-                            ? `Classe « ${centreInvitant.classe} » : vérifiez le code, puis rejoignez-la.`
+                            ? `Classe « ${centreInvitant.classe} » : vérifie le code, puis rejoins-la.`
                             : currentCenter && !alreadyInCenter
-                            ? `Vous êtes inscrit à « ${currentCenter} ». Saisissez le code d'une autre classe de votre établissement pour la rejoindre.`
-                            : "Saisissez le code d'invitation fourni par votre établissement."}
+                            ? `Tu es inscrit à « ${currentCenter} ». Saisis le code d'une autre classe de ton établissement pour la rejoindre.`
+                            : "Saisis le code d'invitation fourni par ton établissement."}
                     </p>
                 </div>
 

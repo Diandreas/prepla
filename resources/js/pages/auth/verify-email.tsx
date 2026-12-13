@@ -17,7 +17,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
     };
 
     return (
-        <AuthLayout title="Vérifiez votre e-mail" description="Cliquez sur le lien que nous venons de vous envoyer par e-mail pour vérifier votre adresse.">
+        <AuthLayout title="Vérifie ton e-mail" description="Touche le lien que nous venons de t’envoyer par e-mail pour vérifier ton adresse.">
             <Head title="Vérification e-mail" />
 
             {status === 'verification-link-sent' && (

@@ -1,11 +1,12 @@
 import { Badge } from '@/components/ui/badge';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { appel } from '@/lib/cours-api';
 import { useT } from '@/lib/i18n/traduire';
 import { Head, Link, router } from '@inertiajs/react';
 import {
-    ArrowDown, ArrowUp, Bold, Copy, Eye, GripVertical, Heading2, Heading3, ImageIcon, Italic, Link2, List, ListOrdered, Plus, Trash2, Underline, Upload,
+    ArrowDown, ArrowUp, Bold, ChevronLeft, Copy, Eye, GripVertical, MoreHorizontal, Heading2, Heading3, ImageIcon, Italic, Link2, List, ListOrdered, Plus, Trash2, Underline, Upload,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
@@ -185,12 +186,14 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
             <Head title={p.titre} />
             <div className="mx-auto w-full max-w-7xl space-y-4 p-4 md:p-6">
                 {/* En-tete du parcours */}
-                <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0 flex-1 space-y-2">
-                        <Link href="/center/cours" className="text-sm text-muted-foreground hover:text-foreground">← {t('Parcours et cours')}</Link>
+                        <Link href="/center/cours" className="-ml-1 inline-flex min-h-11 items-center gap-0.5 pr-2 text-sm text-muted-foreground hover:text-foreground lg:min-h-0">
+                            <ChevronLeft className="h-4 w-4" aria-hidden /> {t('Parcours et cours')}
+                        </Link>
                         <input
                             aria-label={t('Titre du parcours')}
-                            className="w-full rounded-md border-transparent bg-transparent px-1 text-2xl font-bold tracking-tight hover:border-input focus:border-input"
+                            className="min-h-11 w-full rounded-md border-transparent bg-transparent px-1 text-xl font-bold tracking-tight hover:border-input focus:border-input sm:text-2xl"
                             value={p.titre}
                             maxLength={160}
                             onChange={(e) => majParcours({ titre: e.target.value })}
@@ -199,19 +202,19 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
                             aria-label={t('Description du parcours')}
                             placeholder={t('Description (facultative)')}
                             rows={2}
-                            className="w-full rounded-md border bg-background p-2 text-sm"
+                            className="w-full rounded-md border bg-background p-2 text-base sm:text-sm"
                             value={p.description ?? ''}
                             onChange={(e) => majParcours({ description: e.target.value || null })}
                         />
                     </div>
-                    <div className="flex flex-col items-end gap-2">
+                    <div className="flex min-w-0 flex-col gap-2 lg:items-end">
                         <span className="text-xs text-muted-foreground" role="status" aria-live="polite">
                             {etat === 'en_cours' ? t('Enregistrement…') : etat === 'erreur' ? t('Non enregistré') : t('Enregistré')}
                         </span>
-                        <div className="flex flex-wrap justify-end gap-2">
+                        <div className="flex flex-wrap gap-2 lg:justify-end">
                             <select
                                 aria-label={t('Classe du parcours')}
-                                className="rounded-md border bg-background px-2 py-1.5 text-sm"
+                                className="h-11 w-full min-w-0 rounded-md border bg-background px-2 text-base sm:h-9 sm:w-auto sm:text-sm"
                                 value={p.classroom_id ?? ''}
                                 onChange={(e) => majParcours({ classroom_id: e.target.value ? Number(e.target.value) : null })}
                             >
@@ -220,11 +223,12 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
                             </select>
                             <Button
                                 variant={p.statut === 'publie' ? 'outline' : 'default'}
+                                className="max-sm:h-11 max-sm:flex-1"
                                 onClick={() => majParcours({ statut: p.statut === 'publie' ? 'brouillon' : 'publie' })}
                             >
                                 {p.statut === 'publie' ? t('Repasser en brouillon') : t('Publier le parcours')}
                             </Button>
-                            {p.classroom_id && <Button asChild variant="outline"><Link href={`/center/cours/${p.id}/suivi`}>{t('Suivi des élèves')}</Link></Button>}
+                            {p.classroom_id && <Button asChild variant="outline" className="max-sm:h-11 max-sm:flex-1"><Link href={`/center/cours/${p.id}/suivi`}>{t('Suivi des élèves')}</Link></Button>}
                         </div>
                         <Dupliquer parcoursId={p.id} classes={classes} />
                     </div>
@@ -234,7 +238,7 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
                 )}
                 {erreur && <p className="rounded-md border border-destructive/40 bg-destructive/5 p-2 text-sm text-destructive" role="alert">{erreur}</p>}
 
-                <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
                     {/* Plan : modules et seances */}
                     <nav aria-label={t('Plan du parcours')} className="space-y-3">
                         {p.modules.map((m, mi) => (
@@ -250,10 +254,10 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
                                 }}
                             >
                                 <div className="flex items-center gap-1">
-                                    <span draggable onDragStart={() => setGlisse({ kind: 'module', id: m.id })} onDragEnd={() => setGlisse(null)} className="cursor-grab text-muted-foreground" title={t('Glisser pour déplacer')}>
+                                    <span draggable onDragStart={() => setGlisse({ kind: 'module', id: m.id })} onDragEnd={() => setGlisse(null)} className="hidden cursor-grab text-muted-foreground lg:inline" title={t('Glisser pour déplacer')}>
                                         <GripVertical className="size-4" />
                                     </span>
-                                    <input aria-label={t('Titre du module')} className="min-w-0 flex-1 rounded border-transparent bg-transparent px-1 font-semibold hover:border-input focus:border-input" value={m.titre} maxLength={160} onChange={(e) => majModule(m.id, { titre: e.target.value })} />
+                                    <input aria-label={t('Titre du module')} className="min-h-9 min-w-0 flex-1 rounded border-transparent bg-transparent px-1 text-base font-semibold hover:border-input focus:border-input lg:min-h-0" value={m.titre} maxLength={160} onChange={(e) => majModule(m.id, { titre: e.target.value })} />
                                     <BoutonIcone label={t('Monter le module')} onClick={() => deplacerModule(m.id, mi - 1)} disabled={mi === 0}><ArrowUp className="size-3.5" /></BoutonIcone>
                                     <BoutonIcone label={t('Descendre le module')} onClick={() => deplacerModule(m.id, mi + 1)} disabled={mi === p.modules.length - 1}><ArrowDown className="size-3.5" /></BoutonIcone>
                                     <BoutonIcone
@@ -281,24 +285,24 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
                                                 if (glisse?.kind === 'bloc') deplacerBloc(glisse.id, s.id, s.blocs.length);
                                                 setGlisse(null);
                                             }}
-                                            className={`flex items-center gap-1 rounded-md px-1 py-1 text-sm ${s.id === choisie ? 'bg-primary/10' : 'hover:bg-muted'}`}
+                                            className={`flex items-center gap-1 rounded-md px-1 py-0.5 text-sm lg:py-1 ${s.id === choisie ? 'bg-primary/10' : 'hover:bg-muted'}`}
                                         >
-                                            <GripVertical className="size-3.5 shrink-0 cursor-grab text-muted-foreground" />
-                                            <button type="button" onClick={() => setChoisie(s.id)} className="min-w-0 flex-1 truncate text-left" aria-current={s.id === choisie ? 'true' : undefined}>
+                                            <GripVertical className="hidden size-3.5 shrink-0 cursor-grab text-muted-foreground lg:block" />
+                                            <button type="button" onClick={() => setChoisie(s.id)} className="min-h-9 min-w-0 flex-1 truncate text-left lg:min-h-0" aria-current={s.id === choisie ? 'true' : undefined}>
                                                 {s.titre}
                                             </button>
-                                            {s.statut === 'brouillon' && <Badge variant="secondary" className="text-[11px]">{t('Brouillon')}</Badge>}
+                                            {s.statut === 'brouillon' && <Badge variant="secondary" className="shrink-0 text-xs">{t('Brouillon')}</Badge>}
                                             <BoutonIcone label={t('Monter la séance')} onClick={() => si > 0 ? deplacerSeance(s.id, m.id, si - 1) : mi > 0 && deplacerSeance(s.id, p.modules[mi - 1].id, p.modules[mi - 1].seances.length)} disabled={si === 0 && mi === 0}><ArrowUp className="size-3" /></BoutonIcone>
                                             <BoutonIcone label={t('Descendre la séance')} onClick={() => si < m.seances.length - 1 ? deplacerSeance(s.id, m.id, si + 1) : mi < p.modules.length - 1 && deplacerSeance(s.id, p.modules[mi + 1].id, 0)} disabled={si === m.seances.length - 1 && mi === p.modules.length - 1}><ArrowDown className="size-3" /></BoutonIcone>
                                         </li>
                                     ))}
                                 </ul>
-                                <Button variant="ghost" size="sm" className="mt-1 w-full justify-start" onClick={() => executer(`/center/cours/modules/${m.id}/seances`, 'POST', {})}>
+                                <Button variant="ghost" size="sm" className="mt-1 w-full justify-start max-lg:h-10" onClick={() => executer(`/center/cours/modules/${m.id}/seances`, 'POST', {})}>
                                     <Plus className="size-3.5" /> {t('Ajouter une séance')}
                                 </Button>
                             </div>
                         ))}
-                        <Button variant="outline" className="w-full" onClick={() => executer(`/center/cours/${p.id}/modules`, 'POST', {})}>
+                        <Button variant="outline" className="w-full max-sm:h-11" onClick={() => executer(`/center/cours/${p.id}/modules`, 'POST', {})}>
                             <Plus className="size-4" /> {t('Ajouter un module')}
                         </Button>
                     </nav>
@@ -342,7 +346,7 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
 
 function BoutonIcone({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
     return (
-        <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30">
+        <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30 lg:size-7">
             {children}
         </button>
     );
@@ -352,17 +356,18 @@ function Dupliquer({ parcoursId, classes }: { parcoursId: number; classes: { id:
     const { t } = useT();
     const [vers, setVers] = useState('');
     return (
-        <div className="flex items-center gap-2">
-            <select aria-label={t('Dupliquer vers')} className="rounded-md border bg-background px-2 py-1.5 text-sm" value={vers} onChange={(e) => setVers(e.target.value)}>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <select aria-label={t('Dupliquer vers')} className="h-11 min-w-0 flex-1 rounded-md border bg-background px-2 text-base max-sm:basis-full sm:h-9 sm:flex-none sm:text-sm" value={vers} onChange={(e) => setVers(e.target.value)}>
                 <option value="">{t('Copie comme modèle')}</option>
                 {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
-            <Button variant="outline" size="sm" onClick={() => router.post(`/center/cours/${parcoursId}/dupliquer`, { classroom_id: vers ? Number(vers) : null })}>
+            <Button variant="outline" size="sm" className="max-sm:h-11 max-sm:flex-1" onClick={() => router.post(`/center/cours/${parcoursId}/dupliquer`, { classroom_id: vers ? Number(vers) : null })}>
                 <Copy className="size-4" /> {t('Dupliquer le parcours')}
             </Button>
             <Button
                 variant="ghost"
                 size="sm"
+                className="max-sm:size-11"
                 aria-label={t('Supprimer le parcours')}
                 onClick={() => window.confirm(t('Supprimer définitivement ce parcours et la progression de ses élèves ?')) && router.delete(`/center/cours/${parcoursId}`)}
             >
@@ -400,7 +405,8 @@ function Champ({ label, children, className = '' }: { label: string; children: R
         </label>
     );
 }
-const champ = 'w-full rounded-md border bg-background px-2 py-1.5 text-sm';
+// 16 px et 44 px de haut sur telephone (pas de zoom iOS au focus), compact sur grand ecran.
+const champ = 'w-full min-w-0 rounded-md border bg-background px-2.5 py-2 text-base sm:px-2 sm:py-1.5 sm:text-sm';
 
 function EditeurSeance(props: PropsSeance) {
     const { seance: s, majSeance, executer, types, glisse, setGlisse, deplacerBloc } = props;
@@ -410,19 +416,45 @@ function EditeurSeance(props: PropsSeance) {
 
     return (
         <div className="space-y-4">
-            <div className="space-y-3 rounded-lg border bg-card p-4">
+            <div className="space-y-3 rounded-lg border bg-card p-3 sm:p-4">
                 <div className="flex flex-wrap items-center gap-2">
-                    <input aria-label={t('Titre de la séance')} className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-lg font-semibold" value={s.titre} maxLength={160} onChange={(e) => majSeance(s.id, { titre: e.target.value })} />
-                    <Button variant={s.statut === 'publie' ? 'outline' : 'default'} size="sm" onClick={() => majSeance(s.id, { statut: s.statut === 'publie' ? 'brouillon' : 'publie' })}>
+                    <input aria-label={t('Titre de la séance')} className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-lg font-semibold max-sm:basis-full" value={s.titre} maxLength={160} onChange={(e) => majSeance(s.id, { titre: e.target.value })} />
+                    <Button variant={s.statut === 'publie' ? 'outline' : 'default'} size="sm" className="max-sm:h-11 max-sm:flex-1" onClick={() => majSeance(s.id, { statut: s.statut === 'publie' ? 'brouillon' : 'publie' })}>
                         {s.statut === 'publie' ? t('Repasser en brouillon') : t('Publier la séance')}
                     </Button>
-                    <Button variant="outline" size="sm" asChild>
+                    {/* Telephone : apercu, copie et suppression dans un menu « … ». */}
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline" size="sm" className="size-11 px-0 sm:hidden" aria-label={t('Plus d’actions')}>
+                                <MoreHorizontal className="size-5" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-56">
+                            <DropdownMenuItem asChild className="min-h-11">
+                                <a href={`/center/cours/seances/${s.id}/apercu`} target="_blank" rel="noopener noreferrer"><Eye className="mr-2 size-4" /> {t('Voir comme l’élève')}</a>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem className="min-h-11" onSelect={() => executer(`/center/cours/seances/${s.id}/dupliquer`, 'POST')}>
+                                <Copy className="mr-2 size-4" /> {t('Dupliquer')}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                                className="min-h-11 text-destructive"
+                                onSelect={async () => {
+                                    if (!window.confirm(t('Supprimer cette séance ?'))) return;
+                                    if (await executer(`/center/cours/seances/${s.id}`, 'DELETE')) props.onSupprimee();
+                                }}
+                            >
+                                <Trash2 className="mr-2 size-4" /> {t('Supprimer la séance')}
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                    <Button variant="outline" size="sm" asChild className="max-sm:hidden">
                         <a href={`/center/cours/seances/${s.id}/apercu`} target="_blank" rel="noopener noreferrer"><Eye className="size-4" /> {t('Voir comme l’élève')}</a>
                     </Button>
-                    <Button variant="outline" size="sm" onClick={() => executer(`/center/cours/seances/${s.id}/dupliquer`, 'POST')}><Copy className="size-4" /> {t('Dupliquer')}</Button>
+                    <Button variant="outline" size="sm" className="max-sm:hidden" onClick={() => executer(`/center/cours/seances/${s.id}/dupliquer`, 'POST')}><Copy className="size-4" /> {t('Dupliquer')}</Button>
                     <Button
                         variant="ghost"
                         size="sm"
+                        className="max-sm:hidden"
                         aria-label={t('Supprimer la séance')}
                         onClick={async () => {
                             if (!window.confirm(t('Supprimer cette séance ?'))) return;
@@ -463,11 +495,11 @@ function EditeurSeance(props: PropsSeance) {
                     <Champ label={t('Durée estimée (min)')}>
                         <input type="number" min={1} max={600} className={champ} value={s.duree_minutes ?? ''} onChange={(e) => majSeance(s.id, { duree_minutes: nombre(e.target.value) })} />
                     </Champ>
-                    <label className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" checked={s.obligatoire} onChange={(e) => majSeance(s.id, { obligatoire: e.target.checked })} /> {t('Séance obligatoire')}
+                    <label className="flex min-h-11 items-center gap-2 text-sm sm:min-h-0">
+                        <input type="checkbox" className="size-5 shrink-0" checked={s.obligatoire} onChange={(e) => majSeance(s.id, { obligatoire: e.target.checked })} /> {t('Séance obligatoire')}
                     </label>
-                    <label className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" checked={s.blocs_ordre_impose} onChange={(e) => majSeance(s.id, { blocs_ordre_impose: e.target.checked })} /> {t('Blocs dans l’ordre imposé')}
+                    <label className="flex min-h-11 items-center gap-2 text-sm sm:min-h-0">
+                        <input type="checkbox" className="size-5 shrink-0" checked={s.blocs_ordre_impose} onChange={(e) => majSeance(s.id, { blocs_ordre_impose: e.target.checked })} /> {t('Blocs dans l’ordre imposé')}
                     </label>
                 </fieldset>
             </div>
@@ -484,14 +516,14 @@ function EditeurSeance(props: PropsSeance) {
                         }}
                         className="rounded-lg border bg-card"
                     >
-                        <div className="flex items-center gap-2 border-b px-3 py-2">
-                            <span draggable onDragStart={() => setGlisse({ kind: 'bloc', id: b.id })} onDragEnd={() => setGlisse(null)} className="cursor-grab text-muted-foreground" title={t('Glisser pour déplacer (ici ou vers une autre séance)')}>
+                        <div className="flex flex-wrap items-center gap-x-1 gap-y-1 border-b px-3 py-2 lg:flex-nowrap lg:gap-x-2">
+                            <span draggable onDragStart={() => setGlisse({ kind: 'bloc', id: b.id })} onDragEnd={() => setGlisse(null)} className="hidden cursor-grab text-muted-foreground lg:inline" title={t('Glisser pour déplacer (ici ou vers une autre séance)')}>
                                 <GripVertical className="size-4" />
                             </span>
                             <Badge variant="secondary">{t(types.find((x) => x.value === b.type)?.label ?? b.type)}</Badge>
-                            <input aria-label={t('Titre du bloc')} placeholder={t('Titre du bloc (facultatif)')} className="min-w-0 flex-1 rounded border-transparent bg-transparent px-1 text-sm hover:border-input focus:border-input" value={b.titre ?? ''} maxLength={160} onChange={(e) => props.majBloc(b.id, { titre: e.target.value || null })} />
-                            <label className="flex items-center gap-1 text-xs">
-                                <input type="checkbox" checked={b.obligatoire} onChange={(e) => props.majBloc(b.id, { obligatoire: e.target.checked })} /> {t('Obligatoire')}
+                            <input aria-label={t('Titre du bloc')} placeholder={t('Titre du bloc (facultatif)')} className="min-h-9 min-w-0 flex-1 rounded border-transparent bg-transparent px-1 text-base hover:border-input focus:border-input max-lg:order-last max-lg:basis-full lg:min-h-0 lg:text-sm" value={b.titre ?? ''} maxLength={160} onChange={(e) => props.majBloc(b.id, { titre: e.target.value || null })} />
+                            <label className="flex min-h-9 items-center gap-1.5 text-xs max-lg:mr-auto lg:min-h-0">
+                                <input type="checkbox" className="size-5 shrink-0" checked={b.obligatoire} onChange={(e) => props.majBloc(b.id, { obligatoire: e.target.checked })} /> {t('Obligatoire')}
                             </label>
                             <BoutonIcone label={t('Monter le bloc')} onClick={() => deplacerBloc(b.id, s.id, i - 1)} disabled={i === 0}><ArrowUp className="size-3.5" /></BoutonIcone>
                             <BoutonIcone label={t('Descendre le bloc')} onClick={() => deplacerBloc(b.id, s.id, i + 1)} disabled={i === s.blocs.length - 1}><ArrowDown className="size-3.5" /></BoutonIcone>
@@ -505,10 +537,10 @@ function EditeurSeance(props: PropsSeance) {
             </ol>
 
             <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed p-3">
-                <select aria-label={t('Type de bloc')} className="rounded-md border bg-background px-2 py-1.5 text-sm" value={ajout} onChange={(e) => setAjout(e.target.value)}>
+                <select aria-label={t('Type de bloc')} className="h-11 min-w-0 flex-1 rounded-md border bg-background px-2 text-base sm:h-9 sm:flex-none sm:text-sm" value={ajout} onChange={(e) => setAjout(e.target.value)}>
                     {types.map((ty) => <option key={ty.value} value={ty.value}>{t(ty.label)}</option>)}
                 </select>
-                <Button onClick={() => executer(`/center/cours/seances/${s.id}/blocs`, 'POST', { type: ajout })}><Plus className="size-4" /> {t('Ajouter un bloc')}</Button>
+                <Button className="max-sm:h-11" onClick={() => executer(`/center/cours/seances/${s.id}/blocs`, 'POST', { type: ajout })}><Plus className="size-4" /> {t('Ajouter un bloc')}</Button>
             </div>
         </div>
     );
@@ -567,8 +599,8 @@ function EditeurBloc({ bloc: b, majBloc, medias, ajouterMedia, parcoursId, exerc
                             </select>
                         </Champ>
                         {c.mode_texte === 'transcription' && (
-                            <label className="flex items-center gap-2 text-sm">
-                                <input type="checkbox" checked={c.texte_masque ?? true} onChange={(e) => maj({ texte_masque: e.target.checked })} /> {t('Masquée au départ')}
+                            <label className="flex min-h-11 items-center gap-2 text-sm sm:min-h-0">
+                                <input type="checkbox" className="size-5 shrink-0" checked={c.texte_masque ?? true} onChange={(e) => maj({ texte_masque: e.target.checked })} /> {t('Masquée au départ')}
                             </label>
                         )}
                         <Champ label={t('Écoutes maximum (vide = illimité)')}>
@@ -582,8 +614,8 @@ function EditeurBloc({ bloc: b, majBloc, medias, ajouterMedia, parcoursId, exerc
             return (
                 <div className="space-y-3">
                     {choixMedia(['document', 'image'])}
-                    <label className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" checked={c.telechargeable ?? true} onChange={(e) => maj({ telechargeable: e.target.checked })} /> {t('Téléchargement autorisé')}
+                    <label className="flex min-h-11 items-center gap-2 text-sm sm:min-h-0">
+                        <input type="checkbox" className="size-5 shrink-0" checked={c.telechargeable ?? true} onChange={(e) => maj({ telechargeable: e.target.checked })} /> {t('Téléchargement autorisé')}
                     </label>
                 </div>
             );
@@ -606,7 +638,7 @@ function EditeurBloc({ bloc: b, majBloc, medias, ajouterMedia, parcoursId, exerc
                         <input type="number" min={1} max={100} className={champ} value={c.seuil ?? ''} onChange={(e) => maj({ seuil: nombre(e.target.value) })} />
                     </Champ>
                     <div className="sm:col-span-2">
-                        <Button type="button" variant="outline" size="sm" onClick={() => creerExercice(b.id)}>
+                        <Button type="button" variant="outline" size="sm" className="max-sm:h-10" onClick={() => creerExercice(b.id)}>
                             {t('Créer un nouvel exercice')}
                         </Button>
                         <p className="mt-1 text-xs text-muted-foreground">
@@ -644,14 +676,14 @@ function EditeurBloc({ bloc: b, majBloc, medias, ajouterMedia, parcoursId, exerc
             return (
                 <div className="space-y-2">
                     {mots.map((m, i) => (
-                        <div key={i} className="grid grid-cols-[1fr_1fr_1.5fr_auto] gap-2">
+                        <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2 sm:grid-cols-[1fr_1fr_1.5fr_auto]">
                             <input aria-label={t('Mot')} placeholder={t('Mot')} className={champ} value={m.mot} onChange={(e) => fixer(i, { mot: e.target.value })} />
                             <input aria-label={t('Traduction')} placeholder={t('Traduction')} className={champ} value={m.traduction} onChange={(e) => fixer(i, { traduction: e.target.value })} />
-                            <input aria-label={t('Exemple')} placeholder={t('Exemple (facultatif)')} className={champ} value={m.exemple ?? ''} onChange={(e) => fixer(i, { exemple: e.target.value })} />
+                            <input aria-label={t('Exemple')} placeholder={t('Exemple (facultatif)')} className={`${champ} max-sm:col-span-2 max-sm:row-start-2`} value={m.exemple ?? ''} onChange={(e) => fixer(i, { exemple: e.target.value })} />
                             <BoutonIcone label={t('Retirer le mot')} onClick={() => maj({ mots: mots.filter((_, j) => j !== i) })}><Trash2 className="size-3.5" /></BoutonIcone>
                         </div>
                     ))}
-                    <Button variant="outline" size="sm" onClick={() => maj({ mots: [...mots, { mot: '', traduction: '', exemple: '' }] })}><Plus className="size-3.5" /> {t('Ajouter un mot')}</Button>
+                    <Button variant="outline" size="sm" className="max-sm:h-10" onClick={() => maj({ mots: [...mots, { mot: '', traduction: '', exemple: '' }] })}><Plus className="size-3.5" /> {t('Ajouter un mot')}</Button>
                 </div>
             );
         }
@@ -704,12 +736,12 @@ function EditeurQuiz({ contenu: c, maj }: { contenu: any; maj: (p: Record<string
                         <div className="space-y-1">
                             {q.choix.map((ch: string, j: number) => (
                                 <div key={j} className="flex items-center gap-2">
-                                    <input type="radio" name={`bonne-${i}`} aria-label={t('Bonne réponse')} checked={q.bonne === j} onChange={() => fixer(i, { bonne: j })} />
+                                    <label className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center"><input type="radio" name={`bonne-${i}`} aria-label={t('Bonne réponse')} className="size-5" checked={q.bonne === j} onChange={() => fixer(i, { bonne: j })} /></label>
                                     <input aria-label={t('Choix {n}', { n: j + 1 })} className={champ} value={ch} onChange={(e) => fixer(i, { choix: q.choix.map((x: string, k: number) => (k === j ? e.target.value : x)) })} />
                                     <BoutonIcone label={t('Retirer le choix')} disabled={q.choix.length <= 2} onClick={() => fixer(i, { choix: q.choix.filter((_: string, k: number) => k !== j), bonne: q.bonne >= j && q.bonne > 0 ? q.bonne - 1 : q.bonne })}><Trash2 className="size-3" /></BoutonIcone>
                                 </div>
                             ))}
-                            {q.choix.length < 8 && <Button variant="ghost" size="sm" onClick={() => fixer(i, { choix: [...q.choix, ''] })}><Plus className="size-3" /> {t('Ajouter un choix')}</Button>}
+                            {q.choix.length < 8 && <Button variant="ghost" size="sm" className="max-sm:h-10" onClick={() => fixer(i, { choix: [...q.choix, ''] })}><Plus className="size-3" /> {t('Ajouter un choix')}</Button>}
                         </div>
                     )}
                     {q.type === 'vrai_faux' && (
@@ -727,9 +759,9 @@ function EditeurQuiz({ contenu: c, maj }: { contenu: any; maj: (p: Record<string
                 </div>
             ))}
             <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" onClick={() => ajouter('qcm')}><Plus className="size-3.5" /> {t('QCM')}</Button>
-                <Button variant="outline" size="sm" onClick={() => ajouter('vrai_faux')}><Plus className="size-3.5" /> {t('Vrai / faux')}</Button>
-                <Button variant="outline" size="sm" onClick={() => ajouter('trous')}><Plus className="size-3.5" /> {t('Texte à trous')}</Button>
+                <Button variant="outline" size="sm" className="max-sm:h-10" onClick={() => ajouter('qcm')}><Plus className="size-3.5" /> {t('QCM')}</Button>
+                <Button variant="outline" size="sm" className="max-sm:h-10" onClick={() => ajouter('vrai_faux')}><Plus className="size-3.5" /> {t('Vrai / faux')}</Button>
+                <Button variant="outline" size="sm" className="max-sm:h-10" onClick={() => ajouter('trous')}><Plus className="size-3.5" /> {t('Texte à trous')}</Button>
             </div>
         </div>
     );
@@ -754,13 +786,14 @@ function ChoixMedia({ types, valeur, onChange, medias, ajouterMedia, parcoursId 
                 </select>
             </Champ>
             <div className="flex flex-wrap items-center gap-2 text-xs">
-                <input type="file" accept={accept} aria-label={t('Envoyer un fichier')} onChange={(e) => setFichier(e.target.files?.[0] ?? null)} className="text-xs" />
-                <label className="flex items-center gap-1">
-                    <input type="checkbox" checked={droits} onChange={(e) => setDroits(e.target.checked)} /> {t('J’ai les droits de diffuser ce fichier')}
+                <input type="file" accept={accept} aria-label={t('Envoyer un fichier')} onChange={(e) => setFichier(e.target.files?.[0] ?? null)} className="min-h-9 max-w-full text-xs" />
+                <label className="flex min-h-9 items-center gap-1.5">
+                    <input type="checkbox" className="size-5 shrink-0" checked={droits} onChange={(e) => setDroits(e.target.checked)} /> {t('J’ai les droits de diffuser ce fichier')}
                 </label>
                 <Button
                     size="sm"
                     variant="outline"
+                    className="max-sm:h-10"
                     disabled={!fichier || !droits || envoi}
                     onClick={async () => {
                         if (!fichier) return;
@@ -825,15 +858,15 @@ function TexteRiche({ html, onChange, medias }: { html: string; onChange: (html:
         <div className="rounded-md border">
             <div className="flex flex-wrap gap-1 border-b bg-muted/40 p-1" role="toolbar" aria-label={t('Mise en forme')}>
                 {outils.map(([label, icone, action]) => (
-                    <button key={label} type="button" aria-label={label} title={label} onMouseDown={(e) => e.preventDefault()} onClick={action} className="rounded p-1.5 hover:bg-background">
+                    <button key={label} type="button" aria-label={label} title={label} onMouseDown={(e) => e.preventDefault()} onClick={action} className="inline-flex size-9 items-center justify-center rounded hover:bg-background lg:size-8">
                         {icone}
                     </button>
                 ))}
-                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('formatBlock', 'p')} className="rounded px-2 text-xs hover:bg-background">{t('Paragraphe')}</button>
+                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('formatBlock', 'p')} className="min-h-9 rounded px-2 text-xs hover:bg-background lg:min-h-8">{t('Paragraphe')}</button>
             </div>
             {image && (
                 <div className="flex flex-wrap items-center gap-2 border-b p-2 text-xs">
-                    <select aria-label={t('Image de la médiathèque')} className="rounded border bg-background px-2 py-1" defaultValue="" onChange={(e) => e.target.value && (cmd('insertImage', e.target.value), setImage(false))}>
+                    <select aria-label={t('Image de la médiathèque')} className="min-h-9 min-w-0 rounded border bg-background px-2 py-1 text-sm" defaultValue="" onChange={(e) => e.target.value && (cmd('insertImage', e.target.value), setImage(false))}>
                         <option value="">{t('Image de la médiathèque…')}</option>
                         {images.map((m) => <option key={m.id} value={m.url}>{m.titre}</option>)}
                     </select>

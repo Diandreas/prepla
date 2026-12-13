@@ -24,6 +24,11 @@ Route::middleware('auth')->group(function () {
     Route::post('settings/subscription/resume', [\App\Http\Controllers\Settings\SubscriptionController::class, 'resume'])->name('subscription.resume');
     Route::get('settings/subscription/invoice/{invoiceId}', [\App\Http\Controllers\Settings\SubscriptionController::class, 'downloadInvoice'])->name('subscription.invoice');
     Route::get('settings/subscription/invoices', [\App\Http\Controllers\Settings\SubscriptionController::class, 'invoices'])->name('subscription.invoices');
+    // Paiement Orange Money / MTN MoMo par la page securisee Fapshi.
+    Route::post('settings/subscription/fapshi', [\App\Http\Controllers\Settings\FapshiController::class, 'demarrer'])
+        ->middleware('throttle:6,1')->name('subscription.fapshi');
+    Route::get('settings/subscription/fapshi/retour/{paiement}', [\App\Http\Controllers\Settings\FapshiController::class, 'retour'])
+        ->whereNumber('paiement')->name('subscription.fapshi.retour');
 
     Route::get('settings/appearance', function () {
         return Inertia::render('settings/appearance');

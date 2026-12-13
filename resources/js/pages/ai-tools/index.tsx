@@ -67,7 +67,7 @@ export default function AiToolsIndex() {
                             >
                                 <div className="mb-3 flex items-center justify-between gap-3 sm:mb-6">
                                     <ArtIcon name={tool.icon} size={44} tone={tool.tone} />
-                                    <span className={`rounded-full px-3 py-1.5 text-[11px] font-bold ${tool.accent}`}>{tool.label}</span>
+                                    <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${tool.accent}`}>{tool.label}</span>
                                 </div>
                                 <h3 className="text-lg font-extrabold tracking-tight text-foreground sm:text-xl">{tool.title}</h3>
                                 <p className="mt-1 text-sm leading-snug text-muted-foreground sm:mt-2 sm:leading-relaxed">{tool.description}</p>

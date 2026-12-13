@@ -25,7 +25,7 @@ export function CentreCourant() {
 
     return (
         <div className="mx-2 mb-1 rounded-lg border bg-muted/40 px-2.5 py-2 group-data-[collapsible=icon]:hidden">
-            <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 <Building2 className="h-3.5 w-3.5" /> {centres.length > 1 ? t('Centre') : t('Mon centre')}
             </p>
             {centres.length > 1 ? (

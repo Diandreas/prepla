@@ -87,7 +87,7 @@ function Tendance({ v, titre }: { v: Variation | null; titre?: string }) {
         <span
             title={titre}
             className={cn(
-                'inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums',
+                'inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums',
                 v.sens === 'hausse' && 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
                 v.sens === 'baisse' && 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
                 (v.sens === 'stable' || v.sens === 'nouveau') && 'bg-muted text-muted-foreground',
@@ -133,7 +133,7 @@ function ChoixPeriode({ valeur, onChange }: { valeur: Periode; onChange: (p: Per
                     aria-selected={valeur === p.cle}
                     onClick={() => onChange(p.cle)}
                     className={cn(
-                        'whitespace-nowrap rounded-md px-2 py-1 font-medium transition-colors sm:px-2.5',
+                        'min-h-9 whitespace-nowrap rounded-md px-2.5 py-1 font-medium transition-colors lg:min-h-0',
                         valeur === p.cle ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
                     )}
                 >
@@ -180,13 +180,13 @@ function Courbe({ semaines }: { semaines: Semaine[] }) {
                 {/* Lignes de repere : 0, 50 et 100 % de precision. */}
                 {[0, 50, 100].map((g) => (
                     <div key={g} className="pointer-events-none absolute inset-x-0 border-t border-dashed border-border" style={{ bottom: `${g}%` }}>
-                        <span className="absolute -top-2 right-0 bg-card pl-1 text-[11px] text-muted-foreground">{g} %</span>
+                        <span className="absolute -top-2 right-0 bg-card pl-1 text-xs text-muted-foreground">{g} %</span>
                     </div>
                 ))}
                 <div className="absolute inset-0 flex items-end pr-8">
                     {semaines.map((s, i) => (
                         <div key={s.debut} className="flex h-full flex-1 flex-col items-center justify-end px-1 sm:px-1.5">
-                            <span className="mb-1 text-[11px] font-semibold tabular-nums text-muted-foreground">{s.exercices || ''}</span>
+                            <span className="mb-1 text-xs font-semibold tabular-nums text-muted-foreground">{s.exercices || ''}</span>
                             <div
                                 className={cn('w-full max-w-10 rounded-t-md', i === derniere ? 'bg-primary' : 'bg-primary/40')}
                                 style={{ height: `${Math.max(s.exercices ? 4 : 0, (s.exercices / max) * 80)}%` }}
@@ -222,7 +222,7 @@ function Courbe({ semaines }: { semaines: Semaine[] }) {
             </div>
             <div className="mt-2 flex pr-8">
                 {semaines.map((s, i) => (
-                    <span key={s.debut} className={cn('flex-1 truncate text-center text-[11px] sm:text-xs', i === derniere ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
+                    <span key={s.debut} className={cn('flex-1 truncate text-center text-xs', i === derniere ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
                         {libelleSemaine(s.debut, i === derniere)}
                     </span>
                 ))}
@@ -248,14 +248,14 @@ function Podium({ eleves }: { eleves: LigneClassement[] }) {
                         <div className="relative">
                             <Avatar nom={e.name} rang={e.rang} taille={premier ? 'lg' : 'md'} />
                             <span
-                                className="absolute -bottom-1.5 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-card text-[11px] font-bold text-white"
+                                className="absolute -bottom-1.5 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-card text-xs font-bold text-white"
                                 style={{ background: medaille.fond }}
                                 aria-label={t('Médaille {nom}', { nom: t(medaille.nom).toLowerCase() })}
                             >
                                 {e.rang}
                             </span>
                         </div>
-                        <Link href={route('center.students.show', e.id)} className="mt-2.5 max-w-full truncate text-sm font-semibold hover:underline">
+                        <Link href={route('center.students.show', e.id)} className="mt-1 block max-w-full truncate py-2 text-sm font-semibold leading-5 hover:underline">
                             {prenom(e.name)}
                         </Link>
                         <p className="text-xs font-medium tabular-nums text-muted-foreground">{e.xp} XP</p>
@@ -447,7 +447,7 @@ export default function TableauDeClasse({ classroomId }: { classroomId: number }
                             )}
 
                             <div className="overflow-hidden rounded-xl border border-border">
-                                <div className="hidden grid-cols-[2.5rem_minmax(0,1fr)_4.5rem_4rem_6.5rem_3.5rem] gap-2 border-b border-border bg-muted/40 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground sm:grid">
+                                <div className="hidden grid-cols-[2.5rem_minmax(0,1fr)_4.5rem_4rem_6.5rem_3.5rem] gap-2 border-b border-border bg-muted/40 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:grid">
                                     <span>{t('Rang')}</span>
                                     <span>{t('Élève')}</span>
                                     <span className="text-right">XP</span>
@@ -475,17 +475,17 @@ export default function TableauDeClasse({ classroomId }: { classroomId: number }
                                                 <div className="flex min-w-0 items-center gap-2.5">
                                                     <Avatar nom={e.name} rang={actif ? e.rang : null} taille="sm" />
                                                     <div className="min-w-0">
-                                                        <Link href={route('center.students.show', e.id)} className={cn('block truncate font-medium hover:underline', actif && 'text-foreground')}>
+                                                        <Link href={route('center.students.show', e.id)} className={cn('block truncate py-2 font-medium leading-5 hover:underline lg:py-0', actif && 'text-foreground')}>
                                                             {e.name}
                                                         </Link>
                                                         <div className="flex flex-wrap items-center gap-1 pt-0.5">
                                                             {regulier && (
-                                                                <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300" title={t('{n} jours d’activité sur la période', { n: e.jours_actifs })}>
+                                                                <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-1.5 py-0.5 text-xs font-semibold text-sky-700 dark:text-sky-300" title={t('{n} jours d’activité sur la période', { n: e.jours_actifs })}>
                                                                     <CalendarCheck className="h-3 w-3" aria-hidden />{t('Plus régulier')}
                                                                 </span>
                                                             )}
                                                             {progresse && (
-                                                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                                                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                                                                     <TrendingUp className="h-3 w-3" aria-hidden />{t('Meilleure progression')}
                                                                 </span>
                                                             )}

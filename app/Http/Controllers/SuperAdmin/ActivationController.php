@@ -51,7 +51,8 @@ class ActivationController extends Controller
                     'reference' => $a->reference,
                     'fin' => $a->fin->toIso8601String(),
                     'le' => $a->created_at?->toIso8601String(),
-                    'par' => $a->auteur?->name,
+                    // Sans auteur : activation automatique apres un paiement Fapshi.
+                    'par' => $a->auteur?->name ?? (str_starts_with((string) $a->moyen, 'fapshi') ? 'Fapshi' : null),
                     'annulee' => $a->annulee_le !== null,
                 ]),
         ]);

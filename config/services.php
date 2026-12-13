@@ -74,6 +74,20 @@ return [
         ],
     ],
 
+    // Fapshi : paiement Orange Money et MTN MoMo par une page securisee
+    // (initiate-pay). Sans api_user ET api_key, le bouton n'apparait pas et
+    // seul le paiement manuel par WhatsApp reste propose. Les cles ne vivent
+    // QUE dans le .env du serveur, jamais dans le code ni dans le navigateur.
+    'fapshi' => [
+        'env' => env('FAPSHI_ENV', 'sandbox'), // sandbox | live
+        'api_user' => env('FAPSHI_API_USER'),
+        'api_key' => env('FAPSHI_API_KEY'),
+        // Le meme secret que dans le tableau de bord Fapshi (en-tete x-wh-secret).
+        'webhook_secret' => env('FAPSHI_WEBHOOK_SECRET'),
+        'base_url' => env('FAPSHI_ENV', 'sandbox') === 'live' ? 'https://live.fapshi.com' : 'https://sandbox.fapshi.com',
+        'timeout' => (int) env('FAPSHI_TIMEOUT', 20),
+    ],
+
     'google' => [
         'client_id'     => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),

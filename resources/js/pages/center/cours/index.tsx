@@ -59,7 +59,7 @@ export default function CoursIndex({ parcours, classes, classeChoisie }: { parco
                     {parcours.map((p) => (
                         <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3">
                             <div className="min-w-0">
-                                <Link href={`/center/cours/${p.id}`} className="font-medium hover:underline">{p.titre}</Link>
+                                <Link href={`/center/cours/${p.id}`} className="inline-block py-2 font-medium hover:underline sm:py-0">{p.titre}</Link>
                                 <p className="text-xs text-muted-foreground">
                                     {p.classe ?? t('Modèle réutilisable')} · {p.seances > 1 ? t('{n} séances', { n: p.seances }) : t('{n} séance', { n: p.seances })}
                                     {p.modifie_le ? ` · ${t('modifié le {date}', { date: new Date(p.modifie_le).toLocaleDateString(locale) })}` : ''}

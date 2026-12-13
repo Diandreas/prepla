@@ -19,14 +19,14 @@ export default function CentreAutreEtablissement({
     return (
         <AuthLayout
             title="Ce compte suit un autre établissement"
-            description={`Vous êtes sur l'adresse de « ${centreIci} », mais ce compte n'en fait pas partie.`}
+            description={`Tu es sur l'adresse de « ${centreIci} », mais ce compte n'en fait pas partie.`}
         >
             <Head title="Autre établissement" />
 
             <div className="space-y-4 text-sm">
                 {sesCentres.length > 0 && (
                     <div className="space-y-2">
-                        <p className="text-muted-foreground">Retrouvez votre espace :</p>
+                        <p className="text-muted-foreground">Retrouve ton espace :</p>
                         {sesCentres.map((c) => (
                             <Button key={c.url} asChild className="w-full">
                                 <a href={c.url}>Aller chez « {c.nom} »</a>
@@ -36,7 +36,7 @@ export default function CentreAutreEtablissement({
                 )}
 
                 <p className="text-muted-foreground">
-                    Vous avez reçu un code de classe de « {centreIci} » ?{' '}
+                    Tu as reçu un code de classe de « {centreIci} » ?{' '}
                     <Link href={route('center.join')} className="font-medium text-foreground underline underline-offset-4">
                         Saisir le code
                     </Link>

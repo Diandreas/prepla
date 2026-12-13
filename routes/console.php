@@ -22,3 +22,7 @@ Schedule::command('centres:releves')->monthlyOn(1, '03:00')->timezone('Africa/Do
 
 // Sauvegarde des contenus de chaque centre dans SON Google Drive, chaque dimanche.
 Schedule::command('centres:sauvegarder-drive')->weeklyOn(0, '04:00')->timezone('Africa/Douala');
+
+// Paiements Fapshi : Fapshi n'envoie chaque webhook qu'une fois, sans nouvel
+// essai. On relit donc les paiements en attente toutes les 10 minutes.
+Schedule::command('fapshi:verifier')->everyTenMinutes()->withoutOverlapping();

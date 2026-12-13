@@ -284,7 +284,7 @@ function BarreAction({
             {!suivantOuvert && <Lock aria-hidden="true" />}
             <span className="flex min-w-0 flex-col items-center leading-tight">
                 <span className="truncate">{libelleSuivant}</span>
-                {!suivantOuvert && raison && <span className="truncate text-[11px] font-normal">{raison}</span>}
+                {!suivantOuvert && raison && <span className="truncate text-xs font-normal">{raison}</span>}
             </span>
             {suivantOuvert && flecheSuivant}
         </Button>
@@ -298,7 +298,7 @@ function BarreAction({
             passer = suivantOuvert;
             bouton = (
                 <Button className={principal} disabled>
-                    <span className="truncate">{t('courses.watch_needed', 'Regardez {{n}} % de la vidéo', { n: seuil })}</span>
+                    <span className="truncate">{t('courses.watch_needed', 'Regarde {{n}} % de la vidéo', { n: seuil })}</span>
                 </Button>
             );
         } else if (bloc.type === 'video' && reste > 0) {
@@ -345,7 +345,7 @@ function BarreAction({
         );
     } else if (['quiz', 'ecrit', 'oral'].includes(bloc.type) && !etat.fait) {
         // Le bouton Verifier / Envoyer du contenu reste l'action principale : Suivant passe en secondaire.
-        bouton = boutonSuivant(true, t('courses.finish_step_first', 'Terminez cette étape pour continuer'));
+        bouton = boutonSuivant(true, t('courses.finish_step_first', 'Termine cette étape pour continuer'));
     } else {
         bouton = boutonSuivant();
     }
@@ -530,7 +530,7 @@ function LecteurBloc({ bloc, etat, envoyer, apercu }: { bloc: BlocEleve; etat: E
         case 'vocabulaire':
             return (
                 <>
-                    <p className="mb-2 text-xs text-muted-foreground">{t('courses.flip_hint', 'Touchez une carte pour voir la traduction.')}</p>
+                    <p className="mb-2 text-xs text-muted-foreground">{t('courses.flip_hint', 'Touche une carte pour voir la traduction.')}</p>
                     <div className="grid grid-cols-2 gap-2">
                         {(c.mots ?? []).map((m: any, i: number) => <Flashcard key={i} mot={m} />)}
                     </div>
@@ -569,7 +569,7 @@ function LecteurBloc({ bloc, etat, envoyer, apercu }: { bloc: BlocEleve; etat: E
             return (
                 <div className="space-y-2 text-[15px]">
                     {date && <p>{t('courses.live_at', 'Rendez-vous le {{date}}', { date: date.toLocaleString() })}</p>}
-                    {!c.url && <p className="text-sm text-muted-foreground">{t('courses.live_link_soon', 'Le lien sera communiqué par votre enseignant.')}</p>}
+                    {!c.url && <p className="text-sm text-muted-foreground">{t('courses.live_link_soon', 'Le lien sera communiqué par ton enseignant.')}</p>}
                 </div>
             );
         }
@@ -619,7 +619,7 @@ function LecteurVideo({ bloc, etat, envoyer }: { bloc: BlocEleve; etat: Etat; en
                 <p className="text-sm text-muted-foreground">{t('courses.no_video', 'Aucune vidéo.')}</p>
             )}
             {seuil > 0 && fichier && !etat.fait && (
-                <p className="text-xs text-muted-foreground">{t('courses.watch_threshold', 'Regardez au moins {{n}} % de la vidéo pour la valider.', { n: seuil })}</p>
+                <p className="text-xs text-muted-foreground">{t('courses.watch_threshold', 'Regarde au moins {{n}} % de la vidéo pour la valider.', { n: seuil })}</p>
             )}
         </div>
     );
@@ -803,11 +803,11 @@ function Correction({ etat }: { etat: Etat }) {
             <div className="min-w-0 flex-1 space-y-1 self-center">
             {c.statut === 'corrige' ? (
                 <>
-                    <p className="font-medium">{t('courses.teacher_feedback', 'Correction de votre enseignant')}{c.note !== null ? ` · ${c.note}/20` : ''}</p>
+                    <p className="font-medium">{t('courses.teacher_feedback', 'Correction de ton enseignant')}{c.note !== null ? ` · ${c.note}/20` : ''}</p>
                     {c.commentaire && <p className="whitespace-pre-line">{c.commentaire}</p>}
                 </>
             ) : (
-                <p>{t('courses.waiting_teacher', 'Envoyé : votre enseignant va corriger.')}</p>
+                <p>{t('courses.waiting_teacher', 'Envoyé : ton enseignant va corriger.')}</p>
             )}
             {c.ia?.feedback && <p className="line-clamp-6 text-muted-foreground"><span className="font-medium">{t('courses.ai_feedback', 'Premier avis automatique')} :</span> {String(c.ia.feedback)}</p>}
             </div>
@@ -849,7 +849,7 @@ function ProductionEcrite({ bloc, etat, envoyer }: { bloc: BlocEleve; etat: Etat
                 onChange={(e) => setTexte(e.target.value)}
                 rows={6}
                 className="block max-h-[50dvh] min-h-36 w-full resize-none rounded-xl border border-input bg-background p-3 text-base leading-relaxed [field-sizing:content] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label={t('courses.your_text', 'Votre texte')}
+                aria-label={t('courses.your_text', 'Ton texte')}
             />
             <div className="flex items-center justify-between gap-3">
                 <span className={`text-xs tabular-nums ${dansLaFourchette ? 'font-medium text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'}`} aria-live="polite">

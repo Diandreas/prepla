@@ -37,7 +37,7 @@ export default function Appearance() {
                     </div>
                     <div>
                         <h2 className="text-xl font-black">Apparence</h2>
-                        <p className="text-sm text-muted-foreground">Personnalisez le thème de l'application</p>
+                        <p className="text-sm text-muted-foreground">Personnalise le thème de l'application</p>
                     </div>
                 </div>
 

@@ -1,6 +1,6 @@
 import { avecMarque, instanceCourante } from '@/lib/instance';
 import { useState } from 'react';
-import { useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 export interface MobileMoney {
@@ -13,6 +13,10 @@ export interface MobileMoney {
     email: string;
     /** Le code delegue rattache au compte, s'il y en a un. */
     code?: { code: string; reduction: number } | null;
+    /** Vrai si le paiement direct Fapshi est branche (cles dans le .env du serveur). */
+    fapshi?: boolean;
+    /** Un lien Fapshi deja ouvert, a reprendre au lieu d'en creer un autre. */
+    fapshiEnAttente?: { formule: 'mensuel' | 'annuel'; montant: number; lien: string } | null;
 }
 
 /** « 693427913 » -> « 693 42 79 13 », comme on le lit au Cameroun. */
@@ -24,8 +28,10 @@ function numero(n: string): string {
 const fcfa = (n: number) => `${n.toLocaleString('fr-FR')} FCFA`;
 
 /**
- * Payer PrePla Plus par Orange Money ou MTN MoMo : on envoie le montant, puis la
- * capture sur WhatsApp avec son e-mail ; l'equipe active le compte a la main.
+ * Payer PrePla Plus par Orange Money ou MTN MoMo.
+ * - Avec Fapshi : un bouton ouvre la page securisee, l'acces s'ouvre tout seul.
+ * - En secours (ou sans Fapshi) : on envoie le montant a la main, puis la
+ *   capture sur WhatsApp ; l'equipe active le compte.
  */
 export default function PaiementMobileMoney({ mobileMoney }: { mobileMoney: MobileMoney }) {
     const [formule, setFormule] = useState<'mensuel' | 'annuel'>('mensuel');
@@ -39,7 +45,16 @@ export default function PaiementMobileMoney({ mobileMoney }: { mobileMoney: Mobi
         e.preventDefault();
         form.post(route('delegue.appliquer'), { preserveScroll: true, onSuccess: () => form.reset() });
     };
-    const destinataire = moyen === 'orange' ? mobileMoney.orange : mobileMoney.mtn;
+    const [envoi, setEnvoi] = useState(false);
+    const fapshi = mobileMoney.fapshi === true;
+    const enAttente = fapshi ? (mobileMoney.fapshiEnAttente ?? null) : null;
+    const nomMoyen = moyen === 'orange' ? 'Orange Money' : 'MTN MoMo';
+
+    // Le serveur calcule le montant et repond par une redirection vers Fapshi.
+    function payerAvecFapshi() {
+        setEnvoi(true);
+        router.post(route('subscription.fapshi'), { formule }, { preserveScroll: true, onFinish: () => setEnvoi(false) });
+    }
 
     const message = [
         avecMarque('Bonjour, je viens de payer PrePla Plus par Mobile Money.'),
@@ -64,11 +79,65 @@ export default function PaiementMobileMoney({ mobileMoney }: { mobileMoney: Mobi
     const choix = (actif: boolean) =>
         `flex-1 rounded-xl border-2 p-3 text-center transition-all ${actif ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border hover:border-amber-300'}`;
 
+    const etapesManuelles = (
+        <>
+            <ol className="space-y-4 text-sm">
+                <li className="flex gap-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-amber-950">1</span>
+                    <div className="min-w-0 flex-1 space-y-2">
+                        <p className="font-semibold">Envoie {fcfa(montant)} à l'un de ces numéros</p>
+                        <div className="grid gap-2 sm:grid-cols-2">
+                            {([['orange', 'Orange Money', mobileMoney.orange], ['mtn', 'MTN MoMo', mobileMoney.mtn]] as const).map(([cle, nom, num]) => (
+                                <button
+                                    key={cle}
+                                    type="button"
+                                    onClick={() => { setMoyen(cle); copier(numero(num)); }}
+                                    aria-pressed={moyen === cle}
+                                    className={`rounded-xl border-2 px-3 py-2 text-left transition ${moyen === cle ? (cle === 'orange' ? 'border-orange-500 bg-orange-50 dark:bg-orange-950/30' : 'border-yellow-400 bg-yellow-50 dark:bg-yellow-950/30') : 'border-border'}`}
+                                >
+                                    <span className="block text-xs font-bold uppercase tracking-wide text-muted-foreground">{nom}</span>
+                                    <span className="block text-lg font-black tabular-nums">{numero(num)}</span>
+                                    <span className="block text-xs text-muted-foreground">{copie === numero(num) ? 'Numéro copié ✓' : 'Toucher pour copier'}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </li>
+                <li className="flex gap-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-amber-950">2</span>
+                    <p className="font-semibold">Fais une capture d'écran du message de confirmation du paiement.</p>
+                </li>
+                <li className="flex gap-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-amber-950">3</span>
+                    <div className="min-w-0 flex-1 space-y-2">
+                        <p className="font-semibold">Envoie la capture sur WhatsApp, avec l'e-mail de ton compte</p>
+                        <p className="text-xs text-muted-foreground">
+                            Ton e-mail : <span className="font-semibold text-foreground">{mobileMoney.email}</span>. Le message est déjà écrit, il te reste à joindre la capture.
+                        </p>
+                        <a
+                            href={lienWhatsapp}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#0f7a43] text-base font-black text-white shadow-md transition hover:bg-[#0d6b3b]"
+                        >
+                            Envoyer la capture sur WhatsApp
+                        </a>
+                        <p className="text-center text-xs text-muted-foreground">WhatsApp : {numero(mobileMoney.whatsapp.replace(/^237/, ''))}</p>
+                    </div>
+                </li>
+            </ol>
+
+            <p className="rounded-xl bg-muted/60 px-3 py-2 text-center text-xs text-muted-foreground">
+                Ton accès {instanceCourante().nom} Plus est activé dès réception, en quelques minutes en journée. Recharge cette page pour le voir.
+            </p>
+        </>
+    );
+
     return (
         <Card className="border-2 border-amber-400/70 shadow-lg">
             <CardHeader>
                 <CardTitle className="text-xl font-black">Payer par Mobile Money</CardTitle>
-                <CardDescription>Orange Money ou MTN MoMo · activation en quelques minutes</CardDescription>
+                <CardDescription>{fapshi ? 'Orange Money ou MTN MoMo · accès ouvert tout de suite' : 'Orange Money ou MTN MoMo · activation en quelques minutes'}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
                 <div className="flex gap-2">
@@ -106,55 +175,62 @@ export default function PaiementMobileMoney({ mobileMoney }: { mobileMoney: Mobi
                     </form>
                 )}
 
-                <ol className="space-y-4 text-sm">
-                    <li className="flex gap-3">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-amber-950">1</span>
-                        <div className="min-w-0 flex-1 space-y-2">
-                            <p className="font-semibold">Envoie {fcfa(montant)} à l'un de ces numéros</p>
-                            <div className="grid gap-2 sm:grid-cols-2">
-                                {([['orange', 'Orange Money', mobileMoney.orange], ['mtn', 'MTN MoMo', mobileMoney.mtn]] as const).map(([cle, nom, num]) => (
+                {fapshi ? (
+                    <>
+                        <div className="space-y-2">
+                            <p className="text-sm font-semibold">Tu paies avec</p>
+                            <div className="grid grid-cols-2 gap-2">
+                                {([['orange', 'Orange Money', 'border-orange-500 bg-orange-50 dark:bg-orange-950/30', 'bg-[#ff7900]'], ['mtn', 'MTN MoMo', 'border-yellow-400 bg-yellow-50 dark:bg-yellow-950/30', 'bg-[#ffcc00]']] as const).map(([cle, nom, actif, pastille]) => (
                                     <button
                                         key={cle}
                                         type="button"
-                                        onClick={() => { setMoyen(cle); copier(numero(num)); }}
+                                        onClick={() => setMoyen(cle)}
                                         aria-pressed={moyen === cle}
-                                        className={`rounded-xl border-2 px-3 py-2 text-left transition ${moyen === cle ? (cle === 'orange' ? 'border-orange-500 bg-orange-50 dark:bg-orange-950/30' : 'border-yellow-400 bg-yellow-50 dark:bg-yellow-950/30') : 'border-border'}`}
+                                        className={`flex min-h-12 items-center gap-2 rounded-xl border-2 px-3 text-left text-sm font-bold transition ${moyen === cle ? actif : 'border-border'}`}
                                     >
-                                        <span className="block text-xs font-bold uppercase tracking-wide text-muted-foreground">{nom}</span>
-                                        <span className="block text-lg font-black tabular-nums">{numero(num)}</span>
-                                        <span className="block text-[11px] text-muted-foreground">{copie === numero(num) ? 'Numéro copié ✓' : 'Toucher pour copier'}</span>
+                                        <span aria-hidden className={`h-4 w-4 shrink-0 rounded-full ${pastille}`} />
+                                        {nom}
                                     </button>
                                 ))}
                             </div>
                         </div>
-                    </li>
-                    <li className="flex gap-3">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-amber-950">2</span>
-                        <p className="font-semibold">Fais une capture d'écran du message de confirmation du paiement.</p>
-                    </li>
-                    <li className="flex gap-3">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-amber-950">3</span>
-                        <div className="min-w-0 flex-1 space-y-2">
-                            <p className="font-semibold">Envoie la capture sur WhatsApp, avec l'e-mail de ton compte</p>
-                            <p className="text-xs text-muted-foreground">
-                                Ton e-mail : <span className="font-semibold text-foreground">{mobileMoney.email}</span>. Le message est déjà écrit, il te reste à joindre la capture.
-                            </p>
-                            <a
-                                href={lienWhatsapp}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#0f7a43] text-base font-black text-white shadow-md transition hover:bg-[#0d6b3b]"
-                            >
-                                Envoyer la capture sur WhatsApp
-                            </a>
-                            <p className="text-center text-xs text-muted-foreground">WhatsApp : {numero(mobileMoney.whatsapp.replace(/^237/, ''))}</p>
-                        </div>
-                    </li>
-                </ol>
 
-                <p className="rounded-xl bg-muted/60 px-3 py-2 text-center text-xs text-muted-foreground">
-                    Ton accès {instanceCourante().nom} Plus est activé dès réception, en quelques minutes en journée. Recharge cette page pour le voir.
-                </p>
+                        {enAttente && (
+                            <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-900/50 dark:bg-amber-950/30">
+                                <p className="font-semibold text-amber-900 dark:text-amber-200">
+                                    Tu as déjà un paiement commencé : {fcfa(enAttente.montant)} pour {enAttente.formule === 'annuel' ? '1 an' : '1 mois'}.
+                                </p>
+                                <a href={enAttente.lien} className="mt-1 inline-flex min-h-11 items-center font-bold text-amber-800 underline dark:text-amber-300">
+                                    Reprendre mon paiement →
+                                </a>
+                            </div>
+                        )}
+
+                        <div className="space-y-2">
+                            <button
+                                type="button"
+                                onClick={payerAvecFapshi}
+                                disabled={envoi}
+                                className="flex h-12 w-full items-center justify-center rounded-2xl bg-primary px-4 text-base font-black text-primary-foreground shadow-md transition hover:bg-primary/90 disabled:opacity-60"
+                            >
+                                {envoi ? 'Ouverture du paiement…' : `Payer ${fcfa(montant)} par ${nomMoyen}`}
+                            </button>
+                            <p className="text-center text-xs text-muted-foreground">
+                                Page de paiement sécurisée Fapshi. Tu valides sur ton téléphone avec ton code secret, et ton accès s'ouvre tout de suite.
+                            </p>
+                        </div>
+
+                        <details className="group rounded-xl border border-border">
+                            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold text-muted-foreground">
+                                Ça ne marche pas ? Paie à la main via WhatsApp
+                                <span aria-hidden className="transition group-open:rotate-180">▾</span>
+                            </summary>
+                            <div className="space-y-4 border-t border-border p-3">{etapesManuelles}</div>
+                        </details>
+                    </>
+                ) : (
+                    etapesManuelles
+                )}
             </CardContent>
         </Card>
     );

@@ -53,7 +53,7 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
             mediaRecorder.start(100);
             setIsRecording(true);
         } catch {
-            setError('Impossible d\'accéder au microphone. Vérifiez les permissions.');
+            setError('Impossible d\'accéder au microphone. Vérifie les autorisations.');
             setIsRecording(false);
         }
     }, []);

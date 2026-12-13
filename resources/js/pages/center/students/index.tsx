@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { type Column } from '@/components/ui/data-table';
 import { BarreClassement, Drapeau, EnTeteGroupe, useVueDansAdresse } from '@/components/center/barre-classement';
 import { AvatarInitiales, BadgeNiveau, BadgeStatut as Pastille, CarteKpi, EnTetePage, EtatVide, ListeAdaptative, type Ton } from '@/components/center/liste-centre';
-import { PastilleRang, Podium } from '@/components/center/podium';
+import { medaille, PastilleRang, Podium } from '@/components/center/podium';
 import { ilYALangue } from '@/components/center/statistiques';
 import { useT } from '@/lib/i18n/traduire';
 import {
@@ -340,8 +340,12 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                 <span className="relative">
                     <AvatarInitiales nom={s.name} />
                     {rang && rang <= 3 && (
-                        <span className="absolute -bottom-1 -right-1.5 scale-75">
-                            <PastilleRang rang={rang} />
+                        <span
+                            className="absolute -bottom-1 -right-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-black text-white ring-2 ring-card"
+                            style={{ background: medaille(rang)?.fond }}
+                            title={`#${rang}`}
+                        >
+                            {rang}
                         </span>
                     )}
                 </span>

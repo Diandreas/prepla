@@ -71,7 +71,17 @@ class SubscriptionController extends Controller
                 'prixPlein' => \App\Services\Billing\Delegues::prixBarres($user),
                 'email' => $user->email,
                 'code' => ($d = \App\Services\Billing\Delegues::delegueActif($user)) ? ['code' => $d->code, 'reduction' => $d->reduction] : null,
+                // Bouton « Payer par Orange Money ou MTN MoMo » (page securisee Fapshi) :
+                // seulement si les cles sont dans le .env du serveur.
+                'fapshi' => \App\Services\Billing\Fapshi\FapshiClient::estConfigure(),
+                // Un lien deja ouvert que l'apprenant peut reprendre.
+                'fapshiEnAttente' => \App\Services\Billing\Fapshi\FapshiClient::estConfigure()
+                    && ($p = app(\App\Services\Billing\Fapshi\PaiementsFapshi::class)->enAttente($user))
+                    ? ['formule' => $p->formule, 'montant' => $p->montant, 'lien' => $p->lien]
+                    : null,
             ],
+            // Ecran de retour apres la page Fapshi (pose par FapshiController::retour).
+            'fapshiRetour'      => session('fapshi_retour'),
             'premiumUntil'      => $user->aUnAccesMobileMoney() ? $user->premium_until->toIso8601String() : null,
             'stripeEnabled'     => filled(config('cashier.key'))
                 && filled(config('cashier.secret'))

@@ -203,7 +203,7 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
                                 </div>
                                 <div className="flex-1">
                                     <p className="text-sm font-bold">{t('profile.prepared_exam', 'Examen préparé')}</p>
-                                    <p className="text-xs text-muted-foreground">{t('profile.select_goal', 'Sélectionnez votre objectif')}</p>
+                                    <p className="text-xs text-muted-foreground">{t('profile.select_goal', 'Sélectionne ton objectif')}</p>
                                 </div>
                             </div>
                             <Select
@@ -405,10 +405,10 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
                         <AlertDialogTitle className="text-xl font-black">Changer d'examen ?</AlertDialogTitle>
                         <AlertDialogDescription className="space-y-3 text-sm leading-relaxed">
                             <span className="block">
-                                Changer d'examen va <strong>effacer toute votre progression actuelle</strong> (parcours, nœuds complétés, leçons générées) et créer un tout nouveau programme adapté au nouvel examen.
+                                Changer d'examen va <strong>effacer toute ta progression actuelle</strong> (parcours, nœuds complétés, leçons générées) et créer un tout nouveau programme adapté au nouvel examen.
                             </span>
                             <span className="block text-muted-foreground">
-                                Vos XP, votre série et votre historique d'exercices seront conservés.
+                                Tes XP, ta série et ton historique d'exercices seront conservés.
                             </span>
                         </AlertDialogDescription>
                     </AlertDialogHeader>

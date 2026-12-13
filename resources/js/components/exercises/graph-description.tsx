@@ -178,7 +178,7 @@ export function GraphDescription({ question, onAnswer, selectedAnswer, disabled 
             {/* Writing area */}
             <textarea
                 className="min-h-[180px] w-full rounded-lg border border-border bg-background p-4 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
-                placeholder="Décrivez le graphique..."
+                placeholder="Décris le graphique..."
                 value={value}
                 onChange={(e) => handleChange(e.target.value)}
                 disabled={disabled}

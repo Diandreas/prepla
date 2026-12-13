@@ -77,7 +77,7 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
                 {selectedExam && (
                     <Card className={`rounded-[32px] border-none shadow-2xl shadow-slate-200/50 transition-opacity duration-300 ${generating ? 'opacity-50 pointer-events-none' : ''}`}>
                         <CardHeader className="pb-2">
-                            <CardTitle className="text-lg font-black uppercase tracking-wider text-slate-400">1. Sélectionnez les types d'exercices</CardTitle>
+                            <CardTitle className="text-lg font-black uppercase tracking-wider text-slate-400">1. Choisis les types d'exercices</CardTitle>
                         </CardHeader>
                         <CardContent>
                             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

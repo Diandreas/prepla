@@ -179,7 +179,7 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
             <div className="rounded-xl border-2 border-primary/20 bg-primary/5 p-4">
                 <p className="mb-1 text-xs font-bold uppercase tracking-wider text-primary">Scénario</p>
                 <p className="text-sm">{question.scenario}</p>
-                <p className="mt-2 text-sm font-medium italic text-primary">Votre rôle : {question.role}</p>
+                <p className="mt-2 text-sm font-medium italic text-primary">Ton rôle : {question.role}</p>
             </div>
 
             {/* Whose turn */}
@@ -189,7 +189,7 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
                         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg>
                         </span>
-                        <p className="text-sm font-black text-emerald-700">À vous de parler</p>
+                        <p className="text-sm font-black text-emerald-700">À toi de parler</p>
                     </div>
                 ) : (
                     <div className="flex items-center gap-2 rounded-xl border border-border bg-muted/50 px-4 py-2.5">
@@ -231,7 +231,7 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
                         <div key={i} className={`flex ${isExaminer ? 'justify-start' : 'justify-end'}`}>
                             <div className={`max-w-[85%] rounded-2xl p-3 ${isExaminer ? 'bg-muted/50 rounded-tl-sm' : 'bg-primary/10 rounded-tr-sm'}`}>
                                 <p className="mb-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                                    {isExaminer ? 'Examinateur' : 'Vous'}
+                                    {isExaminer ? 'Examinateur' : 'Toi'}
                                 </p>
 
                                 {isExaminer ? (

@@ -48,6 +48,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // needed.
         $middleware->validateCsrfTokens(except: [
             'stripe/webhook',
+            // Fapshi s'authentifie par l'en-tete x-wh-secret (FapshiWebhookController).
+            'fapshi/webhook',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

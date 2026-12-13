@@ -80,7 +80,7 @@ export function Podium({ marches, vide }: { marches: MarcheDePodium[]; vide?: Re
                         >
                             {initiales(m.nom)}
                             <span
-                                className="absolute -bottom-2 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-card text-[11px] font-black text-white"
+                                className="absolute -bottom-2 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-card text-xs font-black text-white"
                                 style={{ background: couleur.fond }}
                             >
                                 {m.rang}
@@ -90,7 +90,7 @@ export function Podium({ marches, vide }: { marches: MarcheDePodium[]; vide?: Re
                         <span className="mt-0.5 text-sm font-black tabular-nums" style={{ color: couleur.ombre }}>
                             {m.valeur}
                         </span>
-                        {m.detail && <span className="text-center text-[11px] leading-tight text-muted-foreground">{m.detail}</span>}
+                        {m.detail && <span className="text-center text-xs leading-tight text-muted-foreground">{m.detail}</span>}
                         {!!m.serie && m.serie > 0 && (
                             <span className="mt-1 inline-flex items-center gap-0.5 text-xs font-semibold text-orange-600 dark:text-orange-400">
                                 <Flame className="h-3.5 w-3.5" /> {t('{n} j', { n: m.serie })}

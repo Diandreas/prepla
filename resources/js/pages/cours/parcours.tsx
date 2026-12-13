@@ -53,7 +53,7 @@ export function IconesTypes({ types, max = 4 }: { types: string[]; max?: number 
                 const Icone = ICONES[ty] ?? Circle;
                 return <Icone key={i} className="size-3.5" aria-hidden="true" />;
             })}
-            {reste > 0 && <span className="text-[11px] font-medium">+{reste}</span>}
+            {reste > 0 && <span className="text-xs font-medium">+{reste}</span>}
         </span>
     );
 }
@@ -66,9 +66,9 @@ export function raisonCadenas(s: SeanceDuParcours, t: TFunction): string | null 
         case 'date':
             return t('courses.lock_date', 'Disponible le {{date}}', { date: date(s.raison.valeur) });
         case 'completion':
-            return t('courses.lock_completion', 'Terminez d’abord « {{titre}} »', { titre: s.raison.valeur });
+            return t('courses.lock_completion', 'Termine d’abord « {{titre}} »', { titre: s.raison.valeur });
         case 'quiz':
-            return t('courses.lock_quiz', 'Obtenez {{n}} % aux quiz de « {{titre}} »', { n: s.raison.seuil, titre: s.raison.valeur });
+            return t('courses.lock_quiz', 'Obtiens {{n}} % aux quiz de « {{titre}} »', { n: s.raison.seuil, titre: s.raison.valeur });
     }
 }
 
@@ -117,7 +117,7 @@ function LigneSeance({ s }: { s: SeanceDuParcours }) {
             <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5">
                     <span className="truncate text-[15px] font-medium">{s.titre}</span>
-                    {!s.obligatoire && <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">{t('courses.optional', 'Facultatif')}</span>}
+                    {!s.obligatoire && <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">{t('courses.optional', 'Facultatif')}</span>}
                 </span>
                 <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
                     {cadenas ? (

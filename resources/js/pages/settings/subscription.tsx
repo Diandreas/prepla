@@ -8,6 +8,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription }
 import { Badge } from '@/components/ui/badge';
 import { useEffect, useState } from 'react';
 import PaiementMobileMoney, { type MobileMoney } from '@/components/paiement-mobile-money';
+import RetourFapshi, { type RetourFapshiInfo } from '@/components/retour-fapshi';
 
 interface Plan {
     id: string;
@@ -42,6 +43,8 @@ interface Props {
     mobileMoney?: MobileMoney;
     /** Fin de l'acces paye par Mobile Money, s'il est en cours. */
     premiumUntil?: string | null;
+    /** Etat du paiement au retour de la page Fapshi. */
+    fapshiRetour?: RetourFapshiInfo | null;
 }
 
 interface InvoiceItem {
@@ -52,10 +55,10 @@ interface InvoiceItem {
     pdf_url: string | null;
 }
 
-export default function Subscription({ currentPlan, stripeEnabled, isSubscribed, onTrial, trialDaysLeft, cancelAtPeriodEnd, renewsAt, plans, mobileMoney, premiumUntil }: Props) {
+export default function Subscription({ currentPlan, stripeEnabled, isSubscribed, onTrial, trialDaysLeft, cancelAtPeriodEnd, renewsAt, plans, mobileMoney, premiumUntil, fapshiRetour }: Props) {
     // Un apprenant renvoyé ici par la limite gratuite arrivait sur une page de
     // paiement sans la moindre explication : le message du serveur n'était pas lu.
-    const flash = usePage().props.flash as { error?: string } | undefined;
+    const flash = usePage().props.flash as { error?: string; success?: string } | undefined;
     const [processing, setProcessing] = useState(false);
     const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'annual'>('monthly');
     const [showSuccess, setShowSuccess] = useState(false);
@@ -110,7 +113,7 @@ export default function Subscription({ currentPlan, stripeEnabled, isSubscribed,
     };
 
     const handleCancel = () => {
-        if (confirm('Votre accès Premium restera actif jusqu\'à la fin de la période payée. Confirmer ?')) {
+        if (confirm('Ton accès Premium restera actif jusqu\'à la fin de la période payée. Confirmer ?')) {
             setProcessing(true);
             router.post(route('subscription.cancel'), {}, { onFinish: () => setProcessing(false) });
         }
@@ -147,12 +150,20 @@ export default function Subscription({ currentPlan, stripeEnabled, isSubscribed,
                 <div className="flex items-center gap-3">
                     <Illustration src="/illustrations/abonnement/premium.webp" alt="" size={64} className="mx-0 h-16 w-16 shrink-0" />
                     <div className="min-w-0">
-                        <h1 className="text-2xl font-bold tracking-tight">Votre abonnement</h1>
-                        <p className="text-sm text-muted-foreground">Boostez votre préparation et réussissez votre examen</p>
+                        <h1 className="text-2xl font-bold tracking-tight">Ton abonnement</h1>
+                        <p className="text-sm text-muted-foreground">Booste ta préparation et réussis ton examen</p>
                     </div>
                 </div>
 
-                {flash?.error && (
+                {fapshiRetour && <RetourFapshi retour={fapshiRetour} message={flash?.success ?? flash?.error} />}
+
+                {!fapshiRetour && flash?.success && (
+                    <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200">
+                        {flash.success}
+                    </div>
+                )}
+
+                {!fapshiRetour && flash?.error && (
                     <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-200">
                         {flash.error}
                     </div>
@@ -170,9 +181,9 @@ export default function Subscription({ currentPlan, stripeEnabled, isSubscribed,
                 {onTrial && (
                     <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-center dark:border-amber-900/50 dark:bg-amber-950/30">
                         <p className="text-sm font-bold text-amber-900 dark:text-amber-200">
-                            Essai gratuit en cours — il vous reste <span className="text-amber-700 dark:text-amber-300">{trialDaysLeft} jour{trialDaysLeft > 1 ? 's' : ''}</span>
+                            Essai gratuit en cours — il te reste <span className="text-amber-700 dark:text-amber-300">{trialDaysLeft} jour{trialDaysLeft > 1 ? 's' : ''}</span>
                         </p>
-                        <p className="text-[13px] text-amber-800 dark:text-amber-300 mt-0.5">Abonnez-vous maintenant pour continuer après la fin de l'essai</p>
+                        <p className="text-[13px] text-amber-800 dark:text-amber-300 mt-0.5">Abonne-toi maintenant pour continuer après la fin de l'essai</p>
                     </div>
                 )}
 
