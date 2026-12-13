@@ -172,14 +172,14 @@ export default function ErrorsPractice({ errors }: Props) {
         <AppLayout>
             <Head title={t('errors.practice_title', 'Révision des erreurs')} />
 
-            <div className="mx-auto max-w-3xl px-4 py-10 space-y-8">
+            <div className="mx-auto max-w-3xl space-y-4 px-4 pt-3 pb-6 md:space-y-6 md:py-8">
                 {/* Header */}
-                <div className="flex items-center gap-4">
-                    <div className="h-12 w-12 bg-red-100 dark:bg-red-900/30 rounded-2xl flex items-center justify-center">
-                        <Icon name="x-circle" size={28} style={{ }} />
+                <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 dark:bg-red-900/30">
+                        <Icon name="x-circle" size={22} style={{ }} />
                     </div>
                     <div>
-                        <h1 className="text-2xl font-black text-slate-900 dark:text-white">
+                        <h1 className="text-lg leading-tight font-extrabold text-slate-900 md:text-2xl dark:text-white">
                             {t('errors.practice_title', 'Révision des erreurs')}
                         </h1>
                         <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">
@@ -190,7 +190,7 @@ export default function ErrorsPractice({ errors }: Props) {
 
                 {/* Empty state */}
                 {errors.length === 0 && (
-                    <div className="text-center py-20 space-y-4">
+                    <div className="space-y-4 py-10 text-center">
                         <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-2xl flex items-center justify-center mx-auto">
                             <Icon name="check-circle" size={32} style={{ }} />
                         </div>
@@ -202,15 +202,15 @@ export default function ErrorsPractice({ errors }: Props) {
                 {pending.map((error) => (
                     <div key={error.id} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
                         {/* Skill badge + header */}
-                        <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                            <span className={`px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wide flex items-center gap-1.5 ${skillColors[error.skill_type] ?? 'bg-slate-100 text-slate-600'}`}>
+                        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5 dark:border-slate-800">
+                            <span className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold ${skillColors[error.skill_type] ?? 'bg-slate-100 text-slate-600'}`}>
                                 <Icon name={skillIcons[error.skill_type] ?? 'book'} size={12} />
-                                {error.skill_type}
+                                {({ reading: 'Lecture', listening: 'Écoute', writing: 'Écrit', grammar: 'Grammaire', speaking: 'Oral', vocabulary: 'Vocabulaire' } as Record<string, string>)[error.skill_type] ?? error.skill_type}
                             </span>
-                            <span className="text-xs text-slate-400">{new Date(error.created_at).toLocaleDateString()}</span>
+                            <span className="text-xs text-slate-500 dark:text-slate-400">{new Date(error.created_at).toLocaleDateString()}</span>
                         </div>
 
-                        <div className="p-5 space-y-4">
+                        <div className="space-y-3 p-4">
                             {/* L'enonce n'est affiche seul qu'une fois la solution vue :
                                 pendant le rappel, c'est la phrase a trou qui le porte.
                                 Sauf pour une redaction sans reponse attendue : il n'y a

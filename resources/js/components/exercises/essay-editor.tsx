@@ -18,15 +18,15 @@ export function EssayEditor({ question, onAnswer, selectedAnswer }: EssayEditorP
     const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
 
     return (
-        <div className="space-y-4">
-            <p className="text-lg font-medium">{question.text}</p>
+        <div className="space-y-3">
+            <p data-enonce className="text-[17px] font-semibold leading-snug">{question.text}</p>
             <textarea
-                className="min-h-[200px] w-full rounded-lg border border-border bg-background p-4 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                className="min-h-[34dvh] w-full rounded-xl border border-border bg-background p-4 text-base leading-relaxed focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary sm:min-h-[220px]"
                 placeholder="Rédigez votre texte ici..."
                 value={text}
                 onChange={(e) => onAnswer(question.id, e.target.value)}
             />
-            <div className="flex justify-between text-sm text-muted-foreground">
+            <div className="flex justify-between text-[13px] text-muted-foreground">
                 <span>{wordCount} mots</span>
                 <span>Objectif : {minWords}–{maxWords} mots</span>
             </div>

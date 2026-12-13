@@ -6,10 +6,11 @@ import { Button } from '@/components/ui/button';
 import { ExerciseTimer } from './exercise-timer';
 import { ExerciseProgress } from './exercise-progress';
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { BookOpen, ChevronDown, Headphones, Mic, Pause, PenLine, Play, Puzzle } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Headphones, Mic, Pause, PenLine, Play, Puzzle } from 'lucide-react';
 import type { ExerciseRecord } from '@/types';
 import { prefetchExercisesAudio } from '@/lib/tts-cache';
-import { useProgressionDansLEntete } from '@/layouts/exercise-layout';
+import { useEmplacementOutilsDeLEntete, useProgressionDansLEntete } from '@/layouts/exercise-layout';
 import { cn } from '@/lib/utils';
 
 // Exercise Components
@@ -397,6 +398,7 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
     // La progression s'affiche dans l'en-tete collant quand la mise en page en
     // offre un ; sinon le lecteur l'affiche lui-meme.
     const definirProgression = useProgressionDansLEntete();
+    const emplacementOutils = useEmplacementOutilsDeLEntete();
     useEffect(() => {
         definirProgression?.({ current: currentIndex + 1, total: questions.length });
     }, [definirProgression, currentIndex, questions.length]);
@@ -528,17 +530,20 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
     const instructions = typeof exercise.content?.instructions === 'string' ? exercise.content.instructions : '';
     const description = typeof exercise.content?.description === 'string' ? exercise.content.description : 'Entraînement général, indépendant des sujets officiels d’examen.';
 
-    // Precedent / Suivant : une fois en bas d'ecran (telephone), une fois sous la
-    // question (ordinateur) ; une seule des deux est affichee.
+    // Precedent / Suivant, sur le modele de la seance de cours : Precedent en
+    // icone de 48 px, l'action principale sur toute la largeur. Une fois en bas
+    // d'ecran (telephone, barre fixe), une fois sous la question (ordinateur).
     const actions = (
-        <div className={cn('flex gap-3', !avecPassage && 'mx-auto max-w-3xl lg:mx-0 lg:max-w-none')}>
+        <div className={cn('flex items-center gap-2', !avecPassage && 'mx-auto max-w-3xl lg:mx-0 lg:max-w-none')}>
             <button
                 type="button"
                 disabled={currentIndex === 0 || submitting}
                 onClick={() => setCurrentIndex((prev) => prev - 1)}
-                className="inline-flex h-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-border bg-card px-5 text-[0.9375rem] font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"
+                aria-label="Précédent"
+                title="Précédent"
+                className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40"
             >
-                Précédent
+                <ArrowLeft aria-hidden="true" className="size-5" />
             </button>
             <button
                 type="button"
@@ -546,22 +551,29 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                 disabled={!peutAvancer}
                 aria-keyshortcuts="Enter"
                 className={cn(
-                    'inline-flex h-12 flex-1 items-center justify-center rounded-full px-6 text-base font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 lg:ml-auto lg:flex-none lg:min-w-40',
+                    'inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-6 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 lg:ml-auto lg:flex-none lg:min-w-44',
                     essai ? 'bg-[var(--essai)] text-[var(--sur-essai)] hover:brightness-105' : 'bg-primary text-primary-foreground hover:bg-primary/90',
                 )}
             >
-                {isLast ? (submitting ? 'Envoi…' : 'Terminer') : 'Suivant'}
+                <span className="truncate">{isLast ? (submitting ? 'Envoi…' : 'Terminer') : 'Suivant'}</span>
+                {isLast ? <Check aria-hidden="true" className="size-5" /> : <ArrowRight aria-hidden="true" className="size-5" />}
             </button>
         </div>
     );
 
+    const minuteur = (
+        <ExerciseTimer key={generation} onTimeUpdate={handleTimeUpdate} decalage={tempsDejaPasse.current} masque={essai} limite={(exercise as { chrono?: { total: number } }).chrono?.total} />
+    );
+
     return (
-        <div className="flex flex-1 flex-col gap-3 sm:gap-4">
-            {/* Une ligne de presentation au lieu de la grande carte et de l'encadre
-                « Bibliotheque » : la question doit etre visible des le chargement. */}
-            <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-1 flex-col gap-3 pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:gap-4 lg:pb-0">
+            {/* Le minuteur va dans la barre du haut quand la mise en page en offre une. */}
+            {emplacementOutils && createPortal(minuteur, emplacementOutils)}
+            {/* Une ligne de presentation, sur grand ecran seulement quand la barre du
+                haut porte le minuteur : sur telephone, la question monte d'autant. */}
+            <div className={cn('flex-wrap items-center gap-2', emplacementOutils ? 'hidden sm:flex' : 'flex')}>
                 {competence && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[0.8125rem] font-semibold text-primary">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[13px] font-semibold text-primary-texte">
                         <competence.icone aria-hidden="true" className="h-3.5 w-3.5" />
                         {competence.nom}
                     </span>
@@ -573,9 +585,7 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                 )}
                 {/* Le temps est toujours compte (reprise comprise) ; en essai, il
                     n'est simplement pas affiche. */}
-                <div className="ml-auto">
-                    <ExerciseTimer key={generation} onTimeUpdate={handleTimeUpdate} decalage={tempsDejaPasse.current} masque={essai} limite={(exercise as { chrono?: { total: number } }).chrono?.total} />
-                </div>
+                {!emplacementOutils && <div className="ml-auto">{minuteur}</div>}
             </div>
 
             {/* La description de la bibliotheque reste un vrai paragraphe : en
@@ -609,26 +619,37 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                     une partie qui donne DEUX documents ne doit pas les recoller. */}
                 {avecPassage && (
                     <aside aria-label="Texte à lire" className="mb-4 lg:sticky lg:top-24 lg:mb-0 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto">
-                        <button
-                            type="button"
-                            aria-expanded={passageOuvert}
-                            aria-controls={`passage-${exercise.id}`}
-                            onClick={() => setPassageOuvert((o) => !o)}
-                            className="flex min-h-12 w-full items-center justify-between gap-2 rounded-2xl border-[1.5px] border-border bg-card px-4 text-left text-[0.9375rem] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
-                        >
-                            {passageOuvert ? 'Masquer le texte' : 'Revoir le texte'}
-                            <ChevronDown aria-hidden="true" className={cn('h-5 w-5 transition-transform', passageOuvert && 'rotate-180')} />
-                        </button>
-                        <div
-                            id={`passage-${exercise.id}`}
-                            className={cn('mt-2 rounded-2xl border-[1.5px] border-border bg-card p-4 sm:p-5 lg:mt-0 lg:block', !passageOuvert && 'hidden')}
-                        >
-                            <p className="lecteur-passage text-foreground">{passage}</p>
+                        {/* Un cadre borne avec son propre defilement : sur telephone, le
+                            texte ne repousse plus les choix ni le bouton sous l'ecran. */}
+                        <div className="overflow-hidden rounded-2xl border border-border bg-card">
+                            <button
+                                type="button"
+                                aria-expanded={passageOuvert}
+                                aria-controls={`passage-${exercise.id}`}
+                                onClick={() => setPassageOuvert((o) => !o)}
+                                className="flex min-h-11 w-full items-center justify-between gap-2 px-4 text-left text-[13px] font-semibold uppercase tracking-wide text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:pointer-events-none"
+                            >
+                                Texte à lire
+                                <span className="inline-flex items-center gap-1 normal-case tracking-normal lg:hidden">
+                                    {passageOuvert ? 'Réduire' : 'Afficher'}
+                                    <ChevronDown aria-hidden="true" className={cn('size-4 transition-transform', passageOuvert && 'rotate-180')} />
+                                </span>
+                            </button>
+                            <div
+                                id={`passage-${exercise.id}`}
+                                tabIndex={0}
+                                className={cn(
+                                    'max-h-[34dvh] overflow-y-auto overscroll-contain border-t border-border px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [@media(max-height:760px)]:max-h-[24dvh] lg:block lg:max-h-none lg:overflow-visible',
+                                    !passageOuvert && 'hidden',
+                                )}
+                            >
+                                <p className="lecteur-passage text-foreground">{passage}</p>
+                            </div>
                         </div>
                     </aside>
                 )}
 
-                <section ref={zoneQuestion} aria-label={`Question ${currentIndex + 1} sur ${questions.length}`} className="scroll-mt-28 space-y-5">
+                <section ref={zoneQuestion} aria-label={`Question ${currentIndex + 1} sur ${questions.length}`} className="scroll-mt-20 space-y-4">
                     {/* Ecoute : la piste pre-generee de la question. */}
                     {question.audio_url && componentKey !== 'dictation' && <AudioPlayer src={question.audio_url} />}
 
@@ -668,9 +689,9 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
             {/* Sur telephone, les actions restent collees en bas, a portee de pouce
                 (48 px de haut au moins). Sur ordinateur, elles suivent la question,
                 dans sa colonne (voir plus haut). */}
-            <div className="sticky bottom-0 z-20 -mx-4 mt-auto border-t border-border/70 bg-background/90 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
-                {actions}
-            </div>
+            <nav aria-label="Actions de la question" className="fixed inset-x-0 bottom-0 z-30 border-t border-border/70 bg-background/95 backdrop-blur-xl lg:hidden">
+                <div className="mx-auto max-w-3xl px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">{actions}</div>
+            </nav>
         </div>
     );
 }

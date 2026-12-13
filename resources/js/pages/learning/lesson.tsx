@@ -8,9 +8,10 @@ import axios from 'axios';
 import { ConfettiBurst } from '@/components/confetti-burst';
 import { Renard } from '@/components/renard';
 import { playSound } from '@/hooks/use-sound';
-import { LearningScene } from '@/components/learning-scene';
 import { LessonWords, type LessonWord } from '@/components/lesson-words';
 import { BuildASentence } from '@/components/exercises/build-a-sentence';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, ArrowRight, RotateCw, X } from 'lucide-react';
 
 interface QuizQuestion {
     question: string;
@@ -57,9 +58,7 @@ interface Props {
 }
 
 const OXFORD = 'var(--foreground)';
-const SKY = '#4A90E2';
 const GOLD = '#F5A623';
-const GREEN = '#48b77b';
 
 type Phase = 'lesson' | 'quiz' | 'results';
 
@@ -292,37 +291,37 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
 
         return blocks.map((block, bi) => {
             switch (block.type) {
-                case 'h1': return <h2 key={bi} className="mt-5 sm:mt-8 mb-3 sm:mb-4 text-xl sm:text-2xl font-black text-foreground">{block.lines[0]}</h2>;
-                case 'h2': return <h2 key={bi} className="mt-4 sm:mt-7 mb-2 sm:mb-3 text-lg sm:text-xl font-black text-sky-700 dark:text-sky-300">{block.lines[0]}</h2>;
-                case 'h3': return <h3 key={bi} className="mt-3 sm:mt-6 mb-2 text-base sm:text-lg font-black" style={{ color: OXFORD }}>{block.lines[0]}</h3>;
-                case 'empty': return <div key={bi} className="h-2 sm:h-4" />;
+                case 'h1': return <h2 key={bi} className="mt-5 mb-2 text-[20px] font-bold leading-snug text-foreground">{block.lines[0]}</h2>;
+                case 'h2': return <h2 key={bi} className="mt-5 mb-2 text-[18px] font-bold leading-snug text-primary-texte">{block.lines[0]}</h2>;
+                case 'h3': return <h3 key={bi} className="mt-4 mb-1.5 text-[17px] font-bold leading-snug" style={{ color: OXFORD }}>{block.lines[0]}</h3>;
+                case 'empty': return <div key={bi} className="h-1.5 sm:h-3" />;
                 case 'text': return (
-                    <p key={bi} className="text-sm leading-relaxed mb-2 sm:mb-3" style={{ color: OXFORD }}
+                    <p key={bi} className="mb-2 text-[16px] leading-relaxed" style={{ color: OXFORD }}
                        dangerouslySetInnerHTML={{ __html: parseInline(block.lines[0]) }} />
                 );
                 case 'quote': return (
-                    <div key={bi} className="border-l-4 pl-4 sm:pl-5 py-2 my-3 sm:my-5 rounded-r-2xl shadow-sm" style={{ borderColor: GOLD, background: 'rgba(245,166,35,0.06)' }}>
+                    <div key={bi} className="my-3 rounded-r-xl border-l-4 py-2 pl-4 pr-3" style={{ borderColor: GOLD, background: 'rgba(245,166,35,0.06)' }}>
                         {block.lines.map((l, li) => (
-                            <p key={li} className="text-sm italic mb-1" style={{ color: OXFORD }} dangerouslySetInnerHTML={{ __html: parseInline(l) }} />
+                            <p key={li} className="mb-1 text-[15px] italic leading-relaxed" style={{ color: OXFORD }} dangerouslySetInnerHTML={{ __html: parseInline(l) }} />
                         ))}
                     </div>
                 );
                 case 'list': return (
-                    <ul key={bi} className="space-y-2 sm:space-y-3 my-3 sm:my-5 ml-4">
+                    <ul key={bi} className="my-3 ml-1 space-y-2">
                         {block.lines.map((l, li) => (
                             <li key={li} className="flex gap-3">
-                                <span className="mt-1.5 h-2 w-2 rounded-full shrink-0 shadow-sm" style={{ background: SKY }} />
-                                <p className="text-sm leading-relaxed" style={{ color: OXFORD }} dangerouslySetInnerHTML={{ __html: parseInline(l) }} />
+                                <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                                <p className="text-[16px] leading-relaxed" style={{ color: OXFORD }} dangerouslySetInnerHTML={{ __html: parseInline(l) }} />
                             </li>
                         ))}
                     </ul>
                 );
                 case 'olist': return (
-                    <ol key={bi} className="space-y-2 sm:space-y-3 my-3 sm:my-5 ml-1">
+                    <ol key={bi} className="my-3 ml-1 space-y-2">
                         {block.lines.map((l, li) => (
                             <li key={li} className="flex gap-3">
-                                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-black text-white" style={{ background: SKY }}>{li + 1}</span>
-                                <p className="text-sm leading-relaxed pt-0.5" style={{ color: OXFORD }} dangerouslySetInnerHTML={{ __html: parseInline(l) }} />
+                                <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground" aria-hidden="true">{li + 1}</span>
+                                <p className="pt-px text-[16px] leading-relaxed" style={{ color: OXFORD }} dangerouslySetInnerHTML={{ __html: parseInline(l) }} />
                             </li>
                         ))}
                     </ol>
@@ -340,12 +339,12 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                     });
                     
                     return (
-                        <div key={bi} className="my-8 overflow-x-auto rounded-2xl border-2 border-border bg-card shadow-sm">
-                            <table className="w-full text-left text-xs border-collapse">
+                        <div key={bi} className="my-4 overflow-x-auto rounded-xl border border-border bg-card">
+                            <table className="w-full border-collapse text-left text-[14px]">
                                 <thead className="bg-muted/50">
                                     <tr>
                                         {tableData[0].map((h, hi) => (
-                                            <th key={hi} className="px-4 py-3 font-black border-b border-border text-sky-700 dark:text-sky-300"
+                                            <th key={hi} className="border-b border-border px-3 py-2 font-bold text-primary-texte"
                                                 dangerouslySetInnerHTML={{ __html: parseInline(h) }} />
                                         ))}
                                     </tr>
@@ -354,7 +353,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                                     {tableData.slice(1).map((row, ri) => (
                                         <tr key={ri} className="hover:bg-muted/30 transition-colors">
                                             {row.map((cell, ci) => (
-                                                <td key={ci} className="px-4 py-3 text-foreground" dangerouslySetInnerHTML={{ __html: parseInline(cell || '') }} />
+                                                <td key={ci} className="px-3 py-2 text-foreground" dangerouslySetInnerHTML={{ __html: parseInline(cell || '') }} />
                                             ))}
                                         </tr>
                                     ))}
@@ -367,218 +366,143 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
         });
     };
 
+    // La barre du haut, sur le modele de la seance : une etape par section, puis le quiz.
+    const etapes = totalSections + (hasQuiz ? 1 : 0);
+    const etapeCourante = phase === 'lesson' ? sectionIndex : totalSections;
+    const libelleEtape = phase === 'lesson'
+        ? `${sectionIndex + 1}/${totalSections}`
+        : phase === 'quiz' ? 'Quiz' : 'Résultat';
+    const reponsesDonnees = quiz.filter((_, index) => quizAnswers[index]?.trim()).length;
+    const principal = 'h-12 min-w-0 flex-1 rounded-xl text-base font-semibold [&_svg]:size-5';
+    const objectif = skeleton
+        ? t('lesson.objective_progress', 'Objectif {{current}} / {{total}}', { current: (lesson.skeleton_objective_index ?? skeleton.current_index) + 1, total: skeleton.total_objectives })
+        : null;
+    const concept = lesson.concept
+        ? lesson.concept.split('.').map(segment => segment.charAt(0).toUpperCase() + segment.slice(1).replace(/_/g, ' ')).join(' › ')
+        : null;
+
     return (
         <AppLayout focusMode>
             <Head title={lesson.title} />
             {attenteLecon}
-            <div className="learning-canvas mx-auto max-w-2xl px-3 py-4 sm:px-4 sm:py-8">
-                {/* Header back link */}
-                <div className="mb-4" style={stagger(0)}>
-                    <Link href="/dashboard" className="flex min-h-10 items-center gap-1 text-sm font-bold text-sky-700 hover:underline dark:text-sky-300">
-                        ← Retour au parcours
-                    </Link>
-                </div>
 
-                {/* Lesson status banner */}
-                {lesson.status === 'consolidation' && (
-                    <div
-                        className="mb-4 rounded-2xl p-4 flex items-center gap-3"
-                        style={{ background: 'rgba(231,76,60,0.08)', border: '2px solid rgba(231,76,60,0.2)' }}
+            {/* ── Barre de lecon : fermer, titre, « 2/4 », progression segmentee ── */}
+            <header className="fixed inset-x-0 top-0 z-40 border-b border-border/70 bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+                <div className="mx-auto flex h-11 max-w-2xl items-center gap-1 px-1 sm:px-2">
+                    <Link
+                        href="/dashboard"
+                        aria-label="Retour au parcours"
+                        title="Retour au parcours"
+                        className="grid size-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                        <div>
-                            <p className="text-sm font-black text-rose-700 dark:text-rose-300">Leçon de consolidation</p>
-                            <p className="text-xs text-muted-foreground">
-                                Ce concept est repris avec une approche différente pour t'aider à mieux le comprendre.
-                            </p>
-                        </div>
-                    </div>
-                )}
-
-                <header className="mb-5" style={stagger(1)}>
-                    {skeleton && (
-                        <p className="mb-2 text-xs font-bold text-sky-700 dark:text-sky-300">
-                            {t('lesson.objective_progress', 'Objectif {{current}} / {{total}}', { current: (lesson.skeleton_objective_index ?? skeleton.current_index) + 1, total: skeleton.total_objectives })}
-                        </p>
-                    )}
-                    <h1 className="text-2xl font-black leading-tight tracking-tight text-foreground sm:text-3xl">{lesson.title}</h1>
-                    {lesson.concept && (
-                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                            {lesson.concept.split('.')
-                                .map(segment => segment.charAt(0).toUpperCase() + segment.slice(1).replace(/_/g, ' '))
-                                .join(' › ')}
-                        </p>
-                    )}
-                </header>
-
-                {phase === 'lesson' && sectionIndex === 0 && (
-                    // Decor : sur telephone, la lecon commence tout de suite. Le
-                    // masquage est porte par un conteneur : le display:grid de
-                    // .learning-scene (hors couche) l'emportait sur max-sm:hidden.
-                    <div className="mb-5 max-sm:hidden">
-                        <LearningScene
-                            compact
-                            variant="lesson"
-                            subtitle={lesson.status === 'consolidation'
-                                ? 'On reprend ce point autrement, avec des repères simples pour l’ancrer.'
-                                : 'Une idée à la fois. Observe les exemples, puis mets tes connaissances en pratique.'}
-                        />
-                    </div>
-                )}
-
-                {phase === 'lesson' && sectionIndex === 0 && <LessonWords words={lessonWords} />}
-                {/* Phase indicator — inutile (et trompeur) sur une leçon sans quiz :
-                    elle n'a qu'une seule étape. */}
-                {hasQuiz && (
-                <div aria-label="Étapes de la leçon" className="flex items-center gap-2 mb-4 sm:mb-6" style={stagger(1)}>
-                    {['lesson', 'quiz', 'results'].map((p, i) => (
-                        <div key={p} className="flex items-center gap-2" aria-current={phase === p ? 'step' : undefined}>
-                            <div
-                                className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-black transition-all"
-                                style={{
-                                    background: phase === p ? SKY : (
-                                        ['lesson', 'quiz', 'results'].indexOf(phase) > i ? GREEN : 'var(--muted)'
-                                    ),
-                                    color: phase === p || ['lesson', 'quiz', 'results'].indexOf(phase) > i ? '#fff' : 'var(--muted-foreground)',
-                                }}
-                            >
-                                {['lesson', 'quiz', 'results'].indexOf(phase) > i ? '✓' : i + 1}
-                            </div>
-                            <span className="text-[11px] font-bold uppercase tracking-wider" style={{
-                                color: phase === p ? OXFORD : 'var(--muted-foreground)'
-                            }}>
-                                {p === 'lesson' ? 'Leçon' : p === 'quiz' ? 'Quiz' : 'Résultat'}
-                            </span>
-                            {i < 2 && <div className="h-[2px] w-4 rounded-full bg-border sm:w-6" />}
-                        </div>
-                    ))}
+                        <X className="size-5" aria-hidden="true" />
+                    </Link>
+                    <h1 className="min-w-0 flex-1 truncate text-[15px] font-semibold">{lesson.title}</h1>
+                    <span className="shrink-0 px-2 text-[13px] font-medium tabular-nums text-muted-foreground">{libelleEtape}</span>
                 </div>
+                {etapes > 1 && (
+                    <ol className="mx-auto -mt-1 flex max-w-2xl gap-1 px-3 pb-1 sm:px-4" aria-label="Étapes de la leçon">
+                        {Array.from({ length: etapes }, (_, i) => {
+                            const estQuiz = hasQuiz && i === totalSections;
+                            const ouvert = phase === 'lesson' ? i < totalSections : phase === 'quiz' ? true : false;
+                            const nom = estQuiz ? 'Quiz' : `Section ${i + 1}`;
+                            return (
+                                <li key={i} className="flex-1">
+                                    <button
+                                        type="button"
+                                        disabled={!ouvert || estQuiz && !allQuizAnswered && phase !== 'quiz'}
+                                        onClick={() => {
+                                            if (estQuiz) return setPhase('quiz');
+                                            setPhase('lesson');
+                                            setSectionIndex(i);
+                                        }}
+                                        aria-current={i === etapeCourante ? 'step' : undefined}
+                                        aria-label={nom}
+                                        title={nom}
+                                        className="flex h-6 w-full items-center disabled:cursor-default"
+                                    >
+                                        <span
+                                            className={`block h-1 w-full rounded-full transition-colors ${i === etapeCourante && phase !== 'results' ? 'bg-primary' : i < etapeCourante || phase === 'results' ? 'bg-emerald-500' : 'bg-muted-foreground/20'}`}
+                                        />
+                                    </button>
+                                </li>
+                            );
+                        })}
+                    </ol>
+                )}
+            </header>
+
+            <main className="mx-auto w-full max-w-2xl px-4 pt-[calc(4.75rem+env(safe-area-inset-top))] pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pt-20">
+                {lesson.status === 'consolidation' && phase === 'lesson' && sectionIndex === 0 && (
+                    <p className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[14px] text-rose-900 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-100">
+                        <strong>Leçon de consolidation.</strong> Ce concept est repris autrement pour t’aider à mieux le comprendre.
+                    </p>
                 )}
 
                 {/* ─── PHASE: LESSON ─── */}
                 {phase === 'lesson' && (
-                    <div style={stagger(2)}>
+                    <div style={stagger(0)}>
+                        {sectionIndex === 0 && (objectif || concept) && (
+                            <p className="mb-2 text-[13px] font-medium text-muted-foreground">
+                                {[objectif, concept].filter(Boolean).join(' · ')}
+                            </p>
+                        )}
+
                         {isDraft && (
-                            <div className="duo-card mb-4 p-4 sm:p-5" style={{ background: 'rgba(245,166,35,0.08)', borderTop: `4px solid ${GOLD}` }}>
-                                <p className="text-sm font-black text-amber-700 dark:text-amber-300">{lesson.quiz_needs_repair ? 'Quiz en attente de correction' : 'Leçon pas encore rédigée'}</p>
-                                <p className="mt-1 text-sm font-semibold text-muted-foreground">
+                            <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/40">
+                                <p className="text-[15px] font-bold text-amber-900 dark:text-amber-100">{lesson.quiz_needs_repair ? 'Quiz en attente de correction' : 'Leçon pas encore rédigée'}</p>
+                                <p className="mt-1 text-[14px] text-amber-950/80 dark:text-amber-100/80">
                                     {lesson.quiz_needs_repair ? 'Ce quiz contient une incohérence et ne sera pas noté. Relance la génération depuis ton parcours ; tes progrès restent conservés.' : 'Le service qui écrit les cours est momentanément indisponible. Relance la génération ci-dessous.'}
                                 </p>
                             </div>
                         )}
 
-                        {/* Pagination progress bar */}
-                        {totalSections > 1 && (
-                            <div className="mb-4">
-                                <div className="flex items-center justify-between text-xs font-bold mb-1.5 text-sky-700 dark:text-sky-300">
-                                    <span>Section {sectionIndex + 1} / {totalSections}</span>
-                                    <span>{Math.round(((sectionIndex + 1) / totalSections) * 100)}%</span>
-                                </div>
-                                <div role="progressbar" aria-label="Lecture de la leçon" aria-valuemin={0} aria-valuemax={totalSections} aria-valuenow={sectionIndex + 1} className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                                    <div
-                                        className="h-full rounded-full transition-all duration-500"
-                                        style={{ width: `${((sectionIndex + 1) / totalSections) * 100}%`, background: SKY }}
-                                    />
-                                </div>
-                            </div>
-                        )}
+                        {sectionIndex === 0 && <LessonWords words={lessonWords} />}
 
-                        {/* Current section content (theory, or a dedicated key-takeaways / mistakes section) */}
+                        {/* La section courante (theorie, points cles ou pieges). Pas de carte
+                            sur telephone : le texte est sur le fond, comme un article. */}
                         {currentExtra === 'takeaways' ? (
-                            <div className="duo-card mb-4 sm:mb-6 p-4 sm:p-6 animate-in fade-in slide-in-from-right-2 duration-300" key={sectionIndex} style={{ background: 'rgba(74,144,226,0.04)' }}>
-                                <p className="text-xs font-black uppercase tracking-widest mb-4 text-sky-700 dark:text-sky-300">
-                                    {t('lesson.key_takeaways', 'Points clés à retenir')}
-                                </p>
-                                <div className="space-y-3">
+                            <section className="animate-in fade-in slide-in-from-right-2 duration-300 motion-reduce:animate-none sm:rounded-2xl sm:border sm:bg-card sm:p-6" key={sectionIndex}>
+                                <h2 className="mb-3 text-[20px] font-bold text-foreground">{t('lesson.key_takeaways', 'Points clés à retenir')}</h2>
+                                <ul className="space-y-3">
                                     {collection<unknown>(lesson.key_takeaways).map((brut, i: number) => (
-                                        <div key={i} className="flex items-start gap-2">
-                                            <div className="mt-1.5 h-2 w-2 rounded-full shrink-0" style={{ background: SKY }} />
-                                            <p className="text-sm font-semibold" style={{ color: OXFORD }} dangerouslySetInnerHTML={{ __html: inlineMd(coerceOption(brut)) }} />
-                                        </div>
+                                        <li key={i} className="flex items-start gap-3">
+                                            <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                                            <p className="text-[16px] font-medium leading-relaxed text-foreground" dangerouslySetInnerHTML={{ __html: inlineMd(coerceOption(brut)) }} />
+                                        </li>
                                     ))}
-                                </div>
-                            </div>
+                                </ul>
+                            </section>
                         ) : currentExtra === 'mistakes' ? (
-                            <div className="duo-card mb-4 sm:mb-6 p-4 sm:p-6 animate-in fade-in slide-in-from-right-2 duration-300" key={sectionIndex} style={{ background: 'rgba(231,76,60,0.04)' }}>
-                                <p className="text-xs font-black uppercase tracking-widest mb-4 text-rose-700 dark:text-rose-300">
-                                    {t('lesson.common_mistakes', 'Pièges typiques')}
-                                </p>
-                                <div className="space-y-3">
+                            <section className="animate-in fade-in slide-in-from-right-2 duration-300 motion-reduce:animate-none sm:rounded-2xl sm:border sm:bg-card sm:p-6" key={sectionIndex}>
+                                <h2 className="mb-3 text-[20px] font-bold text-foreground">{t('lesson.common_mistakes', 'Pièges typiques')}</h2>
+                                <ul className="divide-y divide-border">
                                     {(lesson.common_mistakes || []).map((m: CommonMistake, i: number) => (
-                                        <div key={i} className="rounded-xl bg-card p-3" style={{ border: '1px solid rgba(231,76,60,0.15)' }}>
-                                            <p className="text-sm font-bold text-rose-700 dark:text-rose-300">
-                                                <span className="opacity-70">À éviter : </span><span dangerouslySetInnerHTML={{ __html: inlineMd(m.mistake) }} />
+                                        <li key={i} className="py-3 first:pt-0">
+                                            <p className="text-[15px] font-semibold text-rose-800 dark:text-rose-300">
+                                                <span className="font-normal">À éviter : </span><span dangerouslySetInnerHTML={{ __html: inlineMd(m.mistake) }} />
                                             </p>
-                                            <p className="text-sm font-bold mt-1 text-emerald-700 dark:text-emerald-300">
-                                                <span className="opacity-70">Correct : </span><span dangerouslySetInnerHTML={{ __html: inlineMd(m.correction) }} />
+                                            <p className="mt-1 text-[15px] font-semibold text-emerald-800 dark:text-emerald-300">
+                                                <span className="font-normal">Correct : </span><span dangerouslySetInnerHTML={{ __html: inlineMd(m.correction) }} />
                                             </p>
                                             {m.tip && (
-                                                <p className="text-xs leading-relaxed text-muted-foreground mt-2 italic">
-                                                    <span className="not-italic font-bold">Astuce : </span><span dangerouslySetInnerHTML={{ __html: inlineMd(m.tip) }} />
+                                                <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">
+                                                    <span className="font-semibold">Astuce : </span><span dangerouslySetInnerHTML={{ __html: inlineMd(m.tip) }} />
                                                 </p>
                                             )}
-                                        </div>
+                                        </li>
                                     ))}
-                                </div>
-                            </div>
+                                </ul>
+                            </section>
                         ) : (
-                            <div className="duo-card mb-4 sm:mb-6 p-4 sm:p-6" key={sectionIndex}>
+                            <section className="sm:rounded-2xl sm:border sm:bg-card sm:p-6" key={sectionIndex}>
                                 {currentSection?.title && (
-                                    <h2 className="mb-4 text-xl font-black text-sky-700 dark:text-sky-300">{currentSection.title}</h2>
+                                    <h2 className="mb-3 text-[20px] font-bold leading-snug text-primary-texte">{currentSection.title}</h2>
                                 )}
-                                <div className="lesson-content animate-in fade-in slide-in-from-right-2 duration-300">
+                                <div className="lesson-content animate-in fade-in slide-in-from-right-2 duration-300 motion-reduce:animate-none">
                                     {renderMarkdown(currentSection?.content || '')}
                                 </div>
-                            </div>
-                        )}
-
-                        {/* Section navigation */}
-                        {totalSections > 1 && (
-                            <div className="flex justify-between items-center mb-6 gap-3">
-                                <button
-                                    onClick={() => setSectionIndex(Math.max(0, sectionIndex - 1))}
-                                    disabled={isFirstSection}
-                                    className="flex-1 rounded-2xl border-2 border-border bg-card px-4 py-3 text-sm font-bold text-foreground transition-all hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:opacity-30"
-                                >
-                                    ← Précédent
-                                </button>
-                                {!isLastSection && <button
-                                    onClick={() => setSectionIndex(Math.min(totalSections - 1, sectionIndex + 1))}
-                                    className="flex-1 rounded-2xl px-4 py-3 text-sm font-black text-white transition-all"
-                                    style={{ background: SKY, boxShadow: '0 3px 0 0 #2a6fc0' }}
-                                >
-                                    Suivant →
-                                </button>}
-                            </div>
-                        )}
-
-                        {/* Continue to quiz - only on last section */}
-                        {isLastSection && (
-                        <div className="flex justify-center">
-                            {hasQuiz ? (
-                                <button
-                                    onClick={() => setPhase('quiz')}
-                                    className="group w-full rounded-2xl px-6 py-3.5 text-sm font-black text-white transition-all hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-                                    style={{
-                                        background: `linear-gradient(135deg, ${GREEN}, #3a9d68)`,
-                                        boxShadow: `0 4px 0 0 #2d7d52`,
-                                    }}
-                                >
-                                    J'ai compris ! Passer au quiz →
-                                </button>
-                            ) : (
-                                <Link
-                                    href="/lessons/next"
-                                    onClick={attendreLecon}
-                                    className="group rounded-2xl px-8 py-3.5 text-sm font-black text-white transition-all hover:scale-[1.02]"
-                                    style={{
-                                        background: `linear-gradient(135deg, ${SKY}, #3478c8)`,
-                                        boxShadow: `0 4px 0 0 #2a6fc0`,
-                                    }}
-                                >
-                                    {isDraft ? 'Réessayer la génération' : 'Prochaine leçon →'}
-                                </Link>
-                            )}
-                        </div>
+                            </section>
                         )}
                     </div>
                 )}
@@ -586,40 +510,37 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                 {/* ─── PHASE: QUIZ ─── */}
                 {phase === 'quiz' && (
                     <div style={stagger(0)}>
-                        <div className="duo-card mb-4 sm:mb-6 p-4 sm:p-5" style={{ borderTop: `4px solid ${GOLD}` }}>
-                            <p className="text-xs font-black uppercase tracking-widest mb-1 text-amber-700 dark:text-amber-300">
-                                Quiz de compréhension
-                            </p>
-                            <p className="text-sm text-muted-foreground">
-                                {quiz.length === 1
-                                    ? 'Une question pour vérifier ce que tu as retenu. Prends le temps de choisir ta réponse.'
-                                    : `${quiz.length} étapes pour utiliser ce que tu as appris. Choisis, complète et construis tes réponses.`}
-                            </p>
-                        </div>
+                        <h2 className="text-[20px] font-bold text-foreground">Quiz de compréhension</h2>
+                        <p className="mt-1 text-[15px] text-muted-foreground">
+                            {quiz.length === 1
+                                ? 'Une question pour vérifier ce que tu as retenu.'
+                                : `${quiz.length} questions pour utiliser ce que tu as appris.`}
+                        </p>
 
-                        <div className="space-y-3 sm:space-y-4">
+                        <ol className="mt-3 divide-y divide-border">
                             {quiz.map((q: QuizQuestion, qIndex: number) => (
-                                <div key={qIndex} className="duo-card p-4 sm:p-5">
-                                    <p className="text-sm font-bold mb-3" style={{ color: OXFORD }}>
-                                        <span className="text-xs font-black mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full text-white" style={{ background: SKY }}>
+                                <li key={qIndex} className="py-4">
+                                    <p className="mb-3 flex gap-2 text-[16px] font-semibold leading-snug text-foreground">
+                                        <span className="mt-px inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground" aria-hidden="true">
                                             {qIndex + 1}
                                         </span>
                                         <span dangerouslySetInnerHTML={{ __html: inlineMd(q.question) }} />
                                     </p>
                                     <div className="space-y-2">
                                         {q.type === 'sentence-order' && <BuildASentence question={{ id: String(qIndex), words: q.words }} selectedAnswer={quizAnswers[qIndex]} disabled={submittingQuiz} onAnswer={(_, answer) => handleQuizAnswer(qIndex, answer)} />}
-                                        {q.type !== 'sentence-order' && (q.options ?? []).length === 0 && <input aria-label={`Réponse à la question ${qIndex + 1}`} autoComplete="off" spellCheck={false} disabled={submittingQuiz} value={quizAnswers[qIndex] ?? ''} onChange={event => handleQuizAnswer(qIndex, event.target.value)} placeholder="Écris ta réponse…" className="min-h-12 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm" />}
+                                        {q.type !== 'sentence-order' && (q.options ?? []).length === 0 && <input aria-label={`Réponse à la question ${qIndex + 1}`} autoComplete="off" spellCheck={false} disabled={submittingQuiz} value={quizAnswers[qIndex] ?? ''} onChange={event => handleQuizAnswer(qIndex, event.target.value)} placeholder="Écris ta réponse…" className="h-12 w-full rounded-xl border border-border bg-background px-4 text-base" />}
                                         {(q.options ?? []).map((opt: string, oIndex: number) => {
                                             const selected = quizAnswers[qIndex] === opt;
                                             return (
                                                 <button
                                                     key={oIndex}
+                                                    type="button"
                                                     onClick={() => handleQuizAnswer(qIndex, opt)}
                                                     aria-pressed={selected}
                                                     disabled={submittingQuiz}
-                                                    className={`duo-press flex w-full items-start gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring ${selected ? 'border-sky-500 bg-sky-50 text-sky-800 dark:bg-sky-950/50 dark:text-sky-200' : 'border-border bg-muted/40 text-foreground hover:bg-muted'}`}
+                                                    className={`duo-press flex min-h-12 w-full items-center gap-3 rounded-xl border-[1.5px] px-3 py-2.5 text-left text-[15px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selected ? 'border-primary bg-primary/10 text-foreground' : 'border-border bg-card text-foreground hover:bg-muted'}`}
                                                 >
-                                                    <span aria-hidden="true" className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-black ${selected ? 'border-sky-600 bg-sky-600 text-white' : 'border-border text-muted-foreground'}`}>
+                                                    <span aria-hidden="true" className={`flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${selected ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground'}`}>
                                                         {selected ? '✓' : String.fromCharCode(65 + oIndex)}
                                                     </span>
                                                     <span dangerouslySetInnerHTML={{ __html: inlineMd(opt.replace(/^[A-Z][).]\s*/, '')) }} />
@@ -627,33 +548,9 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                                             );
                                         })}
                                     </div>
-                                </div>
+                                </li>
                             ))}
-                        </div>
-
-                        <p className="mt-4 text-center text-xs font-semibold text-muted-foreground" aria-live="polite">
-                            {quiz.filter((_, index) => quizAnswers[index]?.trim()).length} / {quiz.length} {quiz.length === 1 ? 'réponse renseignée' : 'réponses renseignées'}
-                        </p>
-                        {quizError && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200">{quizError}</p>}
-                        <div className="mt-5 flex flex-col-reverse items-stretch justify-between gap-4 sm:flex-row sm:items-center">
-                            <button
-                                onClick={() => setPhase('lesson')}
-                                className="min-h-11 text-sm font-bold text-muted-foreground hover:text-foreground"
-                            >
-                                ← Relire la leçon
-                            </button>
-                            <button
-                                onClick={submitQuiz}
-                                disabled={!allQuizAnswered || submittingQuiz}
-                                className="rounded-2xl px-8 py-3.5 text-sm font-black text-white transition-all disabled:opacity-40"
-                                style={{
-                                    background: allQuizAnswered ? `linear-gradient(135deg, ${GREEN}, #3a9d68)` : '#d1d5db',
-                                    boxShadow: allQuizAnswered ? `0 4px 0 0 #2d7d52` : 'none',
-                                }}
-                            >
-                                {submittingQuiz ? 'Envoi…' : 'Valider le quiz'}
-                            </button>
-                        </div>
+                        </ol>
                     </div>
                 )}
 
@@ -661,103 +558,132 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                 {phase === 'results' && quizResults && (
                     <div style={stagger(0)}>
                         {quizResults.passed && <ConfettiBurst />}
-                        {/* Result banner — clearly different for success vs. retry */}
-                        <div
-                            className={`duo-card mb-4 sm:mb-6 p-4 sm:p-6 text-center text-white ${quizResults.passed ? 'answer-pop' : 'answer-shake'}`}
-                            style={{
-                                background: quizResults.passed
-                                    ? `linear-gradient(135deg, ${GREEN}, #3a9d68)`
-                                    : `linear-gradient(135deg, #E74C3C, #c0392b)`,
-                                boxShadow: quizResults.passed
-                                    ? `0 4px 0 0 #2d7d52`
-                                    : `0 4px 0 0 #962d22`,
-                            }}
-                        >
-                            {/* Le renard reagit au resultat : fete si reussi, encourage sinon. */}
-                            <Renard pose={quizResults.passed ? 'lecon-finie' : 'encourage'} size={120} className="mb-2" />                            <p className="text-[11px] font-black uppercase tracking-widest opacity-80">
-                                {quizResults.passed ? 'Réussi' : 'À retravailler'}
-                            </p>
-                            <p className="text-3xl font-black mt-1">{quizResults.accuracy}%</p>
-                            <p className="text-sm font-bold opacity-90 mt-1">
-                                {quizResults.message}
-                            </p>
+                        {/* Le renard reagit au resultat : fete si reussi, encourage sinon. */}
+                        <div className={`flex items-center gap-4 ${quizResults.passed ? 'answer-pop' : 'answer-shake'}`}>
+                            <Renard pose={quizResults.passed ? 'lecon-finie' : 'encourage'} size={88} className="mx-0 shrink-0" />
+                            <div className="min-w-0">
+                                <p className={`text-xs font-bold uppercase tracking-wide ${quizResults.passed ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}>
+                                    {quizResults.passed ? 'Réussi' : 'À retravailler'}
+                                </p>
+                                <p className="text-[32px] font-black leading-tight tabular-nums text-foreground">{quizResults.accuracy}%</p>
+                                <p className="text-[15px] text-muted-foreground">{quizResults.message}</p>
+                            </div>
                         </div>
 
-                        {/* Question details */}
-                        <div className="space-y-3 mb-6">
+                        {/* Le detail des questions, en lignes denses */}
+                        <ul className="mt-4 divide-y divide-border border-y border-border">
                             {quizResults.results?.map((r: any, i: number) => (
-                                <div
-                                    key={i}
-                                    className="duo-card p-4"
-                                    style={{ borderLeft: `3px solid ${r.correct ? GREEN : '#E74C3C'}` }}
-                                >
-                                    <div className="flex items-start gap-2 mb-2">
+                                <li key={i} className="py-3">
+                                    <div className="flex items-start gap-2">
                                         <span
-                                            className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-black text-white"
-                                            style={{ background: r.correct ? GREEN : '#E74C3C' }}
+                                            className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${r.correct ? 'bg-emerald-600' : 'bg-red-700'}`}
+                                            aria-hidden="true"
                                         >
                                             {r.correct ? '✓' : '✕'}
                                         </span>
-                                        <p className="text-sm font-bold" style={{ color: OXFORD }} dangerouslySetInnerHTML={{ __html: inlineMd(r.question) }} />
+                                        <p className="text-[15px] font-semibold text-foreground">
+                                            <span className="sr-only">{r.correct ? 'Juste : ' : 'Faux : '}</span>
+                                            <span dangerouslySetInnerHTML={{ __html: inlineMd(r.question) }} />
+                                        </p>
                                     </div>
                                     {!r.correct && (
-                                        <div className="ml-7">
-                                            <p className="text-xs text-muted-foreground">
-                                                Ta réponse : <span className="font-bold text-rose-700 dark:text-rose-300" dangerouslySetInnerHTML={{ __html: inlineMd(r.user_answer) }} />
+                                        <div className="ml-7 mt-1 space-y-0.5 text-[14px] text-muted-foreground">
+                                            <p>
+                                                Ta réponse : <span className="font-semibold text-rose-700 dark:text-rose-300" dangerouslySetInnerHTML={{ __html: inlineMd(r.user_answer) }} />
                                             </p>
-                                            <p className="text-xs text-muted-foreground">
-                                                Bonne réponse : <span className="font-bold text-emerald-700 dark:text-emerald-300" dangerouslySetInnerHTML={{ __html: inlineMd(r.correct_answer) }} />
+                                            <p>
+                                                Bonne réponse : <span className="font-semibold text-emerald-700 dark:text-emerald-300" dangerouslySetInnerHTML={{ __html: inlineMd(r.correct_answer) }} />
                                             </p>
                                             {r.explanation && (
-                                                <p className="text-xs text-muted-foreground mt-1 italic" dangerouslySetInnerHTML={{ __html: inlineMd(r.explanation) }} />
+                                                <p className="mt-1" dangerouslySetInnerHTML={{ __html: inlineMd(r.explanation) }} />
                                             )}
                                         </div>
                                     )}
-                                </div>
+                                </li>
                             ))}
-                        </div>
-
-                        {/* Next actions — on success we go BACK to the path (the learner
-                            continues the practice from the parcours, not from here). */}
-                        <div className="flex flex-col items-center gap-4 w-full">
-                            {quizResults.passed ? (
-                                <Link
-                                    href="/dashboard"
-                                    className="w-full rounded-2xl px-8 py-4 text-center text-sm font-black text-white transition-all hover:scale-[1.02]"
-                                    style={{
-                                        background: `linear-gradient(135deg, ${SKY}, #3478c8)`,
-                                        boxShadow: `0 5px 0 0 #2a6fc0`,
-                                    }}
-                                >
-                                    Revenir au parcours
-                                </Link>
-                            ) : (
-                                <>
-                                    <Link
-                                        href="/lessons/next"
-                                    onClick={attendreLecon}
-                                        className="w-full rounded-2xl px-8 py-4 text-center text-sm font-black text-white transition-all hover:scale-[1.02]"
-                                        style={{
-                                            background: `linear-gradient(135deg, ${SKY}, #3478c8)`,
-                                            boxShadow: `0 5px 0 0 #2a6fc0`,
-                                        }}
-                                    >
-                                        {quizResults.outcome === 'consolidation'
-                                            ? 'Essayer une autre leçon'
-                                            : 'Réessayer la leçon'}
-                                    </Link>
-                                    <Link
-                                        href="/dashboard"
-                                        className="text-xs font-bold text-muted-foreground hover:text-sky-600 transition-colors"
-                                    >
-                                        Revenir au parcours
-                                    </Link>
-                                </>
-                            )}
-                        </div>
+                        </ul>
                     </div>
                 )}
-            </div>
+            </main>
+
+            {/* ── Barre d'action, collee en bas, hors des blocs animes (un parent
+                transforme deviendrait le repere du position:fixed). ── */}
+            <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 backdrop-blur-xl" aria-label="Navigation de la leçon">
+                {phase === 'quiz' && quizError && (
+                    <p role="alert" className="mx-auto max-w-2xl px-4 pt-2 text-[14px] text-destructive">{quizError}</p>
+                )}
+                <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+                    {phase === 'lesson' && (
+                        <>
+                            <Button
+                                variant="outline"
+                                size="icon"
+                                className="size-12 shrink-0 rounded-xl [&_svg]:size-5"
+                                disabled={isFirstSection}
+                                onClick={() => setSectionIndex(Math.max(0, sectionIndex - 1))}
+                                aria-label="Précédent"
+                                title="Précédent"
+                            >
+                                <ArrowLeft aria-hidden="true" />
+                            </Button>
+                            {!isLastSection ? (
+                                <Button className={principal} onClick={() => setSectionIndex(Math.min(totalSections - 1, sectionIndex + 1))}>
+                                    Suivant <ArrowRight aria-hidden="true" />
+                                </Button>
+                            ) : hasQuiz ? (
+                                <Button className={principal} onClick={() => setPhase('quiz')}>
+                                    <span className="truncate">J’ai compris, passer au quiz</span> <ArrowRight aria-hidden="true" />
+                                </Button>
+                            ) : (
+                                <Button asChild className={principal}>
+                                    <Link href="/lessons/next" onClick={attendreLecon}>
+                                        <span className="truncate">{isDraft ? 'Réessayer la génération' : 'Prochaine leçon'}</span> <ArrowRight aria-hidden="true" />
+                                    </Link>
+                                </Button>
+                            )}
+                        </>
+                    )}
+                    {phase === 'quiz' && (
+                        <>
+                            <Button
+                                variant="outline"
+                                size="icon"
+                                className="size-12 shrink-0 rounded-xl [&_svg]:size-5"
+                                onClick={() => setPhase('lesson')}
+                                aria-label="Relire la leçon"
+                                title="Relire la leçon"
+                            >
+                                <ArrowLeft aria-hidden="true" />
+                            </Button>
+                            <Button className={principal} disabled={!allQuizAnswered || submittingQuiz} onClick={submitQuiz}>
+                                <span className="truncate">{submittingQuiz ? 'Envoi…' : 'Valider le quiz'}</span>
+                                {!submittingQuiz && <span className="text-[14px] font-medium tabular-nums opacity-80" aria-live="polite">{reponsesDonnees}/{quiz.length}</span>}
+                            </Button>
+                        </>
+                    )}
+                    {phase === 'results' && quizResults && (
+                        quizResults.passed ? (
+                            <Button asChild className={principal}>
+                                <Link href="/dashboard">Revenir au parcours <ArrowRight aria-hidden="true" /></Link>
+                            </Button>
+                        ) : (
+                            <>
+                                <Button asChild variant="outline" size="icon" className="size-12 shrink-0 rounded-xl [&_svg]:size-5">
+                                    <Link href="/dashboard" aria-label="Revenir au parcours" title="Revenir au parcours">
+                                        <X aria-hidden="true" />
+                                    </Link>
+                                </Button>
+                                <Button asChild className={principal}>
+                                    <Link href="/lessons/next" onClick={attendreLecon}>
+                                        <RotateCw aria-hidden="true" />
+                                        <span className="truncate">{quizResults.outcome === 'consolidation' ? 'Essayer une autre leçon' : 'Réessayer la leçon'}</span>
+                                    </Link>
+                                </Button>
+                            </>
+                        )
+                    )}
+                </div>
+            </nav>
         </AppLayout>
     );
 }

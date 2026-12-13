@@ -199,12 +199,12 @@ export default function ExamDashboard({
                                         className="group border-border bg-card hover:border-primary/50 focus-visible:ring-ring flex min-h-[72px] items-center gap-2.5 rounded-2xl border p-2.5 transition-colors focus-visible:ring-2 focus-visible:outline-none sm:gap-4 sm:p-4"
                                     >
                                         {instanceCourante().mascotte && skillScenes[section.skill_type] ? (
-                                            <Illustration src={skillScenes[section.skill_type]} alt="" size={44} className="mx-0 h-11 w-11 shrink-0 drop-shadow-none" />
+                                            <Illustration src={skillScenes[section.skill_type]} alt="" size={44} className="mx-0 size-9 shrink-0 drop-shadow-none min-[400px]:size-11" />
                                         ) : (
                                             <ArtIcon name={skill.icon} size={40} tone={skill.tone} />
                                         )}
                                         <div className="min-w-0 flex-1">
-                                            <h3 className="text-foreground line-clamp-2 text-sm leading-tight font-extrabold sm:text-base">{section.name}</h3>
+                                            <h3 lang="fr" className="text-foreground line-clamp-2 text-sm leading-tight font-extrabold break-words hyphens-auto sm:text-base">{section.name}</h3>
                                             <p className="text-muted-foreground mt-0.5 truncate text-xs font-semibold">
                                                 {count > 0 ? (
                                                     <span className="text-emerald-700 dark:text-emerald-300">
@@ -257,7 +257,8 @@ export default function ExamDashboard({
                                             : `Durée de référence : ${totalExamMinutes} min. Le contenu disponible peut ne pas couvrir une épreuve complète.`}
                                     </p>
                                 </div>
-                                <span className="text-primary-texte shrink-0 text-sm font-bold">{t('practice.exam_mode_start')}</span>
+                                <span className="text-primary-texte hidden shrink-0 text-sm font-bold min-[400px]:inline">{t('practice.exam_mode_start')}</span>
+                                <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0 min-[400px]:hidden" aria-hidden="true" />
                             </Link>
                         ) : (
                             <Link href={route('dashboard')} className={`group ${ligne}`}>
@@ -268,7 +269,8 @@ export default function ExamDashboard({
                                         L’examen complet n’est pas la prochaine étape : ton parcours alterne leçon, pratique et validation.
                                     </p>
                                 </div>
-                                <span className="text-primary-texte shrink-0 text-sm font-bold">Mon parcours</span>
+                                <span className="text-primary-texte hidden shrink-0 text-sm font-bold min-[400px]:inline">Mon parcours</span>
+                                <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0 min-[400px]:hidden" aria-hidden="true" />
                             </Link>
                         )}
                     </div>
@@ -351,22 +353,29 @@ export default function ExamDashboard({
                                 );
                             })}
                         </div>
-                        {/* D'où vient ce qu'on affirme : quel document l'atteste, et quand il a été lu. */}
-                        <p className="text-muted-foreground mt-2 px-1 text-xs leading-snug">
-                            {allPartsOfficial
-                                ? 'Chaque partie telle qu’elle tombe à l’examen, avec ses questions et ses points.'
-                                : 'Chaque partie telle qu’elle tombe à l’examen. Là où l’examen ne publie pas le détail d’une tâche, nous l’avons reconstitué, sans annoncer ni questions ni points.'}
-                            {attestation?.document && (
-                                <span className="mt-0.5 block line-clamp-1 break-all sm:line-clamp-none sm:break-normal">
-                                    Vérifié le {attestation.date} sur&nbsp;: {attestation.document}
-                                </span>
-                            )}
-                        </p>
-                        {pedagogicalCount > 0 && (
-                            <p className="text-muted-foreground mt-1 px-1 text-xs leading-snug">
-                                Les compétences ci-dessus proposent aussi {pedagogicalCount} formats d’entraînement qui ne reproduisent pas une partie de l’épreuve.
+                        {/* D'où vient ce qu'on affirme : quel document l'atteste, et quand il a été lu.
+                            Replié : la source reste à un geste, sans pousser la page. */}
+                        <details className="text-muted-foreground mt-1 px-1 text-xs leading-snug">
+                            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 font-semibold [&::-webkit-details-marker]:hidden">
+                                <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                                {allPartsOfficial ? 'Détail officiel : d’où il vient' : 'D’où viennent ces parties ?'}
+                            </summary>
+                            <p>
+                                {allPartsOfficial
+                                    ? 'Chaque partie telle qu’elle tombe à l’examen, avec ses questions et ses points.'
+                                    : 'Chaque partie telle qu’elle tombe à l’examen. Là où l’examen ne publie pas le détail d’une tâche, nous l’avons reconstitué, sans annoncer ni questions ni points.'}
                             </p>
-                        )}
+                            {attestation?.document && (
+                                <p className="mt-1 break-words">
+                                    Vérifié le {attestation.date} sur&nbsp;: {attestation.document}
+                                </p>
+                            )}
+                            {pedagogicalCount > 0 && (
+                                <p className="mt-1">
+                                    Les compétences ci-dessus proposent aussi {pedagogicalCount} formats d’entraînement qui ne reproduisent pas une partie de l’épreuve.
+                                </p>
+                            )}
+                        </details>
                     </section>
                 )}
 

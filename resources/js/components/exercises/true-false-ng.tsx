@@ -63,7 +63,7 @@ export function TrueFalseNg({ question, onAnswer, selectedAnswer, disabled, reve
             {/* Les sauts de ligne comptent : un enonce porte souvent le panneau
                 puis, en dessous, l'affirmation a juger. */}
             <p data-enonce className="lecteur-enonce whitespace-pre-line">{question.text}</p>
-            <div className={`grid gap-2.5 ${options.length === 2 ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-3'}`}>
+            <div className={`grid gap-2 ${options.length === 2 ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-3'}`}>
                 {options.map(({ value, label }, i) => {
                     const isSelected = selectedAnswer === value;
 

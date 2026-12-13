@@ -247,8 +247,9 @@ function BarreDeProgression({ libelle, fait, total }: { libelle: string; fait: n
     const pourcent = total > 0 ? (faites / total) * 100 : 0;
 
     return (
-        <div className="flex items-center gap-3">
-            <span aria-live="polite" className="shrink-0 text-[0.8125rem] font-semibold tabular-nums text-muted-foreground">
+        <div>
+            {/* Le « 2/5 » visible est dans la ligne du titre ; ici, l'annonce. */}
+            <span aria-live="polite" className="sr-only">
                 {libelle}
             </span>
             <div
@@ -258,7 +259,7 @@ function BarreDeProgression({ libelle, fait, total }: { libelle: string; fait: n
                 aria-valuemax={total}
                 aria-valuenow={faites}
                 aria-valuetext={`${faites} sur ${total}`}
-                className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted"
+                className="h-1 overflow-hidden rounded-full bg-muted"
             >
                 <div className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${pourcent}%` }} />
             </div>
@@ -287,16 +288,15 @@ function ArcTimer({ seconds, limit, warning, critical, expired }: {
             role="timer"
             aria-label={`Temps restant pour cette question : ${mins} min ${secs} s`}
             className={cn(
-                'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[0.875rem] font-bold tabular-nums',
+                'inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-2 text-[14px] font-bold tabular-nums',
                 alerte
                     ? 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-200'
                     : warning
                         ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-100'
                         : 'bg-muted text-foreground',
-                critical && !expired && 'motion-safe:animate-pulse',
             )}
         >
-            <svg viewBox="0 0 24 24" className="h-5 w-5 -rotate-90" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="size-[18px] -rotate-90" aria-hidden="true">
                 <circle cx="12" cy="12" r={r} fill="none" stroke="currentColor" strokeOpacity={0.2} strokeWidth="3" />
                 <circle
                     cx="12" cy="12" r={r}
@@ -1302,8 +1302,8 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
     // instructive next to the expected one. Recordings have nothing to show here.
     const givenText = isChecked && isCorrect === false && question ? givenAnswerText(question, answers[answerKey(question.id)]) : '';
 
-    // A wrong answer on a long passage pushes the correction below the fold; bring it
-    // into view instead of leaving the learner to hunt for it.
+    // La correction vit dans la feuille basse, toujours a l'ecran ; sur ordinateur
+    // ou si la feuille defile, on s'assure qu'elle est bien visible.
     useEffect(() => {
         if (!isChecked || isCorrect !== false) return;
         const node = correctionRef.current;
@@ -1417,26 +1417,29 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
             {/* Hauteur d'ecran en style en ligne : `.learning-canvas` (CSS hors couche,
                 `min-height: 100%`) l'emporte sur `min-h-screen`. `palette-lecteur` : le
                 bleu des boutons et son texte, lisibles dans les deux themes (app.css). */}
-            <div className="learning-canvas palette-lecteur flex flex-col" style={{ minHeight: '100dvh' }}>
+            <div className="palette-lecteur flex flex-col bg-background" style={{ minHeight: '100dvh' }}>
                 {/* ── En-tete : une bande fine, la progression sur toute la largeur ── */}
-                <header ref={setEntete} className="fixed inset-x-0 top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-xl">
-                    <div className="mx-auto flex max-w-6xl items-center gap-2 px-2 py-1.5 sm:px-4">
+                <header ref={setEntete} className="fixed inset-x-0 top-0 z-40 border-b border-border/70 bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+                    <div className="mx-auto flex h-12 max-w-6xl items-center gap-1 px-1 sm:h-14 sm:gap-2 sm:px-4">
                         <button
                             type="button"
                             onClick={quitter}
                             title={t('exercise.quit', 'Quitter')}
                             aria-label={t('exercise.quit', 'Quitter')}
-                            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="grid size-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                            <X className="h-5 w-5" aria-hidden="true" />
+                            <X className="size-5" aria-hidden="true" />
                         </button>
                         <div className="min-w-0 flex-1">
-                            <h1 className="line-clamp-2 text-[0.9375rem] font-semibold leading-tight sm:truncate">{node.title}</h1>
-                            <p className="truncate text-[0.8125rem] leading-tight text-muted-foreground">
+                            <h1 className="truncate text-[15px] font-semibold leading-tight">{node.title}</h1>
+                            <p className="hidden truncate text-[13px] leading-tight text-muted-foreground sm:block">
                                 {node.exam.language.name} · {node.exam.name}
-                                {!isReviewMode && <span className="hidden sm:inline"> · {t('exercise.mastery_threshold', 'Valide ce concept à 60%')}</span>}
+                                {!isReviewMode && <span> · {t('exercise.mastery_threshold', 'Valide ce concept à 60%')}</span>}
                             </p>
                         </div>
+                        <span className="shrink-0 px-1 text-[13px] font-medium tabular-nums text-muted-foreground" aria-hidden="true">
+                            {rangAffiche}/{totalAffiche}
+                        </span>
 
                         {/* Le minuteur cache tient l'etat ; l'arc l'affiche. */}
                         <div className="hidden">
@@ -1454,9 +1457,9 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                             data-bouton-son
                             title={sonActif ? 'Couper le son des réponses' : 'Activer le son des réponses'}
                             aria-label={sonActif ? 'Couper le son des réponses' : 'Activer le son des réponses'}
-                            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="grid size-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                            {sonActif ? <Volume2 className="h-5 w-5" aria-hidden="true" /> : <VolumeX className="h-5 w-5" aria-hidden="true" />}
+                            {sonActif ? <Volume2 className="size-5" aria-hidden="true" /> : <VolumeX className="size-5" aria-hidden="true" />}
                         </button>
                         <ArcTimer
                             seconds={timerSeconds}
@@ -1474,7 +1477,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                 {/* Un <div> : la mise en page de l'application fournit deja le <main>. */}
                 <div
                     className="mx-auto w-full max-w-6xl flex-1 px-4"
-                    style={{ paddingTop: (hauteurEntete || 96) + 16, paddingBottom: (hauteurBarre || 80) + 24 }}
+                    style={{ paddingTop: (hauteurEntete || 60) + 12, paddingBottom: (hauteurBarre || 72) + 16 }}
                 >
                     <div
                         ref={contentRef}
@@ -1482,14 +1485,14 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                     >
                         {/* Une ligne de presentation au lieu de la grande carte : la
                             question doit etre visible des le chargement. */}
-                        <div className="mb-4 flex flex-wrap items-center gap-2">
+                        <div className={cn('mb-3 flex-wrap items-center gap-2 sm:mb-4', isReviewMode ? 'flex' : 'hidden sm:flex')}>
                             {isReviewMode && (
                                 <span className="rounded-full bg-amber-100 px-3 py-1 text-[0.8125rem] font-semibold text-amber-900 dark:bg-amber-950/60 dark:text-amber-100">
                                     Révision de tes erreurs
                                 </span>
                             )}
                             {(competence || activeTypeName) && (
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[0.8125rem] font-semibold text-primary">
+                                <span className="hidden items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[13px] font-semibold text-primary-texte sm:inline-flex">
                                     {competence && <competence.icone aria-hidden="true" className="h-3.5 w-3.5" />}
                                     {[competence?.nom, activeTypeName].filter(Boolean).join(' · ')}
                                 </span>
@@ -1504,39 +1507,47 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                             {avecPassage && (
                                 <aside
                                     aria-label="Texte de référence"
-                                    className="mb-4 lg:sticky lg:top-[var(--haut-passage)] lg:mb-0 lg:max-h-[var(--max-passage)] lg:overflow-y-auto"
+                                    className="mb-3 lg:sticky lg:top-[var(--haut-passage)] lg:mb-0 lg:max-h-[var(--max-passage)] lg:overflow-y-auto"
                                     style={{
-                                        '--haut-passage': `${(hauteurEntete || 96) + 16}px`,
-                                        '--max-passage': `calc(100dvh - ${(hauteurEntete || 96) + (hauteurBarre || 80) + 40}px)`,
+                                        '--haut-passage': `${(hauteurEntete || 60) + 12}px`,
+                                        '--max-passage': `calc(100dvh - ${(hauteurEntete || 60) + (hauteurBarre || 72) + 40}px)`,
                                     } as React.CSSProperties}
                                 >
-                                    <button
-                                        type="button"
-                                        aria-expanded={passageOuvert}
-                                        aria-controls="passage-seance"
-                                        onClick={() => setPassageOuvert((o) => !o)}
-                                        className="flex min-h-12 w-full items-center justify-between gap-2 rounded-2xl border-[1.5px] border-border bg-card px-4 text-left text-[0.9375rem] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
-                                    >
-                                        {passageOuvert ? 'Masquer le texte' : 'Revoir le texte'}
-                                        <ChevronDown aria-hidden="true" className={cn('h-5 w-5 transition-transform', passageOuvert && 'rotate-180')} />
-                                    </button>
-                                    <div
-                                        id="passage-seance"
-                                        className={cn('mt-2 rounded-2xl border-[1.5px] border-border bg-card p-4 sm:p-5 lg:mt-0 lg:block', !passageOuvert && 'hidden')}
-                                    >
-                                        <div className="mb-3 flex items-center justify-between gap-2 border-b border-border pb-2">
-                                            <span className="text-[0.8125rem] font-bold uppercase tracking-wide text-muted-foreground">Texte de référence</span>
+                                    {/* Un cadre borne avec son propre defilement : sur telephone, le
+                                        texte ne repousse plus la question, les choix ni le bouton. */}
+                                    <div className="overflow-hidden rounded-2xl border border-border bg-card">
+                                        <div className="flex min-h-11 items-center gap-1 pl-4 pr-1">
+                                            <span className="flex-1 text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">Texte de référence</span>
                                             <button
                                                 type="button"
                                                 onClick={() => playTts(activePassage, 'passage')}
                                                 aria-label={enLecture ? 'Lecture du texte en cours' : 'Écouter le texte'}
                                                 aria-pressed={enLecture}
-                                                className={cn(boutonRond, enLecture ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}
+                                                className={cn(boutonRond, enLecture ? 'bg-primary/15 text-primary-texte' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}
                                             >
-                                                {enLecture ? <Volume2 aria-hidden="true" className="h-5 w-5" /> : <Volume1 aria-hidden="true" className="h-5 w-5" />}
+                                                {enLecture ? <Volume2 aria-hidden="true" className="size-5" /> : <Volume1 aria-hidden="true" className="size-5" />}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                aria-expanded={passageOuvert}
+                                                aria-controls="passage-seance"
+                                                onClick={() => setPassageOuvert((o) => !o)}
+                                                className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-[14px] font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+                                            >
+                                                {passageOuvert ? 'Réduire' : 'Revoir'}
+                                                <ChevronDown aria-hidden="true" className={cn('size-4 transition-transform', passageOuvert && 'rotate-180')} />
                                             </button>
                                         </div>
-                                        <HighlightedPassage text={activePassage} highlight={highlightedText || ''} />
+                                        <div
+                                            id="passage-seance"
+                                            tabIndex={0}
+                                            className={cn(
+                                                'max-h-[34dvh] overflow-y-auto overscroll-contain border-t border-border px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [@media(max-height:760px)]:max-h-[24dvh] lg:block lg:max-h-none lg:overflow-visible',
+                                                !passageOuvert && 'hidden',
+                                            )}
+                                        >
+                                            <HighlightedPassage text={activePassage} highlight={highlightedText || ''} />
+                                        </div>
                                     </div>
                                 </aside>
                             )}
@@ -1557,10 +1568,10 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                             disabled={limiteAtteinte && playingTts !== 'passage'}
                                             aria-label={libelleEcoute}
                                             aria-busy={enLecture}
-                                            className="flex min-h-16 w-full items-center gap-4 rounded-2xl border-[1.5px] border-primary/40 bg-primary/5 px-4 py-3 text-left transition-colors enabled:hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
+                                            className="flex min-h-16 w-full items-center gap-3 rounded-2xl border border-primary/40 bg-primary/5 px-3 py-2 text-left transition-colors enabled:hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
                                         >
                                             <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                                                {enLecture ? <Volume2 className="h-6 w-6 motion-safe:animate-pulse" /> : <Play className="ml-0.5 h-6 w-6" />}
+                                                {enLecture ? <Volume2 className="h-6 w-6" /> : <Play className="ml-0.5 h-6 w-6" />}
                                             </span>
                                             <span className="min-w-0 flex-1">
                                                 <span className="block text-base font-semibold text-foreground">{libelleEcoute}</span>
@@ -1585,12 +1596,12 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                     </div>
                                 )}
 
-                                <div className={cn('rounded-2xl border-[1.5px] border-border bg-card p-4 sm:p-6', isChecked ? (isCorrect ? 'answer-pop' : 'answer-shake') : '')}>
+                                <div className={cn('sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-6', isChecked ? (isCorrect ? 'answer-pop' : 'answer-shake') : '')}>
                                     {/* Ce qu'il faut faire, et l'ecoute de la question. L'enonce
                                         lui-meme est rendu par chaque format. */}
-                                    <div className="mb-4 flex items-start justify-between gap-3">
+                                    <div className="mb-2 flex items-center justify-between gap-3">
                                         {consigneDuType ? (
-                                            <p className="flex items-center gap-1.5 pt-2.5 text-[0.875rem] font-semibold text-primary">
+                                            <p className="flex items-center gap-1.5 text-[14px] font-semibold text-primary-texte">
                                                 <Info aria-hidden="true" className="h-4 w-4 shrink-0" />
                                                 {consigneDuType}
                                             </p>
@@ -1684,69 +1695,6 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                     )}
                                 </div>
 
-                                {/* ── Correction — dans le flux, juste sous l'exercice ──
-                                    Ce panneau flottait au-dessus de la barre d'action : la barre
-                                    « Incorrect » grandit avec son bouton et recouvrait le bas des
-                                    explications, et le panneau masquait l'exercice, donc la réponse
-                                    donnée n'était plus visible au moment de lire la correction. Il
-                                    défile maintenant avec la page, sous la question et sous ce que
-                                    l'apprenant a répondu. */}
-                                {isChecked && skipped && (
-                                    <div role="status" className="flex gap-3 rounded-2xl border-[1.5px] border-amber-300 bg-card p-4 dark:border-amber-800">
-                                        <Info aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300" />
-                                        <p className="text-[0.9375rem] leading-relaxed text-foreground">
-                                            Question passée : elle ne compte pas dans ton score, l’exercice ne s’est pas affiché correctement.
-                                        </p>
-                                    </div>
-                                )}
-
-                                {isChecked && !skipped && !isCorrect && (explanation || fetchingExplanation || expectedText) && (
-                                    <div
-                                        ref={correctionRef}
-                                        role="status"
-                                        className="space-y-3 rounded-2xl border-[1.5px] border-red-300 bg-card p-4 sm:p-5 dark:border-red-800"
-                                    >
-                                        {expectedText && (
-                                            <p className="flex gap-2 text-[0.9375rem] leading-relaxed text-foreground">
-                                                <Check aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300" />
-                                                <span>Réponse attendue : <strong>{expectedText}</strong></span>
-                                            </p>
-                                        )}
-                                        {givenText && (
-                                            <p className="flex gap-2 text-[0.9375rem] leading-relaxed text-muted-foreground">
-                                                <X aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-red-700 dark:text-red-300" />
-                                                <span>Ta réponse : <span className="font-medium line-through decoration-red-500">{givenText}</span></span>
-                                            </p>
-                                        )}
-                                        {fetchingExplanation ? (
-                                            <p className="flex items-center gap-2 text-[0.9375rem] font-medium italic text-muted-foreground">
-                                                <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-                                                Analyse de ton erreur…
-                                            </p>
-                                        ) : explanation ? (
-                                            <div className="rounded-xl bg-muted/50 p-3 sm:p-4">
-                                                <p className="mb-1 text-[0.8125rem] font-bold uppercase tracking-wide text-foreground/80">Pourquoi</p>
-                                                {typeof explanation === 'object' ? (
-                                                    <div className="space-y-2">
-                                                        <p className="text-[0.9375rem] font-bold leading-relaxed text-foreground">
-                                                            {(i18n.language === 'fr' && explanation.french_translation?.concept) ? explanation.french_translation.concept : explanation.concept}
-                                                        </p>
-                                                        {(i18n.language === 'fr' && explanation.french_translation?.hint ? explanation.french_translation.hint : explanation.hint) && (
-                                                            <p className="text-[0.9375rem] leading-relaxed text-foreground">
-                                                                {i18n.language === 'fr' && explanation.french_translation?.hint ? explanation.french_translation.hint : explanation.hint}
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                ) : (
-                                                    <FormattedFeedback
-                                                        text={explanation}
-                                                        className="space-y-1.5 text-[0.9375rem] font-medium leading-relaxed text-foreground"
-                                                    />
-                                                )}
-                                            </div>
-                                        ) : null}
-                                    </div>
-                                )}
                             </section>
                         </div>
                     </div>
@@ -1754,52 +1702,51 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
             </div>
 
             {/* ── Barre d'actions, collee en bas a toutes les tailles ──
-                Elle porte le verdict (couleur ET icone ET mot, jamais la couleur
-                seule) et l'action principale, d'au moins 48 px de haut. */}
+                Sur le modele de la seance de cours : le verdict (couleur ET icone
+                ET mot, jamais la couleur seule), puis la correction en feuille
+                basse bornee (avec son propre defilement), puis l'action principale
+                de 48 px sur toute la largeur. Le bouton reste donc toujours a
+                l'ecran, et le contenu se pose au-dessus de la barre a sa hauteur
+                reelle (useHauteurDe) : la question et la reponse donnee restent
+                visibles au-dessus de la correction. */}
             <div
                 ref={setBarreActions}
                 className={cn(
                     'palette-lecteur fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl transition-colors duration-300',
-                    etat === 'neutre' && 'border-border/70 bg-background/90',
+                    etat === 'neutre' && 'border-border/70 bg-background/95',
                     etat === 'juste' && 'border-emerald-300 bg-emerald-50/95 dark:border-emerald-800 dark:bg-emerald-950/90',
                     etat === 'faux' && 'border-red-300 bg-red-50/95 dark:border-red-800 dark:bg-red-950/90',
                     etat === 'passee' && 'border-amber-300 bg-amber-50/95 dark:border-amber-800 dark:bg-amber-950/90',
                 )}
             >
-                <div
-                    className={cn(
-                        'mx-auto flex max-w-6xl gap-3 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]',
-                        isChecked ? 'flex-col sm:flex-row sm:items-center' : 'flex-row items-center',
-                    )}
-                >
-                    {/* Verdict, ou outils tant que la reponse n'est pas verifiee */}
-                    <div aria-live="polite" className={cn('flex min-h-12 items-center gap-3', isChecked ? 'flex-1' : 'shrink-0 sm:flex-1')}>
+                <div className="mx-auto flex max-w-3xl flex-col gap-2 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+                    <div aria-live="polite" className={cn(!isChecked && 'sr-only')}>
                         {isChecked && (
-                            <div className="flex items-center gap-3 animate-in fade-in slide-in-from-bottom-1 duration-200 motion-reduce:animate-none">
-                                {etat === 'juste' ? (
-                                    // Une coche qui rebondit (squash & stretch, 250 ms) : le
-                                    // grand renard est garde pour la fin de seance.
-                                    <span
-                                        aria-hidden="true"
-                                        className="coche-pop flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"
-                                    >
-                                        <Check className="h-6 w-6" strokeWidth={3} />
-                                    </span>
-                                ) : (
-                                    <span
-                                        aria-hidden="true"
-                                        className={cn(
-                                            'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white animate-in zoom-in-50 duration-300 motion-reduce:animate-none',
-                                            etat === 'passee' ? 'bg-amber-700' : 'bg-red-700',
-                                        )}
-                                    >
-                                        {etat === 'passee' ? <Info className="h-6 w-6" /> : <X className="h-6 w-6" />}
-                                    </span>
-                                )}
-                                <div className="min-w-0">
+                            <div className="animate-in fade-in slide-in-from-bottom-1 duration-200 motion-reduce:animate-none">
+                                <div className="flex min-h-11 items-center gap-3">
+                                    {etat === 'juste' ? (
+                                        // Une coche qui rebondit (squash & stretch, 250 ms) : le
+                                        // grand renard est garde pour la fin de seance.
+                                        <span
+                                            aria-hidden="true"
+                                            className="coche-pop flex size-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"
+                                        >
+                                            <Check className="size-5" strokeWidth={3} />
+                                        </span>
+                                    ) : (
+                                        <span
+                                            aria-hidden="true"
+                                            className={cn(
+                                                'flex size-9 shrink-0 items-center justify-center rounded-full text-white animate-in zoom-in-50 duration-300 motion-reduce:animate-none',
+                                                etat === 'passee' ? 'bg-amber-700' : 'bg-red-700',
+                                            )}
+                                        >
+                                            {etat === 'passee' ? <Info className="size-5" /> : <X className="size-5" />}
+                                        </span>
+                                    )}
                                     <p
                                         className={cn(
-                                            'text-base font-bold leading-tight',
+                                            'min-w-0 flex-1 text-[17px] font-bold leading-tight',
                                             etat === 'juste' && 'text-emerald-800 dark:text-emerald-200',
                                             etat === 'faux' && 'text-red-800 dark:text-red-200',
                                             etat === 'passee' && 'text-amber-900 dark:text-amber-100',
@@ -1808,43 +1755,137 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                         {skipped ? 'Question passée' : isCorrect ? t('exercise.correct') : t('exercise.incorrect')}
                                     </p>
                                     {!isCorrect && !skipped && (
-                                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                                            <span className="text-[0.8125rem] font-medium text-red-900 dark:text-red-200">
-                                                {fetchingExplanation ? 'Analyse…' : 'Vois l’explication ci-dessus'}
-                                            </span>
-                                            <button
-                                                type="button"
-                                                onClick={() => setIsChatOpen(true)}
-                                                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-red-300 bg-background/70 px-3 text-[0.875rem] font-bold text-red-800 transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-red-700 dark:text-red-100"
-                                            >
-                                                <MessageSquare aria-hidden="true" className="h-4 w-4" />
-                                                Discuter
-                                            </button>
-                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsChatOpen(true)}
+                                            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-red-300 bg-background/70 px-3 text-[14px] font-bold text-red-800 transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-red-700 dark:text-red-100"
+                                        >
+                                            <MessageSquare aria-hidden="true" className="size-4" />
+                                            Discuter
+                                        </button>
                                     )}
                                 </div>
+
+                                {skipped && (
+                                    <p className="mt-1 text-[14px] leading-snug text-foreground">
+                                        Elle ne compte pas dans ton score : l’exercice ne s’est pas affiché correctement.
+                                    </p>
+                                )}
+
+                                {/* La correction, bornee : au-dela, elle defile dans la feuille. */}
+                                {!isCorrect && !skipped && (explanation || fetchingExplanation || expectedText) && (
+                                    <div
+                                        ref={correctionRef}
+                                        role="status"
+                                        tabIndex={0}
+                                        className="mt-1.5 max-h-[30dvh] space-y-1.5 overflow-y-auto overscroll-contain rounded-xl bg-background/80 px-3 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(max-height:760px)]:max-h-[24dvh]"
+                                    >
+                                        {expectedText && (
+                                            <p className="flex gap-2 text-[15px] leading-snug text-foreground">
+                                                <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-700 dark:text-emerald-300" />
+                                                <span>Réponse attendue : <strong>{expectedText}</strong></span>
+                                            </p>
+                                        )}
+                                        {givenText && (
+                                            <p className="flex gap-2 text-[15px] leading-snug text-muted-foreground">
+                                                <X aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-red-700 dark:text-red-300" />
+                                                <span>Ta réponse : <span className="font-medium line-through decoration-red-500">{givenText}</span></span>
+                                            </p>
+                                        )}
+                                        {fetchingExplanation ? (
+                                            <p className="flex items-center gap-2 text-[14px] font-medium italic text-muted-foreground">
+                                                <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+                                                Analyse de ton erreur…
+                                            </p>
+                                        ) : explanation ? (
+                                            <div className="border-t border-border/70 pt-1.5">
+                                                <p className="mb-0.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">Pourquoi</p>
+                                                {typeof explanation === 'object' ? (
+                                                    <div className="space-y-1">
+                                                        <p className="text-[15px] font-semibold leading-snug text-foreground">
+                                                            {(i18n.language === 'fr' && explanation.french_translation?.concept) ? explanation.french_translation.concept : explanation.concept}
+                                                        </p>
+                                                        {(i18n.language === 'fr' && explanation.french_translation?.hint ? explanation.french_translation.hint : explanation.hint) && (
+                                                            <p className="text-[15px] leading-snug text-foreground">
+                                                                {i18n.language === 'fr' && explanation.french_translation?.hint ? explanation.french_translation.hint : explanation.hint}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                ) : (
+                                                    <FormattedFeedback
+                                                        text={explanation}
+                                                        className="space-y-1 text-[15px] leading-snug text-foreground"
+                                                    />
+                                                )}
+                                            </div>
+                                        ) : null}
+                                    </div>
+                                )}
                             </div>
-                        )}
-
-
-                        {!isChecked && (
-                            <>
-                                <button
-                                    type="button"
-                                    onClick={() => setIsDictionaryOpen(true)}
-                                    className="inline-flex h-12 items-center gap-2 rounded-full border-[1.5px] border-border bg-card px-4 text-[0.9375rem] font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                >
-                                    <Search aria-hidden="true" className="h-4 w-4" />
-                                    Dictionnaire
-                                </button>
-                                <span className="hidden items-center gap-1.5 text-[0.8125rem] text-muted-foreground select-none lg:inline-flex" aria-hidden="true">
-                                    <kbd className="rounded border border-border px-1.5 font-mono text-[0.8125rem]">1–4</kbd> choisir
-                                    <kbd className="ml-1 rounded border border-border px-1.5 font-mono text-[0.8125rem]">Entrée</kbd> {t('exercise.check', 'Check')}
-                                </span>
-                            </>
                         )}
                     </div>
 
+                    {submitError && (
+                        <p role="alert" className="w-full rounded-xl border border-red-300 bg-red-50 px-4 py-2 text-[14px] text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100">
+                            {submitError}
+                        </p>
+                    )}
+
+                    <div className="flex items-center gap-2">
+                        {/* Le dictionnaire, en icone de 48 px a la place du Precedent de la seance. */}
+                        {!isChecked && (
+                            <button
+                                type="button"
+                                onClick={() => setIsDictionaryOpen(true)}
+                                aria-label="Dictionnaire"
+                                title="Dictionnaire"
+                                className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                                <Search aria-hidden="true" className="size-5" />
+                            </button>
+                        )}
+                        {!isChecked && (
+                            <span className="hidden items-center gap-1.5 text-[13px] text-muted-foreground select-none lg:inline-flex" aria-hidden="true">
+                                <kbd className="rounded border border-border px-1.5 font-mono text-[13px]">1–4</kbd> choisir
+                                <kbd className="ml-1 rounded border border-border px-1.5 font-mono text-[13px]">Entrée</kbd> {t('exercise.check', 'Check')}
+                            </span>
+                        )}
+
+                        {/* Action principale */}
+                        <button
+                            type="button"
+                            className={cn(
+                                'inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-6 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50',
+                                enAttente || etat === 'neutre'
+                                    ? 'bg-primary text-primary-foreground enabled:hover:bg-primary/90'
+                                    : etat === 'juste'
+                                        ? 'bg-emerald-700 text-white hover:bg-emerald-800'
+                                        : etat === 'faux'
+                                            ? 'bg-red-700 text-white hover:bg-red-800'
+                                            : 'bg-amber-700 text-white hover:bg-amber-800',
+                            )}
+                            disabled={!hasAnswer || submitting || isVerifying}
+                            onClick={isChecked ? nextStep : checkAnswer}
+                            aria-keyshortcuts="Enter"
+                        >
+                            {enAttente ? (
+                                <>
+                                    <Loader2 aria-hidden="true" className="size-5 animate-spin" />
+                                    {isVerifying ? 'Vérification…' : t('exercise.finish', 'Finish')}
+                                </>
+                            ) : isChecked ? (
+                                <>
+                                    {isCorrect || skipped ? (isLastQuestion ? t('exercise.finish', 'Finish') : t('exercise.next', 'Next')) : 'Continuer'}
+                                    <ChevronRight aria-hidden="true" className="size-5" />
+                                </>
+                            ) : (
+                                <>
+                                    {t('exercise.check', 'Check')}
+                                    <ChevronRight aria-hidden="true" className="size-5" />
+                                </>
+                            )}
+                        </button>
+                    </div>
                     {/* La discussion s'ouvre en plein ecran : rendue dans <body>, car le flou
                         de cette barre (backdrop-filter) devient le repere des enfants en
                         position fixed, et la fenetre restait coincee dans la barre. Toujours
@@ -2006,47 +2047,6 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                         </div>
                     ), document.body)}
 
-                    {submitError && (
-                        <p role="alert" className="w-full rounded-xl border border-red-300 bg-red-50 px-4 py-2 text-[0.875rem] text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100">
-                            {submitError}
-                        </p>
-                    )}
-
-                    {/* Action principale */}
-                    <button
-                        type="button"
-                        className={cn(
-                            'inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50',
-                            isChecked ? 'w-full sm:w-auto sm:min-w-44' : 'flex-1 sm:flex-none sm:min-w-44',
-                            enAttente || etat === 'neutre'
-                                ? 'bg-primary text-primary-foreground enabled:hover:bg-primary/90'
-                                : etat === 'juste'
-                                    ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                                    : etat === 'faux'
-                                        ? 'bg-red-700 text-white hover:bg-red-800'
-                                        : 'bg-amber-700 text-white hover:bg-amber-800',
-                        )}
-                        disabled={!hasAnswer || submitting || isVerifying}
-                        onClick={isChecked ? nextStep : checkAnswer}
-                        aria-keyshortcuts="Enter"
-                    >
-                        {enAttente ? (
-                            <>
-                                <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-                                {isVerifying ? 'Vérification…' : t('exercise.finish', 'Finish')}
-                            </>
-                        ) : isChecked ? (
-                            <>
-                                {isCorrect || skipped ? (isLastQuestion ? t('exercise.finish', 'Finish') : t('exercise.next', 'Next')) : 'Continuer'}
-                                <ChevronRight aria-hidden="true" className="h-4 w-4" />
-                            </>
-                        ) : (
-                            <>
-                                {t('exercise.check', 'Check')}
-                                <ChevronRight aria-hidden="true" className="h-4 w-4" />
-                            </>
-                        )}
-                    </button>
                 </div>
             </div>
         </AppLayout>

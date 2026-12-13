@@ -30,9 +30,9 @@ export function Mcq({ question, onAnswer, selectedAnswer, disabled, revealed = d
     const options = normalizeOptions(question.options);
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-3">
             <p data-enonce className="lecteur-enonce whitespace-pre-line">{question.text}</p>
-            <div className="grid gap-2.5">
+            <div className="grid gap-2">
                 {options.map((option, i) => {
                     const letter = lettreDuChoix(i);
                     const isSelected = selectedAnswer === letter;

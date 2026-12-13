@@ -78,11 +78,11 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                     catch { setLookupMessage('La recherche est indisponible. Réessaie dans un instant.'); }
                     finally { setLookupBusy(false); }
                 }}>
-                    <input aria-label="Chercher un nouveau mot" maxLength={100} value={lookupTerm} onChange={e => setLookupTerm(e.target.value)} placeholder="Que veut dire ce mot ?" className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-card px-4 py-2.5 text-sm" />
-                    <button disabled={lookupBusy || !lookupTerm.trim()} className="min-h-11 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50">{lookupBusy ? '…' : 'Chercher'}</button>
+                    <input aria-label="Chercher un nouveau mot" maxLength={100} value={lookupTerm} onChange={e => setLookupTerm(e.target.value)} placeholder="Que veut dire ce mot ?" className="h-11 min-w-0 flex-1 rounded-xl border border-border bg-card px-4 text-base" />
+                    <button disabled={lookupBusy || !lookupTerm.trim()} className="h-11 rounded-xl border border-border bg-card px-4 text-sm font-bold text-foreground disabled:opacity-50">{lookupBusy ? '…' : 'Chercher'}</button>
                 </form>
                 {lookupMessage && <p role="status" className="mb-4 text-sm text-muted-foreground">{lookupMessage}</p>}
-                {lookupWord && <div className="mb-5 rounded-2xl border border-primary/20 bg-card p-4"><h2 className="font-bold">{lookupWord.word} · {lookupWord.translation}</h2><p className="mt-2 text-sm text-muted-foreground">{lookupWord.definition}</p><p className="mt-2 text-sm italic">{lookupWord.example}</p><button disabled={lookupBusy} className="mt-3 text-sm font-bold text-primary" onClick={async () => {
+                {lookupWord && <div className="mb-5 rounded-2xl border border-primary/20 bg-card p-4"><h2 className="font-bold">{lookupWord.word} · {lookupWord.translation}</h2><p className="mt-2 text-sm text-muted-foreground">{lookupWord.definition}</p><p className="mt-2 text-sm italic">{lookupWord.example}</p><button disabled={lookupBusy} className="mt-2 min-h-11 text-sm font-bold text-primary-texte" onClick={async () => {
                     setLookupBusy(true);
                     try { await axios.post(route('dictionary.save'), { dictionary_word_id: lookupWord.id }); setLookupMessage('Mot gardé dans Mes mots.'); setLookupWord(null); router.reload({ only: ['words', 'reviewableCount'] }); }
                     catch { setLookupMessage('Le mot n’a pas été enregistré. Réessaie.'); }
@@ -94,10 +94,9 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                     <button
                         onClick={() => router.visit(route('dictionary.review_page'))}
                         disabled={reviewableCount === 0}
-                        className="duo-press flex flex-1 items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 text-white text-sm font-black rounded-xl disabled:opacity-40 disabled:cursor-not-allowed"
-                        style={{ boxShadow: '0 4px 0 0 #1e4fa0' }}
+                        data-action-principale
+                        className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-[15px] font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                        <Icon name="award" size={18} className="brightness-0 invert" />
                         {t('dictionary.review_btn_dynamic', { count: reviewableCount })}
                     </button>
                     <button
@@ -108,10 +107,9 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                             });
                         }}
                         disabled={isDiscovering}
-                        className="duo-press flex flex-1 items-center justify-center gap-2 px-4 py-2.5 bg-orange-700 text-white text-sm font-black rounded-xl disabled:opacity-50"
-                        style={{ boxShadow: '0 4px 0 0 #c2620a' }}
+                        className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-[15px] font-bold text-foreground transition-colors hover:bg-muted disabled:opacity-50"
                     >
-                        <Icon name="sparkles" size={18} className="brightness-0 invert" />
+                        <Icon name="sparkles" size={18} />
                         {isDiscovering ? t('dictionary.loading') : t('dictionary.discover_btn')}
                     </button>
                 </div>
@@ -126,13 +124,13 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                         placeholder={t('dictionary.search_placeholder')}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="min-h-11 w-full rounded-xl border border-border bg-card py-2.5 pr-4 pl-10 text-sm transition-all focus:border-primary focus:ring-0"
+                        className="h-11 w-full rounded-xl border border-border bg-card pr-4 pl-10 text-base transition-all focus:border-primary focus:ring-0"
                     />
                 </div>}
 
                 {/* En cours d'apprentissage */}
                 {learningWords.length > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-border divide-y divide-border">
                         {learningWords.map(renderCard)}
                     </div>
                 )}
@@ -142,11 +140,11 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                     <div className="mt-5 sm:mt-6">
                         <div className="flex items-center gap-2 mb-2.5">
                             <Icon name="check-circle" size={16} />
-                            <h2 className="text-xs font-black uppercase tracking-widest text-green-600">
+                            <h2 className="text-xs font-bold uppercase tracking-wider text-green-700 dark:text-green-300">
                                 Retenus après révision ({masteredWords.length})
                             </h2>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 opacity-70">
+                        <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-border divide-y divide-border">
                             {masteredWords.map(renderCard)}
                         </div>
                     </div>
@@ -169,39 +167,33 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
     );
 
     function renderCard(item: Word) {
+        // Une ligne par mot : le mot, sa traduction, l'écoute ; le sens et l'exemple sur demande.
         return (
-            <div key={item.id} className="duo-row group p-3 rounded-xl relative overflow-hidden">
-                {/* Header: word + translation on the left, audio + level on the right */}
-                <div className="flex items-start justify-between gap-2">
+            <details key={item.id} className="group/mot">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2 px-3 py-2 hover:bg-muted/50 [&::-webkit-details-marker]:hidden">
                     <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                            <h3 className="text-base font-black text-slate-900 group-hover:text-blue-600 transition-colors uppercase truncate">
-                                {item.dictionary_word.word}
-                            </h3>
-                            <button
-                                aria-label={`Écouter ${item.dictionary_word.word}`}
-                                onClick={() => playAudio(item.dictionary_word_id)}
-                                className="shrink-0 p-1 hover:bg-blue-50 text-blue-400 rounded-md transition-colors"
-                            >
-                                <Icon name="headphones" size={14} />
-                            </button>
-                        </div>
-                        <p className="text-blue-500 font-bold text-xs truncate">
-                            {item.dictionary_word.translation}
+                        <p className="truncate text-[15px] font-bold text-foreground">
+                            {item.dictionary_word.word}
+                            <span className="ml-2 text-sm font-semibold text-primary-texte">{item.dictionary_word.translation}</span>
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">
+                            {item.dictionary_word.skill_level} · {item.status === 'mastered' ? 'Retenu · à revoir plus tard' : item.status === 'learning' ? 'À consolider' : 'Découvert'}
                         </p>
                     </div>
-                    <span className="shrink-0 px-1.5 py-0.5 bg-slate-50 text-slate-400 text-[11px] font-black rounded uppercase tracking-wider">
-                        {item.dictionary_word.skill_level}
-                    </span>
+                    <button
+                        type="button"
+                        aria-label={`Écouter ${item.dictionary_word.word}`}
+                        onClick={(e) => { e.preventDefault(); playAudio(item.dictionary_word_id); }}
+                        className="grid size-11 shrink-0 place-items-center rounded-lg transition-colors hover:bg-muted"
+                    >
+                        <Icon name="headphones" size={18} />
+                    </button>
+                </summary>
+                <div className="px-3 pb-3 text-sm">
+                    <p className="text-muted-foreground">{item.dictionary_word.definition}</p>
+                    <p className="mt-1.5 leading-relaxed italic text-foreground">{item.dictionary_word.example || 'Pas encore d’exemple disponible.'}</p>
                 </div>
-
-                <p className="mt-1.5 text-xs text-slate-500 leading-snug italic line-clamp-1">
-                    "{item.dictionary_word.definition}"
-                </p>
-
-                <div className="mt-2 text-xs font-semibold text-muted-foreground">{item.status === 'mastered' ? 'Retenu · à revoir plus tard' : item.status === 'learning' ? 'À consolider' : 'Découvert'}</div>
-                <details className="mt-3 text-xs"><summary className="cursor-pointer font-semibold text-primary">Voir le sens et un exemple</summary><p className="mt-2 text-muted-foreground">{item.dictionary_word.definition}</p><p className="mt-2 leading-relaxed">{item.dictionary_word.example || 'Pas encore d’exemple disponible.'}</p></details>
-            </div>
+            </details>
         );
     }
 }

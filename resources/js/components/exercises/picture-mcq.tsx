@@ -74,7 +74,7 @@ export function PictureMcq({ question, onAnswer, selectedAnswer, disabled, revea
         return (
             <div className="space-y-4">
                 {question.text && <p data-enonce className="lecteur-enonce whitespace-pre-line">{question.text}</p>}
-                <div className="grid gap-2.5">
+                <div className="grid gap-2">
                     {labels.map((opt, i) => {
                         const letter = lettreDuChoix(i);
                         const sel = (selectedAnswer ?? '').toUpperCase() === letter;
