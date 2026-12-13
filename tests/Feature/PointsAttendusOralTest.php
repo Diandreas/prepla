@@ -8,6 +8,13 @@ use App\Services\AI\ExerciseGeneratorService;
 use App\Services\AI\MistralEvaluationService;
 use Illuminate\Support\Facades\Http;
 
+// Ces tests simulent la reponse de Mistral avec Http::fake. Sans cle,
+// MistralService::chat() s'arrete avant tout appel HTTP : le test dependait
+// alors du .env de la machine (vide en CI). On pose une cle factice ici.
+beforeEach(function () {
+    config(['services.mistral.api_key' => 'test-key']);
+});
+
 /**
  * Une épreuve orale ne se corrige pas « au feeling » : l'examinateur telc coche.
  * À la Vorstellung, il vérifie que le candidat a dit son nom, d'où il vient, ce
@@ -92,8 +99,7 @@ test('l evaluation dit ce que l apprenant a oublie de dire', function () {
 });
 
 test('les points attendus sont bien transmis a l IA', function () {
-    Http::fake(['api.mistral.ai/*' => Http::response(['choices' => [['message' => ['content' =>
-        json_encode(['isCorrect' => true, 'accuracy' => 90])]]]], 200)]);
+    Http::fake(['api.mistral.ai/*' => Http::response(['choices' => [['message' => ['content' => json_encode(['isCorrect' => true, 'accuracy' => 90])]]]], 200)]);
 
     app(MistralEvaluationService::class)->evaluateSpeaking(
         'Stell dich vor.', 'Ich heiße Awa.', 'German', ['dit son nom', 'dit son métier'], 'B1'

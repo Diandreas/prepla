@@ -151,7 +151,7 @@ Comptes Gmail gratuits : les réunions Meet de groupe sont limitées à 60 minut
 ## Mise à jour du 2026-11-23 (finitions de la marque FSZ)
 - Plus de « PrePla » visible sur app.fszentrum.com : écran hors ligne, page Kids (404 quand `MARQUE_MASQUER_KIDS`), pages d'erreur sans renard (logo carré à la place), icônes des notifications, images d'aperçu des liens.
 - Contact du support par instance : `MARQUE_TELEPHONE` et `MARQUE_EMAIL_CONTACT` (PrePla par défaut). Tant que le .env de FSZ ne les pose pas, ses élèves voient le WhatsApp et l'e-mail de PrePla.
-- Pour lancer Pest sur une machine neuve : poser une valeur factice à `MISTRAL_API_KEY` dans `.env`, sinon 10 tests d'IA échouent.
+- Pest n'a plus besoin de `MISTRAL_API_KEY` dans `.env` (2026-12-13) : les tests qui simulent Mistral posent eux-mêmes une clé factice (`config(['services.mistral.api_key' => 'test-key'])`). Sans clé, `MistralService::chat()` rend null sans appel HTTP : tout nouveau test qui fait `Http::fake` sur Mistral doit poser cette clé.
 
 ## Mise à jour du 2026-12-12 : espagnol, italien, chinois ; mobile ; « je ne sais pas quel examen »
 - **Trois langues ajoutées** dans `config/languages.php` (la source de vérité ; `LanguageSeeder` les active) : espagnol (DELE, SIELE), italien (CILS, CELI), chinois (HSK, niveaux HSK 1 à 6 rangés sur A1..C2). Structures dans `config/exams/{dele,siele,cils,celi,hsk}.php`. Les noms affichés sont en français (« Espagnol », « Italien », « Chinois ») : **le code compare les slugs**, jamais les noms.
