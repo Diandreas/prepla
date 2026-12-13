@@ -27,7 +27,9 @@ export default function Login({ status, canResetPassword }: LoginProps) {
     const { data, setData, post, processing, errors, reset } = useForm<LoginForm>({
         email: '',
         password: '',
-        remember: false,
+        // Cochee par defaut : sans elle, la seance expirait apres 2 h sans activite
+        // et le clic suivant renvoyait vers la connexion. Decochable sur un poste partage.
+        remember: true,
     });
 
     const submit: FormEventHandler = (e) => {

@@ -73,7 +73,9 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
 
-        Auth::login($user);
+        // Reste connecte : la seance de 2 h expirait entre deux visites et
+        // le premier clic (« Mes mots ») renvoyait vers la connexion.
+        Auth::login($user, true);
 
         // Un parent venu de PrePla Kids va a l'espace parent, pas au questionnaire
         // des adultes (langue maternelle, examen vise) qui ne le concerne pas.

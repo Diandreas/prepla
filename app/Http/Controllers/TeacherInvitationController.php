@@ -278,7 +278,9 @@ class TeacherInvitationController extends Controller
         });
 
         event(new Registered($user));
-        Auth::login($user);
+        // Reste connecte : la seance de 2 h expirait entre deux visites et
+        // le premier clic (« Mes mots ») renvoyait vers la connexion.
+        Auth::login($user, true);
 
         return redirect()->route('center.dashboard')
             ->with('success', "Bienvenue ! Votre espace et votre première classe sont prêts, avec leur code d'invitation.");
