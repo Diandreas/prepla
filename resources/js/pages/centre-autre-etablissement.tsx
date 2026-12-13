@@ -9,13 +9,7 @@ import AuthLayout from '@/layouts/auth-layout';
  * (EnsureMembreDuCentreDeLHote l'envoie ici). Rien du centre de l'adresse n'est
  * montré au-delà de son nom.
  */
-export default function CentreAutreEtablissement({
-    centreIci,
-    sesCentres,
-}: {
-    centreIci: string;
-    sesCentres: { nom: string; url: string }[];
-}) {
+export default function CentreAutreEtablissement({ centreIci, sesCentres }: { centreIci: string; sesCentres: { nom: string; url: string }[] }) {
     return (
         <AuthLayout
             title="Ce compte suit un autre établissement"
@@ -37,7 +31,7 @@ export default function CentreAutreEtablissement({
 
                 <p className="text-muted-foreground">
                     Tu as reçu un code de classe de « {centreIci} » ?{' '}
-                    <Link href={route('center.join')} className="font-medium text-foreground underline underline-offset-4">
+                    <Link href={route('center.join')} className="text-foreground font-medium underline underline-offset-4">
                         Saisir le code
                     </Link>
                 </p>

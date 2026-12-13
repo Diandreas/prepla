@@ -28,14 +28,16 @@ export function EssayEditor({ question, onAnswer, selectedAnswer }: EssayEditorP
 
     return (
         <div className="space-y-3">
-            <p data-enonce className="text-[17px] font-semibold leading-snug">{question.text}</p>
+            <p data-enonce className="text-[17px] leading-snug font-semibold">
+                {question.text}
+            </p>
             <textarea
-                className="min-h-[34dvh] w-full rounded-xl border border-border bg-background p-4 text-base leading-relaxed focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary sm:min-h-[220px]"
+                className="border-border bg-background focus:border-primary focus:ring-primary min-h-[34dvh] w-full rounded-xl border p-4 text-base leading-relaxed focus:ring-1 focus:outline-none sm:min-h-[220px]"
                 placeholder="Rédige ton texte ici..."
                 value={text}
                 onChange={(e) => onAnswer(question.id, e.target.value)}
             />
-            <div className="flex justify-between text-[13px] text-muted-foreground">
+            <div className="text-muted-foreground flex justify-between text-[13px]">
                 <span>{wordCount} mots</span>
                 {objectif && <span>Objectif : {objectif}</span>}
             </div>

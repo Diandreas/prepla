@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { useTts } from '@/hooks/use-tts';
+import { useState } from 'react';
 import { SpeakingRecorder } from './speaking-recorder';
 
 interface IntegratedTaskProps {
@@ -80,7 +80,7 @@ export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, l
             <div className="flex items-center gap-2">
                 {steps.map((s, i) => (
                     <div key={s.key} className="flex items-center gap-2">
-                        {i > 0 && <div className="h-px w-6 bg-border" />}
+                        {i > 0 && <div className="bg-border h-px w-6" />}
                         <div
                             className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
                                 i === currentIdx
@@ -100,21 +100,14 @@ export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, l
             {/* Reading step */}
             {step === 'reading' && question.reading_passage && (
                 <div className="space-y-3">
-                    <div className="rounded-xl border bg-muted/20 p-5">
-                        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-primary">
-                            {question.reading_passage.title}
-                        </p>
-                        <p className="text-sm leading-relaxed whitespace-pre-line">
-                            {question.reading_passage.content}
-                        </p>
+                    <div className="bg-muted/20 rounded-xl border p-5">
+                        <p className="text-primary mb-2 text-xs font-bold tracking-wider uppercase">{question.reading_passage.title}</p>
+                        <p className="text-sm leading-relaxed whitespace-pre-line">{question.reading_passage.content}</p>
                     </div>
                     {!disabled && (
                         <div className="flex justify-end">
-                            <button
-                                onClick={goToListening}
-                                className="rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground"
-                            >
-                                {hasAudio ? 'Passer à l\'écoute' : 'Passer à la rédaction'} →
+                            <button onClick={goToListening} className="bg-primary text-primary-foreground rounded-xl px-6 py-3 text-sm font-bold">
+                                {hasAudio ? "Passer à l'écoute" : 'Passer à la rédaction'} →
                             </button>
                         </div>
                     )}
@@ -124,7 +117,7 @@ export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, l
             {/* Listening step */}
             {step === 'listening' && (
                 <div className="space-y-3">
-                    <div className="flex flex-col items-center gap-4 rounded-xl border bg-muted/20 p-8">
+                    <div className="bg-muted/20 flex flex-col items-center gap-4 rounded-xl border p-8">
                         {question.audio_url ? (
                             <audio controls src={question.audio_url} className="w-full max-w-md" />
                         ) : question.audio_text && isSupported ? (
@@ -134,32 +127,27 @@ export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, l
                                         isSpeaking ? 'bg-primary animate-pulse' : 'bg-muted'
                                     }`}
                                 >
-                                    <svg className="h-8 w-8 text-primary-foreground" fill="currentColor" viewBox="0 0 24 24">
+                                    <svg className="text-primary-foreground h-8 w-8" fill="currentColor" viewBox="0 0 24 24">
                                         <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 8.5v7a4.49 4.49 0 002.5-3.5zM14 3.23v2.06a6.51 6.51 0 010 13.42v2.06A8.5 8.5 0 0014 3.23z" />
                                     </svg>
                                 </div>
                                 <button
                                     onClick={isSpeaking ? stop : handlePlayAudio}
-                                    className={`rounded-xl px-6 py-3 text-sm font-bold text-white ${
-                                        isSpeaking ? 'bg-red-500' : 'bg-primary'
-                                    }`}
+                                    className={`rounded-xl px-6 py-3 text-sm font-bold text-white ${isSpeaking ? 'bg-red-500' : 'bg-primary'}`}
                                 >
                                     {isSpeaking ? 'Arrêter' : 'Écouter le passage'}
                                 </button>
-                                <p className="text-xs text-muted-foreground">
+                                <p className="text-muted-foreground text-xs">
                                     Écoute attentivement : à l'examen, tu ne pourras écouter qu'une seule fois.
                                 </p>
                             </>
                         ) : (
-                            <p className="text-sm text-muted-foreground">Audio non disponible</p>
+                            <p className="text-muted-foreground text-sm">Audio non disponible</p>
                         )}
                     </div>
                     {!disabled && (
                         <div className="flex justify-end">
-                            <button
-                                onClick={goToResponding}
-                                className="rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground"
-                            >
+                            <button onClick={goToResponding} className="bg-primary text-primary-foreground rounded-xl px-6 py-3 text-sm font-bold">
                                 Passer à la rédaction →
                             </button>
                         </div>
@@ -170,11 +158,11 @@ export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, l
             {/* Responding step — writing */}
             {step === 'responding' && question.response_type !== 'speaking' && (
                 <div className="space-y-3">
-                    <div className="rounded-xl border-2 border-primary/20 bg-primary/5 p-4">
+                    <div className="border-primary/20 bg-primary/5 rounded-xl border-2 p-4">
                         <p className="text-sm font-medium">{question.writing_prompt ?? question.text}</p>
                     </div>
                     <textarea
-                        className="min-h-[200px] w-full rounded-lg border border-border bg-background p-4 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
+                        className="border-border bg-background focus:border-primary focus:ring-primary min-h-[200px] w-full rounded-lg border p-4 text-base focus:ring-1 focus:outline-none disabled:opacity-50"
                         placeholder="Rédige ta réponse..."
                         value={value}
                         onChange={(e) => handleChange(e.target.value)}
@@ -183,11 +171,7 @@ export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, l
                     <div className="flex justify-between text-sm">
                         <span
                             className={
-                                inRange
-                                    ? 'font-medium text-green-600'
-                                    : wordCount > maxWords
-                                      ? 'font-medium text-red-500'
-                                      : 'text-muted-foreground'
+                                inRange ? 'font-medium text-green-600' : wordCount > maxWords ? 'font-medium text-red-500' : 'text-muted-foreground'
                             }
                         >
                             {wordCount} mot{wordCount !== 1 ? 's' : ''}

@@ -32,20 +32,22 @@ const ETAPE_FOND: Record<Etape, string> = {
 /** Une barre decoupee par etape, avec sa legende. */
 export function RepartitionEtapes({ etapes, parEtape, total }: { etapes: Etapes; parEtape: Record<Etape, number>; total: number }) {
     const ordre = Object.keys(etapes) as Etape[];
-    if (total === 0) return <span className="text-xs text-muted-foreground">—</span>;
+    if (total === 0) return <span className="text-muted-foreground text-xs">—</span>;
 
     return (
         <div className="space-y-1.5">
             <div
-                className="flex h-2.5 w-full overflow-hidden rounded-full bg-muted"
+                className="bg-muted flex h-2.5 w-full overflow-hidden rounded-full"
                 role="img"
                 aria-label={ordre.map((e) => `${etapes[e]} : ${parEtape[e] ?? 0}`).join(', ')}
             >
                 {ordre.map((e) =>
-                    (parEtape[e] ?? 0) > 0 ? <div key={e} className={ETAPE_FOND[e]} style={{ width: `${((parEtape[e] ?? 0) / total) * 100}%` }} /> : null,
+                    (parEtape[e] ?? 0) > 0 ? (
+                        <div key={e} className={ETAPE_FOND[e]} style={{ width: `${((parEtape[e] ?? 0) / total) * 100}%` }} />
+                    ) : null,
                 )}
             </div>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
                 {ordre.map((e) => (
                     <span key={e} className="inline-flex items-center gap-1.5">
                         <span className={`inline-block h-2 w-2 rounded-full ${ETAPE_FOND[e]}`} />

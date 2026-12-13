@@ -5,8 +5,7 @@ import { useMemo } from 'react';
  * is completed; it plays once and respects reduced-motion (renders nothing then).
  */
 export function ConfettiBurst({ count = 36 }: { count?: number }) {
-    const reduced = typeof window !== 'undefined'
-        && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
     const pieces = useMemo(() => {
         const colors = ['#4A90E2', '#48b77b', '#F5A623', '#F97316', '#9B59B6', '#3478c8'];
@@ -29,16 +28,18 @@ export function ConfettiBurst({ count = 36 }: { count?: number }) {
                 <span
                     key={i}
                     className="confetti-piece"
-                    style={{
-                        left: `${p.left}%`,
-                        width: p.size,
-                        height: p.size * 0.6,
-                        background: p.color,
-                        animationDelay: `${p.delay}s`,
-                        animationDuration: `${p.duration}s`,
-                        ['--drift' as string]: `${p.drift}px`,
-                        ['--rot' as string]: `${p.rotate}deg`,
-                    } as React.CSSProperties}
+                    style={
+                        {
+                            left: `${p.left}%`,
+                            width: p.size,
+                            height: p.size * 0.6,
+                            background: p.color,
+                            animationDelay: `${p.delay}s`,
+                            animationDuration: `${p.duration}s`,
+                            ['--drift' as string]: `${p.drift}px`,
+                            ['--rot' as string]: `${p.rotate}deg`,
+                        } as React.CSSProperties
+                    }
                 />
             ))}
         </div>

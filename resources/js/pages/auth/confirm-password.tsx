@@ -50,7 +50,9 @@ export default function ConfirmPassword() {
 
                     <div className="flex items-center">
                         <Button className={AUTH_BUTTON} disabled={processing}>
-                            {processing && <img src="/icons/loader.png" className="animate-spin" width={16} height={16} style={{ objectFit: 'contain' }} />}
+                            {processing && (
+                                <img src="/icons/loader.png" className="animate-spin" width={16} height={16} style={{ objectFit: 'contain' }} />
+                            )}
                             Confirm password
                         </Button>
                     </div>

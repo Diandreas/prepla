@@ -30,13 +30,11 @@ export function ShortWriting({ question, onAnswer, selectedAnswer, disabled }: S
             <p className="text-lg font-medium">{question.text}</p>
 
             {question.context && (
-                <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm italic text-muted-foreground">
-                    {question.context}
-                </div>
+                <div className="border-primary/20 bg-primary/5 text-muted-foreground rounded-xl border p-4 text-sm italic">{question.context}</div>
             )}
 
             <textarea
-                className="min-h-[120px] w-full rounded-lg border border-border bg-background p-4 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
+                className="border-border bg-background focus:border-primary focus:ring-primary min-h-[120px] w-full rounded-lg border p-4 text-base focus:ring-1 focus:outline-none disabled:opacity-50"
                 placeholder="Rédige ton texte ici..."
                 value={value}
                 onChange={(e) => handleChange(e.target.value)}
@@ -44,7 +42,9 @@ export function ShortWriting({ question, onAnswer, selectedAnswer, disabled }: S
             />
 
             <div className="flex justify-between text-sm">
-                <span className={inRange ? 'font-medium text-green-600' : wordCount > maxWords ? 'font-medium text-red-500' : 'text-muted-foreground'}>
+                <span
+                    className={inRange ? 'font-medium text-green-600' : wordCount > maxWords ? 'font-medium text-red-500' : 'text-muted-foreground'}
+                >
                     {wordCount} mot{wordCount !== 1 ? 's' : ''}
                 </span>
                 <span className="text-muted-foreground">

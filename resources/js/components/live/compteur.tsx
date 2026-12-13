@@ -20,7 +20,7 @@ export default function Compteur({ debut }: { debut: string }) {
     const texte = j > 0 ? `${j} j ${h} h` : h > 0 ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min ${String(s).padStart(2, '0')} s`;
 
     return (
-        <span className="text-sm text-muted-foreground" aria-live="off">
+        <span className="text-muted-foreground text-sm" aria-live="off">
             {t('live.commence_dans', { defaultValue: 'Commence dans {{temps}}', temps: texte })}
         </span>
     );

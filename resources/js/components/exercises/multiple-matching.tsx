@@ -36,7 +36,7 @@ export function MultipleMatching({ question, onAnswer, selectedAnswer, disabled 
     // React error #31, the same class of bug already fixed on mcq/matching/ordering.
     // Les textes et les affirmations arrivent tantot en liste, tantot en carte :
     // lus comme une liste seulement, l'exercice s'affichait sans aucun choix.
-    const texts = collection<any>(question.texts).map((t) => ({
+    const texts = collection<{ id?: unknown; title?: unknown; content?: unknown } | null>(question.texts).map((t) => ({
         id: coerceOption(t?.id),
         title: coerceOption(t?.title),
         content: coerceOption(t?.content),
@@ -47,15 +47,14 @@ export function MultipleMatching({ question, onAnswer, selectedAnswer, disabled 
     }));
     const textIds = texts.map((t) => t.id);
 
-
     return (
         <div className="space-y-5">
             {/* Texts */}
             <div className="grid gap-3 sm:grid-cols-2">
                 {texts.map((text) => (
-                    <div key={text.id} className="rounded-2xl border-[1.5px] bg-muted/30 p-4">
+                    <div key={text.id} className="bg-muted/30 rounded-2xl border-[1.5px] p-4">
                         <div className="mb-2 flex items-center gap-2">
-                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                            <span className="bg-primary text-primary-foreground flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold">
                                 {text.id}
                             </span>
                             <span className="text-[0.9375rem] font-bold">{text.title}</span>
@@ -73,8 +72,11 @@ export function MultipleMatching({ question, onAnswer, selectedAnswer, disabled 
                 {statements.map((stmt, i) => {
                     const selected = values[stmt.id];
                     return (
-                        <div key={stmt.id} className="flex flex-col gap-2 rounded-2xl border-[1.5px] bg-card p-3 sm:flex-row sm:items-center sm:gap-3">
-                            <span className="min-w-[24px] text-[0.9375rem] font-bold text-muted-foreground">{i + 1}.</span>
+                        <div
+                            key={stmt.id}
+                            className="bg-card flex flex-col gap-2 rounded-2xl border-[1.5px] p-3 sm:flex-row sm:items-center sm:gap-3"
+                        >
+                            <span className="text-muted-foreground min-w-[24px] text-[0.9375rem] font-bold">{i + 1}.</span>
                             <p className="flex-1 text-base">{stmt.text}</p>
                             <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Texte pour l’affirmation ${i + 1}`}>
                                 {textIds.map((tid) => (
@@ -84,10 +86,10 @@ export function MultipleMatching({ question, onAnswer, selectedAnswer, disabled 
                                         aria-pressed={selected === tid}
                                         onClick={() => handleSelect(stmt.id, tid)}
                                         disabled={disabled}
-                                        className={`flex h-11 w-11 items-center justify-center rounded-xl text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                                        className={`focus-visible:ring-ring focus-visible:ring-offset-background flex h-11 w-11 items-center justify-center rounded-xl text-sm font-bold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${
                                             selected === tid
                                                 ? 'bg-primary text-primary-foreground shadow-sm'
-                                                : 'border border-border bg-muted/30 text-foreground hover:border-primary/50'
+                                                : 'border-border bg-muted/30 text-foreground hover:border-primary/50 border'
                                         } disabled:opacity-50`}
                                     >
                                         {tid}
@@ -98,7 +100,6 @@ export function MultipleMatching({ question, onAnswer, selectedAnswer, disabled 
                     );
                 })}
             </div>
-
         </div>
     );
 }

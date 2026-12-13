@@ -6,8 +6,8 @@ interface GuidedWritingProps {
         // A source the learner works FROM (text to rewrite/summarise, or the start
         // of a text to continue), + an instruction, + optional mandatory words.
         source_text?: string;
-        text?: string;            // instruction / prompt
-        must_use?: string[];      // mandatory words (guided-rewrite)
+        text?: string; // instruction / prompt
+        must_use?: string[]; // mandatory words (guided-rewrite)
         min_words?: number;
         max_words?: number;
     };
@@ -36,8 +36,8 @@ export function GuidedWriting({ question, onAnswer, selectedAnswer, disabled }: 
     return (
         <div className="space-y-3">
             {question.source_text && (
-                <div className="rounded-xl border bg-muted/30 p-4 text-sm leading-relaxed">
-                    <p className="mb-1 text-xs font-black uppercase tracking-widest text-indigo-400">Texte source</p>
+                <div className="bg-muted/30 rounded-xl border p-4 text-sm leading-relaxed">
+                    <p className="mb-1 text-xs font-black tracking-widest text-indigo-400 uppercase">Texte source</p>
                     {question.source_text}
                 </div>
             )}
@@ -46,11 +46,14 @@ export function GuidedWriting({ question, onAnswer, selectedAnswer, disabled }: 
 
             {Array.isArray(question.must_use) && question.must_use.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold text-muted-foreground">À utiliser :</span>
+                    <span className="text-muted-foreground text-xs font-bold">À utiliser :</span>
                     {question.must_use.map((w, i) => {
                         const used = value.toLowerCase().includes(w.toLowerCase());
                         return (
-                            <span key={i} className={`rounded-lg border px-2 py-0.5 text-xs font-bold ${used ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-primary/30 text-foreground'}`}>
+                            <span
+                                key={i}
+                                className={`rounded-lg border px-2 py-0.5 text-xs font-bold ${used ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-primary/30 text-foreground'}`}
+                            >
                                 {w}
                             </span>
                         );
@@ -64,10 +67,13 @@ export function GuidedWriting({ question, onAnswer, selectedAnswer, disabled }: 
                 disabled={disabled}
                 rows={8}
                 placeholder="Rédige ta réponse ici…"
-                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-base leading-relaxed focus:border-primary focus:outline-none disabled:opacity-60"
+                className="border-border bg-background focus:border-primary w-full rounded-xl border px-4 py-3 text-base leading-relaxed focus:outline-none disabled:opacity-60"
             />
-            <div className="flex items-center justify-between text-xs font-bold text-muted-foreground">
-                <span>{wordCount} mot{wordCount > 1 ? 's' : ''}{min ? ` / ${min} min` : ''}</span>
+            <div className="text-muted-foreground flex items-center justify-between text-xs font-bold">
+                <span>
+                    {wordCount} mot{wordCount > 1 ? 's' : ''}
+                    {min ? ` / ${min} min` : ''}
+                </span>
                 {min > 0 && wordCount >= min && <span className="text-emerald-600">✓ longueur atteinte</span>}
             </div>
         </div>

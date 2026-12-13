@@ -38,9 +38,20 @@ export interface EssaiLangue {
 /** La video du haut de page (App\Support\VideoAccueil). */
 export interface VideoAccueil {
     sources: Record<
-        | 'boucle_640' | 'boucle_960' | 'paysage' | 'paysage_leger' | 'portrait' | 'portrait_leger'
-        | 'affiche_640' | 'affiche_1280' | 'affiche_640_jpg' | 'affiche_1280_jpg' | 'affiche_portrait'
-        | 'etape_1' | 'etape_2' | 'etape_3',
+        | 'boucle_640'
+        | 'boucle_960'
+        | 'paysage'
+        | 'paysage_leger'
+        | 'portrait'
+        | 'portrait_leger'
+        | 'affiche_640'
+        | 'affiche_1280'
+        | 'affiche_640_jpg'
+        | 'affiche_1280_jpg'
+        | 'affiche_portrait'
+        | 'etape_1'
+        | 'etape_2'
+        | 'etape_3',
         string
     >;
     poids: Record<string, number>;

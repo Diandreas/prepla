@@ -18,10 +18,10 @@ export function ShortAnswer({ question, onAnswer, selectedAnswer, disabled }: Sh
 
     return (
         <div className="space-y-4">
-            <p data-enonce className="lecteur-enonce">{question.text}</p>
-            {question.max_words && (
-                <p className="text-muted-foreground text-[13px]">{question.max_words} mots maximum</p>
-            )}
+            <p data-enonce className="lecteur-enonce">
+                {question.text}
+            </p>
+            {question.max_words && <p className="text-muted-foreground text-[13px]">{question.max_words} mots maximum</p>}
             <textarea
                 value={value}
                 onChange={(e) => onAnswer(question.id, e.target.value)}

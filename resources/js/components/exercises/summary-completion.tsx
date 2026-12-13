@@ -45,8 +45,8 @@ export function SummaryCompletion({ question, onAnswer, selectedAnswer, disabled
     return (
         <div className="space-y-4">
             {/* Word list */}
-            <div className="rounded-2xl border-[1.5px] border-primary/20 bg-primary/5 p-4">
-                <p className="mb-2 text-[0.8125rem] font-semibold text-primary">Mots disponibles</p>
+            <div className="border-primary/20 bg-primary/5 rounded-2xl border-[1.5px] p-4">
+                <p className="text-primary mb-2 text-[0.8125rem] font-semibold">Mots disponibles</p>
                 <div className="flex flex-wrap gap-2">
                     {wordList.map((word, i) => (
                         <span
@@ -64,7 +64,7 @@ export function SummaryCompletion({ question, onAnswer, selectedAnswer, disabled
             </div>
 
             {/* Summary with dropdowns */}
-            <div data-enonce className="rounded-2xl border-[1.5px] bg-muted/30 p-4 text-base leading-[3.25rem] sm:p-6">
+            <div data-enonce className="bg-muted/30 rounded-2xl border-[1.5px] p-4 text-base leading-[3.25rem] sm:p-6">
                 {parts.map((part, i) => (
                     <span key={i}>
                         {part}
@@ -78,7 +78,9 @@ export function SummaryCompletion({ question, onAnswer, selectedAnswer, disabled
                             >
                                 <option value="">({i + 1})</option>
                                 {wordList.map((word, j) => (
-                                    <option key={j} value={word}>{word}</option>
+                                    <option key={j} value={word}>
+                                        {word}
+                                    </option>
                                 ))}
                             </select>
                         )}

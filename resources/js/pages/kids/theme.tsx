@@ -1,12 +1,31 @@
-import { Link } from '@inertiajs/react';
 import KidsLayout, { type ProfilEnfant, TXT, Visuel } from '@/layouts/kids-layout';
+import { Link } from '@inertiajs/react';
 
-interface Activite { slug: string; nom: string; icone: string; etoiles: number }
-interface Mot { image: string; fichier?: string | null; mot: string; pinyin?: string | null; aide: string | null }
+interface Activite {
+    slug: string;
+    nom: string;
+    icone: string;
+    etoiles: number;
+}
+interface Mot {
+    image: string;
+    fichier?: string | null;
+    mot: string;
+    pinyin?: string | null;
+    aide: string | null;
+}
 
 /** Un theme : ses quatre jeux et leurs etoiles, puis les mots a decouvrir. */
-export default function Theme({ enfant, theme, activites, mots }: {
-    enfant: ProfilEnfant; theme: { slug: string; nom: string; icone: string; illustration?: string | null; couleur: string }; activites: Activite[]; mots: Mot[];
+export default function Theme({
+    enfant,
+    theme,
+    activites,
+    mots,
+}: {
+    enfant: ProfilEnfant;
+    theme: { slug: string; nom: string; icone: string; illustration?: string | null; couleur: string };
+    activites: Activite[];
+    mots: Mot[];
 }) {
     const t = TXT[enfant.aide];
 
@@ -30,7 +49,11 @@ export default function Theme({ enfant, theme, activites, mots }: {
                             <span className="flex-1">
                                 <span className="block text-xl font-black">{a.nom}</span>
                                 <span className="text-2xl tracking-wider">
-                                    {[0, 1, 2].map((i) => <span key={i} className={i < a.etoiles ? '' : 'opacity-20 grayscale'}>⭐</span>)}
+                                    {[0, 1, 2].map((i) => (
+                                        <span key={i} className={i < a.etoiles ? '' : 'opacity-20 grayscale'}>
+                                            ⭐
+                                        </span>
+                                    ))}
                                 </span>
                             </span>
                             <span className="text-3xl text-slate-300">▶</span>

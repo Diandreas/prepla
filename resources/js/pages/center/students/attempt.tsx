@@ -1,9 +1,9 @@
-import { Head, Link } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import { Card, CardContent } from '@/components/ui/card';
-import { Check, Minus, X } from 'lucide-react';
+import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
 import { competence, dateHeure, duree } from '@/lib/suivi';
+import { Head, Link } from '@inertiajs/react';
+import { Check, Minus, X } from 'lucide-react';
 
 interface Production {
     transcription: string | null;
@@ -41,21 +41,29 @@ const GRAVITE: Record<string, string> = {
 function CorrectionDeProduction({ p }: { p: Production }) {
     const { t } = useT();
     // « Grammaire · accords » : chaque morceau est un libelle fixe du serveur.
-    const libelleFaute = (libelle: string) => libelle.split(' · ').map((morceau) => t(morceau)).join(' · ');
+    const libelleFaute = (libelle: string) =>
+        libelle
+            .split(' · ')
+            .map((morceau) => t(morceau))
+            .join(' · ');
     return (
         <div className="mt-3 space-y-3 border-t pt-3">
             {p.transcription && (
                 <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("Ce qu'il a dit (transcription)")}</p>
-                    <p className="mt-1 whitespace-pre-wrap rounded-md bg-muted/50 p-2.5 italic">{p.transcription}</p>
+                    <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{t("Ce qu'il a dit (transcription)")}</p>
+                    <p className="bg-muted/50 mt-1 rounded-md p-2.5 whitespace-pre-wrap italic">{p.transcription}</p>
                 </div>
             )}
 
             {(p.note !== null || p.criteres.length > 0) && (
                 <div className="flex flex-wrap gap-2">
-                    {p.note !== null && <span className="rounded-md border px-2 py-1 text-xs font-medium">{t('Note globale {note} / 9', { note: p.note.toFixed(1) })}</span>}
+                    {p.note !== null && (
+                        <span className="rounded-md border px-2 py-1 text-xs font-medium">
+                            {t('Note globale {note} / 9', { note: p.note.toFixed(1) })}
+                        </span>
+                    )}
                     {p.criteres.map((c) => (
-                        <span key={c.critere} className="rounded-md border px-2 py-1 text-xs text-muted-foreground">
+                        <span key={c.critere} className="text-muted-foreground rounded-md border px-2 py-1 text-xs">
                             {t(c.critere)} {c.note.toFixed(1)}
                         </span>
                     ))}
@@ -64,7 +72,7 @@ function CorrectionDeProduction({ p }: { p: Production }) {
 
             {p.diagnostic.length > 0 && (
                 <div className="space-y-1.5">
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t('Tendances de fond')}</p>
+                    <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{t('Tendances de fond')}</p>
                     {p.diagnostic.map((d, i) => (
                         <div key={i} className={`rounded-md border p-2.5 ${GRAVITE[d.gravite] ?? GRAVITE.minor}`}>
                             <span className="font-medium">{t(d.dimension)}</span> — {d.observation}
@@ -77,17 +85,21 @@ function CorrectionDeProduction({ p }: { p: Production }) {
                 <div className="grid gap-2 sm:grid-cols-2">
                     {p.points_couverts.length > 0 && (
                         <div>
-                            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t('Points traités')}</p>
+                            <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{t('Points traités')}</p>
                             <ul className="mt-1 list-inside list-disc text-emerald-700 dark:text-emerald-400">
-                                {p.points_couverts.map((x, i) => <li key={i}>{x}</li>)}
+                                {p.points_couverts.map((x, i) => (
+                                    <li key={i}>{x}</li>
+                                ))}
                             </ul>
                         </div>
                     )}
                     {p.points_manquants.length > 0 && (
                         <div>
-                            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t('Points manquants')}</p>
+                            <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{t('Points manquants')}</p>
                             <ul className="mt-1 list-inside list-disc text-rose-700 dark:text-rose-400">
-                                {p.points_manquants.map((x, i) => <li key={i}>{x}</li>)}
+                                {p.points_manquants.map((x, i) => (
+                                    <li key={i}>{x}</li>
+                                ))}
                             </ul>
                         </div>
                     )}
@@ -96,7 +108,7 @@ function CorrectionDeProduction({ p }: { p: Production }) {
 
             {p.corrections.length > 0 && (
                 <div className="space-y-1.5">
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                         {t('Fautes relevées ({n})', { n: p.corrections.length })}
                     </p>
                     {p.corrections.map((c, i) => (
@@ -105,9 +117,9 @@ function CorrectionDeProduction({ p }: { p: Production }) {
                                 <span className="text-rose-600 line-through decoration-rose-300 dark:text-rose-400">{c.avant}</span>
                                 {' → '}
                                 <span className="font-medium text-emerald-700 dark:text-emerald-400">{c.apres}</span>
-                                <span className="ml-2 text-xs text-muted-foreground">{libelleFaute(c.categorie)}</span>
+                                <span className="text-muted-foreground ml-2 text-xs">{libelleFaute(c.categorie)}</span>
                             </p>
-                            {c.explication && <p className="mt-0.5 text-xs text-muted-foreground">{c.explication}</p>}
+                            {c.explication && <p className="text-muted-foreground mt-0.5 text-xs">{c.explication}</p>}
                         </div>
                     ))}
                 </div>
@@ -149,7 +161,9 @@ function lisible(valeur: unknown, options: unknown[]): string {
     if (valeur === null || valeur === undefined || valeur === '') return '—';
     if (Array.isArray(valeur)) return valeur.map((v) => lisible(v, options)).join(' · ');
     if (typeof valeur === 'object') {
-        return Object.entries(valeur as Record<string, unknown>).map(([k, v]) => `${k} : ${String(v)}`).join(' · ');
+        return Object.entries(valeur as Record<string, unknown>)
+            .map(([k, v]) => `${k} : ${String(v)}`)
+            .join(' · ');
     }
     const texte = String(valeur).trim();
     if (/^[A-Z]$/.test(texte) && options.length > 0) {
@@ -172,25 +186,37 @@ export default function TentativeShow({ student, tentative }: { student: { id: n
             <Head title={`${student.name} — ${tentative.exercice}`} />
             <div className="mx-auto w-full max-w-3xl space-y-5 p-4 md:p-6">
                 <div>
-                    <Link href={route('center.students.show', student.id)} className="text-sm text-muted-foreground hover:text-foreground">
+                    <Link href={route('center.students.show', student.id)} className="text-muted-foreground hover:text-foreground text-sm">
                         ← {student.name}
                     </Link>
                     <h1 className="mt-1 text-xl font-bold tracking-tight">{tentative.exercice}</h1>
-                    <p className="text-sm text-muted-foreground">
-                        {[tentative.examen, tentative.niveau, tentative.partie, libelleCompetence ? t(libelleCompetence) : libelleCompetence].filter(Boolean).join(' · ')}
+                    <p className="text-muted-foreground text-sm">
+                        {[tentative.examen, tentative.niveau, tentative.partie, libelleCompetence ? t(libelleCompetence) : libelleCompetence]
+                            .filter(Boolean)
+                            .join(' · ')}
                     </p>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-3">
-                    <Card><CardContent className="p-4"><p className="font-semibold">{dateHeure(tentative.date)}</p><p className="text-sm text-muted-foreground">{t('Fait le')}</p></CardContent></Card>
-                    <Card><CardContent className="p-4"><p className="font-semibold">{duree(tentative.temps_secondes)}</p><p className="text-sm text-muted-foreground">{t('Temps passé')}</p></CardContent></Card>
+                    <Card>
+                        <CardContent className="p-4">
+                            <p className="font-semibold">{dateHeure(tentative.date)}</p>
+                            <p className="text-muted-foreground text-sm">{t('Fait le')}</p>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardContent className="p-4">
+                            <p className="font-semibold">{duree(tentative.temps_secondes)}</p>
+                            <p className="text-muted-foreground text-sm">{t('Temps passé')}</p>
+                        </CardContent>
+                    </Card>
                     <Card>
                         <CardContent className="p-4">
                             <p className="font-semibold">
                                 {tentative.total !== null ? `${tentative.justes} / ${tentative.total}` : '—'}
                                 {tentative.precision !== null && <span className="text-muted-foreground"> · {Math.round(tentative.precision)}%</span>}
                             </p>
-                            <p className="text-sm text-muted-foreground">{t('Résultat')}</p>
+                            <p className="text-muted-foreground text-sm">{t('Résultat')}</p>
                         </CardContent>
                     </Card>
                 </div>
@@ -198,11 +224,11 @@ export default function TentativeShow({ student, tentative }: { student: { id: n
                 {(tentative.consigne || tentative.texte) && (
                     <Card>
                         <CardContent className="space-y-2 p-4 text-sm">
-                            {tentative.consigne && <p className="italic text-muted-foreground">{tentative.consigne}</p>}
+                            {tentative.consigne && <p className="text-muted-foreground italic">{tentative.consigne}</p>}
                             {tentative.texte && (
                                 <details>
-                                    <summary className="cursor-pointer font-medium text-primary">{t("Voir le texte de l'exercice")}</summary>
-                                    <p className="mt-2 whitespace-pre-wrap leading-relaxed">{tentative.texte}</p>
+                                    <summary className="text-primary cursor-pointer font-medium">{t("Voir le texte de l'exercice")}</summary>
+                                    <p className="mt-2 leading-relaxed whitespace-pre-wrap">{tentative.texte}</p>
                                 </details>
                             )}
                         </CardContent>
@@ -211,9 +237,11 @@ export default function TentativeShow({ student, tentative }: { student: { id: n
 
                 <ol className="space-y-3">
                     {tentative.questions.length === 0 && (
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-muted-foreground text-sm">
                             {tentative.contenu_prive
-                                ? t('Exercice privé d’un autre centre, fait avant que l’apprenant ne rejoigne le vôtre : seuls la date, le résultat et le temps passé sont visibles.')
+                                ? t(
+                                      'Exercice privé d’un autre centre, fait avant que l’apprenant ne rejoigne le vôtre : seuls la date, le résultat et le temps passé sont visibles.',
+                                  )
                                 : tentative.exercice_disponible
                                   ? t('Aucune réponse n’a été enregistrée pour cette tentative.')
                                   : t('Cet exercice a été retiré depuis : le détail des questions n’est plus disponible.')}
@@ -231,7 +259,13 @@ export default function TentativeShow({ student, tentative }: { student: { id: n
                                         className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white ${etat === 'juste' ? 'bg-emerald-700' : etat === 'faux' ? 'bg-rose-500' : 'bg-muted-foreground'}`}
                                         aria-label={etat === 'juste' ? t('Juste') : etat === 'faux' ? t('Faux') : t('Non corrigé')}
                                     >
-                                        {etat === 'juste' ? <Check className="h-4 w-4" /> : etat === 'faux' ? <X className="h-4 w-4" /> : <Minus className="h-4 w-4" />}
+                                        {etat === 'juste' ? (
+                                            <Check className="h-4 w-4" />
+                                        ) : etat === 'faux' ? (
+                                            <X className="h-4 w-4" />
+                                        ) : (
+                                            <Minus className="h-4 w-4" />
+                                        )}
                                     </span>
                                     <div className="min-w-0 flex-1 text-sm">
                                         {q.texte && <p className="font-medium">{q.texte}</p>}
@@ -247,11 +281,13 @@ export default function TentativeShow({ student, tentative }: { student: { id: n
                                             {etat === 'faux' && q.bonne_reponse !== null && (
                                                 <div className="flex flex-wrap gap-x-2">
                                                     <dt className="text-muted-foreground">{t('Bonne réponse :')}</dt>
-                                                    <dd className="font-medium text-emerald-700 dark:text-emerald-400">{lisible(q.bonne_reponse, q.options)}</dd>
+                                                    <dd className="font-medium text-emerald-700 dark:text-emerald-400">
+                                                        {lisible(q.bonne_reponse, q.options)}
+                                                    </dd>
                                                 </div>
                                             )}
                                         </dl>
-                                        {q.explication && <p className="mt-2 text-muted-foreground">{q.explication}</p>}
+                                        {q.explication && <p className="text-muted-foreground mt-2">{q.explication}</p>}
                                         {q.production && <CorrectionDeProduction p={q.production} />}
                                     </div>
                                 </div>

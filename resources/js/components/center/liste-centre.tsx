@@ -1,10 +1,10 @@
+import { Drapeau } from '@/components/center/barre-classement';
 import { Illustration } from '@/components/illustration';
+import { DataTable, type Column } from '@/components/ui/data-table';
+import { useT } from '@/lib/i18n/traduire';
 import { instanceCourante } from '@/lib/instance';
 import { Link, router } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
-import { DataTable, type Column } from '@/components/ui/data-table';
-import { Drapeau } from '@/components/center/barre-classement';
-import { useT } from '@/lib/i18n/traduire';
 
 /**
  * Les briques communes des listes du centre (classes, eleves, devoirs) : en-tete
@@ -17,7 +17,7 @@ export function EnTetePage({ titre, sousTitre, actions }: { titre: string; sousT
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
             <div className="min-w-0">
                 <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{titre}</h1>
-                {sousTitre && <p className="mt-0.5 text-sm text-muted-foreground sm:mt-1">{sousTitre}</p>}
+                {sousTitre && <p className="text-muted-foreground mt-0.5 text-sm sm:mt-1">{sousTitre}</p>}
             </div>
             {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
         </div>
@@ -60,9 +60,9 @@ export function CarteKpi({
                 <Icone className="h-5 w-5" />
             </span>
             <span className="min-w-0 max-sm:w-full">
-                <span className="block text-lg font-bold leading-6 tabular-nums sm:text-2xl sm:leading-tight">{valeur}</span>
-                <span className="block text-xs leading-4 text-muted-foreground max-sm:line-clamp-2 sm:text-sm sm:leading-normal">{libelle}</span>
-                {detail && <span className="mt-0.5 hidden text-xs text-muted-foreground sm:block">{detail}</span>}
+                <span className="block text-lg leading-6 font-bold tabular-nums sm:text-2xl sm:leading-tight">{valeur}</span>
+                <span className="text-muted-foreground block text-xs leading-4 max-sm:line-clamp-2 sm:text-sm sm:leading-normal">{libelle}</span>
+                {detail && <span className="text-muted-foreground mt-0.5 hidden text-xs sm:block">{detail}</span>}
             </span>
         </>
     );
@@ -71,7 +71,12 @@ export function CarteKpi({
     }`;
 
     return onClick ? (
-        <button type="button" onClick={onClick} aria-pressed={actif} className={`${classe} hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}>
+        <button
+            type="button"
+            onClick={onClick}
+            aria-pressed={actif}
+            className={`${classe} hover:bg-muted/40 focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none`}
+        >
             {contenu}
         </button>
     ) : (
@@ -101,7 +106,10 @@ export function AvatarInitiales({ nom, taille = 'md', className = '' }: { nom: s
     for (const c of nom) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     const dim = taille === 'sm' ? 'h-7 w-7 text-xs' : 'h-9 w-9 text-xs';
     return (
-        <span aria-hidden className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold ${dim} ${COULEURS_AVATAR[h % COULEURS_AVATAR.length]} ${className}`}>
+        <span
+            aria-hidden
+            className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold ${dim} ${COULEURS_AVATAR[h % COULEURS_AVATAR.length]} ${className}`}
+        >
             {initiales(nom)}
         </span>
     );
@@ -110,25 +118,27 @@ export function AvatarInitiales({ nom, taille = 'md', className = '' }: { nom: s
 /** Plusieurs personnes : les avatars se chevauchent, les noms suivent. */
 export function PileAvatars({ noms, vide = '—', max = 3 }: { noms: string[]; vide?: React.ReactNode; max?: number }) {
     const { t } = useT();
-    if (noms.length === 0) return <span className="text-sm text-muted-foreground">{vide}</span>;
+    if (noms.length === 0) return <span className="text-muted-foreground text-sm">{vide}</span>;
     const visibles = noms.slice(0, max);
     return (
         <span className="flex min-w-0 items-center gap-2" title={noms.join(', ')}>
             <span className="flex -space-x-2">
                 {visibles.map((n) => (
-                    <AvatarInitiales key={n} nom={n} taille="sm" className="ring-2 ring-card" />
+                    <AvatarInitiales key={n} nom={n} taille="sm" className="ring-card ring-2" />
                 ))}
                 {noms.length > max && (
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground ring-2 ring-card">
+                    <span className="bg-muted text-muted-foreground ring-card inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ring-2">
                         +{noms.length - max}
                     </span>
                 )}
             </span>
-            <span className="min-w-0 text-sm leading-snug">{noms.length === 1
+            <span className="min-w-0 text-sm leading-snug">
+                {noms.length === 1
                     ? noms[0]
                     : noms.length > 2
                       ? t('{nom} et {n} autres', { nom: noms[0], n: noms.length - 1 })
-                      : t('{nom} et {n} autre', { nom: noms[0], n: noms.length - 1 })}</span>
+                      : t('{nom} et {n} autre', { nom: noms[0], n: noms.length - 1 })}
+            </span>
         </span>
     );
 }
@@ -157,7 +167,7 @@ export function BadgeNiveau({ niveau, titre }: { niveau: string | null | undefin
 export function BadgeLangue({ langue }: { langue: { nom: string; drapeau: string | null } | null | undefined }) {
     if (!langue) return null;
     return (
-        <span className={`${pastille} border-border bg-background font-medium text-foreground`}>
+        <span className={`${pastille} border-border bg-background text-foreground font-medium`}>
             <Drapeau emoji={langue.drapeau} /> {langue.nom}
         </span>
     );
@@ -180,7 +190,7 @@ export function BadgeStatut({ libelle, ton }: { libelle: string; ton: Ton }) {
         danger: 'bg-rose-500',
     };
     return (
-        <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium ${couleur[ton]}`}>
+        <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${couleur[ton]}`}>
             <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${point[ton]}`} />
             {libelle}
         </span>
@@ -188,14 +198,24 @@ export function BadgeStatut({ libelle, ton }: { libelle: string; ton: Ton }) {
 }
 
 /** Avancement d'une classe : ceux qui ont fini, puis ceux qui ont commence. */
-export function BarreProgression({ finis, commences = 0, total, legende }: { finis: number; commences?: number; total: number; legende?: React.ReactNode }) {
+export function BarreProgression({
+    finis,
+    commences = 0,
+    total,
+    legende,
+}: {
+    finis: number;
+    commences?: number;
+    total: number;
+    legende?: React.ReactNode;
+}) {
     const { t } = useT();
     const pFini = total ? Math.min(100, (100 * finis) / total) : 0;
     const pCommence = total ? Math.min(100 - pFini, (100 * commences) / total) : 0;
     return (
         <div className="min-w-[8rem] space-y-1">
             <div
-                className="flex h-2 w-full overflow-hidden rounded-full bg-muted"
+                className="bg-muted flex h-2 w-full overflow-hidden rounded-full"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={total}
@@ -205,7 +225,7 @@ export function BarreProgression({ finis, commences = 0, total, legende }: { fin
                 <span className="h-full bg-emerald-500 transition-all" style={{ width: `${pFini}%` }} />
                 <span className="h-full bg-emerald-500/35 transition-all" style={{ width: `${pCommence}%` }} />
             </div>
-            {legende && <div className="text-xs text-muted-foreground">{legende}</div>}
+            {legende && <div className="text-muted-foreground text-xs">{legende}</div>}
         </div>
     );
 }
@@ -226,19 +246,19 @@ export function EtatVide({
     action?: React.ReactNode;
 }) {
     return (
-        <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
+        <div className="border-border bg-card flex flex-col items-center rounded-xl border border-dashed px-6 py-12 text-center">
             {/* Sans mascotte (marque blanche), l'icone reprend sa place. */}
             {illustration && instanceCourante().mascotte ? (
                 <Illustration src={illustration} alt="" size={128} className="mb-4" />
             ) : (
                 <span className="relative mb-4 flex h-16 w-16 items-center justify-center">
-                    <span className="absolute inset-0 rounded-2xl bg-primary/10 rotate-6" />
-                    <span className="absolute inset-0 rounded-2xl border border-primary/20 bg-card -rotate-3" />
-                    <Icone className="relative h-7 w-7 text-primary" />
+                    <span className="bg-primary/10 absolute inset-0 rotate-6 rounded-2xl" />
+                    <span className="border-primary/20 bg-card absolute inset-0 -rotate-3 rounded-2xl border" />
+                    <Icone className="text-primary relative h-7 w-7" />
                 </span>
             )}
             <p className="text-base font-semibold">{titre}</p>
-            {texte && <p className="mt-1 max-w-md text-sm text-muted-foreground">{texte}</p>}
+            {texte && <p className="text-muted-foreground mt-1 max-w-md text-sm">{texte}</p>}
             {action && <div className="mt-5">{action}</div>}
         </div>
     );
@@ -265,21 +285,28 @@ export function ListeAdaptative<T>({
 }) {
     const { t } = useT();
     if (rows.length === 0) {
-        return <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">{empty ?? t('Aucune donnée.')}</div>;
+        return (
+            <div className="border-border bg-card text-muted-foreground rounded-xl border border-dashed p-8 text-center text-sm">
+                {empty ?? t('Aucune donnée.')}
+            </div>
+        );
     }
     return (
         <>
-            <div className="hidden bg-card md:block md:rounded-xl">
+            <div className="bg-card hidden md:block md:rounded-xl">
                 <DataTable columns={columns} rows={rows} rowKey={rowKey} onRowClick={(r) => router.visit(lien(r))} empty={empty} />
             </div>
             {/* Telephone : des lignes denses (56-72 px) dans un seul cadre, separees
                 par un filet, au lieu d'une carte haute par element. */}
-            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card md:hidden">
+            <ul className="divide-border border-border bg-card divide-y overflow-hidden rounded-xl border md:hidden">
                 {rows.map((r) => (
                     <li key={rowKey(r)}>
-                        <Link href={lien(r)} className="flex min-h-14 items-center gap-3 px-3 py-2.5 transition-colors hover:bg-muted/40 active:bg-muted/60">
+                        <Link
+                            href={lien(r)}
+                            className="hover:bg-muted/40 active:bg-muted/60 flex min-h-14 items-center gap-3 px-3 py-2.5 transition-colors"
+                        >
                             <div className="min-w-0 flex-1">{carte(r)}</div>
-                            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                            <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
                         </Link>
                     </li>
                 ))}

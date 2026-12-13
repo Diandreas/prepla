@@ -1,5 +1,5 @@
-import { usePage } from '@inertiajs/react';
 import type { Instance } from '@/types';
+import { usePage } from '@inertiajs/react';
 import i18n from './i18n/i18n';
 
 /**

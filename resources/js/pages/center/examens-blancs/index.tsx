@@ -1,9 +1,9 @@
+import { EnTetePage, EtatVide } from '@/components/center/liste-centre';
+import { Button } from '@/components/ui/button';
+import AppLayout from '@/layouts/app-layout';
+import { useT } from '@/lib/i18n/traduire';
 import { Head, Link } from '@inertiajs/react';
 import { FileCheck2, Plus } from 'lucide-react';
-import AppLayout from '@/layouts/app-layout';
-import { Button } from '@/components/ui/button';
-import { EnTetePage, EtatVide } from '@/components/center/liste-centre';
-import { useT } from '@/lib/i18n/traduire';
 
 interface ExamenBlanc {
     id: number;
@@ -53,11 +53,11 @@ export default function ExamensBlancs({ examens }: { examens: ExamenBlanc[] }) {
                             <li key={e.id}>
                                 <Link
                                     href={`/center/examens-blancs/${e.id}`}
-                                    className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 transition hover:border-primary/40 sm:flex-row sm:items-center sm:justify-between"
+                                    className="border-border bg-card hover:border-primary/40 flex flex-col gap-2 rounded-xl border p-4 transition sm:flex-row sm:items-center sm:justify-between"
                                 >
                                     <div className="min-w-0">
                                         <p className="truncate font-semibold">{e.title}</p>
-                                        <p className="text-sm text-muted-foreground">
+                                        <p className="text-muted-foreground text-sm">
                                             {[e.exam, e.level].filter(Boolean).join(' · ')}
                                             {' · '}
                                             {t('{n} exercices', { n: e.items_count })}
@@ -71,7 +71,7 @@ export default function ExamensBlancs({ examens }: { examens: ExamenBlanc[] }) {
                                             className={
                                                 e.published
                                                     ? 'rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
-                                                    : 'rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground'
+                                                    : 'bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-xs font-semibold'
                                             }
                                         >
                                             {e.published ? t('Publié') : t('Brouillon')}

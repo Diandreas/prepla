@@ -15,7 +15,7 @@ export function ExerciseProgress({ current, total }: ExerciseProgressProps) {
 
     return (
         <div className="flex items-center gap-3">
-            <span aria-live="polite" className="shrink-0 text-[0.8125rem] font-semibold tabular-nums text-muted-foreground">
+            <span aria-live="polite" className="text-muted-foreground shrink-0 text-[0.8125rem] font-semibold tabular-nums">
                 Question {current}/{total}
             </span>
             <div
@@ -25,9 +25,12 @@ export function ExerciseProgress({ current, total }: ExerciseProgressProps) {
                 aria-valuemax={total}
                 aria-valuenow={current}
                 aria-valuetext={`Question ${current} sur ${total}`}
-                className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted"
+                className="bg-muted h-2.5 flex-1 overflow-hidden rounded-full"
             >
-                <div className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${percent}%` }} />
+                <div
+                    className="bg-primary h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none"
+                    style={{ width: `${percent}%` }}
+                />
             </div>
         </div>
     );

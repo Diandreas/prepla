@@ -1,7 +1,7 @@
-import { Head, Link } from '@inertiajs/react';
-import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import { ArtIcon } from '@/components/art-icon';
 import AppLayout from '@/layouts/app-layout';
+import { Head, Link } from '@inertiajs/react';
+import { ArrowRight, Check, Sparkles } from 'lucide-react';
 
 const tools = [
     {
@@ -35,17 +35,18 @@ export default function AiToolsIndex() {
         <AppLayout>
             <Head title="Outils IA" />
             <div className="studio-page mx-auto w-full max-w-5xl space-y-7 px-4 py-6 md:px-6 md:py-8">
-                <header className="studio-hero relative overflow-hidden rounded-[2rem] border border-border p-5 sm:p-8">
-                    <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 h-56 w-56 rounded-full bg-primary/10 blur-2xl" />
+                <header className="studio-hero border-border relative overflow-hidden rounded-[2rem] border p-5 sm:p-8">
+                    <div aria-hidden="true" className="bg-primary/10 pointer-events-none absolute -top-12 -right-8 h-56 w-56 rounded-full blur-2xl" />
                     <div className="relative flex items-start justify-between gap-5">
                         <div className="max-w-xl">
-                            <p className="studio-kicker mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary">
+                            <p className="studio-kicker text-primary mb-3 flex items-center gap-2 text-xs font-bold tracking-[0.16em] uppercase">
                                 <Sparkles className="h-4 w-4" aria-hidden="true" /> Ton atelier de langues
                             </p>
-                            <h1 className="text-xl font-black leading-tight tracking-tight text-foreground sm:text-4xl">
-                                Un coup de pouce.<br className="hidden sm:block" /> Un vrai déclic.
+                            <h1 className="text-foreground text-xl leading-tight font-black tracking-tight sm:text-4xl">
+                                Un coup de pouce.
+                                <br className="hidden sm:block" /> Un vrai déclic.
                             </h1>
-                            <p className="hero-detail mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
+                            <p className="hero-detail text-muted-foreground mt-4 max-w-lg text-sm leading-relaxed sm:text-base">
                                 Trouve les mots, comprends les règles, puis reprends ton élan. Deux outils pour avancer là où tu en as besoin.
                             </p>
                         </div>
@@ -55,36 +56,38 @@ export default function AiToolsIndex() {
 
                 <section aria-labelledby="choose-tool">
                     <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-                        <h2 id="choose-tool" className="text-lg font-bold tracking-tight text-foreground">De quoi as-tu besoin ?</h2>
-                        <span className="hidden text-xs font-medium text-muted-foreground sm:inline">À utiliser en complément de ton parcours</span>
+                        <h2 id="choose-tool" className="text-foreground text-lg font-bold tracking-tight">
+                            De quoi as-tu besoin ?
+                        </h2>
+                        <span className="text-muted-foreground hidden text-xs font-medium sm:inline">À utiliser en complément de ton parcours</span>
                     </div>
                     <div className="grid gap-3 sm:gap-5 md:grid-cols-2">
                         {tools.map((tool) => (
                             <Link
                                 key={tool.href}
                                 href={tool.href}
-                                className="studio-card group flex flex-col rounded-[1.75rem] border border-border bg-card p-4 text-card-foreground transition duration-200 hover:border-primary/40 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background motion-safe:hover:-translate-y-1 sm:p-6"
+                                className="studio-card group border-border bg-card text-card-foreground hover:border-primary/40 focus-visible:ring-ring focus-visible:ring-offset-background flex flex-col rounded-[1.75rem] border p-4 transition duration-200 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-offset-4 focus-visible:outline-none motion-safe:hover:-translate-y-1 sm:p-6"
                             >
                                 <div className="mb-3 flex items-center justify-between gap-3 sm:mb-6">
                                     <ArtIcon name={tool.icon} size={44} tone={tool.tone} />
                                     <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${tool.accent}`}>{tool.label}</span>
                                 </div>
-                                <h3 className="text-lg font-extrabold tracking-tight text-foreground sm:text-xl">{tool.title}</h3>
-                                <p className="mt-1 text-sm leading-snug text-muted-foreground sm:mt-2 sm:leading-relaxed">{tool.description}</p>
-                                <div className={`my-5 hidden rounded-2xl px-4 py-4 text-sm font-medium leading-relaxed sm:block ${tool.accent}`}>
+                                <h3 className="text-foreground text-lg font-extrabold tracking-tight sm:text-xl">{tool.title}</h3>
+                                <p className="text-muted-foreground mt-1 text-sm leading-snug sm:mt-2 sm:leading-relaxed">{tool.description}</p>
+                                <div className={`my-5 hidden rounded-2xl px-4 py-4 text-sm leading-relaxed font-medium sm:block ${tool.accent}`}>
                                     {tool.example}
                                 </div>
-                                <ul className="mb-6 hidden space-y-2.5 text-xs leading-relaxed text-muted-foreground sm:block">
+                                <ul className="text-muted-foreground mb-6 hidden space-y-2.5 text-xs leading-relaxed sm:block">
                                     {tool.details.map((detail) => (
                                         <li key={detail} className="flex items-start gap-2">
-                                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                                            <Check className="text-primary mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                                             {detail}
                                         </li>
                                     ))}
                                 </ul>
-                                <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-sm font-bold text-foreground sm:mt-auto sm:pt-4">
+                                <div className="border-border text-foreground mt-3 flex items-center justify-between border-t pt-3 text-sm font-bold sm:mt-auto sm:pt-4">
                                     {tool.action}
-                                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                                    <span className="bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground flex h-9 w-9 items-center justify-center rounded-full transition-colors">
                                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
                                     </span>
                                 </div>
@@ -93,12 +96,13 @@ export default function AiToolsIndex() {
                     </div>
                 </section>
 
-                <aside className="flex items-start gap-3 rounded-2xl border border-border bg-card/60 px-5 py-4">
+                <aside className="border-border bg-card/60 flex items-start gap-3 rounded-2xl border px-5 py-4">
                     <ArtIcon name="book" size={36} tone="amber" className="shrink-0" />
                     <div className="min-w-0">
-                        <p className="text-sm font-semibold text-foreground">Le bon réflexe : comprendre, puis réessayer.</p>
-                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                            Garde ce qui t’aide, reformule avec tes mots et mets-le en pratique. Les réponses de l’IA peuvent contenir des erreurs ; les notes proposées restent indicatives.
+                        <p className="text-foreground text-sm font-semibold">Le bon réflexe : comprendre, puis réessayer.</p>
+                        <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
+                            Garde ce qui t’aide, reformule avec tes mots et mets-le en pratique. Les réponses de l’IA peuvent contenir des erreurs ;
+                            les notes proposées restent indicatives.
                         </p>
                     </div>
                 </aside>

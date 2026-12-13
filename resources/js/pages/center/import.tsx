@@ -1,12 +1,12 @@
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import AppLayout from '@/layouts/app-layout';
+import { useT } from '@/lib/i18n/traduire';
 import { Head, Link } from '@inertiajs/react';
 import axios from 'axios';
 import { Download, FileUp, Upload } from 'lucide-react';
 import { useState } from 'react';
-import AppLayout from '@/layouts/app-layout';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useT } from '@/lib/i18n/traduire';
 
 interface Ligne {
     ligne: number;
@@ -105,7 +105,7 @@ function BlocImport({
         <Card>
             <CardHeader className="pb-2">
                 <CardTitle className="text-base">{titre}</CardTitle>
-                <p className="text-sm text-muted-foreground">{description}</p>
+                <p className="text-muted-foreground text-sm">{description}</p>
             </CardHeader>
             <CardContent className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
@@ -114,7 +114,7 @@ function BlocImport({
                             <Download className="mr-1.5 h-4 w-4" aria-hidden="true" /> {t('Télécharger le modèle CSV')}
                         </a>
                     </Button>
-                    <label className="inline-flex min-w-0 cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-sm hover:bg-muted">
+                    <label className="hover:bg-muted inline-flex min-w-0 cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-sm">
                         <FileUp className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span className="truncate">{fichier ? fichier.name : t('Choisir un fichier')}</span>
                         <input
@@ -134,18 +134,28 @@ function BlocImport({
                     </Button>
                 </div>
 
-                {erreur && <p className="text-sm text-destructive" role="alert">{erreur}</p>}
-                {bilan && <p className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm" role="status">{bilan}</p>}
+                {erreur && (
+                    <p className="text-destructive text-sm" role="alert">
+                        {erreur}
+                    </p>
+                )}
+                {bilan && (
+                    <p className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm" role="status">
+                        {bilan}
+                    </p>
+                )}
 
                 {lignes && (
                     <div className="space-y-3">
                         <div className="overflow-x-auto rounded-md border">
                             <table className="w-full text-sm">
-                                <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+                                <thead className="bg-muted/50 text-muted-foreground text-left text-xs">
                                     <tr>
                                         <th className="px-2 py-1.5">{t('Ligne')}</th>
                                         {colonnes.map((c) => (
-                                            <th key={c.cle} className="px-2 py-1.5">{c.titre}</th>
+                                            <th key={c.cle} className="px-2 py-1.5">
+                                                {c.titre}
+                                            </th>
                                         ))}
                                         <th className="px-2 py-1.5">{t('Statut')}</th>
                                     </tr>
@@ -153,16 +163,18 @@ function BlocImport({
                                 <tbody>
                                     {lignes.map((l) => (
                                         <tr key={l.ligne} className="border-t align-top">
-                                            <td className="px-2 py-1.5 tabular-nums text-muted-foreground">{l.ligne}</td>
+                                            <td className="text-muted-foreground px-2 py-1.5 tabular-nums">{l.ligne}</td>
                                             {colonnes.map((c) => (
-                                                <td key={c.cle} className="max-w-[16rem] break-words px-2 py-1.5">
+                                                <td key={c.cle} className="max-w-[16rem] px-2 py-1.5 break-words">
                                                     {Array.isArray(l[c.cle]) ? (l[c.cle] as string[]).join(' · ') : String(l[c.cle] ?? '')}
                                                 </td>
                                             ))}
                                             <td className="px-2 py-1.5">
                                                 <Badge variant={TON[l.statut]}>{t(LIBELLE[l.statut])}</Badge>
                                                 {l.erreurs.map((e) => (
-                                                    <p key={e} className="mt-1 text-xs text-destructive">{e}</p>
+                                                    <p key={e} className="text-destructive mt-1 text-xs">
+                                                        {e}
+                                                    </p>
                                                 ))}
                                             </td>
                                         </tr>
@@ -174,7 +186,7 @@ function BlocImport({
                             <Button type="button" onClick={importer} disabled={occupe || aImporter === 0}>
                                 <Upload className="mr-1.5 h-4 w-4" aria-hidden="true" /> {t('Importer {n} lignes', { n: aImporter })}
                             </Button>
-                            <p className="text-xs text-muted-foreground">{t('Les lignes en erreur et les doublons sont laissés de côté.')}</p>
+                            <p className="text-muted-foreground text-xs">{t('Les lignes en erreur et les doublons sont laissés de côté.')}</p>
                         </div>
                     </div>
                 )}
@@ -193,8 +205,10 @@ export default function Import({ classes, examens, peutImporterExercices, limite
             <div className="mx-auto w-full max-w-5xl space-y-5 p-4 md:p-6">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight">{t('Importer')}</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        {t('Fichiers de {ko} Ko au plus. Vérifiez l’aperçu avant de valider : rien n’est enregistré avant.', { ko: limites.taille_ko })}
+                    <p className="text-muted-foreground mt-1 text-sm">
+                        {t('Fichiers de {ko} Ko au plus. Vérifiez l’aperçu avant de valider : rien n’est enregistré avant.', {
+                            ko: limites.taille_ko,
+                        })}
                     </p>
                 </div>
 
@@ -215,21 +229,26 @@ export default function Import({ classes, examens, peutImporterExercices, limite
                         { cle: 'classe', titre: t('Classe') },
                     ]}
                     bilanTexte={(b) =>
-                        t('{invites} invitations envoyées, {rattaches} élèves du centre ajoutés à leur classe, {ignores} doublons ignorés, {erreurs} lignes en erreur.', {
-                            invites: b.invites ?? 0,
-                            rattaches: b.rattaches ?? 0,
-                            ignores: b.ignores ?? 0,
-                            erreurs: b.erreurs ?? 0,
-                        })
+                        t(
+                            '{invites} invitations envoyées, {rattaches} élèves du centre ajoutés à leur classe, {ignores} doublons ignorés, {erreurs} lignes en erreur.',
+                            {
+                                invites: b.invites ?? 0,
+                                rattaches: b.rattaches ?? 0,
+                                ignores: b.ignores ?? 0,
+                                erreurs: b.erreurs ?? 0,
+                            },
+                        )
                     }
                 />
                 {classes.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-muted-foreground text-sm">
                         {t('Aucune classe ouverte que vous encadrez : créez-en une avant d’importer des élèves.')}{' '}
-                        <Link href={route('center.classes.index')} className="underline">{t('Classes')}</Link>
+                        <Link href={route('center.classes.index')} className="underline">
+                            {t('Classes')}
+                        </Link>
                     </p>
                 ) : (
-                    <p className="text-xs text-muted-foreground">{t('Classes acceptées : {liste}', { liste: classes.join(', ') })}</p>
+                    <p className="text-muted-foreground text-xs">{t('Classes acceptées : {liste}', { liste: classes.join(', ') })}</p>
                 )}
 
                 {peutImporterExercices && (
@@ -252,9 +271,11 @@ export default function Import({ classes, examens, peutImporterExercices, limite
                                 { cle: 'niveau', titre: t('Niveau') },
                                 { cle: 'examen', titre: t('Examen') },
                             ]}
-                            bilanTexte={(b) => t('{crees} brouillons créés, {erreurs} lignes en erreur.', { crees: b.crees ?? 0, erreurs: b.erreurs ?? 0 })}
+                            bilanTexte={(b) =>
+                                t('{crees} brouillons créés, {erreurs} lignes en erreur.', { crees: b.crees ?? 0, erreurs: b.erreurs ?? 0 })
+                            }
                         />
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-muted-foreground text-xs">
                             {t('Examens acceptés : {liste}', { liste: examens.map((e) => `${e.slug} (${e.name})`).join(', ') || '—' })}
                         </p>
                     </>

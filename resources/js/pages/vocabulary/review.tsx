@@ -31,11 +31,11 @@ export default function VocabularyReview({ words }: Props) {
             <AppLayout>
                 <Head title="Révision SM-2" />
                 <div className="mx-auto max-w-lg px-4 py-16 text-center">
-                    <p className="text-5xl mb-4"></p>
-                    <h1 className="text-2xl font-black mb-2" style={{ color: OXFORD }}>
+                    <p className="mb-4 text-5xl"></p>
+                    <h1 className="mb-2 text-2xl font-black" style={{ color: OXFORD }}>
                         {words.length === 0 ? 'Aucun mot à réviser' : 'Révision terminée !'}
                     </h1>
-                    <p className="text-sm text-muted-foreground mb-8">
+                    <p className="text-muted-foreground mb-8 text-sm">
                         {words.length === 0
                             ? 'Tous tes mots sont à jour. Reviens plus tard !'
                             : `Tu as révisé ${words.length} mot${words.length > 1 ? 's' : ''}.`}
@@ -57,17 +57,21 @@ export default function VocabularyReview({ words }: Props) {
 
     const handleRating = (rating: 'good' | 'hard' | 'again') => {
         const quality = rating === 'good' ? 5 : rating === 'hard' ? 3 : 1;
-        router.post(`/vocabulary/${word.id}/review`, { quality }, {
-            preserveScroll: true,
-            onSuccess: () => {
-                if (isLast) {
-                    setDone(true);
-                } else {
-                    setCurrent(c => c + 1);
-                    setRevealed(false);
-                }
+        router.post(
+            `/vocabulary/${word.id}/review`,
+            { quality },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    if (isLast) {
+                        setDone(true);
+                    } else {
+                        setCurrent((c) => c + 1);
+                        setRevealed(false);
+                    }
+                },
             },
-        });
+        );
     };
 
     return (
@@ -79,28 +83,22 @@ export default function VocabularyReview({ words }: Props) {
                     <Link href="/vocabulary" className="text-xs font-bold" style={{ color: SKY }}>
                         ← Retour
                     </Link>
-                    <span className="text-xs font-bold text-muted-foreground">
+                    <span className="text-muted-foreground text-xs font-bold">
                         {current + 1} / {words.length}
                     </span>
                 </div>
 
                 {/* Progress bar */}
-                <div className="mb-8 h-2 rounded-full bg-gray-100 overflow-hidden">
-                    <div
-                        className="h-full rounded-full transition-all"
-                        style={{ width: `${((current) / words.length) * 100}%`, background: SKY }}
-                    />
+                <div className="mb-8 h-2 overflow-hidden rounded-full bg-gray-100">
+                    <div className="h-full rounded-full transition-all" style={{ width: `${(current / words.length) * 100}%`, background: SKY }} />
                 </div>
 
                 {/* Card */}
-                <div
-                    className="rounded-3xl p-10 text-center mb-6 shadow-sm border border-gray-100"
-                    style={{ minHeight: 220 }}
-                >
-                    <p className="text-3xl font-black mb-2" style={{ color: OXFORD }}>{word.word}</p>
-                    {word.ipa && (
-                        <p className="text-sm text-muted-foreground mb-4 font-mono">{word.ipa}</p>
-                    )}
+                <div className="mb-6 rounded-3xl border border-gray-100 p-10 text-center shadow-sm" style={{ minHeight: 220 }}>
+                    <p className="mb-2 text-3xl font-black" style={{ color: OXFORD }}>
+                        {word.word}
+                    </p>
+                    {word.ipa && <p className="text-muted-foreground mb-4 font-mono text-sm">{word.ipa}</p>}
 
                     {!revealed ? (
                         <button
@@ -113,12 +111,12 @@ export default function VocabularyReview({ words }: Props) {
                     ) : (
                         <div className="mt-4 text-left">
                             {word.definition && (
-                                <p className="text-sm font-semibold mb-3" style={{ color: OXFORD }}>
+                                <p className="mb-3 text-sm font-semibold" style={{ color: OXFORD }}>
                                     {word.definition}
                                 </p>
                             )}
                             {word.examples?.length > 0 && (
-                                <p className="text-xs italic text-muted-foreground border-l-2 pl-3" style={{ borderColor: GOLD }}>
+                                <p className="text-muted-foreground border-l-2 pl-3 text-xs italic" style={{ borderColor: GOLD }}>
                                     {word.examples[0]}
                                 </p>
                             )}

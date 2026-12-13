@@ -1,6 +1,6 @@
+import type { Marque } from '@/types';
 import type { Page } from '@inertiajs/core';
 import { router } from '@inertiajs/react';
-import type { Marque } from '@/types';
 import { cssDeLaMarque, nomDuSite } from './marque-centre.js';
 
 /**

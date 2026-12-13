@@ -1,7 +1,7 @@
-import { avecMarque } from '@/lib/instance';
-import { Link } from '@inertiajs/react';
 import AppLogo from '@/components/app-logo';
 import { Button } from '@/components/ui/button';
+import { avecMarque } from '@/lib/instance';
+import { Link } from '@inertiajs/react';
 
 /**
  * L'en-tete des pages d'essai : le chemin vers l'inscription reste visible du
@@ -9,9 +9,9 @@ import { Button } from '@/components/ui/button';
  */
 export function EssaiEntete() {
     return (
-        <header className="border-b bg-background/85 backdrop-blur-xl">
+        <header className="bg-background/85 border-b backdrop-blur-xl">
             <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-                <Link href="/" className="flex items-center" aria-label={avecMarque("Accueil PrePla")}>
+                <Link href="/" className="flex items-center" aria-label={avecMarque('Accueil PrePla')}>
                     <AppLogo />
                 </Link>
                 <div className="flex items-center gap-2">

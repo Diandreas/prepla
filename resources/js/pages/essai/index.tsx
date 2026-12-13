@@ -1,10 +1,10 @@
-import { Head, Link } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { EssaiEntete } from '@/components/essai/essai-entete';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { BookOpen, Headphones, PenLine, Puzzle, Sparkles } from 'lucide-react';
-import { EssaiEntete } from '@/components/essai/essai-entete';
 import { useApparenceEnregistree } from '@/hooks/use-appearance';
+import { Head, Link } from '@inertiajs/react';
+import { BookOpen, Headphones, PenLine, Puzzle, Sparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 interface ExerciceCarte {
     id: number;
@@ -36,7 +36,12 @@ interface Props {
 }
 
 const NOMS: Record<string, string> = {
-    english: 'Anglais', french: 'Français', german: 'Allemand', spanish: 'Espagnol', italian: 'Italien', chinese: 'Chinois',
+    english: 'Anglais',
+    french: 'Français',
+    german: 'Allemand',
+    spanish: 'Espagnol',
+    italian: 'Italien',
+    chinese: 'Chinois',
 };
 
 const COMPETENCES: Record<string, { nom: string; icone: typeof BookOpen }> = {
@@ -70,28 +75,23 @@ export default function EssaiIndex({ langues, langueChoisie = null, examenChoisi
     return (
         <>
             <Head title="Essayer sans compte" />
-            <div className="palette-lecteur min-h-screen bg-background">
+            <div className="palette-lecteur bg-background min-h-screen">
                 <EssaiEntete />
 
-                <main className="mx-auto max-w-5xl px-4 pb-20 pt-10">
+                <main className="mx-auto max-w-5xl px-4 pt-10 pb-20">
                     <section className="max-w-2xl">
-                        <p className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
+                        <p className="text-primary inline-flex items-center gap-1.5 text-sm font-medium">
                             <Sparkles className="h-4 w-4" /> Sans inscription
                         </p>
-                        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-                            Essaie un vrai exercice, tout de suite.
-                        </h1>
-                        <p className="mt-3 text-muted-foreground">
-                            Choisis ta langue et ton examen, réponds, et vois la correction avec ses
-                            explications — exactement ce que reçoit un apprenant. Rien n'est enregistré :
-                            pour suivre ta progression, il te faudra un compte.
+                        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Essaie un vrai exercice, tout de suite.</h1>
+                        <p className="text-muted-foreground mt-3">
+                            Choisis ta langue et ton examen, réponds, et vois la correction avec ses explications — exactement ce que reçoit un
+                            apprenant. Rien n'est enregistré : pour suivre ta progression, il te faudra un compte.
                         </p>
                     </section>
 
                     {langues.length === 0 ? (
-                        <p className="mt-12 text-muted-foreground">
-                            Aucun exercice n'est ouvert à l'essai pour le moment.
-                        </p>
+                        <p className="text-muted-foreground mt-12">Aucun exercice n'est ouvert à l'essai pour le moment.</p>
                     ) : (
                         <>
                             <nav className="mt-8 flex flex-wrap gap-2" aria-label="Langue">
@@ -114,7 +114,7 @@ export default function EssaiIndex({ langues, langueChoisie = null, examenChoisi
                                     <section
                                         key={examen.slug}
                                         id={`examen-${examen.slug}`}
-                                        className={`scroll-mt-6 rounded-2xl border bg-card p-5 sm:p-6 ${examen.slug === examenChoisi ? 'border-primary ring-2 ring-primary/30' : ''}`}
+                                        className={`bg-card scroll-mt-6 rounded-2xl border p-5 sm:p-6 ${examen.slug === examenChoisi ? 'border-primary ring-primary/30 ring-2' : ''}`}
                                     >
                                         <h2 className="text-lg font-semibold">{examen.nom}</h2>
                                         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -126,7 +126,7 @@ export default function EssaiIndex({ langues, langueChoisie = null, examenChoisi
                                                     <li key={ex.id}>
                                                         <Link
                                                             href={route('essai.show', ex.id)}
-                                                            className="group flex h-full flex-col rounded-xl border p-4 transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-sm"
+                                                            className="group hover:border-primary/50 flex h-full flex-col rounded-xl border p-4 transition hover:-translate-y-0.5 hover:shadow-sm"
                                                         >
                                                             <div className="flex flex-wrap items-center gap-2 text-xs">
                                                                 {ex.officiel ? (
@@ -135,14 +135,14 @@ export default function EssaiIndex({ langues, langueChoisie = null, examenChoisi
                                                                     <Badge variant="secondary">Entraînement</Badge>
                                                                 )}
                                                                 {ex.niveau && <Badge variant="outline">{ex.niveau}</Badge>}
-                                                                <span className="inline-flex items-center gap-1 text-muted-foreground">
+                                                                <span className="text-muted-foreground inline-flex items-center gap-1">
                                                                     <Icone className="h-3.5 w-3.5" />
                                                                     {competence?.nom ?? ex.competence}
                                                                 </span>
                                                             </div>
-                                                            <p className="mt-2 font-medium leading-snug">{ex.titre}</p>
-                                                            {ex.partie && <p className="mt-0.5 text-xs text-muted-foreground">{ex.partie}</p>}
-                                                            <p className="mt-auto pt-3 text-sm font-medium text-primary">
+                                                            <p className="mt-2 leading-snug font-medium">{ex.titre}</p>
+                                                            {ex.partie && <p className="text-muted-foreground mt-0.5 text-xs">{ex.partie}</p>}
+                                                            <p className="text-primary mt-auto pt-3 text-sm font-medium">
                                                                 {ex.questions} question{ex.questions > 1 ? 's' : ''} · Essayer →
                                                             </p>
                                                         </Link>

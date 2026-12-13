@@ -20,10 +20,10 @@ import { useCallback } from 'react';
 export type SoundName =
     | 'correct'
     | 'incorrect'
-    | 'complete'   // lesson/session finished
-    | 'xp'         // xp gained / streak extended
-    | 'click'      // navigation / button taps
-    | 'pop';       // light UI accent
+    | 'complete' // lesson/session finished
+    | 'xp' // xp gained / streak extended
+    | 'click' // navigation / button taps
+    | 'pop'; // light UI accent
 
 const FILES: Record<SoundName, string> = {
     correct: '/sounds/correct.mp3',
@@ -71,7 +71,7 @@ let initStarted = false;
 
 function getCtx(): AudioContext | null {
     if (typeof window === 'undefined') return null;
-    const Ctor = window.AudioContext ?? (window as any).webkitAudioContext;
+    const Ctor = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return null;
     if (!audioCtx) {
         try {

@@ -1,5 +1,5 @@
-import { useCallback, useRef, useState } from 'react';
 import { getCachedTtsUrl, rememberTtsUrl } from '@/lib/tts-cache';
+import { useCallback, useRef, useState } from 'react';
 
 interface UseTtsReturn {
     speak: (text: string, lang?: string) => void;
@@ -77,9 +77,7 @@ function findVoice(lang: string): SpeechSynthesisVoice | null {
     const candidates = VOICE_MAP[lang] ?? [lang];
 
     for (const candidate of candidates) {
-        const match = voices.find(
-            (v) => v.lang.startsWith(candidate) || v.name.toLowerCase().includes(candidate.toLowerCase()),
-        );
+        const match = voices.find((v) => v.lang.startsWith(candidate) || v.name.toLowerCase().includes(candidate.toLowerCase()));
         if (match) return match;
     }
 
@@ -189,7 +187,7 @@ export function useTts(): UseTtsReturn {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Accept': 'application/json',
+                    Accept: 'application/json',
                     ...(csrfToken ? { 'X-XSRF-TOKEN': csrfToken } : {}),
                     'X-Requested-With': 'XMLHttpRequest',
                 },

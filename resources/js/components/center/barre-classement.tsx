@@ -1,9 +1,9 @@
+import { ecrireEtat, entreeHistorique, lireEtat, type Option } from '@/lib/classement-centre';
+import { useT } from '@/lib/i18n/traduire';
 import { usePage } from '@inertiajs/react';
 import { AT, CH, DE, FR, GB } from 'country-flag-icons/react/3x2';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ecrireEtat, entreeHistorique, lireEtat, type Option } from '@/lib/classement-centre';
-import { useT } from '@/lib/i18n/traduire';
 
 /**
  * La barre d'outils des listes du centre (classes, eleves) : recherche,
@@ -99,11 +99,11 @@ export function BarreClassement({
     const [ouverts, setOuverts] = useState(false);
 
     return (
-        <div className="space-y-2 sm:rounded-xl sm:border sm:border-border sm:bg-card sm:p-3">
+        <div className="sm:border-border sm:bg-card space-y-2 sm:rounded-xl sm:border sm:p-3">
             <div className="flex flex-wrap items-center gap-2">
                 <label className="relative min-w-0 flex-1 basis-40 sm:basis-56">
                     <span className="sr-only">{t('Rechercher')}</span>
-                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2" />
                     <input
                         type="search"
                         value={recherche}
@@ -119,10 +119,11 @@ export function BarreClassement({
                     className={`inline-flex h-11 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium sm:hidden ${nbFiltres ? 'border-primary text-primary' : 'border-border'}`}
                 >
                     <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-                    {t('Filtres')}{nbFiltres ? ` (${nbFiltres})` : ''}
+                    {t('Filtres')}
+                    {nbFiltres ? ` (${nbFiltres})` : ''}
                 </button>
                 <label className={`min-w-0 items-center gap-2 text-sm max-sm:w-full ${ouverts ? 'flex' : 'hidden'} sm:flex`}>
-                    <span className="shrink-0 text-muted-foreground">{t('Regrouper par')}</span>
+                    <span className="text-muted-foreground shrink-0">{t('Regrouper par')}</span>
                     <select
                         value={regroupement}
                         onChange={(e) => onRegroupement(e.target.value)}
@@ -166,7 +167,7 @@ export function BarreClassement({
                     <button
                         type="button"
                         onClick={onReinitialiser}
-                        className="col-span-2 inline-flex h-11 items-center sm:h-9 justify-center gap-1 rounded-lg px-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+                        className="text-muted-foreground hover:bg-muted hover:text-foreground col-span-2 inline-flex h-11 items-center justify-center gap-1 rounded-lg px-2.5 text-sm sm:h-9"
                     >
                         <X className="h-4 w-4" /> {t('Tout effacer')}
                     </button>

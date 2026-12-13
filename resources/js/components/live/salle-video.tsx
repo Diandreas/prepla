@@ -1,6 +1,6 @@
+import { Button } from '@/components/ui/button';
 import axios from 'axios';
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
 
 /*
  * La salle video Daily.co, affichee DANS la page PrePla (daily-js, createFrame).
@@ -34,12 +34,25 @@ export default function SalleVideo({ liveId, L }: { liveId: number; L: Libelle }
                     showLeaveButton: true,
                     showFullscreenButton: true,
                 });
-                cadre.on('joined-meeting', () => { setEtat('dedans'); signaler('joined'); });
-                cadre.on('left-meeting', () => { signaler('left'); setEtat('attente'); setActif(false); });
-                cadre.on('error', () => { setEtat('erreur'); setActif(false); });
+                cadre.on('joined-meeting', () => {
+                    setEtat('dedans');
+                    signaler('joined');
+                });
+                cadre.on('left-meeting', () => {
+                    signaler('left');
+                    setEtat('attente');
+                    setActif(false);
+                });
+                cadre.on('error', () => {
+                    setEtat('erreur');
+                    setActif(false);
+                });
                 await cadre.join({ url: data.url, token: data.token });
             } catch {
-                if (!fini) { setEtat('erreur'); setActif(false); }
+                if (!fini) {
+                    setEtat('erreur');
+                    setActif(false);
+                }
             }
         })();
 
@@ -59,12 +72,20 @@ export default function SalleVideo({ liveId, L }: { liveId: number; L: Libelle }
                 {etat !== 'dedans' && etat !== 'chargement' && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-sm text-white">
                         {etat === 'erreur' && <p>{L('video_erreur', 'La vidéo n’a pas pu s’ouvrir ici.')}</p>}
-                        <Button className="bg-rose-600 text-white hover:bg-rose-700" onClick={() => { setEtat('chargement'); setActif(true); }}>
+                        <Button
+                            className="bg-rose-600 text-white hover:bg-rose-700"
+                            onClick={() => {
+                                setEtat('chargement');
+                                setActif(true);
+                            }}
+                        >
                             ● {L('video_entrer', 'Entrer dans la salle vidéo')}
                         </Button>
                     </div>
                 )}
-                {etat === 'chargement' && <p className="absolute left-3 top-3 text-xs text-white/80">{L('video_chargement', 'Connexion à la salle…')}</p>}
+                {etat === 'chargement' && (
+                    <p className="absolute top-3 left-3 text-xs text-white/80">{L('video_chargement', 'Connexion à la salle…')}</p>
+                )}
             </div>
             <p className="text-right text-xs">
                 <a className="text-primary hover:underline" href={route('live.rejoindre', liveId)} target="_blank" rel="noopener">

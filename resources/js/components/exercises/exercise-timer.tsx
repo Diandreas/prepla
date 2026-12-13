@@ -36,7 +36,7 @@ export function ExerciseTimer({ onTimeUpdate, onExpire, timeLimit, decalage = 0,
         let interval: ReturnType<typeof setInterval> | null = null;
 
         const tick = () => {
-            setSeconds((prev) => isCountdown ? Math.max(0, prev - 1) : prev + 1);
+            setSeconds((prev) => (isCountdown ? Math.max(0, prev - 1) : prev + 1));
         };
 
         const start = () => {
@@ -44,7 +44,10 @@ export function ExerciseTimer({ onTimeUpdate, onExpire, timeLimit, decalage = 0,
             interval = setInterval(tick, 1000);
         };
         const stop = () => {
-            if (interval) { clearInterval(interval); interval = null; }
+            if (interval) {
+                clearInterval(interval);
+                interval = null;
+            }
         };
 
         const onVisibilityChange = () => (document.hidden ? stop() : start());
@@ -85,15 +88,23 @@ export function ExerciseTimer({ onTimeUpdate, onExpire, timeLimit, decalage = 0,
     return (
         <div
             role="timer"
-            aria-label={avecLimite ? (restant > 0 ? 'Temps réglementaire restant' : 'Temps réglementaire dépassé') : isCountdown ? 'Temps restant' : 'Temps passé'}
+            aria-label={
+                avecLimite
+                    ? restant > 0
+                        ? 'Temps réglementaire restant'
+                        : 'Temps réglementaire dépassé'
+                    : isCountdown
+                      ? 'Temps restant'
+                      : 'Temps passé'
+            }
             className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[0.8125rem] font-semibold tabular-nums transition-all duration-300 ${
                 isExpired
                     ? 'bg-red-100 text-red-600 dark:bg-red-900/30'
                     : isCritical
-                    ? 'bg-red-50 text-red-500 dark:bg-red-900/20 animate-pulse'
-                    : isWarning
-                    ? 'bg-amber-50 text-amber-600 dark:bg-amber-900/20'
-                    : 'text-muted-foreground'
+                      ? 'animate-pulse bg-red-50 text-red-500 dark:bg-red-900/20'
+                      : isWarning
+                        ? 'bg-amber-50 text-amber-600 dark:bg-amber-900/20'
+                        : 'text-muted-foreground'
             }`}
         >
             <img
@@ -103,11 +114,12 @@ export function ExerciseTimer({ onTimeUpdate, onExpire, timeLimit, decalage = 0,
                 height={15}
                 style={{
                     objectFit: 'contain',
-                    filter: isExpired || isCritical
-                        ? 'brightness(0) saturate(100%) invert(30%) sepia(80%) saturate(600%) hue-rotate(330deg)'
-                        : isWarning
-                        ? 'brightness(0) saturate(100%) invert(55%) sepia(60%) saturate(500%) hue-rotate(15deg)'
-                        : undefined,
+                    filter:
+                        isExpired || isCritical
+                            ? 'brightness(0) saturate(100%) invert(30%) sepia(80%) saturate(600%) hue-rotate(330deg)'
+                            : isWarning
+                              ? 'brightness(0) saturate(100%) invert(55%) sepia(60%) saturate(500%) hue-rotate(15deg)'
+                              : undefined,
                 }}
             />
             <span>

@@ -17,7 +17,7 @@ export function NavFooter({
                         const content = (
                             <>
                                 {item.icon && (
-                                    <span className="flex items-center justify-center w-7 h-7 shrink-0">
+                                    <span className="flex h-7 w-7 shrink-0 items-center justify-center">
                                         <item.icon />
                                     </span>
                                 )}
@@ -27,17 +27,15 @@ export function NavFooter({
 
                         return (
                             <SidebarMenuItem key={item.title}>
-                                <SidebarMenuButton
-                                    asChild
-                                    tooltip={item.title}
-                                    className="h-10 gap-3 rounded-lg transition-all"
-                                >
+                                <SidebarMenuButton asChild tooltip={item.title} className="h-10 gap-3 rounded-lg transition-all">
                                     {item.external ? (
                                         <a href={item.url} aria-label={item.title} target="_blank" rel="noopener noreferrer">
                                             {content}
                                         </a>
                                     ) : (
-                                        <Link href={item.url} aria-label={item.title}>{content}</Link>
+                                        <Link href={item.url} aria-label={item.title}>
+                                            {content}
+                                        </Link>
                                     )}
                                 </SidebarMenuButton>
                             </SidebarMenuItem>

@@ -17,8 +17,18 @@ const warmedUrls = new Set<string>();
 /** Normalise any language identifier (slug "english", code "fr", locale "de-DE") to en/fr/de/es/it/zh. */
 export function normalizeTtsLang(lang: string | undefined | null): string {
     const aliases: Record<string, string> = {
-        english: 'en', french: 'fr', german: 'de', spanish: 'es', italian: 'it', chinese: 'zh',
-        en: 'en', fr: 'fr', de: 'de', es: 'es', it: 'it', zh: 'zh',
+        english: 'en',
+        french: 'fr',
+        german: 'de',
+        spanish: 'es',
+        italian: 'it',
+        chinese: 'zh',
+        en: 'en',
+        fr: 'fr',
+        de: 'de',
+        es: 'es',
+        it: 'it',
+        zh: 'zh',
     };
     const raw = (lang ?? '').toLowerCase();
     return aliases[raw] ?? aliases[raw.slice(0, 2)] ?? 'en';
@@ -60,7 +70,7 @@ async function fetchTtsUrl(text: string, lang: string): Promise<string | null> {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Accept': 'application/json',
+                Accept: 'application/json',
                 'X-XSRF-TOKEN': csrfToken(),
                 'X-Requested-With': 'XMLHttpRequest',
             },

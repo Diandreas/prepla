@@ -40,7 +40,7 @@ export function competenceDe(skillType) {
  * le meme composant mais pas la meme tache.
  */
 const PAR_SLUG = {
-    'mcq': ['Questions à choix multiples', 'Une question, plusieurs propositions : l’élève choisit la bonne.'],
+    mcq: ['Questions à choix multiples', 'Une question, plusieurs propositions : l’élève choisit la bonne.'],
     'grammar-mcq': ['QCM de grammaire', 'Des phrases isolées où l’élève choisit la forme correcte.'],
     'read-daily-life': ['Lire un document du quotidien', 'Une annonce, un panneau, un message : l’élève choisit ce qu’il signifie.'],
     'mcq-cloze': ['Texte à trous avec propositions', 'Pour chaque trou du texte, l’élève choisit le bon mot parmi des propositions.'],
@@ -49,7 +49,7 @@ const PAR_SLUG = {
     'true-false': ['Vrai ou faux', 'L’élève dit si chaque affirmation est juste ou fausse.'],
     'true-false-not-given': ['Vrai / Faux / Non mentionné', 'L’élève dit si l’affirmation est juste, fausse ou absente du document.'],
     'yes-no-not-given': ['Oui / Non / Non mentionné', 'L’élève dit si l’auteur partage l’avis, le rejette, ou n’en dit rien.'],
-    'matching': ['Associer', 'L’élève relie chaque élément à la proposition qui lui correspond.'],
+    matching: ['Associer', 'L’élève relie chaque élément à la proposition qui lui correspond.'],
     'matching-headings': ['Associer des titres aux paragraphes', 'L’élève choisit le titre qui résume chaque paragraphe.'],
     'matching-features': ['Associer des informations à des personnes', 'L’élève retrouve qui dit ou fait quoi.'],
     'matching-information': ['Retrouver une information', 'L’élève indique dans quel paragraphe se trouve chaque information.'],
@@ -67,17 +67,17 @@ const PAR_SLUG = {
     'diagram-labeling': ['Légender un schéma', 'L’élève nomme les parties d’un schéma ou d’une image.'],
     'plan-map-diagram-labeling': ['Légender un plan ou une carte', 'L’élève place les lieux sur un plan, une carte ou un schéma.'],
     'complete-the-words': ['Compléter les mots', 'L’élève termine les mots dont il manque la fin.'],
-    'ordering': ['Remettre dans l’ordre', 'L’élève replace des phrases ou des étapes dans le bon ordre.'],
+    ordering: ['Remettre dans l’ordre', 'L’élève replace des phrases ou des étapes dans le bon ordre.'],
     'gapped-text': ['Replacer des phrases dans un texte', 'L’élève remet à sa place chaque phrase retirée du texte.'],
     'insert-text': ['Insérer une phrase', 'L’élève choisit où une phrase s’insère dans le texte.'],
     'word-formation': ['Former des mots', 'L’élève transforme un mot donné pour qu’il convienne à la phrase.'],
     'key-word-transformation': ['Reformuler avec un mot imposé', 'L’élève réécrit la phrase avec le mot donné, sans en changer le sens.'],
     'build-a-sentence': ['Construire la phrase', 'L’élève remet des mots dans l’ordre pour former une phrase correcte.'],
-    'dictation': ['Dictée', 'L’élève écoute et écrit ce qu’il entend.'],
+    dictation: ['Dictée', 'L’élève écoute et écrit ce qu’il entend.'],
     'listen-repeat': ['Écouter et répéter', 'L’élève écoute une phrase puis la répète.'],
     'listen-choose-response': ['Écouter et choisir la réplique', 'L’élève écoute une phrase et choisit la réponse qui convient.'],
     'short-writing': ['Message court', 'L’élève écrit un court message : invitation, réponse, mot d’excuse.'],
-    'essay': ['Essai argumenté', 'L’élève défend un point de vue dans un texte structuré.'],
+    essay: ['Essai argumenté', 'L’élève défend un point de vue dans un texte structuré.'],
     'letter-writing': ['Lettre', 'L’élève rédige une lettre adaptée à la situation.'],
     'letter-email-writing': ['Lettre ou e-mail', 'L’élève rédige un e-mail ou une lettre en réponse à une situation.'],
     'article-writing': ['Article', 'L’élève écrit un article pour un journal ou un site.'],
@@ -89,7 +89,7 @@ const PAR_SLUG = {
     'text-continuation': ['Continuer le texte', 'L’élève imagine et écrit la suite d’un texte.'],
     'integrated-writing': ['Écrire à partir de documents', 'L’élève lit et écoute, puis rédige une synthèse argumentée.'],
     'integrated-speaking': ['Parler à partir de documents', 'L’élève lit et écoute, puis résume à l’oral.'],
-    'synthesis': ['Synthèse de documents', 'L’élève rassemble les idées de plusieurs documents.'],
+    synthesis: ['Synthèse de documents', 'L’élève rassemble les idées de plusieurs documents.'],
     'synthesis-essay': ['Synthèse et essai', 'L’élève fait la synthèse de documents, puis donne son avis.'],
     'academic-discussion': ['Discussion en ligne', 'L’élève répond par écrit à un débat entre un professeur et des étudiants.'],
     'speaking-response': ['Répondre à l’examinateur', 'L’élève répond à voix haute à des questions simples.'],
@@ -98,23 +98,23 @@ const PAR_SLUG = {
     'guided-introduction': ['Se présenter', 'L’élève se présente à voix haute en suivant des points.'],
     'picture-description': ['Décrire une image', 'L’élève décrit une image puis la commente à l’oral.'],
     'role-play': ['Jeu de rôle', 'L’élève joue une situation de la vie courante avec l’examinateur.'],
-    'negotiation': ['Négocier, se mettre d’accord', 'L’élève discute pour arriver à une décision commune.'],
+    negotiation: ['Négocier, se mettre d’accord', 'L’élève discute pour arriver à une décision commune.'],
     'oral-debate': ['Débat argumenté', 'L’élève débat et répond aux objections.'],
     'speaking-elicitation': ['Poser des questions', 'L’élève pose des questions pour obtenir des informations.'],
 };
 
 /** A defaut de slug connu : le format (component_key). */
 const PAR_COMPOSANT = {
-    'mcq': 'mcq',
+    mcq: 'mcq',
     'true-false-ng': 'true-false-not-given',
     'gap-fill': 'gap-fill',
-    'matching': 'matching',
+    matching: 'matching',
     'sentence-completion': 'sentence-completion',
     'short-answer': 'short-answer',
     'word-formation': 'word-formation',
     'key-word-transformation': 'key-word-transformation',
     'insert-text': 'insert-text',
-    'dictation': 'dictation',
+    dictation: 'dictation',
     'listen-repeat': 'listen-repeat',
     'picture-mcq': 'picture-mcq',
     'build-a-sentence': 'build-a-sentence',
@@ -128,11 +128,11 @@ const PAR_COMPOSANT = {
     'multiple-matching': 'multiple-matching',
     'diagram-labeling': 'diagram-labeling',
     'complete-the-words': 'complete-the-words',
-    'ordering': 'ordering',
+    ordering: 'ordering',
     'gapped-text': 'gapped-text',
     'short-writing': 'short-writing',
     'essay-editor': 'essay',
-    'synthesis': 'synthesis',
+    synthesis: 'synthesis',
     'academic-discussion': 'academic-discussion',
     'graph-description': 'graph-description',
     'integrated-task': 'integrated-writing',
@@ -252,9 +252,7 @@ const LIBELLES_VRAI_FAUX = {
 
 /** Les choix d'un vrai/faux, comme le lecteur les affiche (voir true-false-ng.tsx). */
 export function choixVraiFaux(question) {
-    const declares = Array.isArray(question?.answer_options)
-        ? question.answer_options.filter((v) => typeof v === 'string' && v.trim() !== '')
-        : [];
+    const declares = Array.isArray(question?.answer_options) ? question.answer_options.filter((v) => typeof v === 'string' && v.trim() !== '') : [];
     if (declares.length >= 2) {
         return declares.map((value) => ({ value, label: LIBELLES_VRAI_FAUX[value.trim().toLowerCase()] ?? value }));
     }
@@ -310,7 +308,8 @@ export function problemesDeLaQuestion(question, { famille, componentKey }) {
         case 'multi-field': {
             const paires = Object.entries(q.correct_answers && typeof q.correct_answers === 'object' ? q.correct_answers : {});
             if (paires.length === 0) ajoute('correct_answers', 'Ajoutez au moins un trou et sa réponse.');
-            else if (paires.some(([cle, valeur]) => vide(cle) || vide(valeur))) ajoute('correct_answers', 'Chaque trou doit avoir un repère et une réponse.');
+            else if (paires.some(([cle, valeur]) => vide(cle) || vide(valeur)))
+                ajoute('correct_answers', 'Chaque trou doit avoir un repère et une réponse.');
             break;
         }
         case 'order': {
@@ -467,8 +466,11 @@ export function brouillonUtile(brouillon) {
     const questions = Array.isArray(brouillon.questions) ? brouillon.questions : [];
     const ecrit = (v) => typeof v === 'string' && v.trim() !== '';
     const contenu = brouillon.content && typeof brouillon.content === 'object' ? brouillon.content : {};
-    return questions.some((q) => ecrit(q?.text) || (Array.isArray(q?.options) && q.options.some(ecrit)))
-        || ecrit(contenu.passage) || ecrit(contenu.title);
+    return (
+        questions.some((q) => ecrit(q?.text) || (Array.isArray(q?.options) && q.options.some(ecrit))) ||
+        ecrit(contenu.passage) ||
+        ecrit(contenu.title)
+    );
 }
 
 // ───────────────────────────── liste « Contenu » ─────────────────────────────
@@ -503,12 +505,14 @@ export function filtrerExercices(lignes, filtres = {}) {
         if (competence !== '' && competenceDe(l.skill_type).cle !== competence) return false;
         if (source !== '' && (l.source ?? 'centre') !== source) return false;
         if (mots.length === 0) return true;
-        const texte = normaliser([
-            libelleExercice(l),
-            libelleDuType({ slug: l.type_slug, component_key: l.component_key, name: l.type }),
-            l.exam ?? '',
-            l.difficulty ?? '',
-        ].join(' '));
+        const texte = normaliser(
+            [
+                libelleExercice(l),
+                libelleDuType({ slug: l.type_slug, component_key: l.component_key, name: l.type }),
+                l.exam ?? '',
+                l.difficulty ?? '',
+            ].join(' '),
+        );
         return mots.every((m) => texte.includes(m));
     });
 }
@@ -560,6 +564,9 @@ export function nombreDeQuestions(valeur) {
  * c'est lui qui pre-remplit le niveau quand on vise une classe.
  */
 export function niveauDeLaClasse(niveau) {
-    const m = String(niveau ?? '').trim().toUpperCase().match(/^(A1|A2|B1|B2|C1|C2)/);
+    const m = String(niveau ?? '')
+        .trim()
+        .toUpperCase()
+        .match(/^(A1|A2|B1|B2|C1|C2)/);
     return m ? m[1] : null;
 }

@@ -12,7 +12,17 @@ export function WhatsAppGlyph({ size = 20 }: { size?: number }) {
 
 export function PhoneGlyph({ size = 20 }: { size?: number }) {
     return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+            width={size}
+            height={size}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.36 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.34 1.85.573 2.81.7A2 2 0 0 1 22 16.92" />
         </svg>
     );
@@ -52,33 +62,23 @@ export function SupportFab() {
         };
     }, [open]);
 
-    const actionClass =
-        'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-accent';
+    const actionClass = 'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-accent';
 
     return (
-        <div
-            ref={rootRef}
-            className="fixed right-6 bottom-6 z-50 hidden flex-col items-end gap-2 md:flex"
-        >
+        <div ref={rootRef} className="fixed right-6 bottom-6 z-50 hidden flex-col items-end gap-2 md:flex">
             {open && (
-                <div className="w-60 overflow-hidden rounded-2xl border border-border bg-popover p-1.5 shadow-xl">
-                    <p className="px-3 pt-2 pb-1.5 text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                <div className="border-border bg-popover w-60 overflow-hidden rounded-2xl border p-1.5 shadow-xl">
+                    <p className="text-muted-foreground px-3 pt-2 pb-1.5 text-xs font-bold tracking-wide uppercase">
                         {t('support.title', 'Aide & support')}
                     </p>
 
-                    <a
-                        href={supportWhatsappUrl()}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={actionClass}
-                        onClick={() => setOpen(false)}
-                    >
+                    <a href={supportWhatsappUrl()} target="_blank" rel="noopener noreferrer" className={actionClass} onClick={() => setOpen(false)}>
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#25D366]/15 text-[#25D366]">
                             <WhatsAppGlyph size={17} />
                         </span>
                         <span className="flex flex-col leading-tight">
                             <span>{t('support.whatsapp', 'WhatsApp')}</span>
-                            <span className="text-xs font-medium text-muted-foreground">{supportTelephone()}</span>
+                            <span className="text-muted-foreground text-xs font-medium">{supportTelephone()}</span>
                         </span>
                     </a>
 
@@ -88,7 +88,7 @@ export function SupportFab() {
                         </span>
                         <span className="flex flex-col leading-tight">
                             <span>{t('support.call', 'Appeler')}</span>
-                            <span className="text-xs font-medium text-muted-foreground">{supportTelephone()}</span>
+                            <span className="text-muted-foreground text-xs font-medium">{supportTelephone()}</span>
                         </span>
                     </a>
                 </div>
@@ -99,11 +99,20 @@ export function SupportFab() {
                 onClick={() => setOpen((v) => !v)}
                 aria-expanded={open}
                 aria-label={t('support.title', 'Aide & support')}
-                className="flex h-11 w-11 items-center justify-center rounded-full text-white shadow-lg md:h-12 md:w-12 transition-transform duration-200 active:scale-90"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-white shadow-lg transition-transform duration-200 active:scale-90 md:h-12 md:w-12"
                 style={{ background: open ? '#128C7E' : '#25D366', boxShadow: '0 8px 22px rgba(37,211,102,0.4)' }}
             >
                 {open ? (
-                    <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" aria-hidden="true">
+                    <svg
+                        width={20}
+                        height={20}
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2.5}
+                        strokeLinecap="round"
+                        aria-hidden="true"
+                    >
                         <path d="M18 6 6 18M6 6l12 12" />
                     </svg>
                 ) : (

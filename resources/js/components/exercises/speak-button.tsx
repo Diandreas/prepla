@@ -41,7 +41,7 @@ export function SpeakButton({ text, lang = 'en', label, className = '', compact 
                 type="button"
                 onClick={handleClick}
                 title={isSpeaking ? 'Arrêter' : 'Écouter'}
-                className={`inline-flex size-11 items-center justify-center rounded-full text-primary-texte transition hover:bg-primary/10 ${isSpeaking ? 'bg-primary/15' : ''} ${className}`}
+                className={`text-primary-texte hover:bg-primary/10 inline-flex size-11 items-center justify-center rounded-full transition ${isSpeaking ? 'bg-primary/15' : ''} ${className}`}
             >
                 {Icon}
             </button>
@@ -52,7 +52,7 @@ export function SpeakButton({ text, lang = 'en', label, className = '', compact 
         <button
             type="button"
             onClick={handleClick}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-xl border border-primary/40 bg-primary/5 px-4 text-[15px] font-semibold text-primary-texte transition hover:bg-primary/10 ${isSpeaking ? 'bg-primary/15' : ''} ${className}`}
+            className={`border-primary/40 bg-primary/5 text-primary-texte hover:bg-primary/10 inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-[15px] font-semibold transition ${isSpeaking ? 'bg-primary/15' : ''} ${className}`}
         >
             {Icon}
             <span>{label ?? (isSpeaking ? 'Arrêter' : 'Écouter')}</span>

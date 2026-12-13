@@ -1,7 +1,7 @@
-import { Link, usePage } from '@inertiajs/react';
-import { useTranslation } from 'react-i18next';
 import type { EssaiLangue, Exam, Language, VideoAccueil } from '@/data/languages';
 import type { SharedData } from '@/types';
+import { Link, usePage } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { LecteurAccueil } from './video-accueil';
 
 /**
@@ -59,7 +59,9 @@ function ChoixExamen({ langues, essai }: { langues: Language[]; essai: EssaiLang
             </div>
             <p className="accueil-choix-pied">
                 {t('landing.choix_note')}{' '}
-                <Link href="/essayer" className="accueil-lien whitespace-nowrap">{t('landing.choix_tous')} →</Link>
+                <Link href="/essayer" className="accueil-lien whitespace-nowrap">
+                    {t('landing.choix_tous')} →
+                </Link>
             </p>
         </div>
     );
@@ -76,8 +78,7 @@ export function HeroSection({ langues, essai, video }: { langues: Language[]; es
             <div className="accueil-haut-grille">
                 <div className="accueil-haut-texte">
                     <h1 id="accueil-titre">
-                        {t('landing.titre_question')}{' '}
-                        <span className="accueil-haut-par-ici">{t('landing.titre_reponse')}</span>
+                        {t('landing.titre_question')} <span className="accueil-haut-par-ici">{t('landing.titre_reponse')}</span>
                     </h1>
                     <p className="accueil-haut-sous-titre">{t('landing.sous_titre', { nombre })}</p>
                 </div>

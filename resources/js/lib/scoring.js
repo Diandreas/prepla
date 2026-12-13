@@ -295,9 +295,14 @@ function scoreExact(question, answer) {
         given = givenValues.join(' ');
     }
 
-    const normalize = question.type === 'build-a-sentence'
-        ? (value) => normalizeAnswer(value).replace(/[.!?]+$/u, '').trim().replace(/\s+/g, ' ')
-        : normalizeAnswer;
+    const normalize =
+        question.type === 'build-a-sentence'
+            ? (value) =>
+                  normalizeAnswer(value)
+                      .replace(/[.!?]+$/u, '')
+                      .trim()
+                      .replace(/\s+/g, ' ')
+            : normalizeAnswer;
     const givenValue = normalize(given);
     const expectedValue = normalize(expected);
     // An empty answer is never correct, even when the exercise expects nothing.
@@ -327,7 +332,8 @@ export function isAnswerCorrect(question, answer) {
 /** The expected answer in words, so a learner never sees a bare letter or nothing at all. */
 export function expectedAnswerText(question) {
     if (hasOrder(question)) {
-        const sequence = Array.isArray(question.items) && question.items.length === question.correct_order.length ? question.items : question.correct_order;
+        const sequence =
+            Array.isArray(question.items) && question.items.length === question.correct_order.length ? question.items : question.correct_order;
         return sequence.map(optionText).filter(Boolean).join(' → ');
     }
     if (hasFields(question)) {

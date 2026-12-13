@@ -1,19 +1,30 @@
-import { Head, Link, router } from '@inertiajs/react';
-import { BookOpen, ClipboardList, Copy, Headphones, Library, Mic, Music, PenLine, Play, Plus, Puzzle, Search, Sparkles, Target, Trash2, Trophy, Upload } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { CatalogueAdapter } from '@/components/createur-exercices/catalogue-adapter';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
-import {
-    competenceDe,
-    filtrerExercices,
-    libelleDuType,
-    libelleExercice,
-    optionsDeFiltre,
-    type LigneExercice,
-} from '@/lib/createur-exercices';
+import { competenceDe, filtrerExercices, libelleDuType, libelleExercice, optionsDeFiltre, type LigneExercice } from '@/lib/createur-exercices';
 import { useT } from '@/lib/i18n/traduire';
 import { cn } from '@/lib/utils';
-import { CatalogueAdapter } from '@/components/createur-exercices/catalogue-adapter';
+import { Head, Link, router } from '@inertiajs/react';
+import {
+    BookOpen,
+    ClipboardList,
+    Copy,
+    Headphones,
+    Library,
+    Mic,
+    Music,
+    PenLine,
+    Play,
+    Plus,
+    Puzzle,
+    Search,
+    Sparkles,
+    Target,
+    Trash2,
+    Trophy,
+    Upload,
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 interface ExerciseRow extends LigneExercice {
     updated_at?: string | null;
@@ -38,15 +49,25 @@ function couleurReussite(p: number | null | undefined): string {
     return 'text-rose-600 dark:text-rose-400';
 }
 
-function Chiffre({ icone: Icone, libelle, valeur, detail }: { icone: typeof BookOpen; libelle: string; valeur: React.ReactNode; detail?: React.ReactNode }) {
+function Chiffre({
+    icone: Icone,
+    libelle,
+    valeur,
+    detail,
+}: {
+    icone: typeof BookOpen;
+    libelle: string;
+    valeur: React.ReactNode;
+    detail?: React.ReactNode;
+}) {
     return (
-        <div className="min-w-0 rounded-xl border border-border bg-card p-3.5">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <div className="border-border bg-card min-w-0 rounded-xl border p-3.5">
+            <div className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
                 <Icone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span className="truncate">{libelle}</span>
             </div>
             <div className="mt-1.5 min-w-0 text-2xl font-bold tracking-tight tabular-nums">{valeur}</div>
-            {detail && <div className="mt-1 truncate text-xs text-muted-foreground">{detail}</div>}
+            {detail && <div className="text-muted-foreground mt-1 truncate text-xs">{detail}</div>}
         </div>
     );
 }
@@ -60,7 +81,8 @@ const ICONES: Record<string, typeof BookOpen> = {
     autre: ClipboardList,
 };
 
-const filtre = 'min-h-11 rounded-lg border border-border bg-background px-3 text-base sm:text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
+const filtre =
+    'min-h-11 rounded-lg border border-border bg-background px-3 text-base sm:text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
 
 export default function ExercisesIndex({ exercises, exams }: { exercises: ExerciseRow[]; exams: { id: number; name: string }[] }) {
     const { t } = useT();
@@ -111,7 +133,14 @@ export default function ExercisesIndex({ exercises, exams }: { exercises: Exerci
     // Creer et modifier etaient possibles, retirer ne l'etait pas : un brouillon
     // rate restait dans la liste pour toujours.
     function remove(exercise: ExerciseRow) {
-        if (!confirm(t('Supprimer « {nom} » ? Il reste conservé s’il est déjà donné en devoir ou déjà travaillé par un élève.', { nom: nomExercice(exercise) }))) return;
+        if (
+            !confirm(
+                t('Supprimer « {nom} » ? Il reste conservé s’il est déjà donné en devoir ou déjà travaillé par un élève.', {
+                    nom: nomExercice(exercise),
+                }),
+            )
+        )
+            return;
         router.delete(route('center.exercises.destroy', exercise.id), { preserveScroll: true });
     }
 
@@ -134,21 +163,27 @@ export default function ExercisesIndex({ exercises, exams }: { exercises: Exerci
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">{t('Contenu')}</h1>
-                        <p className="text-sm text-muted-foreground">{t('Les exercices de votre centre, prêts à donner en devoir à vos classes.')}</p>
+                        <p className="text-muted-foreground text-sm">{t('Les exercices de votre centre, prêts à donner en devoir à vos classes.')}</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
                         <Button asChild variant="outline">
-                            <Link href={route('center.media.page')}><Music className="h-4 w-4" aria-hidden="true" /> {t('Médiathèque')}</Link>
+                            <Link href={route('center.media.page')}>
+                                <Music className="h-4 w-4" aria-hidden="true" /> {t('Médiathèque')}
+                            </Link>
                         </Button>
                         <Button asChild variant="outline">
-                            <Link href={route('center.import.page')}><Upload className="h-4 w-4" aria-hidden="true" /> {t('Importer des QCM')}</Link>
+                            <Link href={route('center.import.page')}>
+                                <Upload className="h-4 w-4" aria-hidden="true" /> {t('Importer des QCM')}
+                            </Link>
                         </Button>
                         <Button type="button" variant="outline" onClick={() => setCatalogueOuvert((o) => !o)} aria-expanded={catalogueOuvert}>
                             <Library className="h-4 w-4" aria-hidden="true" /> {t('Copier depuis le catalogue PrePla')}
                         </Button>
                         {exercises.length > 0 && (
                             <Button asChild>
-                                <Link href={route('center.exercises.create')}><Plus className="h-4 w-4" aria-hidden="true" /> {t('Créer un exercice')}</Link>
+                                <Link href={route('center.exercises.create')}>
+                                    <Plus className="h-4 w-4" aria-hidden="true" /> {t('Créer un exercice')}
+                                </Link>
                             </Button>
                         )}
                     </div>
@@ -157,16 +192,20 @@ export default function ExercisesIndex({ exercises, exams }: { exercises: Exerci
                 {catalogueOuvert && <CatalogueAdapter exams={exams} onDupliquer={dupliquer} />}
 
                 {exercises.length === 0 ? (
-                    <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-border bg-card px-6 py-12 text-center">
-                        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                    <div className="border-border bg-card flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-12 text-center">
+                        <span className="bg-primary/10 text-primary flex h-14 w-14 items-center justify-center rounded-2xl">
                             <Sparkles className="h-7 w-7" aria-hidden="true" />
                         </span>
                         <h2 className="text-lg font-bold">{t('Votre premier exercice en quelques minutes')}</h2>
-                        <p className="max-w-md text-sm text-muted-foreground">
-                            {t('Choisissez l’examen, le niveau et le format : l’IA propose un brouillon conforme à l’épreuve, ou vous l’écrivez vous-même. Vous le voyez comme vos élèves avant de l’enregistrer.')}
+                        <p className="text-muted-foreground max-w-md text-sm">
+                            {t(
+                                'Choisissez l’examen, le niveau et le format : l’IA propose un brouillon conforme à l’épreuve, ou vous l’écrivez vous-même. Vous le voyez comme vos élèves avant de l’enregistrer.',
+                            )}
                         </p>
                         <Button asChild size="lg" className="mt-1">
-                            <Link href={route('center.exercises.create')}><Plus className="h-4 w-4" aria-hidden="true" /> {t('Créer mon premier exercice')}</Link>
+                            <Link href={route('center.exercises.create')}>
+                                <Plus className="h-4 w-4" aria-hidden="true" /> {t('Créer mon premier exercice')}
+                            </Link>
                         </Button>
                     </div>
                 ) : (
@@ -182,14 +221,20 @@ export default function ExercisesIndex({ exercises, exams }: { exercises: Exerci
                                 icone={Play}
                                 libelle={t('Fois joués')}
                                 valeur={chiffres.parties}
-                                detail={chiffres.jamais > 0 ? (chiffres.jamais > 1 ? t('{n} jamais joués', { n: chiffres.jamais }) : t('{n} jamais joué', { n: chiffres.jamais })) : t('tous déjà joués')}
+                                detail={
+                                    chiffres.jamais > 0
+                                        ? chiffres.jamais > 1
+                                            ? t('{n} jamais joués', { n: chiffres.jamais })
+                                            : t('{n} jamais joué', { n: chiffres.jamais })
+                                        : t('tous déjà joués')
+                                }
                             />
-                            <div className="col-span-2 min-w-0 rounded-xl border border-border bg-card p-3.5 lg:col-span-1">
-                                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                            <div className="border-border bg-card col-span-2 min-w-0 rounded-xl border p-3.5 lg:col-span-1">
+                                <div className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
                                     <Trophy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {t('Les plus joués')}
                                 </div>
                                 {chiffres.plusJoues.length === 0 ? (
-                                    <p className="mt-1.5 text-sm text-muted-foreground">{t('Pas encore joués par vos élèves.')}</p>
+                                    <p className="text-muted-foreground mt-1.5 text-sm">{t('Pas encore joués par vos élèves.')}</p>
                                 ) : (
                                     <ol className="mt-1.5 space-y-1">
                                         {chiffres.plusJoues.map((e, i) => (
@@ -197,78 +242,161 @@ export default function ExercisesIndex({ exercises, exams }: { exercises: Exerci
                                                 <Link href={route('center.exercises.edit', e.id)} className="min-w-0 truncate hover:underline">
                                                     <span className="text-muted-foreground">{i + 1}.</span> {nomExercice(e)}
                                                 </Link>
-                                                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{e.joue}×</span>
+                                                <span className="text-muted-foreground shrink-0 text-xs tabular-nums">{e.joue}×</span>
                                             </li>
                                         ))}
                                     </ol>
                                 )}
                             </div>
-                            <div className="col-span-2 min-w-0 rounded-xl border border-border bg-card p-3.5 lg:col-span-1">
-                                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                            <div className="border-border bg-card col-span-2 min-w-0 rounded-xl border p-3.5 lg:col-span-1">
+                                <div className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
                                     <Target className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {t('Le plus difficile')}
                                 </div>
                                 {chiffres.difficile ? (
                                     <>
-                                        <Link href={route('center.exercises.edit', chiffres.difficile.id)} className="mt-1.5 line-clamp-2 text-sm font-semibold hover:underline">
+                                        <Link
+                                            href={route('center.exercises.edit', chiffres.difficile.id)}
+                                            className="mt-1.5 line-clamp-2 text-sm font-semibold hover:underline"
+                                        >
                                             {nomExercice(chiffres.difficile)}
                                         </Link>
-                                        <p className="mt-0.5 text-xs text-muted-foreground">
-                                            <span className={cn('font-semibold', couleurReussite(chiffres.difficile.reussite))}>{Math.round(chiffres.difficile.reussite ?? 0)} %</span> {t('de réussite sur {n} passages', { n: chiffres.difficile.joue })}
+                                        <p className="text-muted-foreground mt-0.5 text-xs">
+                                            <span className={cn('font-semibold', couleurReussite(chiffres.difficile.reussite))}>
+                                                {Math.round(chiffres.difficile.reussite ?? 0)} %
+                                            </span>{' '}
+                                            {t('de réussite sur {n} passages', { n: chiffres.difficile.joue })}
                                         </p>
                                     </>
                                 ) : (
-                                    <p className="mt-1.5 text-sm text-muted-foreground">{t('Il faut {n} passages sur un exercice pour le dire.', { n: MIN_POUR_DIFFICULTE })}</p>
+                                    <p className="text-muted-foreground mt-1.5 text-sm">
+                                        {t('Il faut {n} passages sur un exercice pour le dire.', { n: MIN_POUR_DIFFICULTE })}
+                                    </p>
                                 )}
                             </div>
                         </section>
 
-                        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto] xl:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto_auto_auto]" role="search">
+                        <div
+                            className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto] xl:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto_auto_auto]"
+                            role="search"
+                        >
                             <label className="relative block">
                                 <span className="sr-only">{t('Rechercher un exercice')}</span>
-                                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                                <input type="search" className={cn(filtre, 'w-full pl-9')} placeholder={t('Rechercher : titre, type, examen…')} value={recherche} onChange={(e) => setRecherche(e.target.value)} />
+                                <Search
+                                    className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
+                                    aria-hidden="true"
+                                />
+                                <input
+                                    type="search"
+                                    className={cn(filtre, 'w-full pl-9')}
+                                    placeholder={t('Rechercher : titre, type, examen…')}
+                                    value={recherche}
+                                    onChange={(e) => setRecherche(e.target.value)}
+                                />
                             </label>
-                            <select aria-label={t('Filtrer par examen')} className={filtre} value={examen} onChange={(e) => setExamen(e.target.value)}>
+                            <select
+                                aria-label={t('Filtrer par examen')}
+                                className={filtre}
+                                value={examen}
+                                onChange={(e) => setExamen(e.target.value)}
+                            >
                                 <option value="">{t('Tous les examens')}</option>
-                                {examensPresents.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+                                {examensPresents.map((e) => (
+                                    <option key={e.id} value={e.id}>
+                                        {e.name}
+                                    </option>
+                                ))}
                             </select>
-                            <select aria-label={t('Filtrer par niveau')} className={filtre} value={niveau} onChange={(e) => setNiveau(e.target.value)}>
+                            <select
+                                aria-label={t('Filtrer par niveau')}
+                                className={filtre}
+                                value={niveau}
+                                onChange={(e) => setNiveau(e.target.value)}
+                            >
                                 <option value="">{t('Tous les niveaux')}</option>
-                                {niveaux.map((n) => <option key={n} value={n}>{n}</option>)}
+                                {niveaux.map((n) => (
+                                    <option key={n} value={n}>
+                                        {n}
+                                    </option>
+                                ))}
                             </select>
-                            <select aria-label={t('Filtrer par compétence')} className={filtre} value={competence} onChange={(e) => setCompetence(e.target.value)}>
+                            <select
+                                aria-label={t('Filtrer par compétence')}
+                                className={filtre}
+                                value={competence}
+                                onChange={(e) => setCompetence(e.target.value)}
+                            >
                                 <option value="">{t('Toutes les compétences')}</option>
-                                {competences.map((c) => <option key={c.cle} value={c.cle}>{t(c.nom)}</option>)}
+                                {competences.map((c) => (
+                                    <option key={c.cle} value={c.cle}>
+                                        {t(c.nom)}
+                                    </option>
+                                ))}
                             </select>
-                            <select aria-label={t('Filtrer par partie ou type')} className={filtre} value={typeFiltre} onChange={(e) => setTypeFiltre(e.target.value)}>
+                            <select
+                                aria-label={t('Filtrer par partie ou type')}
+                                className={filtre}
+                                value={typeFiltre}
+                                onChange={(e) => setTypeFiltre(e.target.value)}
+                            >
                                 <option value="">{t('Toutes les parties')}</option>
-                                {typesPresents.map((x) => <option key={x.cle} value={x.cle}>{t(x.nom)}</option>)}
+                                {typesPresents.map((x) => (
+                                    <option key={x.cle} value={x.cle}>
+                                        {t(x.nom)}
+                                    </option>
+                                ))}
                             </select>
-                            <select aria-label={t('Filtrer par statut')} className={filtre} value={statut} onChange={(e) => setStatut(e.target.value)}>
+                            <select
+                                aria-label={t('Filtrer par statut')}
+                                className={filtre}
+                                value={statut}
+                                onChange={(e) => setStatut(e.target.value)}
+                            >
                                 <option value="">{t('Tous les statuts')}</option>
                                 <option value="brouillon">{t('Brouillons')}</option>
                                 <option value="valide">{t('Validés')}</option>
                             </select>
-                            <select aria-label={t('Trier les exercices')} className={filtre} value={tri} onChange={(e) => setTri(e.target.value as Tri)}>
+                            <select
+                                aria-label={t('Trier les exercices')}
+                                className={filtre}
+                                value={tri}
+                                onChange={(e) => setTri(e.target.value as Tri)}
+                            >
                                 <option value="recents">{t('Plus récents')}</option>
                                 <option value="joues">{t('Plus joués')}</option>
                                 <option value="difficiles">{t('Plus difficiles')}</option>
                             </select>
                         </div>
 
-                        <p className="text-sm text-muted-foreground" aria-live="polite">
+                        <p className="text-muted-foreground text-sm" aria-live="polite">
                             {filtresActifs
-                                ? (visibles.length > 1 ? t('{n} exercices sur {total}', { n: visibles.length, total: exercises.length }) : t('{n} exercice sur {total}', { n: visibles.length, total: exercises.length }))
-                                : (visibles.length > 1 ? t('{n} exercices', { n: visibles.length }) : t('{n} exercice', { n: visibles.length }))}
+                                ? visibles.length > 1
+                                    ? t('{n} exercices sur {total}', { n: visibles.length, total: exercises.length })
+                                    : t('{n} exercice sur {total}', { n: visibles.length, total: exercises.length })
+                                : visibles.length > 1
+                                  ? t('{n} exercices', { n: visibles.length })
+                                  : t('{n} exercice', { n: visibles.length })}
                             {filtresActifs && (
-                                <button type="button" className="ml-2 font-semibold text-primary hover:underline" onClick={() => { setRecherche(''); setExamen(''); setNiveau(''); setCompetence(''); setTypeFiltre(''); setStatut(''); }}>
+                                <button
+                                    type="button"
+                                    className="text-primary ml-2 font-semibold hover:underline"
+                                    onClick={() => {
+                                        setRecherche('');
+                                        setExamen('');
+                                        setNiveau('');
+                                        setCompetence('');
+                                        setTypeFiltre('');
+                                        setStatut('');
+                                    }}
+                                >
                                     {t('Effacer les filtres')}
                                 </button>
                             )}
                         </p>
 
                         {visibles.length === 0 ? (
-                            <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{t('Aucun exercice ne correspond à ces filtres.')}</p>
+                            <p className="border-border text-muted-foreground rounded-xl border border-dashed p-6 text-center text-sm">
+                                {t('Aucun exercice ne correspond à ces filtres.')}
+                            </p>
                         ) : (
                             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                 {visibles.map((e) => {
@@ -276,36 +404,56 @@ export default function ExercisesIndex({ exercises, exams }: { exercises: Exerci
                                     const Icone = ICONES[comp.cle] ?? ClipboardList;
                                     const type = t(libelleDuType({ slug: e.type_slug, component_key: e.component_key, name: e.type }));
                                     return (
-                                        <li key={e.id} className="group relative flex flex-col rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/60">
+                                        <li
+                                            key={e.id}
+                                            className="group border-border bg-card hover:border-primary/60 relative flex flex-col rounded-2xl border p-4 transition-colors"
+                                        >
                                             <div className="flex items-start justify-between gap-2">
-                                                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                                                <span className="text-muted-foreground inline-flex items-center gap-1.5 text-xs font-semibold">
                                                     <Icone className="h-4 w-4" aria-hidden="true" /> {t(comp.nom)}
                                                 </span>
                                                 <span className="ml-auto flex shrink-0 gap-1">
-                                                <span className={cn(
-                                                    'rounded-full px-2 py-0.5 text-xs font-semibold',
-                                                    (e.statut ?? 'valide') === 'brouillon' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200',
-                                                )}>
-                                                    {(e.statut ?? 'valide') === 'brouillon' ? t('Brouillon') : t('Validé')}
-                                                </span>
-                                                <span className={cn(
-                                                    'shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold',
-                                                    e.is_ai_generated ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground',
-                                                )}>
-                                                    {e.is_ai_generated ? t('IA') : t('Manuel')}
-                                                </span>
+                                                    <span
+                                                        className={cn(
+                                                            'rounded-full px-2 py-0.5 text-xs font-semibold',
+                                                            (e.statut ?? 'valide') === 'brouillon'
+                                                                ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200'
+                                                                : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200',
+                                                        )}
+                                                    >
+                                                        {(e.statut ?? 'valide') === 'brouillon' ? t('Brouillon') : t('Validé')}
+                                                    </span>
+                                                    <span
+                                                        className={cn(
+                                                            'shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold',
+                                                            e.is_ai_generated ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground',
+                                                        )}
+                                                    >
+                                                        {e.is_ai_generated ? t('IA') : t('Manuel')}
+                                                    </span>
                                                 </span>
                                             </div>
-                                            <Link href={route('center.exercises.edit', e.id)} className="mt-2 line-clamp-2 font-semibold after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring">
+                                            <Link
+                                                href={route('center.exercises.edit', e.id)}
+                                                className="focus-visible:after:ring-ring mt-2 line-clamp-2 font-semibold after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2"
+                                            >
                                                 {nomExercice(e)}
                                             </Link>
-                                            <p className="mt-0.5 text-sm text-muted-foreground">{type}</p>
-                                            <p className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                                            <p className="text-muted-foreground mt-0.5 text-sm">{type}</p>
+                                            <p className="text-muted-foreground mt-2 flex flex-wrap items-center gap-x-2 text-xs">
                                                 {(e.joue ?? 0) > 0 ? (
                                                     <>
-                                                        <span>{t('Joué')} <span className="font-semibold text-foreground tabular-nums">{e.joue}</span> {t('fois')}{e.eleves ? ` · ${e.eleves > 1 ? t('{n} élèves', { n: e.eleves }) : t('{n} élève', { n: e.eleves })}` : ''}</span>
+                                                        <span>
+                                                            {t('Joué')} <span className="text-foreground font-semibold tabular-nums">{e.joue}</span>{' '}
+                                                            {t('fois')}
+                                                            {e.eleves
+                                                                ? ` · ${e.eleves > 1 ? t('{n} élèves', { n: e.eleves }) : t('{n} élève', { n: e.eleves })}`
+                                                                : ''}
+                                                        </span>
                                                         {e.reussite != null && (
-                                                            <span className={cn('font-semibold tabular-nums', couleurReussite(e.reussite))}>{t('{n} % de réussite', { n: Math.round(e.reussite) })}</span>
+                                                            <span className={cn('font-semibold tabular-nums', couleurReussite(e.reussite))}>
+                                                                {t('{n} % de réussite', { n: Math.round(e.reussite) })}
+                                                            </span>
                                                         )}
                                                     </>
                                                 ) : (
@@ -313,20 +461,24 @@ export default function ExercisesIndex({ exercises, exams }: { exercises: Exerci
                                                 )}
                                             </p>
                                             <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-3 text-xs">
-                                                {e.exam && <span className="rounded-md bg-muted px-1.5 py-0.5 font-medium">{e.exam}</span>}
-                                                {e.difficulty && <span className="rounded-md bg-muted px-1.5 py-0.5 font-bold">{e.difficulty}</span>}
-                                                <span className="text-muted-foreground">{(e.questions_count ?? 0) > 1 ? t('{n} questions', { n: e.questions_count }) : t('{n} question', { n: e.questions_count })}</span>
+                                                {e.exam && <span className="bg-muted rounded-md px-1.5 py-0.5 font-medium">{e.exam}</span>}
+                                                {e.difficulty && <span className="bg-muted rounded-md px-1.5 py-0.5 font-bold">{e.difficulty}</span>}
+                                                <span className="text-muted-foreground">
+                                                    {(e.questions_count ?? 0) > 1
+                                                        ? t('{n} questions', { n: e.questions_count })
+                                                        : t('{n} question', { n: e.questions_count })}
+                                                </span>
                                                 <button
                                                     type="button"
                                                     onClick={() => basculerStatut(e)}
-                                                    className="relative z-10 ml-auto inline-flex min-h-9 items-center rounded-lg px-2 font-semibold text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                    className="text-primary hover:bg-primary/10 focus-visible:ring-ring relative z-10 ml-auto inline-flex min-h-9 items-center rounded-lg px-2 font-semibold focus-visible:ring-2 focus-visible:outline-none"
                                                 >
                                                     {(e.statut ?? 'valide') === 'brouillon' ? t('Valider') : t('Repasser en brouillon')}
                                                 </button>
                                                 <button
                                                     type="button"
                                                     onClick={() => dupliquer(e)}
-                                                    className="relative z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                    className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring relative z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg focus-visible:ring-2 focus-visible:outline-none"
                                                     aria-label={t('Dupliquer « {nom} »', { nom: nomExercice(e) })}
                                                     title={t('Dupliquer')}
                                                 >
@@ -335,7 +487,7 @@ export default function ExercisesIndex({ exercises, exams }: { exercises: Exerci
                                                 <button
                                                     type="button"
                                                     onClick={() => remove(e)}
-                                                    className="relative z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-rose-950/40"
+                                                    className="focus-visible:ring-ring relative z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50 hover:text-rose-600 focus-visible:ring-2 focus-visible:outline-none dark:hover:bg-rose-950/40"
                                                     aria-label={t('Supprimer « {nom} »', { nom: nomExercice(e) })}
                                                 >
                                                     <Trash2 className="h-4 w-4" aria-hidden="true" />

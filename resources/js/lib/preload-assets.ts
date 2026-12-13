@@ -10,14 +10,7 @@
 
 import { initSounds } from '@/hooks/use-sound';
 
-const SOUNDS = [
-    '/sounds/correct.mp3',
-    '/sounds/incorrect.mp3',
-    '/sounds/complete.mp3',
-    '/sounds/xp.mp3',
-    '/sounds/click.mp3',
-    '/sounds/pop.mp3',
-];
+const SOUNDS = ['/sounds/correct.mp3', '/sounds/incorrect.mp3', '/sounds/complete.mp3', '/sounds/xp.mp3', '/sounds/click.mp3', '/sounds/pop.mp3'];
 
 const ANIMATIONS = [
     '/animation/loading.gif',
@@ -30,12 +23,23 @@ const ANIMATIONS = [
 ];
 
 const ICONS = [
-    '/icons/sparkles.png', '/icons/book.png', '/icons/headphones.png',
-    '/icons/writing.png', '/icons/speaking.png', '/icons/target.png',
-    '/icons/trophy.png', '/icons/flame.png', '/icons/home.png',
-    '/icons/puzzle.png', '/icons/statistics.png', '/icons/profile.png',
-    '/icons/check-circle.png', '/icons/clock.png', '/icons/trending-up.png',
-    '/icons/volume-1.png', '/icons/volume-2.png',
+    '/icons/sparkles.png',
+    '/icons/book.png',
+    '/icons/headphones.png',
+    '/icons/writing.png',
+    '/icons/speaking.png',
+    '/icons/target.png',
+    '/icons/trophy.png',
+    '/icons/flame.png',
+    '/icons/home.png',
+    '/icons/puzzle.png',
+    '/icons/statistics.png',
+    '/icons/profile.png',
+    '/icons/check-circle.png',
+    '/icons/clock.png',
+    '/icons/trending-up.png',
+    '/icons/volume-1.png',
+    '/icons/volume-2.png',
 ];
 
 let done = false;
@@ -48,10 +52,14 @@ export function preloadAssets() {
 
     // 1) Ask the service worker to cache everything (persistent).
     try {
-        navigator.serviceWorker?.ready.then((reg) => {
-            reg.active?.postMessage({ type: 'PRELOAD_URLS', urls: all });
-        }).catch(() => {});
-    } catch { /* no-op */ }
+        navigator.serviceWorker?.ready
+            .then((reg) => {
+                reg.active?.postMessage({ type: 'PRELOAD_URLS', urls: all });
+            })
+            .catch(() => {});
+    } catch {
+        /* no-op */
+    }
 
     // 2) Warm the browser cache now (this session), idle to not block first paint.
     const warm = () => {
@@ -64,7 +72,7 @@ export function preloadAssets() {
         initSounds();
     };
     if ('requestIdleCallback' in window) {
-        (window as any).requestIdleCallback(warm, { timeout: 3000 });
+        window.requestIdleCallback(warm, { timeout: 3000 });
     } else {
         setTimeout(warm, 1200);
     }

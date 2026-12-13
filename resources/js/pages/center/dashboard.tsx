@@ -1,14 +1,4 @@
-import { Illustration } from '@/components/illustration';
-import { Head, Link, usePage } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { CalendarCheck, ChevronDown, ClipboardList, Clock, ListChecks, Plus, Target, TrendingDown, TrendingUp, UserPlus, Users } from 'lucide-react';
-import { dateHeure, duree } from '@/lib/suivi';
 import { Drapeau } from '@/components/center/barre-classement';
-import { activiteCoherente } from '@/lib/classement-centre';
-import { useT } from '@/lib/i18n/traduire';
-import { ecartPoints, variation } from '@/lib/tableau-de-classe';
 import {
     BarresCompetences,
     CourbeSemaines,
@@ -19,6 +9,16 @@ import {
     type CompetenceStat,
     type SemaineStat,
 } from '@/components/center/statistiques';
+import { Illustration } from '@/components/illustration';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import AppLayout from '@/layouts/app-layout';
+import { activiteCoherente } from '@/lib/classement-centre';
+import { useT } from '@/lib/i18n/traduire';
+import { dateHeure, duree } from '@/lib/suivi';
+import { ecartPoints, variation } from '@/lib/tableau-de-classe';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { CalendarCheck, ChevronDown, ClipboardList, Clock, ListChecks, Plus, Target, TrendingDown, TrendingUp, UserPlus, Users } from 'lucide-react';
 
 interface Center {
     id: number;
@@ -27,11 +27,39 @@ interface Center {
     seats_used: number;
     classrooms_count: number;
 }
-interface Semaine { eleves: number; actifs: number; exercices: number; minutes: number }
-interface Classe { id: number; name: string; level: string | null; enseignants: string[]; eleves: number; derniere_activite: string | null }
-interface ARelancer { id: number; name: string; derniere_activite: string | null }
-interface ActifsMois { eleves: number; palier: string; plafond?: number | null }
-interface ClasseActivite { id: number; name: string; eleves: number; exercices: number; avant: number; actifs: number; precision: number | null }
+interface Semaine {
+    eleves: number;
+    actifs: number;
+    exercices: number;
+    minutes: number;
+}
+interface Classe {
+    id: number;
+    name: string;
+    level: string | null;
+    enseignants: string[];
+    eleves: number;
+    derniere_activite: string | null;
+}
+interface ARelancer {
+    id: number;
+    name: string;
+    derniere_activite: string | null;
+}
+interface ActifsMois {
+    eleves: number;
+    palier: string;
+    plafond?: number | null;
+}
+interface ClasseActivite {
+    id: number;
+    name: string;
+    eleves: number;
+    exercices: number;
+    avant: number;
+    actifs: number;
+    precision: number | null;
+}
 interface Statistiques {
     semaines: SemaineStat[];
     competences: CompetenceStat[];
@@ -53,17 +81,19 @@ function LigneClasse({ k, decroche }: { k: ClasseActivite; decroche?: boolean })
     return (
         <Link
             href={route('center.classes.show', k.id)}
-            className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2 text-sm transition hover:border-primary/40 hover:bg-muted/40"
+            className="border-border hover:border-primary/40 hover:bg-muted/40 flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm transition"
         >
             <span className="min-w-0">
                 <span className="block truncate font-medium">{k.name}</span>
-                <span className="block text-xs text-muted-foreground">
-                    {k.actifs > 1 ? t('{actifs} / {eleves} actifs', { actifs: k.actifs, eleves: k.eleves }) : t('{actifs} / {eleves} actif', { actifs: k.actifs, eleves: k.eleves })}
+                <span className="text-muted-foreground block text-xs">
+                    {k.actifs > 1
+                        ? t('{actifs} / {eleves} actifs', { actifs: k.actifs, eleves: k.eleves })
+                        : t('{actifs} / {eleves} actif', { actifs: k.actifs, eleves: k.eleves })}
                     {k.precision !== null && <> · {t('{p} % de réussite', { p: Math.round(k.precision) })}</>}
                 </span>
             </span>
             <span className="flex shrink-0 flex-col items-end gap-0.5">
-                <span className="text-xs tabular-nums text-muted-foreground">
+                <span className="text-muted-foreground text-xs tabular-nums">
                     {decroche
                         ? t('{n} exo (avant {avant})', { n: k.exercices, avant: k.avant })
                         : t('{n} exo · {moyenne}/élève', { n: k.exercices, moyenne: langue === 'en' ? parEleve : parEleve.replace('.', ',') })}
@@ -73,8 +103,17 @@ function LigneClasse({ k, decroche }: { k: ClasseActivite; decroche?: boolean })
         </Link>
     );
 }
-interface LigneRepartition { cle: string; libelle: string; drapeau?: string | null; classes: number; eleves: number }
-interface Repartition { langues: LigneRepartition[]; niveaux: LigneRepartition[] }
+interface LigneRepartition {
+    cle: string;
+    libelle: string;
+    drapeau?: string | null;
+    classes: number;
+    eleves: number;
+}
+interface Repartition {
+    langues: LigneRepartition[];
+    niveaux: LigneRepartition[];
+}
 
 /**
  * Une colonne de la repartition : une ligne par langue (ou niveau), une barre
@@ -85,26 +124,26 @@ function Colonne({ titre, filtre, lignes }: { titre: string; filtre: 'langue' | 
     const max = Math.max(1, ...lignes.map((l) => l.eleves));
     return (
         <div className="min-w-0 space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{titre}</p>
-            {lignes.length === 0 && <p className="text-sm text-muted-foreground">{t('Rien à répartir pour le moment.')}</p>}
+            <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">{titre}</p>
+            {lignes.length === 0 && <p className="text-muted-foreground text-sm">{t('Rien à répartir pour le moment.')}</p>}
             {lignes.map((l) => (
                 <Link
                     key={l.cle}
                     href={route('center.students.index', { [filtre]: l.cle })}
-                    className="block rounded-md px-2 py-1.5 text-sm transition hover:bg-muted/50"
+                    className="hover:bg-muted/50 block rounded-md px-2 py-1.5 text-sm transition"
                 >
                     <span className="flex items-center justify-between gap-2">
                         <span className="flex min-w-0 items-center gap-1.5 font-medium">
                             {l.drapeau && <Drapeau emoji={l.drapeau} />}
                             <span className="truncate">{t(l.libelle)}</span>
                         </span>
-                        <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                        <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
                             {Math.abs(l.eleves) > 1 ? t('{n} élèves', { n: l.eleves }) : t('{n} élève', { n: l.eleves })} ·{' '}
                             {Math.abs(l.classes) > 1 ? t('{n} classes', { n: l.classes }) : t('{n} classe', { n: l.classes })}
                         </span>
                     </span>
-                    <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-muted">
-                        <span className="block h-full rounded-full bg-primary/70" style={{ width: `${(l.eleves / max) * 100}%` }} />
+                    <span className="bg-muted mt-1 block h-1.5 overflow-hidden rounded-full">
+                        <span className="bg-primary/70 block h-full rounded-full" style={{ width: `${(l.eleves / max) * 100}%` }} />
                     </span>
                 </Link>
             ))}
@@ -114,11 +153,11 @@ function Colonne({ titre, filtre, lignes }: { titre: string; filtre: 'langue' | 
 
 function Stat({ label, value, detail, href }: { label: string; value: React.ReactNode; detail?: string; href?: string }) {
     const inner = (
-        <Card className="h-full transition-colors hover:bg-muted/30">
+        <Card className="hover:bg-muted/30 h-full transition-colors">
             <CardContent className="p-4">
                 <p className="text-2xl font-bold tabular-nums">{value}</p>
-                <p className="text-sm text-muted-foreground">{label}</p>
-                {detail && <p className="mt-0.5 text-xs text-muted-foreground">{detail}</p>}
+                <p className="text-muted-foreground text-sm">{label}</p>
+                {detail && <p className="text-muted-foreground mt-0.5 text-xs">{detail}</p>}
             </CardContent>
         </Card>
     );
@@ -140,11 +179,11 @@ function etat(derniere: string | null, t: ReturnType<typeof useT>['t'], langue: 
  */
 function Detail({ titre, resume, children }: { titre: string; resume?: string; children: React.ReactNode }) {
     return (
-        <details className="group rounded-xl border border-border bg-card">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <details className="group border-border bg-card rounded-xl border">
+            <summary className="hover:bg-muted/40 focus-visible:ring-ring flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none">
                 <span>
                     {titre}
-                    {resume && <span className="block text-xs font-normal text-muted-foreground">{resume}</span>}
+                    {resume && <span className="text-muted-foreground block text-xs font-normal">{resume}</span>}
                 </span>
                 <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
             </summary>
@@ -199,22 +238,28 @@ export default function CenterDashboard({
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">{center.name}</h1>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-muted-foreground text-sm">
                             {responsable ? t('Tableau de bord du centre') : t('Mes classes dans ce centre')}
                         </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
                         {/* L'action la plus frequente en plein ; les autres en contour. */}
                         <Button asChild size="sm">
-                            <Link href={route('center.assignments.create')}><ClipboardList className="mr-1.5 h-4 w-4" /> {t('Donner un devoir')}</Link>
+                            <Link href={route('center.assignments.create')}>
+                                <ClipboardList className="mr-1.5 h-4 w-4" /> {t('Donner un devoir')}
+                            </Link>
                         </Button>
                         {responsable && (
                             <>
                                 <Button asChild size="sm" variant="outline">
-                                    <Link href={route('center.classes.index')}><Plus className="mr-1.5 h-4 w-4" /> {t('Nouvelle classe')}</Link>
+                                    <Link href={route('center.classes.index')}>
+                                        <Plus className="mr-1.5 h-4 w-4" /> {t('Nouvelle classe')}
+                                    </Link>
                                 </Button>
                                 <Button asChild size="sm" variant="outline">
-                                    <Link href={route('center.equipe')}><UserPlus className="mr-1.5 h-4 w-4" /> {t('Équipe')}</Link>
+                                    <Link href={route('center.equipe')}>
+                                        <UserPlus className="mr-1.5 h-4 w-4" /> {t('Équipe')}
+                                    </Link>
                                 </Button>
                             </>
                         )}
@@ -225,15 +270,22 @@ export default function CenterDashboard({
                     <section aria-label={t('Chiffres de la semaine')} className="space-y-3">
                         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                             <h2 className="text-base font-semibold">{t('Cette semaine')}</h2>
-                            <span className="text-xs text-muted-foreground">{t('7 derniers jours, comparés aux 7 d’avant')}</span>
+                            <span className="text-muted-foreground text-xs">{t('7 derniers jours, comparés aux 7 d’avant')}</span>
                         </div>
                         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                             <Link href={route('center.students.index')} className="block min-w-0 rounded-xl transition hover:opacity-90">
                                 <Kpi
                                     icone={Users}
                                     libelle={t('Élèves actifs')}
-                                    valeur={<>{courante.actifs}<span className="text-base font-medium text-muted-foreground"> / {semaine.eleves}</span></>}
-                                    tendance={<Tendance v={variation(courante.actifs, precedente?.actifs ?? 0)} titre={t("Comparé aux 7 jours d'avant")} />}
+                                    valeur={
+                                        <>
+                                            {courante.actifs}
+                                            <span className="text-muted-foreground text-base font-medium"> / {semaine.eleves}</span>
+                                        </>
+                                    }
+                                    tendance={
+                                        <Tendance v={variation(courante.actifs, precedente?.actifs ?? 0)} titre={t("Comparé aux 7 jours d'avant")} />
+                                    }
                                     detail={semaine.eleves > 0 ? `${taux(courante.actifs, semaine.eleves)} %` : t('Aucun élève')}
                                 />
                             </Link>
@@ -248,22 +300,50 @@ export default function CenterDashboard({
                                 icone={Target}
                                 libelle={t('Précision moyenne')}
                                 valeur={courante.precision !== null ? `${Math.round(courante.precision)} %` : '—'}
-                                tendance={<Tendance v={courante.precision !== null && precedente?.precision != null ? ecartPoints(courante.precision - precedente.precision) : null} />}
-                                detail={precedente?.precision != null ? t('avant : {valeur}', { valeur: `${Math.round(precedente.precision)} %` }) : undefined}
+                                tendance={
+                                    <Tendance
+                                        v={
+                                            courante.precision !== null && precedente?.precision != null
+                                                ? ecartPoints(courante.precision - precedente.precision)
+                                                : null
+                                        }
+                                    />
+                                }
+                                detail={
+                                    precedente?.precision != null
+                                        ? t('avant : {valeur}', { valeur: `${Math.round(precedente.precision)} %` })
+                                        : undefined
+                                }
                             />
                             <Kpi
                                 icone={CalendarCheck}
                                 libelle={t('Devoirs rendus à temps')}
                                 valeur={tauxDevoirs !== null ? `${tauxDevoirs} %` : '—'}
-                                tendance={<Tendance v={tauxDevoirs !== null && tauxDevoirsAvant !== null ? ecartPoints(tauxDevoirs - tauxDevoirsAvant) : null} />}
-                                detail={s.devoirs.attendus > 0 ? t('{rendus} / {attendus} copies', { rendus: s.devoirs.rendus, attendus: s.devoirs.attendus }) : t('aucune échéance')}
+                                tendance={
+                                    <Tendance
+                                        v={tauxDevoirs !== null && tauxDevoirsAvant !== null ? ecartPoints(tauxDevoirs - tauxDevoirsAvant) : null}
+                                    />
+                                }
+                                detail={
+                                    s.devoirs.attendus > 0
+                                        ? t('{rendus} / {attendus} copies', { rendus: s.devoirs.rendus, attendus: s.devoirs.attendus })
+                                        : t('aucune échéance')
+                                }
                             />
                         </div>
                     </section>
                 ) : (
                     <div className="grid grid-cols-2 gap-3">
-                        <Stat label={t('Élèves actifs cette semaine')} value={`${semaine.actifs} / ${semaine.eleves}`} href={route('center.students.index')} />
-                        <Stat label={t('Exercices cette semaine')} value={semaine.exercices} detail={t('{duree} de travail', { duree: duree(semaine.minutes * 60) })} />
+                        <Stat
+                            label={t('Élèves actifs cette semaine')}
+                            value={`${semaine.actifs} / ${semaine.eleves}`}
+                            href={route('center.students.index')}
+                        />
+                        <Stat
+                            label={t('Exercices cette semaine')}
+                            value={semaine.exercices}
+                            detail={t('{duree} de travail', { duree: duree(semaine.minutes * 60) })}
+                        />
                     </div>
                 )}
 
@@ -273,17 +353,17 @@ export default function CenterDashboard({
                     <Card className="border-amber-300/70 dark:border-amber-900">
                         <CardHeader className="pb-2">
                             <CardTitle className="text-base">{t('À relancer')}</CardTitle>
-                            <p className="text-xs text-muted-foreground">{t("Jamais venus, ou sans exercice depuis plus d'une semaine.")}</p>
+                            <p className="text-muted-foreground text-xs">{t("Jamais venus, ou sans exercice depuis plus d'une semaine.")}</p>
                         </CardHeader>
                         <CardContent className="grid gap-2 sm:grid-cols-2">
                             {a_relancer.map((e) => (
                                 <Link
                                     key={e.id}
                                     href={route('center.students.show', e.id)}
-                                    className="flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm transition hover:border-primary/40 hover:bg-muted/40"
+                                    className="hover:border-primary/40 hover:bg-muted/40 flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm transition"
                                 >
                                     <span className="truncate font-medium">{e.name}</span>
-                                    <span className="shrink-0 text-xs text-muted-foreground" title={dateHeure(e.derniere_activite)}>
+                                    <span className="text-muted-foreground shrink-0 text-xs" title={dateHeure(e.derniere_activite)}>
                                         {e.derniere_activite ? activite(e.derniere_activite) : t('jamais venu')}
                                     </span>
                                 </Link>
@@ -298,7 +378,7 @@ export default function CenterDashboard({
                     </CardHeader>
                     <CardContent className="space-y-2">
                         {classes.length === 0 && (
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-muted-foreground text-sm">
                                 {responsable ? t('Aucune classe pour le moment.') : t("Aucune classe ne t'est encore confiée dans ce centre.")}
                             </p>
                         )}
@@ -308,20 +388,24 @@ export default function CenterDashboard({
                                 <Link
                                     key={k.id}
                                     href={route('center.classes.show', k.id)}
-                                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-md border px-3 py-2.5 text-sm transition hover:border-primary/40 hover:bg-muted/40"
+                                    className="hover:border-primary/40 hover:bg-muted/40 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-md border px-3 py-2.5 text-sm transition"
                                 >
                                     <span className="min-w-0">
                                         <span className="font-medium">{k.name}</span>
                                         {k.level && <span className="text-muted-foreground"> · {k.level}</span>}
                                         {responsable && (
-                                            <span className="block truncate text-xs text-muted-foreground">
+                                            <span className="text-muted-foreground block truncate text-xs">
                                                 {k.enseignants.length ? k.enseignants.join(', ') : t('Sans enseignant')}
                                             </span>
                                         )}
                                     </span>
                                     <span className="flex items-center gap-3 text-xs tabular-nums">
-                                        <span className="text-muted-foreground">{k.eleves > 1 ? t('{n} élèves', { n: k.eleves }) : t('{n} élève', { n: k.eleves })}</span>
-                                        <span className={e.classe} title={dateHeure(k.derniere_activite)}>{e.texte}</span>
+                                        <span className="text-muted-foreground">
+                                            {k.eleves > 1 ? t('{n} élèves', { n: k.eleves }) : t('{n} élève', { n: k.eleves })}
+                                        </span>
+                                        <span className={e.classe} title={dateHeure(k.derniere_activite)}>
+                                            {e.texte}
+                                        </span>
                                     </span>
                                 </Link>
                             );
@@ -329,18 +413,18 @@ export default function CenterDashboard({
                     </CardContent>
                 </Card>
 
-                <Detail titre={t("Voir le détail")} resume={t("Temps de travail, places, activité sur 8 semaines, compétences, répartition")}>
-                        {s && courante && (
-                            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                                    <Kpi
-                                        icone={Clock}
-                                        libelle={t('Temps de travail')}
-                                        valeur={duree(courante.minutes * 60)}
-                                        tendance={<Tendance v={variation(courante.minutes, precedente?.minutes ?? 0)} />}
-                                        detail={precedente ? t('avant : {valeur}', { valeur: duree(precedente.minutes * 60) }) : undefined}
-                                    />
-                            </div>
-                        )}
+                <Detail titre={t('Voir le détail')} resume={t('Temps de travail, places, activité sur 8 semaines, compétences, répartition')}>
+                    {s && courante && (
+                        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                            <Kpi
+                                icone={Clock}
+                                libelle={t('Temps de travail')}
+                                valeur={duree(courante.minutes * 60)}
+                                tendance={<Tendance v={variation(courante.minutes, precedente?.minutes ?? 0)} />}
+                                detail={precedente ? t('avant : {valeur}', { valeur: duree(precedente.minutes * 60) }) : undefined}
+                            />
+                        </div>
+                    )}
 
                     <div className={`grid grid-cols-2 gap-3 ${responsable && actifs_mois ? 'lg:grid-cols-3' : ''}`}>
                         <Stat label={t('Classes')} value={center.classrooms_count} href={route('center.classes.index')} />
@@ -354,18 +438,24 @@ export default function CenterDashboard({
                                 <CardContent className="p-4">
                                     <div className="flex items-baseline justify-between gap-2">
                                         <p className="text-2xl font-bold tabular-nums">{actifs_mois.eleves}</p>
-                                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                                        <span className="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-xs font-semibold">
                                             {t('Palier {palier}', { palier: actifs_mois.palier === 'reseau' ? t('réseau') : actifs_mois.palier })}
                                         </span>
                                     </div>
-                                    <p className="text-sm text-muted-foreground">{t('Élèves actifs ce mois-ci')}</p>
+                                    <p className="text-muted-foreground text-sm">{t('Élèves actifs ce mois-ci')}</p>
                                     {actifs_mois.plafond ? (
                                         <>
-                                            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-                                                <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (actifs_mois.eleves / actifs_mois.plafond) * 100)}%` }} />
+                                            <div className="bg-muted mt-2 h-1.5 overflow-hidden rounded-full">
+                                                <div
+                                                    className="bg-primary h-full rounded-full"
+                                                    style={{ width: `${Math.min(100, (actifs_mois.eleves / actifs_mois.plafond) * 100)}%` }}
+                                                />
                                             </div>
-                                            <p className="mt-1 text-xs text-muted-foreground">
-                                                {t('{n} avant le plafond du palier ({plafond})', { n: Math.max(0, actifs_mois.plafond - actifs_mois.eleves), plafond: actifs_mois.plafond })}
+                                            <p className="text-muted-foreground mt-1 text-xs">
+                                                {t('{n} avant le plafond du palier ({plafond})', {
+                                                    n: Math.max(0, actifs_mois.plafond - actifs_mois.eleves),
+                                                    plafond: actifs_mois.plafond,
+                                                })}
                                             </p>
                                         </>
                                     ) : null}
@@ -378,7 +468,9 @@ export default function CenterDashboard({
                         <Card>
                             <CardHeader className="pb-2">
                                 <CardTitle className="text-base">{t('Activité sur 8 semaines')}</CardTitle>
-                                <p className="text-xs text-muted-foreground">{t('Exercices faits chaque semaine, et la précision moyenne de vos élèves.')}</p>
+                                <p className="text-muted-foreground text-xs">
+                                    {t('Exercices faits chaque semaine, et la précision moyenne de vos élèves.')}
+                                </p>
                             </CardHeader>
                             <CardContent>
                                 <CourbeSemaines semaines={s.semaines} />
@@ -391,7 +483,7 @@ export default function CenterDashboard({
                             <Card>
                                 <CardHeader className="pb-2">
                                     <CardTitle className="text-base">{t('Réussite par compétence')}</CardTitle>
-                                    <p className="text-xs text-muted-foreground">{t('Sur les 8 dernières semaines.')}</p>
+                                    <p className="text-muted-foreground text-xs">{t('Sur les 8 dernières semaines.')}</p>
                                 </CardHeader>
                                 <CardContent>
                                     <BarresCompetences competences={s.competences} />
@@ -400,7 +492,9 @@ export default function CenterDashboard({
                             <Card>
                                 <CardHeader className="pb-2">
                                     <CardTitle className="text-base">{t('Quand vos élèves travaillent')}</CardTitle>
-                                    <p className="text-xs text-muted-foreground">{t('Exercices par jour de la semaine, à l’heure du centre, sur 8 semaines.')}</p>
+                                    <p className="text-muted-foreground text-xs">
+                                        {t('Exercices par jour de la semaine, à l’heure du centre, sur 8 semaines.')}
+                                    </p>
                                 </CardHeader>
                                 <CardContent>
                                     <HistogrammeJours jours={s.rythme.jours} pic={s.rythme.pic} />
@@ -416,11 +510,15 @@ export default function CenterDashboard({
                                     <CardTitle className="flex items-center gap-1.5 text-base">
                                         <TrendingUp className="h-4 w-4 text-emerald-500" aria-hidden /> {t('Classes les plus actives')}
                                     </CardTitle>
-                                    <p className="text-xs text-muted-foreground">{t('Le plus d’exercices par élève cette semaine.')}</p>
+                                    <p className="text-muted-foreground text-xs">{t('Le plus d’exercices par élève cette semaine.')}</p>
                                 </CardHeader>
                                 <CardContent className="space-y-2">
-                                    {s.classes_actives.length === 0 && <p className="text-sm text-muted-foreground">{t('Aucune classe n’a travaillé cette semaine.')}</p>}
-                                    {s.classes_actives.map((k) => <LigneClasse key={k.id} k={k} />)}
+                                    {s.classes_actives.length === 0 && (
+                                        <p className="text-muted-foreground text-sm">{t('Aucune classe n’a travaillé cette semaine.')}</p>
+                                    )}
+                                    {s.classes_actives.map((k) => (
+                                        <LigneClasse key={k.id} k={k} />
+                                    ))}
                                 </CardContent>
                             </Card>
                             <Card>
@@ -428,16 +526,20 @@ export default function CenterDashboard({
                                     <CardTitle className="flex items-center gap-1.5 text-base">
                                         <TrendingDown className="h-4 w-4 text-rose-500" aria-hidden /> {t('Classes qui décrochent')}
                                     </CardTitle>
-                                    <p className="text-xs text-muted-foreground">{t('Au moins un tiers d’exercices en moins que la semaine d’avant.')}</p>
+                                    <p className="text-muted-foreground text-xs">
+                                        {t('Au moins un tiers d’exercices en moins que la semaine d’avant.')}
+                                    </p>
                                 </CardHeader>
                                 <CardContent className="space-y-2">
                                     {s.classes_decrochent.length === 0 && (
                                         <div className="flex items-center gap-3">
                                             <Illustration src="/illustrations/centre/tout-va-bien.webp" alt="" size={64} className="mx-0 shrink-0" />
-                                            <p className="text-sm text-muted-foreground">{t('Aucune classe en baisse : bonne nouvelle.')}</p>
+                                            <p className="text-muted-foreground text-sm">{t('Aucune classe en baisse : bonne nouvelle.')}</p>
                                         </div>
                                     )}
-                                    {s.classes_decrochent.map((k) => <LigneClasse key={k.id} k={k} decroche />)}
+                                    {s.classes_decrochent.map((k) => (
+                                        <LigneClasse key={k.id} k={k} decroche />
+                                    ))}
                                 </CardContent>
                             </Card>
                         </div>
@@ -447,7 +549,9 @@ export default function CenterDashboard({
                         <Card>
                             <CardHeader className="pb-2">
                                 <CardTitle className="text-base">{t('Répartition')}</CardTitle>
-                                <p className="text-xs text-muted-foreground">{t('Par langue et par niveau. Cliquez une ligne pour voir ces élèves.')}</p>
+                                <p className="text-muted-foreground text-xs">
+                                    {t('Par langue et par niveau. Cliquez une ligne pour voir ces élèves.')}
+                                </p>
                             </CardHeader>
                             <CardContent className="grid gap-5 sm:grid-cols-2">
                                 <Colonne titre={t('Par langue')} filtre="langue" lignes={repartition.langues} />

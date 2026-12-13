@@ -1,8 +1,12 @@
+import { useT } from '@/lib/i18n/traduire';
 import { router, usePage } from '@inertiajs/react';
 import { Building2 } from 'lucide-react';
-import { useT } from '@/lib/i18n/traduire';
 
-interface CentreGere { id: number; name: string; role: string }
+interface CentreGere {
+    id: number;
+    name: string;
+    role: string;
+}
 
 /**
  * Le centre dans lequel on agit, toujours visible pour le personnel — et, pour
@@ -24,25 +28,28 @@ export function CentreCourant() {
     }
 
     return (
-        <div className="mx-2 mb-1 rounded-lg border bg-muted/40 px-2.5 py-2 group-data-[collapsible=icon]:hidden">
-            <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <div className="bg-muted/40 mx-2 mb-1 rounded-lg border px-2.5 py-2 group-data-[collapsible=icon]:hidden">
+            <p className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium tracking-wide uppercase">
                 <Building2 className="h-3.5 w-3.5" /> {centres.length > 1 ? t('Centre') : t('Mon centre')}
             </p>
             {centres.length > 1 ? (
                 <select
                     aria-label="Changer de centre"
-                    className="mt-1 w-full truncate rounded-md border bg-background px-2 py-1.5 text-sm font-medium focus:border-primary focus:outline-none"
+                    className="bg-background focus:border-primary mt-1 w-full truncate rounded-md border px-2 py-1.5 text-sm font-medium focus:outline-none"
                     value={centre.id}
                     onChange={(e) => router.post(route('center.switch'), { center_id: Number(e.target.value) })}
                 >
                     {centres.map((c) => (
                         <option key={c.id} value={c.id}>
-                            {c.name}{c.role === 'teacher' ? ' (enseignant)' : ''}
+                            {c.name}
+                            {c.role === 'teacher' ? ' (enseignant)' : ''}
                         </option>
                     ))}
                 </select>
             ) : (
-                <p className="mt-0.5 truncate text-sm font-semibold" title={centre.name}>{centre.name}</p>
+                <p className="mt-0.5 truncate text-sm font-semibold" title={centre.name}>
+                    {centre.name}
+                </p>
             )}
         </div>
     );

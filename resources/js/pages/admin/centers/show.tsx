@@ -1,9 +1,9 @@
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
+import DomainesDuCentre, { type DomaineDuCentre, type ReglagesDomaines } from '@/components/domaines-du-centre';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import DomainesDuCentre, { type DomaineDuCentre, type ReglagesDomaines } from '@/components/domaines-du-centre';
+import AppLayout from '@/layouts/app-layout';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 
 interface Center {
     id: number;
@@ -22,13 +22,29 @@ interface Center {
 
 const FORMULES: { valeur: Center['formule']; titre: string; aide: string }[] = [
     { valeur: 'paliers', titre: 'Paliers', aide: 'Le centre paie selon ses élèves actifs ; ses élèves sont illimités.' },
-    { valeur: 'revente', titre: 'Revente', aide: "Ses élèves suivent la limite gratuite, sauf ceux à qui le centre ouvre un accès (30 % pour PrePla)." },
+    {
+        valeur: 'revente',
+        titre: 'Revente',
+        aide: 'Ses élèves suivent la limite gratuite, sauf ceux à qui le centre ouvre un accès (30 % pour PrePla).',
+    },
     { valeur: 'libre_service', titre: 'Libre-service', aide: 'Espace ouvert seul sur /enseigner : son personnel garde la limite gratuite.' },
 ];
 
-interface Staff { id: number; name: string; email: string; role: string | null }
-interface Classroom { id: number; name: string; invite_code: string }
-interface Exam { id: number; name: string }
+interface Staff {
+    id: number;
+    name: string;
+    email: string;
+    role: string | null;
+}
+interface Classroom {
+    id: number;
+    name: string;
+    invite_code: string;
+}
+interface Exam {
+    id: number;
+    name: string;
+}
 
 export default function CenterShow({
     center,
@@ -45,7 +61,7 @@ export default function CenterShow({
     domaines?: DomaineDuCentre[];
     domainesReglages?: ReglagesDomaines;
 }) {
-    const { flash } = usePage().props as any;
+    const { flash } = usePage().props as { flash?: { success?: string } };
 
     const form = useForm({
         name: center.name,
@@ -78,14 +94,14 @@ export default function CenterShow({
             <Head title={center.name} />
             <div className="mx-auto w-full max-w-3xl space-y-5 p-4 md:p-6">
                 <div>
-                    <Link href={route('admin.centers.index')} className="text-sm text-muted-foreground hover:text-foreground">
+                    <Link href={route('admin.centers.index')} className="text-muted-foreground hover:text-foreground text-sm">
                         ← Centres
                     </Link>
                     <div className="mt-1 flex items-center gap-3">
                         <h1 className="text-2xl font-bold tracking-tight">{center.name}</h1>
                         <Badge variant={center.is_active ? 'default' : 'secondary'}>{center.is_active ? 'Actif' : 'Inactif'}</Badge>
                     </div>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-muted-foreground text-sm">
                         {center.seats_used} / {center.seats_limit} sièges utilisés
                     </p>
                 </div>
@@ -109,14 +125,26 @@ export default function CenterShow({
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div>
                                     <label className="text-sm font-medium">Sièges</label>
-                                    <input type="number" min={1} className={inputClass} value={form.data.seats_limit} onChange={(e) => form.setData('seats_limit', Number(e.target.value))} />
+                                    <input
+                                        type="number"
+                                        min={1}
+                                        className={inputClass}
+                                        value={form.data.seats_limit}
+                                        onChange={(e) => form.setData('seats_limit', Number(e.target.value))}
+                                    />
                                 </div>
                                 <div>
                                     <label className="text-sm font-medium">Examen par défaut</label>
-                                    <select className={inputClass} value={form.data.default_exam_id} onChange={(e) => form.setData('default_exam_id', e.target.value)}>
+                                    <select
+                                        className={inputClass}
+                                        value={form.data.default_exam_id}
+                                        onChange={(e) => form.setData('default_exam_id', e.target.value)}
+                                    >
                                         <option value="">— Aucun —</option>
                                         {exams.map((ex) => (
-                                            <option key={ex.id} value={ex.id}>{ex.name}</option>
+                                            <option key={ex.id} value={ex.id}>
+                                                {ex.name}
+                                            </option>
                                         ))}
                                     </select>
                                 </div>
@@ -125,7 +153,9 @@ export default function CenterShow({
                                 <input type="checkbox" checked={form.data.is_active} onChange={(e) => form.setData('is_active', e.target.checked)} />
                                 Centre actif
                             </label>
-                            <Button type="submit" disabled={form.processing}>{form.processing ? 'Enregistrement…' : 'Enregistrer'}</Button>
+                            <Button type="submit" disabled={form.processing}>
+                                {form.processing ? 'Enregistrement…' : 'Enregistrer'}
+                            </Button>
                         </form>
                     </CardContent>
                 </Card>
@@ -148,7 +178,7 @@ export default function CenterShow({
                                         />
                                         <span>
                                             <span className="font-medium">{f.titre}</span>
-                                            <span className="block text-xs text-muted-foreground">{f.aide}</span>
+                                            <span className="text-muted-foreground block text-xs">{f.aide}</span>
                                         </span>
                                     </label>
                                 ))}
@@ -158,19 +188,38 @@ export default function CenterShow({
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div>
                                         <label className="text-sm font-medium">Prix d'un accès (FCFA)</label>
-                                        <input type="number" min={0} step={1} className={inputClass} value={formule.data.prix_acces}
-                                            onChange={(e) => formule.setData('prix_acces', e.target.value === '' ? '' : Number(e.target.value))} />
+                                        <input
+                                            type="number"
+                                            min={0}
+                                            step={1}
+                                            className={inputClass}
+                                            value={formule.data.prix_acces}
+                                            onChange={(e) => formule.setData('prix_acces', e.target.value === '' ? '' : Number(e.target.value))}
+                                        />
                                         {formule.errors.prix_acces && <p className="mt-1 text-xs text-red-600">{formule.errors.prix_acces}</p>}
                                     </div>
                                     <div>
                                         <label className="text-sm font-medium">Durée d'un accès (jours)</label>
-                                        <input type="number" min={1} max={366} className={inputClass} value={formule.data.duree_acces_jours} placeholder="30"
-                                            onChange={(e) => formule.setData('duree_acces_jours', e.target.value === '' ? '' : Number(e.target.value))} />
-                                        {formule.errors.duree_acces_jours && <p className="mt-1 text-xs text-red-600">{formule.errors.duree_acces_jours}</p>}
+                                        <input
+                                            type="number"
+                                            min={1}
+                                            max={366}
+                                            className={inputClass}
+                                            value={formule.data.duree_acces_jours}
+                                            placeholder="30"
+                                            onChange={(e) =>
+                                                formule.setData('duree_acces_jours', e.target.value === '' ? '' : Number(e.target.value))
+                                            }
+                                        />
+                                        {formule.errors.duree_acces_jours && (
+                                            <p className="mt-1 text-xs text-red-600">{formule.errors.duree_acces_jours}</p>
+                                        )}
                                     </div>
                                 </div>
                             )}
-                            <Button type="submit" disabled={formule.processing}>{formule.processing ? 'Enregistrement…' : 'Enregistrer la formule'}</Button>
+                            <Button type="submit" disabled={formule.processing}>
+                                {formule.processing ? 'Enregistrement…' : 'Enregistrer la formule'}
+                            </Button>
                         </form>
                     </CardContent>
                 </Card>
@@ -182,12 +231,12 @@ export default function CenterShow({
                         <CardTitle className="text-base">Administrateurs & enseignants</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-2">
-                        {staff.length === 0 && <p className="text-sm text-muted-foreground">Aucun membre du personnel.</p>}
+                        {staff.length === 0 && <p className="text-muted-foreground text-sm">Aucun membre du personnel.</p>}
                         {staff.map((s) => (
-                            <div key={s.id} className="flex items-center justify-between rounded-lg border border-border p-2.5 text-sm">
+                            <div key={s.id} className="border-border flex items-center justify-between rounded-lg border p-2.5 text-sm">
                                 <div>
                                     <p className="font-medium">{s.name}</p>
-                                    <p className="text-xs text-muted-foreground">{s.email}</p>
+                                    <p className="text-muted-foreground text-xs">{s.email}</p>
                                 </div>
                                 <Badge variant="secondary">{s.role === 'center_admin' ? 'Admin' : 'Enseignant'}</Badge>
                             </div>
@@ -200,11 +249,11 @@ export default function CenterShow({
                         <CardTitle className="text-base">Classes ({classrooms.length})</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-2">
-                        {classrooms.length === 0 && <p className="text-sm text-muted-foreground">Aucune classe encore créée par le centre.</p>}
+                        {classrooms.length === 0 && <p className="text-muted-foreground text-sm">Aucune classe encore créée par le centre.</p>}
                         {classrooms.map((c) => (
-                            <div key={c.id} className="flex items-center justify-between rounded-lg border border-border p-2.5 text-sm">
+                            <div key={c.id} className="border-border flex items-center justify-between rounded-lg border p-2.5 text-sm">
                                 <span className="font-medium">{c.name}</span>
-                                <code className="rounded bg-muted px-2 py-0.5 text-xs">{c.invite_code}</code>
+                                <code className="bg-muted rounded px-2 py-0.5 text-xs">{c.invite_code}</code>
                             </div>
                         ))}
                     </CardContent>

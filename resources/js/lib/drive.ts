@@ -1,5 +1,5 @@
-import axios from 'axios';
 import type { FicheMedia } from '@/lib/mediatheque';
+import axios from 'axios';
 
 /**
  * Le Google Drive du centre, cote navigateur.

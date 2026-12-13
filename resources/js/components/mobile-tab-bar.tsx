@@ -1,10 +1,17 @@
+import { playSound } from '@/hooks/use-sound';
 import { Link, usePage } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
-import { playSound } from '@/hooks/use-sound';
 
 // `aussi` : d'autres adresses qui allument l'onglet (ex. les cours du centre
 // sous « Mon parcours »).
-interface Tab { labelKey: string; label?: string; href: string; icon: string; isCenter?: boolean; aussi?: string[] }
+interface Tab {
+    labelKey: string;
+    label?: string;
+    href: string;
+    icon: string;
+    isCenter?: boolean;
+    aussi?: string[];
+}
 
 const LEARNER_TABS: Tab[] = [
     { labelKey: 'sidebar.home', href: '/dashboard', icon: 'home' },
@@ -89,7 +96,7 @@ export function ongletActif(tabs: Tab[], url: string): string | undefined {
 export function MobileTabBar() {
     const { t } = useTranslation();
     const { url, props } = usePage();
-    const auth = (props as any)?.auth;
+    const auth = (props as { auth?: { role?: string; center?: { role?: string } | null } })?.auth;
     const role: string | undefined = auth?.role;
     const centerRole: string | undefined = auth?.center?.role;
     const eleveDeCentre = (props as { eleveDeCentre?: { contenu: 'libre' | 'centre' } })?.eleveDeCentre;
@@ -121,13 +128,13 @@ export function MobileTabBar() {
                             cacheFor="1m"
                             onClick={() => playSound('click')}
                             aria-current={isActive ? 'page' : undefined}
-                            className="app-mobile-link group flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                            className="app-mobile-link group text-muted-foreground focus-visible:outline-ring flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl focus-visible:outline-2"
                         >
                             {/* L'icone seule, sans tuile : la pastille de l'onglet actif suffit. */}
                             <span className="app-mobile-icon" aria-hidden="true">
                                 <img src={`/icons/${tab.icon}.png`} alt="" width={24} height={24} className="h-6 w-6 object-contain" />
                             </span>
-                            <span className="app-mobile-label max-w-full truncate text-xs leading-tight font-semibold tracking-tight text-muted-foreground">
+                            <span className="app-mobile-label text-muted-foreground max-w-full truncate text-xs leading-tight font-semibold tracking-tight">
                                 {t(tab.labelKey, tab.label ?? tab.labelKey)}
                             </span>
                         </Link>

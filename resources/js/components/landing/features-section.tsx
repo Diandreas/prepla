@@ -28,7 +28,15 @@ export function FeaturesSection() {
                 <ul className="accueil-grille quatre">
                     {EPREUVES.map((epreuve) => (
                         <li key={epreuve.cle} className="accueil-carte p-5">
-                            <img src={epreuve.icone} alt="" width={44} height={44} loading="lazy" decoding="async" className="h-11 w-11 object-contain" />
+                            <img
+                                src={epreuve.icone}
+                                alt=""
+                                width={44}
+                                height={44}
+                                loading="lazy"
+                                decoding="async"
+                                className="h-11 w-11 object-contain"
+                            />
                             <h3 className="mt-4 text-base font-bold" style={{ color: 'var(--texte)' }}>
                                 {t(`landing.epreuve_${epreuve.cle}_titre`)}
                             </h3>

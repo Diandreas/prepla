@@ -45,4 +45,7 @@ export function isAnswerCorrect(question: ScorableQuestion | null | undefined, a
 
 export function expectedAnswerText(question: ScorableQuestion | null | undefined): string;
 
-export function scoreSession(questions: Array<{ id: string; correct_answer?: unknown; explanation?: string }>, answers: Record<string, unknown>): SessionScore;
+export function scoreSession(
+    questions: Array<{ id: string; correct_answer?: unknown; explanation?: string }>,
+    answers: Record<string, unknown>,
+): SessionScore;

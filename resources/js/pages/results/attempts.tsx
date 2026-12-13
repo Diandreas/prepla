@@ -1,14 +1,14 @@
-import { Head, Link } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import { Illustration } from '@/components/illustration';
+import AppLayout from '@/layouts/app-layout';
 import { instanceCourante } from '@/lib/instance';
+import type { ExerciseAttempt } from '@/types';
+import { Head, Link } from '@inertiajs/react';
+import * as Flags from 'country-flag-icons/react/3x2';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { AttemptRow } from './index';
-import * as Flags from 'country-flag-icons/react/3x2';
-import type { ExerciseAttempt } from '@/types';
 
 function flagEmojiToCode(flag: string): string {
-    const points = [...flag].map(c => c.codePointAt(0)! - 0x1F1E6);
+    const points = [...flag].map((c) => c.codePointAt(0)! - 0x1f1e6);
     if (points.length === 2 && points[0] >= 0 && points[0] <= 25) {
         return String.fromCharCode(65 + points[0], 65 + points[1]);
     }
@@ -92,14 +92,20 @@ export default function Attempts({ attempts }: Props) {
                 {attempts.last_page > 1 && (
                     <nav aria-label="Pages" className="grid grid-cols-2 gap-2">
                         {attempts.prev_page_url ? (
-                            <Link href={attempts.prev_page_url} className="border-border hover:bg-muted inline-flex h-11 items-center justify-center gap-1 rounded-xl border text-sm font-bold">
+                            <Link
+                                href={attempts.prev_page_url}
+                                className="border-border hover:bg-muted inline-flex h-11 items-center justify-center gap-1 rounded-xl border text-sm font-bold"
+                            >
                                 <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Précédent
                             </Link>
                         ) : (
                             <span />
                         )}
                         {attempts.next_page_url && (
-                            <Link href={attempts.next_page_url} className="border-border hover:bg-muted inline-flex h-11 items-center justify-center gap-1 rounded-xl border text-sm font-bold">
+                            <Link
+                                href={attempts.next_page_url}
+                                className="border-border hover:bg-muted inline-flex h-11 items-center justify-center gap-1 rounded-xl border text-sm font-bold"
+                            >
                                 Suivant <ChevronRight className="h-4 w-4" aria-hidden="true" />
                             </Link>
                         )}

@@ -39,20 +39,15 @@ export class ExerciseErrorBoundary extends Component<Props, State> {
     render() {
         if (this.state.hasError) {
             return (
-                <div className="space-y-4 rounded-xl border-2 border-destructive/30 bg-destructive/5 p-6 text-center">
-                    <p className="text-sm font-medium text-foreground">
-                        Un problème est survenu en affichant cette question.
-                    </p>
+                <div className="border-destructive/30 bg-destructive/5 space-y-4 rounded-xl border-2 p-6 text-center">
+                    <p className="text-foreground text-sm font-medium">Un problème est survenu en affichant cette question.</p>
                     <div className="flex justify-center gap-3">
-                        <button
-                            onClick={this.props.onSkip}
-                            className="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground"
-                        >
+                        <button onClick={this.props.onSkip} className="bg-primary text-primary-foreground rounded-lg px-4 py-2 text-xs font-bold">
                             Passer cette question
                         </button>
                         <button
                             onClick={() => window.location.reload()}
-                            className="rounded-lg border border-border px-4 py-2 text-xs font-bold text-foreground"
+                            className="border-border text-foreground rounded-lg border px-4 py-2 text-xs font-bold"
                         >
                             Recharger la page
                         </button>

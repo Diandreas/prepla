@@ -17,8 +17,8 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
     const instance = instanceCourante();
 
     return (
-        <div className="flex min-h-[100svh] flex-col bg-white text-foreground dark:bg-background sm:items-center sm:justify-center sm:py-10">
-            <div className="mx-auto flex w-full max-w-md flex-col px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] sm:rounded-2xl sm:border sm:border-border sm:bg-white sm:px-8 sm:py-8 sm:shadow-sm dark:sm:bg-card">
+        <div className="text-foreground dark:bg-background flex min-h-[100svh] flex-col bg-white sm:items-center sm:justify-center sm:py-10">
+            <div className="sm:border-border dark:sm:bg-card mx-auto flex w-full max-w-md flex-col px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] sm:rounded-2xl sm:border sm:bg-white sm:px-8 sm:py-8 sm:shadow-sm">
                 <Link href={route('home')} className="mb-2 inline-flex h-11 items-center gap-2 self-start" aria-label={instance.nom}>
                     <img src={instance.logo} alt="" width={28} height={28} className="object-contain" />
                     {instance.personnalisee ? (
@@ -31,7 +31,7 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
                 </Link>
 
                 {title && <h1 className="text-[24px] leading-tight font-bold tracking-tight">{title}</h1>}
-                {description && <p className="mt-1 text-[15px] leading-snug text-muted-foreground">{description}</p>}
+                {description && <p className="text-muted-foreground mt-1 text-[15px] leading-snug">{description}</p>}
 
                 <div className="mt-4 flex flex-col gap-3.5">{children}</div>
             </div>

@@ -17,22 +17,26 @@ interface TableCompletionProps {
     disabled?: boolean;
 }
 
-interface Cell { value: string; blank: boolean; }
+interface Cell {
+    value: string;
+    blank: boolean;
+}
 
 // Normalize either shape into a 2D array of {value, blank}.
 function normalizeRows(rows: unknown): Cell[][] {
     if (!Array.isArray(rows)) return [];
-    return rows.map((row: any) => {
+    return rows.map((row: unknown) => {
         // Shape B: { cells: [{value, blank}] }
-        if (row && typeof row === 'object' && Array.isArray(row.cells)) {
-            return row.cells.map((c: any) => ({
+        const cells = row && typeof row === 'object' ? (row as { cells?: unknown }).cells : undefined;
+        if (Array.isArray(cells)) {
+            return cells.map((c: { value?: unknown; blank?: unknown } | null | undefined) => ({
                 value: String(c?.value ?? ''),
                 blank: typeof c?.blank === 'boolean' ? c.blank : String(c?.value ?? '') === '',
             }));
         }
         // Shape A: array of strings ("" = blank)
         if (Array.isArray(row)) {
-            return row.map((v: any) => ({ value: String(v ?? ''), blank: String(v ?? '') === '' }));
+            return row.map((v: unknown) => ({ value: String(v ?? ''), blank: String(v ?? '') === '' }));
         }
         return [];
     });
@@ -43,7 +47,11 @@ export function TableCompletion({ question, onAnswer, selectedAnswer, disabled }
     const rows = normalizeRows(question.rows);
 
     const blankCells: string[] = [];
-    rows.forEach((cells, ri) => cells.forEach((cell, ci) => { if (cell.blank) blankCells.push(`${ri}-${ci}`); }));
+    rows.forEach((cells, ri) =>
+        cells.forEach((cell, ci) => {
+            if (cell.blank) blankCells.push(`${ri}-${ci}`);
+        }),
+    );
 
     const handleChange = (key: string, val: string) => {
         setValues((prev) => {
@@ -76,7 +84,9 @@ export function TableCompletion({ question, onAnswer, selectedAnswer, disabled }
                             <thead>
                                 <tr className="bg-muted/50">
                                     {(question.headers || []).map((h, i) => (
-                                        <th key={i} className="border-b px-4 py-3 text-left font-semibold">{h}</th>
+                                        <th key={i} className="border-b px-4 py-3 text-left font-semibold">
+                                            {h}
+                                        </th>
                                     ))}
                                 </tr>
                             </thead>
@@ -94,7 +104,7 @@ export function TableCompletion({ question, onAnswer, selectedAnswer, disabled }
                                                         value={values[key] ?? ''}
                                                         onChange={(e) => handleChange(key, e.target.value)}
                                                         disabled={disabled}
-                                                        className="w-full rounded border border-border bg-background px-2 py-1 text-base focus:border-primary focus:outline-none disabled:opacity-50"
+                                                        className="border-border bg-background focus:border-primary w-full rounded border px-2 py-1 text-base focus:outline-none disabled:opacity-50"
                                                         placeholder="..."
                                                     />
                                                 ) : (

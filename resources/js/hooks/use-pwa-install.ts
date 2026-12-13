@@ -11,9 +11,11 @@ const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 function isRunningStandalone() {
     if (typeof window === 'undefined') return false;
 
-    return window.matchMedia('(display-mode: standalone)').matches
-        || window.matchMedia('(display-mode: fullscreen)').matches
-        || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        (navigator as Navigator & { standalone?: boolean }).standalone === true
+    );
 }
 
 export function usePwaInstall() {

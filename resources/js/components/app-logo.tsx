@@ -1,7 +1,7 @@
-import { usePage } from '@inertiajs/react';
-import type { Instance, Marque } from '@/types';
 import { useT } from '@/lib/i18n/traduire';
 import { pourFondSombre } from '@/lib/marque-centre.js';
+import type { Instance, Marque } from '@/types';
+import { usePage } from '@inertiajs/react';
 
 /** Les initiales d'un nom de centre, quand il n'a pas (encore) de logo. */
 function initiales(nom: string): string {
@@ -51,11 +51,15 @@ export function LogoDeCentre({
                 )}
             </div>
             <div className="ml-1 grid min-w-0 flex-1 text-left leading-tight">
-                <span className="truncate font-bold tracking-tight" style={{ fontSize: '0.95rem', color: accentLisible ?? 'var(--marque-accent, currentColor)' }} title={nom}>
+                <span
+                    className="truncate font-bold tracking-tight"
+                    style={{ fontSize: '0.95rem', color: accentLisible ?? 'var(--marque-accent, currentColor)' }}
+                    title={nom}
+                >
                     {nom}
                 </span>
                 {/* En marque blanche, PrePla n'apparait plus du tout. */}
-                {!masquerPrepla && <span className="truncate text-[0.65rem] text-muted-foreground">{t('avec PrePla')}</span>}
+                {!masquerPrepla && <span className="text-muted-foreground truncate text-[0.65rem]">{t('avec PrePla')}</span>}
             </div>
         </>
     );
@@ -65,14 +69,11 @@ export function LogoDeCentre({
 function LogoPrePla() {
     return (
         <>
-            <div className="flex aspect-square size-9 items-center justify-center rounded-lg overflow-hidden shrink-0"
-                style={{ background: 'linear-gradient(135deg, #ffffff, #e7f2ff)' }}>
-                <img
-                    src="/icons/logo.png?v=4"
-                    alt="PrePla Logo"
-                    className="h-7 w-7"
-                    style={{ objectFit: 'contain' }}
-                />
+            <div
+                className="flex aspect-square size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg"
+                style={{ background: 'linear-gradient(135deg, #ffffff, #e7f2ff)' }}
+            >
+                <img src="/icons/logo.png?v=4" alt="PrePla Logo" className="h-7 w-7" style={{ objectFit: 'contain' }} />
             </div>
             <div className="ml-1 grid flex-1 text-left leading-tight">
                 <span className="truncate font-bold tracking-tight" style={{ fontSize: '0.95rem', letterSpacing: '-0.01em' }}>
@@ -90,7 +91,9 @@ function LogoPrePla() {
                             letterSpacing: '0.08em',
                             textTransform: 'uppercase' as const,
                         }}
-                    >IA</span>
+                    >
+                        IA
+                    </span>
                 </span>
             </div>
         </>

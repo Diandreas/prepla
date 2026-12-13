@@ -1,9 +1,9 @@
+import { EnTetePage } from '@/components/center/liste-centre';
+import { Button } from '@/components/ui/button';
+import AppLayout from '@/layouts/app-layout';
+import { useT } from '@/lib/i18n/traduire';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
-import AppLayout from '@/layouts/app-layout';
-import { Button } from '@/components/ui/button';
-import { EnTetePage } from '@/components/center/liste-centre';
-import { useT } from '@/lib/i18n/traduire';
 
 interface Grille {
     examen?: string;
@@ -59,7 +59,7 @@ export default function CorrigerProduction({ production, dimensions }: { product
         <AppLayout>
             <Head title={t('Corriger une production')} />
             <div className="mx-auto w-full max-w-4xl space-y-6 p-4 md:p-6">
-                <Link href="/center/corrections" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+                <Link href="/center/corrections" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t('À corriger')}
                 </Link>
                 <EnTetePage
@@ -74,40 +74,42 @@ export default function CorrigerProduction({ production, dimensions }: { product
                 />
 
                 {production.items.map((item) => (
-                    <section key={item.question_id} className="space-y-3 rounded-xl border border-border bg-card p-4">
+                    <section key={item.question_id} className="border-border bg-card space-y-3 rounded-xl border p-4">
                         {item.consigne && (
                             <div>
-                                <p className="text-xs font-semibold uppercase text-muted-foreground">{t('Consigne')}</p>
+                                <p className="text-muted-foreground text-xs font-semibold uppercase">{t('Consigne')}</p>
                                 <p className="text-sm">{item.consigne}</p>
                             </div>
                         )}
                         {item.audio && (
                             <div>
-                                <p className="text-xs font-semibold uppercase text-muted-foreground">{t('Enregistrement de l’élève')}</p>
+                                <p className="text-muted-foreground text-xs font-semibold uppercase">{t('Enregistrement de l’élève')}</p>
                                 <audio controls preload="none" src={item.audio} className="w-full" />
                             </div>
                         )}
                         {(item.texte || item.transcription) && (
                             <div>
-                                <p className="text-xs font-semibold uppercase text-muted-foreground">
+                                <p className="text-muted-foreground text-xs font-semibold uppercase">
                                     {item.transcription && !item.texte ? t('Transcription') : t('Texte de l’élève')}
                                 </p>
-                                <p className="whitespace-pre-line rounded-lg bg-muted/40 p-3 text-sm">{item.texte ?? item.transcription}</p>
+                                <p className="bg-muted/40 rounded-lg p-3 text-sm whitespace-pre-line">{item.texte ?? item.transcription}</p>
                             </div>
                         )}
                         <div className="rounded-lg border border-sky-200 bg-sky-50/60 p-3 text-sm dark:border-sky-900 dark:bg-sky-950/30">
                             <p className="font-semibold">
                                 {t('Note de l’IA')} : {item.ia.grille?.affichage ?? (item.ia.pourcentage !== null ? `${item.ia.pourcentage} %` : '—')}
                             </p>
-                            {item.ia.explication && <p className="mt-1 text-muted-foreground">{item.ia.explication}</p>}
+                            {item.ia.explication && <p className="text-muted-foreground mt-1">{item.ia.explication}</p>}
                         </div>
                     </section>
                 ))}
 
-                <form onSubmit={envoyer} className="space-y-4 rounded-xl border border-border bg-card p-4">
+                <form onSubmit={envoyer} className="border-border bg-card space-y-4 rounded-xl border p-4">
                     <h2 className="font-semibold">{t('Votre note')}</h2>
-                    <p className="text-sm text-muted-foreground">
-                        {t('Notez chaque critère de 0 à 9 : la note est traduite dans le barème de l’examen, et elle remplace celle de l’IA pour l’élève.')}
+                    <p className="text-muted-foreground text-sm">
+                        {t(
+                            'Notez chaque critère de 0 à 9 : la note est traduite dans le barème de l’examen, et elle remplace celle de l’IA pour l’élève.',
+                        )}
                     </p>
                     <div className="grid gap-3 sm:grid-cols-2">
                         {dimensions.map((d) => (
@@ -119,7 +121,7 @@ export default function CorrigerProduction({ production, dimensions }: { product
                                     max={9}
                                     step={0.5}
                                     required
-                                    className="w-20 rounded-md border border-border bg-background px-2 py-1 text-right tabular-nums"
+                                    className="border-border bg-background w-20 rounded-md border px-2 py-1 text-right tabular-nums"
                                     value={form.data.sous_notes[d]}
                                     onChange={(e) => form.setData('sous_notes', { ...form.data.sous_notes, [d]: e.target.value })}
                                 />
@@ -131,14 +133,16 @@ export default function CorrigerProduction({ production, dimensions }: { product
                         <textarea
                             rows={5}
                             maxLength={5000}
-                            className="w-full rounded-md border border-border bg-background p-2"
+                            className="border-border bg-background w-full rounded-md border p-2"
                             value={form.data.commentaire}
                             onChange={(e) => form.setData('commentaire', e.target.value)}
                         />
                     </label>
-                    {Object.keys(form.errors).length > 0 && <p className="text-sm text-destructive">{t('Vérifiez les notes : chacune va de 0 à 9.')}</p>}
+                    {Object.keys(form.errors).length > 0 && (
+                        <p className="text-destructive text-sm">{t('Vérifiez les notes : chacune va de 0 à 9.')}</p>
+                    )}
                     {production.correction?.grille?.affichage && (
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-muted-foreground text-sm">
                             {t('Note actuelle')} : <strong>{production.correction.grille.affichage}</strong>
                         </p>
                     )}

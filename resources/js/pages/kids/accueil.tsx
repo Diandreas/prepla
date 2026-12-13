@@ -1,9 +1,18 @@
+import KidsLayout, { Drapeau, RENARD } from '@/layouts/kids-layout';
 import { avecMarque } from '@/lib/instance';
 import { Link, router } from '@inertiajs/react';
-import KidsLayout, { Drapeau, RENARD } from '@/layouts/kids-layout';
 
-interface Enfant { id: number; prenom: string; avatar: string; langue: string; etoiles: number }
-interface Langue { nom: string; drapeau: string }
+interface Enfant {
+    id: number;
+    prenom: string;
+    avatar: string;
+    langue: string;
+    etoiles: number;
+}
+interface Langue {
+    nom: string;
+    drapeau: string;
+}
 
 /**
  * /kids : pour un visiteur, la presentation de PrePla Kids ; pour un parent
@@ -26,11 +35,16 @@ export default function Accueil({ connecte, enfants, langues }: { connecte: bool
                             >
                                 <span className="text-7xl transition group-hover:scale-110">{e.avatar}</span>
                                 <span className="text-xl font-black">{e.prenom}</span>
-                                <span className="text-sm font-bold text-slate-500"><Drapeau langue={e.langue} /> ⭐ {e.etoiles}</span>
+                                <span className="text-sm font-bold text-slate-500">
+                                    <Drapeau langue={e.langue} /> ⭐ {e.etoiles}
+                                </span>
                             </button>
                         ))}
                     </div>
-                    <Link href={route('kids.parents')} className="inline-block rounded-full bg-white/80 px-5 py-2.5 text-sm font-bold text-slate-600 shadow-sm">
+                    <Link
+                        href={route('kids.parents')}
+                        className="inline-block rounded-full bg-white/80 px-5 py-2.5 text-sm font-bold text-slate-600 shadow-sm"
+                    >
                         👨‍👩‍👧 Espace parent
                     </Link>
                 </div>
@@ -42,35 +56,48 @@ export default function Accueil({ connecte, enfants, langues }: { connecte: bool
         <KidsLayout titre="Apprendre les langues en jouant">
             <section className="grid items-center gap-8 py-6 md:grid-cols-2">
                 <div className="space-y-5 text-center md:text-left">
-                    <h1 className="text-4xl font-black leading-tight tracking-tight sm:text-5xl">
+                    <h1 className="text-4xl leading-tight font-black tracking-tight sm:text-5xl">
                         Six langues <span className="text-amber-500">en jouant</span>, de l'anglais au chinois.
                     </h1>
                     <p className="text-lg font-medium text-slate-600">
-                        Pour les enfants de 6 à 12 ans : des mots illustrés qui parlent, des jeux d'écoute et de mémoire, des étoiles à gagner. Les parents suivent les progrès.
+                        Pour les enfants de 6 à 12 ans : des mots illustrés qui parlent, des jeux d'écoute et de mémoire, des étoiles à gagner. Les
+                        parents suivent les progrès.
                     </p>
                     <div className="flex flex-wrap justify-center gap-2 text-2xl md:justify-start">
                         {Object.entries(langues).map(([cle, l]) => (
-                            <span key={cle} className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-base font-bold shadow-sm"><Drapeau langue={cle} /> {l.nom}</span>
+                            <span key={cle} className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-base font-bold shadow-sm">
+                                <Drapeau langue={cle} /> {l.nom}
+                            </span>
                         ))}
                     </div>
                     <div className="flex flex-col gap-3 sm:flex-row sm:justify-center md:justify-start">
-                        <Link href={route('kids.inscription')} className="flex h-14 items-center justify-center rounded-2xl bg-amber-400 px-6 text-lg font-black text-amber-950 shadow-[0_5px_0_0_#d97706] transition active:translate-y-1 active:shadow-none">
+                        <Link
+                            href={route('kids.inscription')}
+                            className="flex h-14 items-center justify-center rounded-2xl bg-amber-400 px-6 text-lg font-black text-amber-950 shadow-[0_5px_0_0_#d97706] transition active:translate-y-1 active:shadow-none"
+                        >
                             {connecte ? 'Ajouter mon enfant' : 'Créer mon compte parent'}
                         </Link>
                         {!connecte && (
-                            <Link href={route('kids.parents')} className="flex h-14 items-center justify-center rounded-2xl bg-white px-6 text-lg font-bold text-slate-700 shadow-sm">
+                            <Link
+                                href={route('kids.parents')}
+                                className="flex h-14 items-center justify-center rounded-2xl bg-white px-6 text-lg font-bold text-slate-700 shadow-sm"
+                            >
                                 J'ai déjà un compte
                             </Link>
                         )}
                     </div>
                     <p className="text-sm text-slate-500">Les 3 premiers thèmes sont gratuits. L'enfant joue sans e-mail ni mot de passe.</p>
                 </div>
-                <img src={RENARD} alt={avecMarque("Le renard de PrePla, un livre sous le bras")} className="mx-auto h-80 w-auto object-contain drop-shadow-xl md:h-[26rem]" />
+                <img
+                    src={RENARD}
+                    alt={avecMarque('Le renard de PrePla, un livre sous le bras')}
+                    className="mx-auto h-80 w-auto object-contain drop-shadow-xl md:h-[26rem]"
+                />
             </section>
 
             <section className="grid gap-4 py-6 sm:grid-cols-3">
                 {[
-                    ['🎧', 'Écouter et répéter', 'Chaque mot est prononcé par une vraie voix : l\'enfant entend la bonne prononciation dès le début.'],
+                    ['🎧', 'Écouter et répéter', "Chaque mot est prononcé par une vraie voix : l'enfant entend la bonne prononciation dès le début."],
                     ['🎮', 'Des jeux, pas des leçons', 'Écoute et touche, lis et trouve, memory : 12 thèmes, de la famille aux transports.'],
                     ['👨‍👩‍👧', 'Les parents suivent', 'Mots appris, temps de jeu, mots à revoir : vous voyez où en est chaque enfant.'],
                 ].map(([icone, titre, texte]) => (

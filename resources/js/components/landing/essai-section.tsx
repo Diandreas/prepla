@@ -1,7 +1,7 @@
+import type { EssaiLangue, ExerciceDEssai, Language } from '@/data/languages';
 import { Link } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { EssaiLangue, ExerciceDEssai, Language } from '@/data/languages';
 
 /**
  * L'essai sans compte, dans la page : on choisit son examen et ses vrais
@@ -41,18 +41,31 @@ function CarteExercice({ exercice }: { exercice: ExerciceDEssai }) {
                 className="accueil-carte group flex h-full flex-col p-4 transition hover:-translate-y-0.5"
             >
                 <span className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                    <span className="rounded-full px-2.5 py-1" style={exercice.officiel
-                        ? { background: 'rgba(34,197,94,0.14)', color: 'var(--officiel)' }
-                        : { background: 'var(--carte-forte)', color: 'var(--texte-moyen)' }}>
+                    <span
+                        className="rounded-full px-2.5 py-1"
+                        style={
+                            exercice.officiel
+                                ? { background: 'rgba(34,197,94,0.14)', color: 'var(--officiel)' }
+                                : { background: 'var(--carte-forte)', color: 'var(--texte-moyen)' }
+                        }
+                    >
                         {exercice.officiel ? t('landing.essai_officiel') : t('landing.essai_entrainement')}
                     </span>
                     {exercice.niveau && <span style={{ color: 'var(--texte-moyen)' }}>{exercice.niveau}</span>}
                     {exercice.competence && (
-                        <span style={{ color: 'var(--texte-moyen)' }}>· {t(`landing.competence_${exercice.competence}`, { defaultValue: exercice.competence })}</span>
+                        <span style={{ color: 'var(--texte-moyen)' }}>
+                            · {t(`landing.competence_${exercice.competence}`, { defaultValue: exercice.competence })}
+                        </span>
                     )}
                 </span>
-                <span className="mt-2 font-semibold leading-snug" lang="fr" style={{ color: 'var(--texte)' }}>{exercice.titre}</span>
-                {exercice.partie && <span className="mt-0.5 text-xs" lang="fr" style={{ color: 'var(--texte-doux)' }}>{exercice.partie}</span>}
+                <span className="mt-2 leading-snug font-semibold" lang="fr" style={{ color: 'var(--texte)' }}>
+                    {exercice.titre}
+                </span>
+                {exercice.partie && (
+                    <span className="mt-0.5 text-xs" lang="fr" style={{ color: 'var(--texte-doux)' }}>
+                        {exercice.partie}
+                    </span>
+                )}
                 <span className="mt-auto pt-3 text-sm font-bold" style={{ color: 'var(--accent)' }}>
                     {t('landing.essai_questions', { count: exercice.questions })} · {t('landing.essai_commencer')} →
                 </span>
@@ -73,7 +86,8 @@ export function EssaiSection({ langues, essai }: { langues: Language[]; essai: E
         return carte;
     }, [essai]);
 
-    const premierOuvert = langues.flatMap((l) => l.exams).find((e) => (parExamen.get(e.slug)?.length ?? 0) > 0)?.slug ?? langues[0]?.exams[0]?.slug ?? '';
+    const premierOuvert =
+        langues.flatMap((l) => l.exams).find((e) => (parExamen.get(e.slug)?.length ?? 0) > 0)?.slug ?? langues[0]?.exams[0]?.slug ?? '';
     const [choisi, setChoisi] = useState<string>(() => {
         const retenu = examenRetenu();
         return retenu && langues.some((l) => l.exams.some((e) => e.slug === retenu)) ? retenu : premierOuvert;
@@ -100,7 +114,7 @@ export function EssaiSection({ langues, essai }: { langues: Language[]; essai: E
                 <div className="mt-10 grid gap-5 md:grid-cols-3">
                     {langues.map((langue) => (
                         <fieldset key={langue.slug} className="min-w-0">
-                            <legend className="mb-2 text-xs font-bold uppercase tracking-widest" style={{ color: 'var(--texte-doux)' }}>
+                            <legend className="mb-2 text-xs font-bold tracking-widest uppercase" style={{ color: 'var(--texte-doux)' }}>
                                 {t(`landing.langue_${langue.slug}`, { defaultValue: langue.name })}
                             </legend>
                             <div className="accueil-puces">

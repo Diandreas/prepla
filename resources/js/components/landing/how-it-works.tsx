@@ -1,5 +1,5 @@
-import { useTranslation } from 'react-i18next';
 import type { VideoAccueil } from '@/data/languages';
+import { useTranslation } from 'react-i18next';
 import { useVideoAccueil } from './video-accueil';
 
 /**
@@ -40,7 +40,7 @@ export function HowItWorks({ video }: { video: VideoAccueil | null }) {
                                 />
                             )}
                             <div className="p-5">
-                                <p className="text-xs font-bold uppercase tracking-widest" style={{ color: 'var(--accent)' }}>
+                                <p className="text-xs font-bold tracking-widest uppercase" style={{ color: 'var(--accent)' }}>
                                     {t('landing.etape_numero', { numero: i + 1 })}
                                 </p>
                                 <h3 className="mt-1.5 text-lg font-bold" style={{ color: 'var(--texte)' }}>

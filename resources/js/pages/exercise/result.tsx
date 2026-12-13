@@ -1,10 +1,10 @@
-import { nomDuSiteCourant } from '@/lib/marque-courante';
 import { ArtIcon } from '@/components/art-icon';
+import { normalizeOptions } from '@/components/exercises/normalize-options';
 import { Renard } from '@/components/renard';
 import { XpEnvol } from '@/components/xp-envol';
-import { envolerXpVersCompteur } from '@/lib/xp-vers-compteur';
-import { normalizeOptions } from '@/components/exercises/normalize-options';
+import { nomDuSiteCourant } from '@/lib/marque-courante';
 import { normalizeTtsLang } from '@/lib/tts-cache';
+import { envolerXpVersCompteur } from '@/lib/xp-vers-compteur';
 import type { ExerciseAttempt } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowRight, CheckCircle2, X, XCircle } from 'lucide-react';
@@ -33,7 +33,9 @@ function formatCorrectAnswer(v: unknown): string {
     if (v == null) return '';
     if (Array.isArray(v)) return v.map(String).join(', ');
     if (typeof v === 'object') {
-        return Object.entries(v as Record<string, unknown>).map(([k, val]) => `${k}: ${val}`).join(', ');
+        return Object.entries(v as Record<string, unknown>)
+            .map(([k, val]) => `${k}: ${val}`)
+            .join(', ');
     }
     return String(v);
 }
@@ -74,12 +76,12 @@ function NoteEnseignant({ correction }: { correction: CorrectionEnseignant }) {
     return (
         <div className="duo-card space-y-2 border-emerald-300 p-4 dark:border-emerald-800" data-testid="note-enseignant">
             <div className="flex items-baseline justify-between gap-2">
-                <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+                <p className="text-muted-foreground text-xs font-black tracking-widest uppercase">
                     {correction.enseignant
                         ? t('correction_enseignant.titre_nomme', { nom: correction.enseignant })
                         : t('correction_enseignant.titre')}
                 </p>
-                <p className="text-2xl font-black tabular-nums text-emerald-700 dark:text-emerald-300">
+                <p className="text-2xl font-black text-emerald-700 tabular-nums dark:text-emerald-300">
                     {correction.grille?.affichage ?? `${Math.round((correction.note / 9) * 100)} / 100`}
                 </p>
             </div>
@@ -94,13 +96,12 @@ function NoteEnseignant({ correction }: { correction: CorrectionEnseignant }) {
                 </ul>
             )}
             {correction.commentaire && (
-                <p className="whitespace-pre-line rounded-lg bg-emerald-50 p-3 text-sm dark:bg-emerald-950/30">{correction.commentaire}</p>
+                <p className="rounded-lg bg-emerald-50 p-3 text-sm whitespace-pre-line dark:bg-emerald-950/30">{correction.commentaire}</p>
             )}
-            <p className="text-xs text-muted-foreground">{t('correction_enseignant.prime')}</p>
+            <p className="text-muted-foreground text-xs">{t('correction_enseignant.prime')}</p>
         </div>
     );
 }
-
 
 const CRITERES: Record<string, string> = {
     task_achievement: 'Réponse à la consigne',
@@ -132,26 +133,36 @@ function NoteOfficielle({ grille }: { grille: GrilleOfficielle }) {
     return (
         <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-3 dark:border-sky-900 dark:bg-sky-950/30">
             <div className="flex items-baseline justify-between gap-2">
-                <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">Échelle {grille.examen}</p>
-                <p className="text-xl font-black tabular-nums text-foreground">{grille.affichage}</p>
+                <p className="text-muted-foreground text-xs font-black tracking-widest uppercase">Échelle {grille.examen}</p>
+                <p className="text-foreground text-xl font-black tabular-nums">{grille.affichage}</p>
             </div>
             {(grille.criteres ?? []).length > 0 && (
                 <ul className="mt-2 space-y-1 text-xs">
                     {(grille.criteres ?? []).map((c) => (
                         <li key={c.nom} className="flex justify-between gap-2">
-                            <span className="font-semibold text-foreground">{c.nom}</span>
-                            <span className="shrink-0 tabular-nums text-muted-foreground">{c.valeur}</span>
+                            <span className="text-foreground font-semibold">{c.nom}</span>
+                            <span className="text-muted-foreground shrink-0 tabular-nums">{c.valeur}</span>
                         </li>
                     ))}
                 </ul>
             )}
-            {grille.commentaire && <p className="mt-2 text-xs text-muted-foreground">{grille.commentaire}</p>}
+            {grille.commentaire && <p className="text-muted-foreground mt-2 text-xs">{grille.commentaire}</p>}
             <p className="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-300">{grille.mention}</p>
         </div>
     );
 }
 
-function CorrectionRedaction({ item }: { item: { band_score?: number; sub_scores?: Record<string, number>; grille_officielle?: GrilleOfficielle | null; corrections?: Array<{ original?: string; corrected?: string; explanation?: string }>; diagnostic?: Array<{ observation?: string }> } }) {
+function CorrectionRedaction({
+    item,
+}: {
+    item: {
+        band_score?: number;
+        sub_scores?: Record<string, number>;
+        grille_officielle?: GrilleOfficielle | null;
+        corrections?: Array<{ original?: string; corrected?: string; explanation?: string }>;
+        diagnostic?: Array<{ observation?: string }>;
+    };
+}) {
     const criteres = Object.entries(item.sub_scores ?? {}).filter(([, v]) => typeof v === 'number');
     const corrections = (item.corrections ?? []).filter((c) => c.original && c.corrected);
     const tendances = (item.diagnostic ?? []).map((d) => d.observation).filter(Boolean) as string[];
@@ -159,12 +170,12 @@ function CorrectionRedaction({ item }: { item: { band_score?: number; sub_scores
     return (
         <div className="mt-3 space-y-3">
             {item.grille_officielle && <NoteOfficielle grille={item.grille_officielle} />}
-            <div className="rounded-xl border border-border bg-card p-3">
+            <div className="border-border bg-card rounded-xl border p-3">
                 <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">Note d'entraînement</p>
-                    <p className="text-xl font-black tabular-nums text-foreground">
+                    <p className="text-muted-foreground text-xs font-black tracking-widest uppercase">Note d'entraînement</p>
+                    <p className="text-foreground text-xl font-black tabular-nums">
                         {Number(item.band_score).toFixed(1).replace('.', ',')}
-                        <span className="text-sm font-bold text-muted-foreground"> / 9</span>
+                        <span className="text-muted-foreground text-sm font-bold"> / 9</span>
                     </p>
                 </div>
                 {criteres.length > 0 && (
@@ -172,11 +183,14 @@ function CorrectionRedaction({ item }: { item: { band_score?: number; sub_scores
                         {criteres.map(([cle, note]) => (
                             <div key={cle}>
                                 <div className="flex justify-between text-xs">
-                                    <span className="font-semibold text-foreground">{CRITERES[cle] ?? cle.replace(/_/g, ' ')}</span>
-                                    <span className="tabular-nums text-muted-foreground">{String(note).replace('.', ',')} / 9</span>
+                                    <span className="text-foreground font-semibold">{CRITERES[cle] ?? cle.replace(/_/g, ' ')}</span>
+                                    <span className="text-muted-foreground tabular-nums">{String(note).replace('.', ',')} / 9</span>
                                 </div>
-                                <div className="mt-0.5 h-1.5 rounded-full bg-muted">
-                                    <div className="h-full rounded-full bg-sky-500" style={{ width: `${Math.max(0, Math.min(100, (note / 9) * 100))}%` }} />
+                                <div className="bg-muted mt-0.5 h-1.5 rounded-full">
+                                    <div
+                                        className="h-full rounded-full bg-sky-500"
+                                        style={{ width: `${Math.max(0, Math.min(100, (note / 9) * 100))}%` }}
+                                    />
                                 </div>
                             </div>
                         ))}
@@ -185,16 +199,16 @@ function CorrectionRedaction({ item }: { item: { band_score?: number; sub_scores
             </div>
 
             {corrections.length > 0 && (
-                <div className="rounded-xl border border-border bg-card p-3">
-                    <p className="mb-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
+                <div className="border-border bg-card rounded-xl border p-3">
+                    <p className="text-muted-foreground mb-2 text-xs font-black tracking-widest uppercase">
                         {corrections.length} correction{corrections.length > 1 ? 's' : ''}
                     </p>
                     <ul className="space-y-2.5">
                         {corrections.map((c, k) => (
                             <li key={k} className="text-[13px] leading-snug">
                                 <p className="break-words text-red-700 line-through decoration-red-400/70 dark:text-red-300">{c.original}</p>
-                                <p className="break-words font-semibold text-emerald-700 dark:text-emerald-300">{c.corrected}</p>
-                                {c.explanation && <p className="mt-0.5 break-words text-xs text-muted-foreground">{c.explanation}</p>}
+                                <p className="font-semibold break-words text-emerald-700 dark:text-emerald-300">{c.corrected}</p>
+                                {c.explanation && <p className="text-muted-foreground mt-0.5 text-xs break-words">{c.explanation}</p>}
                             </li>
                         ))}
                     </ul>
@@ -202,10 +216,12 @@ function CorrectionRedaction({ item }: { item: { band_score?: number; sub_scores
             )}
 
             {tendances.length > 0 && (
-                <div className="rounded-xl border border-border bg-card p-3">
-                    <p className="mb-1.5 text-xs font-black uppercase tracking-widest text-muted-foreground">À travailler</p>
-                    <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
-                        {tendances.slice(0, 3).map((t, k) => <li key={k}>{t}</li>)}
+                <div className="border-border bg-card rounded-xl border p-3">
+                    <p className="text-muted-foreground mb-1.5 text-xs font-black tracking-widest uppercase">À travailler</p>
+                    <ul className="text-muted-foreground list-disc space-y-1 pl-4 text-xs">
+                        {tendances.slice(0, 3).map((t, k) => (
+                            <li key={k}>{t}</li>
+                        ))}
                     </ul>
                 </div>
             )}
@@ -217,38 +233,60 @@ function CorrectionRedaction({ item }: { item: { band_score?: number; sub_scores
  * La correction d'une prise de parole : points abordes ou oublies, reponse
  * modele, tendances. Enregistree avec la tentative, elle n'etait pas montree.
  */
-function CorrectionOrale({ item }: { item: { accuracy?: number; covered_points?: string[]; missing_points?: string[]; model_answer?: string; diagnostic?: Array<{ observation?: string }> } }) {
+function CorrectionOrale({
+    item,
+}: {
+    item: {
+        accuracy?: number;
+        covered_points?: string[];
+        missing_points?: string[];
+        model_answer?: string;
+        diagnostic?: Array<{ observation?: string }>;
+    };
+}) {
     const tendances = (item.diagnostic ?? []).map((d) => d.observation).filter(Boolean) as string[];
 
     return (
         <div className="mt-3 space-y-3">
-            <div className="rounded-xl border border-border bg-card p-3">
+            <div className="border-border bg-card rounded-xl border p-3">
                 <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">Ta prise de parole</p>
-                    {typeof item.accuracy === 'number' && <p className="text-xl font-black tabular-nums text-foreground">{Math.round(item.accuracy)} %</p>}
+                    <p className="text-muted-foreground text-xs font-black tracking-widest uppercase">Ta prise de parole</p>
+                    {typeof item.accuracy === 'number' && (
+                        <p className="text-foreground text-xl font-black tabular-nums">{Math.round(item.accuracy)} %</p>
+                    )}
                 </div>
                 <ul className="mt-2 space-y-1.5 text-[13px]">
                     {(item.covered_points ?? []).map((p, k) => (
-                        <li key={`c${k}`} className="flex gap-2"><span className="font-black text-emerald-600">✓</span><span className="text-foreground">{p}</span></li>
+                        <li key={`c${k}`} className="flex gap-2">
+                            <span className="font-black text-emerald-600">✓</span>
+                            <span className="text-foreground">{p}</span>
+                        </li>
                     ))}
                     {(item.missing_points ?? []).map((p, k) => (
-                        <li key={`m${k}`} className="flex gap-2"><span className="font-black text-red-600">✗</span><span className="text-foreground">{p} <span className="text-xs text-red-600">— oublié</span></span></li>
+                        <li key={`m${k}`} className="flex gap-2">
+                            <span className="font-black text-red-600">✗</span>
+                            <span className="text-foreground">
+                                {p} <span className="text-xs text-red-600">— oublié</span>
+                            </span>
+                        </li>
                     ))}
                 </ul>
             </div>
 
             {item.model_answer && (
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 dark:border-emerald-900 dark:bg-emerald-950/30">
-                    <p className="mb-1 text-xs font-black uppercase tracking-widest text-emerald-800 dark:text-emerald-300">Exemple de réponse</p>
-                    <p className="break-words text-[13px] italic leading-snug text-foreground">{item.model_answer}</p>
+                    <p className="mb-1 text-xs font-black tracking-widest text-emerald-800 uppercase dark:text-emerald-300">Exemple de réponse</p>
+                    <p className="text-foreground text-[13px] leading-snug break-words italic">{item.model_answer}</p>
                 </div>
             )}
 
             {tendances.length > 0 && (
-                <div className="rounded-xl border border-border bg-card p-3">
-                    <p className="mb-1.5 text-xs font-black uppercase tracking-widest text-muted-foreground">L'analyse de l'IA</p>
-                    <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
-                        {tendances.slice(0, 3).map((t, k) => <li key={k}>{t}</li>)}
+                <div className="border-border bg-card rounded-xl border p-3">
+                    <p className="text-muted-foreground mb-1.5 text-xs font-black tracking-widest uppercase">L'analyse de l'IA</p>
+                    <ul className="text-muted-foreground list-disc space-y-1 pl-4 text-xs">
+                        {tendances.slice(0, 3).map((t, k) => (
+                            <li key={k}>{t}</li>
+                        ))}
                     </ul>
                 </div>
             )}
@@ -278,9 +316,12 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
     const isStarter = exercise?.content?.source === 'starter-library';
     const exerciseTitle = typeof exercise?.content?.title === 'string' ? exercise.content.title : exercise?.exercise_type?.name;
 
-    useEffect(() => () => {
-        audioRef.current?.pause();
-    }, []);
+    useEffect(
+        () => () => {
+            audioRef.current?.pause();
+        },
+        [],
+    );
 
     const playTts = async (text: string, id: string, language = nodeCode) => {
         if (ttsBusy.current || !text.trim()) return;
@@ -294,11 +335,11 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
         try {
             const response = await fetch(route('tts.speak'), {
                 method: 'POST',
-                headers: { 
-                    'Content-Type': 'application/json', 
-                    'X-CSRF-TOKEN': document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? ''
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '',
                 },
-                body: JSON.stringify({ text, lang: language })
+                body: JSON.stringify({ text, lang: language }),
             });
             if (!response.ok) throw new Error('Audio unavailable');
             const data = await response.json();
@@ -354,8 +395,10 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
 
     // LA SUITE, toujours visible : une barre collée en bas comme dans la
     // séance — une action secondaire courte, l'action principale en pleine largeur.
-    const secondaire = 'border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-4 text-[15px] font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none';
-    const principal = 'bg-primary text-primary-foreground focus-visible:ring-ring inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-base font-bold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none';
+    const secondaire =
+        'border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-4 text-[15px] font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none';
+    const principal =
+        'bg-primary text-primary-foreground focus-visible:ring-ring inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-base font-bold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none';
     let actionSecondaire: { label: string; href: string };
     let actionPrincipale: { label: string; href: string };
     if (nodeProgress && !nodeCompleted) {
@@ -468,7 +511,10 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                                     aria-valuemax={exercisesRequired}
                                     aria-valuenow={exercisesDone}
                                 >
-                                    <div className="h-full rounded-full bg-amber-500" style={{ width: `${(exercisesDone / exercisesRequired) * 100}%` }} />
+                                    <div
+                                        className="h-full rounded-full bg-amber-500"
+                                        style={{ width: `${(exercisesDone / exercisesRequired) * 100}%` }}
+                                    />
                                 </div>
                             )}
                         </div>
@@ -482,7 +528,14 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                     <h2 id="revoir-reponses" className="text-muted-foreground px-1 pt-1 text-xs font-bold tracking-wider uppercase">
                         Comprendre tes réponses
                     </h2>
-                    {ttsError && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">{ttsError}</p>}
+                    {ttsError && (
+                        <p
+                            role="status"
+                            className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+                        >
+                            {ttsError}
+                        </p>
+                    )}
                     {feedback.map((item, i) => {
                         const question = questions.find((q) => q.id === item.question_id) ?? questions[i];
                         const expectedAnswer = readableAnswer(item.correct_answer, question?.options);
@@ -499,22 +552,29 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                                         <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
                                     )}
                                     <div className="min-w-0 flex-1 space-y-1">
-                                        <p className={`text-xs font-bold ${item.correct ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>
+                                        <p
+                                            className={`text-xs font-bold ${item.correct ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}
+                                        >
                                             Question {i + 1} · {item.correct ? 'Bonne réponse' : 'À revoir'}
                                         </p>
                                         <p className="text-foreground text-[15px] leading-snug font-bold break-words">
                                             {question?.text ?? question?.prompt ?? `Question ${i + 1}`}
                                         </p>
                                         <p className="text-muted-foreground text-sm break-words">
-                                            {item.transcription
-                                                ? <>Ce que l'IA a entendu : <span className="text-foreground italic">« {item.transcription} »</span></>
-                                                : <>Ta réponse : {givenAnswer || 'Aucune réponse'}</>}
+                                            {item.transcription ? (
+                                                <>
+                                                    Ce que l'IA a entendu : <span className="text-foreground italic">« {item.transcription} »</span>
+                                                </>
+                                            ) : (
+                                                <>Ta réponse : {givenAnswer || 'Aucune réponse'}</>
+                                            )}
                                         </p>
-                                        {(item.covered_points?.length || item.missing_points?.length) ? <CorrectionOrale item={item} /> : null}
+                                        {item.covered_points?.length || item.missing_points?.length ? <CorrectionOrale item={item} /> : null}
                                         {!item.correct && expectedAnswer.length > 0 && (
                                             <div className="flex items-center justify-between gap-2">
                                                 <p className="text-foreground min-w-0 text-sm break-words">
-                                                    Bonne réponse : <strong className="text-emerald-700 dark:text-emerald-300">{expectedAnswer}</strong>
+                                                    Bonne réponse :{' '}
+                                                    <strong className="text-emerald-700 dark:text-emerald-300">{expectedAnswer}</strong>
                                                 </p>
                                                 <button
                                                     type="button"

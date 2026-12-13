@@ -65,9 +65,7 @@ export default function Guide({ portrait }: { portrait: Portrait | null }) {
             <Head title="Comment apprendre ici" />
             <div className="mx-auto w-full max-w-3xl space-y-7 px-4 py-6 sm:px-6 sm:py-8">
                 <section className="studio-hero border-border relative overflow-hidden rounded-3xl border p-5 sm:p-7">
-                    <p className="studio-kicker text-muted-foreground mb-3 text-xs font-bold tracking-widest uppercase">
-                        Le mode d’emploi
-                    </p>
+                    <p className="studio-kicker text-muted-foreground mb-3 text-xs font-bold tracking-widest uppercase">Le mode d’emploi</p>
                     <h1 className="text-foreground text-2xl font-black tracking-tight sm:text-3xl">
                         {prenom ? `${prenom}, voilà comment on avance ici.` : 'Voilà comment on avance ici.'}
                     </h1>
@@ -91,10 +89,7 @@ export default function Guide({ portrait }: { portrait: Portrait | null }) {
                     </h2>
                     <ol className="space-y-3">
                         {ETAPES.map((etape, index) => (
-                            <li
-                                key={etape.titre}
-                                className="studio-card border-border bg-card flex gap-4 rounded-2xl border p-4 sm:p-5"
-                            >
+                            <li key={etape.titre} className="studio-card border-border bg-card flex gap-4 rounded-2xl border p-4 sm:p-5">
                                 <ArtIcon name={etape.icon} size={52} tone={etape.tone} />
                                 <div className="min-w-0 flex-1">
                                     <h3 className="text-foreground text-base font-extrabold">
@@ -123,10 +118,7 @@ export default function Guide({ portrait }: { portrait: Portrait | null }) {
                 </section>
 
                 {portrait?.prochaine_etape && (
-                    <section
-                        aria-labelledby="guide-maintenant"
-                        className="border-primary/20 bg-primary/5 rounded-2xl border p-5"
-                    >
+                    <section aria-labelledby="guide-maintenant" className="border-primary/20 bg-primary/5 rounded-2xl border p-5">
                         <h2 id="guide-maintenant" className="text-foreground text-lg font-extrabold">
                             Et pour toi, maintenant
                         </h2>

@@ -1,11 +1,22 @@
-import { nomDuSiteCourant } from '@/lib/marque-courante';
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import axios from 'axios';
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, FilePenLine, Lightbulb, LoaderCircle, Sparkles, Upload, type LucideIcon } from 'lucide-react';
-import AppLayout from '@/layouts/app-layout';
 import { ArtIcon } from '@/components/art-icon';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import AppLayout from '@/layouts/app-layout';
+import { nomDuSiteCourant } from '@/lib/marque-courante';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import axios from 'axios';
+import {
+    AlertCircle,
+    ArrowLeft,
+    ArrowRight,
+    CheckCircle2,
+    FilePenLine,
+    Lightbulb,
+    LoaderCircle,
+    Sparkles,
+    Upload,
+    type LucideIcon,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 const actionIcons: Record<string, LucideIcon> = {
@@ -87,7 +98,7 @@ function HighlightedText({ text, corrections }: { text: string; corrections: Cor
                 className="group/hl relative cursor-help rounded bg-rose-100 px-0.5 text-rose-700 underline decoration-rose-400 decoration-wavy underline-offset-2 dark:bg-rose-950/40 dark:text-rose-300"
             >
                 {text.slice(m.start, m.end)}
-                <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden w-max max-w-xs -translate-x-1/2 rounded-md bg-foreground px-2 py-1 text-xs text-background shadow-lg group-hover/hl:block">
+                <span className="bg-foreground text-background pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden w-max max-w-xs -translate-x-1/2 rounded-md px-2 py-1 text-xs shadow-lg group-hover/hl:block">
                     ✓ {m.correction.corrected}
                 </span>
             </span>,
@@ -96,11 +107,11 @@ function HighlightedText({ text, corrections }: { text: string; corrections: Cor
     });
     if (cursor < text.length) nodes.push(<span key="tail">{text.slice(cursor)}</span>);
 
-    return <p className="whitespace-pre-wrap text-sm leading-loose">{nodes}</p>;
+    return <p className="text-sm leading-loose whitespace-pre-wrap">{nodes}</p>;
 }
 
 export default function WritingCorrector() {
-    const { flash } = usePage().props as any;
+    const { flash } = usePage().props as { flash?: { correction?: CorrectionResult } };
     const correction = flash?.correction as CorrectionResult | undefined;
 
     const [text, setText] = useState('');
@@ -117,9 +128,12 @@ export default function WritingCorrector() {
 
     const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
 
-    useEffect(() => () => {
-        if (imagePreview) URL.revokeObjectURL(imagePreview);
-    }, [imagePreview]);
+    useEffect(
+        () => () => {
+            if (imagePreview) URL.revokeObjectURL(imagePreview);
+        },
+        [imagePreview],
+    );
 
     function handleSubmit() {
         if (!text.trim() || submitting || extracting) return;
@@ -134,7 +148,12 @@ export default function WritingCorrector() {
             { text, task_description: task },
             {
                 preserveScroll: true,
-                onError: (errors) => setSubmitError(errors.text || errors.task_description || 'La correction n’a pas pu être lancée. Ton texte est conservé, réessaie dans quelques instants.'),
+                onError: (errors) =>
+                    setSubmitError(
+                        errors.text ||
+                            errors.task_description ||
+                            'La correction n’a pas pu être lancée. Ton texte est conservé, réessaie dans quelques instants.',
+                    ),
                 onFinish: () => setSubmitting(false),
             },
         );
@@ -167,9 +186,9 @@ export default function WritingCorrector() {
                 // Append to any existing text so multiple pages can be captured.
                 setText((prev) => (prev.trim() ? `${prev.trim()}\n\n${extracted}` : extracted));
             }
-        } catch (err: any) {
+        } catch (err) {
             setOcrError(
-                err?.response?.data?.error ??
+                (axios.isAxiosError<{ error?: string }>(err) ? err.response?.data?.error : undefined) ??
                     "Impossible de lire l'image. Vérifie ta connexion et réessaie.",
             );
         } finally {
@@ -188,23 +207,31 @@ export default function WritingCorrector() {
             <Head title="Correcteur de rédaction" />
             <div className="studio-page mx-auto w-full max-w-4xl space-y-6 p-4 md:p-6">
                 {/* Header */}
-                <Link href="/ai-tools" className="inline-flex items-center gap-2 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+                <Link
+                    href="/ai-tools"
+                    className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex items-center gap-2 rounded-lg text-xs font-semibold focus-visible:ring-2"
+                >
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Tous les outils
                 </Link>
-                <header className="studio-hero rounded-[1.75rem] border border-border p-5 sm:p-7">
+                <header className="studio-hero border-border rounded-[1.75rem] border p-5 sm:p-7">
                     <div className="flex items-start gap-4">
                         <ArtIcon name="writing" size={64} tone="blue" className="shrink-0" />
                         <div className="min-w-0">
-                            <p className="studio-kicker mb-2 text-xs font-bold uppercase tracking-[0.14em] text-primary">Ton atelier d’écriture</p>
-                            <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Fais progresser ta plume.</h1>
-                            <p className="hero-detail mt-2 text-sm leading-relaxed text-muted-foreground">
+                            <p className="studio-kicker text-primary mb-2 text-xs font-bold tracking-[0.14em] uppercase">Ton atelier d’écriture</p>
+                            <h1 className="text-foreground text-2xl font-extrabold tracking-tight sm:text-3xl">Fais progresser ta plume.</h1>
+                            <p className="hero-detail text-muted-foreground mt-2 text-sm leading-relaxed">
                                 Écris, importe une photo, puis découvre ce que tu peux améliorer — et pourquoi.
                             </p>
                         </div>
                     </div>
-                    <ol className="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-4 text-xs font-medium text-muted-foreground">
+                    <ol className="border-border text-muted-foreground mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t pt-4 text-xs font-medium">
                         {['Ajoute ton texte', 'Lance l’analyse', 'Comprends tes corrections'].map((step, index) => (
-                            <li key={step} className="flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 font-bold text-primary">{index + 1}</span>{step}</li>
+                            <li key={step} className="flex items-center gap-2">
+                                <span className="bg-primary/10 text-primary flex h-6 w-6 items-center justify-center rounded-full font-bold">
+                                    {index + 1}
+                                </span>
+                                {step}
+                            </li>
                         ))}
                     </ol>
                 </header>
@@ -215,13 +242,13 @@ export default function WritingCorrector() {
                         <div className="flex flex-col gap-4 md:flex-row md:items-center">
                             <div className="flex-1">
                                 <div className="flex items-center gap-2">
-                                    <CameraGlyph className="h-5 w-5 text-primary" />
+                                    <CameraGlyph className="text-primary h-5 w-5" />
                                     <h2 className="text-sm font-semibold">Photographie ton cahier</h2>
                                 </div>
-                                <p className="mt-1 text-sm text-muted-foreground">
+                                <p className="text-muted-foreground mt-1 text-sm">
                                     Prends une photo nette et bien cadrée. Le texte sera ajouté ci-dessous ; relis-le avant de lancer l’analyse.
                                 </p>
-                                <p className="mt-2 text-xs text-muted-foreground">JPG, PNG ou WebP · 8 Mo maximum</p>
+                                <p className="text-muted-foreground mt-2 text-xs">JPG, PNG ou WebP · 8 Mo maximum</p>
                             </div>
                             <div className="flex shrink-0 flex-wrap gap-2">
                                 <Button
@@ -255,16 +282,10 @@ export default function WritingCorrector() {
                             className="hidden"
                             onChange={onInputChange}
                         />
-                        <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept="image/png,image/jpeg,image/webp"
-                            className="hidden"
-                            onChange={onInputChange}
-                        />
+                        <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={onInputChange} />
 
                         {(imagePreview || extracting || ocrError) && (
-                            <div className="mt-4 flex items-center gap-4 rounded-lg border border-border bg-muted/30 p-3">
+                            <div className="border-border bg-muted/30 mt-4 flex items-center gap-4 rounded-lg border p-3">
                                 {imagePreview && (
                                     <img
                                         src={imagePreview}
@@ -274,7 +295,7 @@ export default function WritingCorrector() {
                                 )}
                                 <div className="min-w-0 flex-1 text-sm">
                                     {extracting && (
-                                        <p className="flex items-center gap-2 text-muted-foreground">
+                                        <p className="text-muted-foreground flex items-center gap-2">
                                             <Icon name="loader" size={16} className="animate-spin" />
                                             Lecture du texte en cours…
                                         </p>
@@ -304,47 +325,57 @@ export default function WritingCorrector() {
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div>
-                            <label htmlFor="writing-task" className="text-sm font-medium">Consigne / sujet (facultatif)</label>
+                            <label htmlFor="writing-task" className="text-sm font-medium">
+                                Consigne / sujet (facultatif)
+                            </label>
                             <input
                                 id="writing-task"
                                 disabled={submitting}
-                                className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-base text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 sm:text-sm"
+                                className="border-border bg-background text-foreground focus:border-primary focus:ring-primary/20 mt-2 w-full rounded-xl border px-4 py-3 text-base focus:ring-2 focus:outline-none sm:text-sm"
                                 placeholder="ex. : IELTS Tâche 2 — Discutez des avantages et inconvénients…"
                                 value={task}
                                 onChange={(e) => setTask(e.target.value)}
                             />
                         </div>
                         <div>
-                            <label htmlFor="writing-text" className="mb-2 block text-sm font-medium">Ton texte</label>
+                            <label htmlFor="writing-text" className="mb-2 block text-sm font-medium">
+                                Ton texte
+                            </label>
                             <textarea
                                 id="writing-text"
                                 disabled={submitting}
                                 aria-describedby="writing-word-count"
-                                className="min-h-[280px] w-full rounded-xl border border-border bg-background p-4 text-base leading-relaxed text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 sm:text-sm"
+                                className="border-border bg-background text-foreground focus:border-primary focus:ring-primary/20 min-h-[280px] w-full rounded-xl border p-4 text-base leading-relaxed focus:ring-2 focus:outline-none sm:text-sm"
                                 placeholder="Colle, rédige ton texte ici — ou prends-le en photo ci-dessus…"
                                 value={text}
                                 onChange={(e) => setText(e.target.value)}
                             />
                             <div className="mt-1 flex items-center justify-between">
-                                <p id="writing-word-count" className="text-xs text-muted-foreground">{wordCount} {wordCount > 1 ? 'mots' : 'mot'}</p>
+                                <p id="writing-word-count" className="text-muted-foreground text-xs">
+                                    {wordCount} {wordCount > 1 ? 'mots' : 'mot'}
+                                </p>
                                 {text.trim() && (
                                     <button
                                         type="button"
                                         disabled={submitting || extracting}
                                         onClick={() => setText('')}
-                                        className="text-xs text-muted-foreground hover:text-foreground"
+                                        className="text-muted-foreground hover:text-foreground text-xs"
                                     >
                                         Effacer
                                     </button>
                                 )}
                             </div>
                         </div>
-                        {submitError && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-800 dark:bg-rose-950/40 dark:text-rose-200">{submitError}</p>}
+                        {submitError && (
+                            <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
+                                {submitError}
+                            </p>
+                        )}
                         <Button
                             onClick={handleSubmit}
                             disabled={!text.trim() || submitting || extracting}
                             size="lg"
-                            className="w-full gap-2 rounded-xl bg-[#1a2b48] text-white hover:bg-[#2a4165] dark:bg-blue-800 dark:hover:bg-blue-700 sm:w-auto"
+                            className="w-full gap-2 rounded-xl bg-[#1a2b48] text-white hover:bg-[#2a4165] sm:w-auto dark:bg-blue-800 dark:hover:bg-blue-700"
                         >
                             {submitting ? (
                                 <>
@@ -358,7 +389,10 @@ export default function WritingCorrector() {
                                 </>
                             )}
                         </Button>
-                        <p className="text-xs leading-relaxed text-muted-foreground">L’IA peut se tromper. La note est un indicateur pédagogique {nomDuSiteCourant()} sur 9, adapté à ton examen et à ton niveau ; ce n’est pas une note officielle.</p>
+                        <p className="text-muted-foreground text-xs leading-relaxed">
+                            L’IA peut se tromper. La note est un indicateur pédagogique {nomDuSiteCourant()} sur 9, adapté à ton examen et à ton
+                            niveau ; ce n’est pas une note officielle.
+                        </p>
                     </CardContent>
                 </Card>
 
@@ -369,11 +403,9 @@ export default function WritingCorrector() {
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <CardTitle className="text-base">Retours de l'IA</CardTitle>
                                 {typeof correction.score === 'number' && (
-                                    <span className="flex items-baseline gap-1 rounded-full bg-primary/10 px-3 py-1">
-                                        <span className={`text-lg font-bold ${scoreColor(correction.score)}`}>
-                                            {correction.score}
-                                        </span>
-                                        <span className="text-xs text-muted-foreground">/ 9 · indicatif</span>
+                                    <span className="bg-primary/10 flex items-baseline gap-1 rounded-full px-3 py-1">
+                                        <span className={`text-lg font-bold ${scoreColor(correction.score)}`}>{correction.score}</span>
+                                        <span className="text-muted-foreground text-xs">/ 9 · indicatif</span>
                                     </span>
                                 )}
                             </div>
@@ -382,22 +414,20 @@ export default function WritingCorrector() {
                             {/* Band scores */}
                             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                                 {Object.entries(correction.band_scores ?? {}).map(([key, value]) => (
-                                    <div key={key} className="rounded-lg border border-border p-3 text-center">
+                                    <div key={key} className="border-border rounded-lg border p-3 text-center">
                                         <p className={`text-2xl font-bold ${scoreColor(value)}`}>{value}</p>
-                                        <p className="mt-1 text-xs capitalize text-muted-foreground">
-                                            {key.replace(/_/g, ' ')}
-                                        </p>
+                                        <p className="text-muted-foreground mt-1 text-xs capitalize">{key.replace(/_/g, ' ')}</p>
                                     </div>
                                 ))}
                             </div>
 
                             {/* Your text with the problem parts highlighted in place */}
                             {correction.submitted_text && correction.corrections && correction.corrections.length > 0 && (
-                                <div className="rounded-lg border border-border p-4">
+                                <div className="border-border rounded-lg border p-4">
                                     <div className="mb-2 flex flex-wrap items-center gap-2">
                                         <Icon name="file-edit" size={16} className="text-primary" />
                                         <h3 className="text-sm font-semibold">Ton texte annoté</h3>
-                                        <span className="text-xs text-muted-foreground">
+                                        <span className="text-muted-foreground text-xs">
                                             (retrouve les explications dans les corrections détaillées)
                                         </span>
                                     </div>
@@ -406,22 +436,20 @@ export default function WritingCorrector() {
                             )}
 
                             {/* Overall feedback */}
-                            <div className="rounded-lg border border-border bg-muted/30 p-4">
+                            <div className="border-border bg-muted/30 rounded-lg border p-4">
                                 <div className="mb-2 flex items-center gap-2">
                                     <Icon name="lightbulb" size={16} className="text-primary" />
                                     <h3 className="text-sm font-semibold">Commentaire général</h3>
                                 </div>
-                                <p className="text-sm leading-relaxed text-foreground/90">{correction.feedback}</p>
+                                <p className="text-foreground/90 text-sm leading-relaxed">{correction.feedback}</p>
                             </div>
 
                             {/* Line-by-line corrections */}
                             {correction.corrections && correction.corrections.length > 0 && (
                                 <div className="space-y-3">
-                                    <h3 className="text-sm font-semibold">
-                                        Corrections détaillées ({correction.corrections.length})
-                                    </h3>
+                                    <h3 className="text-sm font-semibold">Corrections détaillées ({correction.corrections.length})</h3>
                                     {correction.corrections.map((c, i) => (
-                                        <div key={i} className="rounded-lg border border-border p-3">
+                                        <div key={i} className="border-border rounded-lg border p-3">
                                             <div className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:gap-3">
                                                 <span className="text-rose-700 line-through decoration-rose-400/60 dark:text-rose-300">
                                                     {c.original}
@@ -429,9 +457,7 @@ export default function WritingCorrector() {
                                                 <Icon name="arrow-right" size={14} className="hidden shrink-0 opacity-50 sm:block" />
                                                 <span className="font-medium text-emerald-700 dark:text-emerald-300">{c.corrected}</span>
                                             </div>
-                                            {c.explanation && (
-                                                <p className="mt-2 text-xs text-muted-foreground">{c.explanation}</p>
-                                            )}
+                                            {c.explanation && <p className="text-muted-foreground mt-2 text-xs">{c.explanation}</p>}
                                         </div>
                                     ))}
                                 </div>

@@ -1,10 +1,10 @@
-import { Head, Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import type { ExerciseAttempt } from '@/types';
+import { Head, Link } from '@inertiajs/react';
 function Icon({ name, size = 20, className, style }: { name: string; size?: number; className?: string; style?: React.CSSProperties }) {
     return <img src={`/icons/${name}.png`} alt="" width={size} height={size} className={className} style={{ objectFit: 'contain', ...style }} />;
 }
-import type { ExerciseAttempt } from '@/types';
 
 // correct_answer can be a string, an array (ordering/multi-select), or a plain
 // object map (multi-field/matching types, e.g. {s1:"B",s2:"A",...}) — rendering
@@ -13,19 +13,24 @@ function formatCorrectAnswer(v: unknown): string {
     if (v == null) return '';
     if (Array.isArray(v)) return v.map(String).join(', ');
     if (typeof v === 'object') {
-        return Object.entries(v as Record<string, unknown>).map(([k, val]) => `${k}: ${val}`).join(', ');
+        return Object.entries(v as Record<string, unknown>)
+            .map(([k, val]) => `${k}: ${val}`)
+            .join(', ');
     }
     return String(v);
 }
 
 // explanation can also be an object for AI-evaluated types (essay/speaking) —
 // same crash risk, same fix as exercise/result.tsx's asText().
-function asText(v: any): string {
+function asText(v: unknown): string {
     if (v == null) return '';
     if (typeof v === 'string') return v;
     if (typeof v === 'number' || typeof v === 'boolean') return String(v);
     if (Array.isArray(v)) return v.map(asText).filter(Boolean).join(' ');
-    if (typeof v === 'object') return asText(v.concept ?? v.text ?? v.message ?? v.hint ?? v.value ?? Object.values(v)[0]);
+    if (typeof v === 'object') {
+        const o = v as Record<string, unknown>;
+        return asText(o.concept ?? o.text ?? o.message ?? o.hint ?? o.value ?? Object.values(o)[0]);
+    }
     return '';
 }
 
@@ -49,9 +54,7 @@ export default function AttemptDetail({ attempt }: Props) {
             <Head title="Attempt Detail" />
             <div className="mx-auto max-w-3xl space-y-6 px-4 py-8">
                 <div>
-                    <h1 className="text-2xl font-bold">
-                        {attempt.exercise?.exercise_type?.name ?? 'Exercise'} Results
-                    </h1>
+                    <h1 className="text-2xl font-bold">{attempt.exercise?.exercise_type?.name ?? 'Exercise'} Results</h1>
                     <p className="text-muted-foreground">
                         {attempt.exercise?.exam?.name} · {new Date(attempt.created_at).toLocaleDateString()}
                     </p>
@@ -60,10 +63,8 @@ export default function AttemptDetail({ attempt }: Props) {
                 <div className="grid gap-4 sm:grid-cols-3">
                     <Card>
                         <CardContent className="flex flex-col items-center py-6">
-                            <div className="text-4xl font-bold text-primary">
-                                {Number(attempt.accuracy_percent ?? 0).toFixed(0)}%
-                            </div>
-                            <p className="text-sm text-muted-foreground">Accuracy</p>
+                            <div className="text-primary text-4xl font-bold">{Number(attempt.accuracy_percent ?? 0).toFixed(0)}%</div>
+                            <p className="text-muted-foreground text-sm">Accuracy</p>
                         </CardContent>
                     </Card>
                     <Card>
@@ -72,7 +73,7 @@ export default function AttemptDetail({ attempt }: Props) {
                                 <Icon name="zap" size={24} className="text-yellow-500" />
                                 {attempt.xp_earned}
                             </div>
-                            <p className="text-sm text-muted-foreground">XP Earned</p>
+                            <p className="text-muted-foreground text-sm">XP Earned</p>
                         </CardContent>
                     </Card>
                     <Card>
@@ -81,7 +82,7 @@ export default function AttemptDetail({ attempt }: Props) {
                                 <Icon name="clock" size={24} className="text-blue-500" />
                                 {mins}:{String(secs).padStart(2, '0')}
                             </div>
-                            <p className="text-sm text-muted-foreground">Time</p>
+                            <p className="text-muted-foreground text-sm">Time</p>
                         </CardContent>
                     </Card>
                 </div>
@@ -112,9 +113,7 @@ export default function AttemptDetail({ attempt }: Props) {
                                                 Correct: <strong>{formatCorrectAnswer(item.correct_answer)}</strong>
                                             </p>
                                         )}
-                                        {item.explanation && (
-                                            <p className="mt-1 text-sm text-muted-foreground">{asText(item.explanation)}</p>
-                                        )}
+                                        {item.explanation && <p className="text-muted-foreground mt-1 text-sm">{asText(item.explanation)}</p>}
                                     </div>
                                 </div>
                             </div>

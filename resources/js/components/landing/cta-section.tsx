@@ -1,6 +1,6 @@
+import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
-import type { SharedData } from '@/types';
 import { useVideoAccueil } from './video-accueil';
 
 /**
@@ -22,11 +22,17 @@ export function CtaSection({ avecVideo }: { avecVideo: boolean }) {
 
                 <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                     {auth?.user ? (
-                        <Link href="/dashboard" className="bouton-essai">{t('landing.reprendre')} →</Link>
+                        <Link href="/dashboard" className="bouton-essai">
+                            {t('landing.reprendre')} →
+                        </Link>
                     ) : (
                         <>
-                            <Link href="/essayer" className="bouton-essai">{t('landing.cta_essayer')} →</Link>
-                            <Link href="/register" className="bouton-compte">{t('landing.cta_compte')}</Link>
+                            <Link href="/essayer" className="bouton-essai">
+                                {t('landing.cta_essayer')} →
+                            </Link>
+                            <Link href="/register" className="bouton-compte">
+                                {t('landing.cta_compte')}
+                            </Link>
                         </>
                     )}
                 </div>

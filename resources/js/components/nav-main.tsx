@@ -11,7 +11,7 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
     // payer de la donnee pour un menu que l'apprenant n'ouvre pas. Les cinq
     // destinations chaudes sont deja prechargees par la barre d'onglets.
     const isMobile = useIsMobile();
-    const prefetch = isMobile ? 'hover' : (['mount', 'hover'] as const);
+    const prefetch: 'hover' | ('mount' | 'hover')[] = isMobile ? 'hover' : ['mount', 'hover'];
     // Une seule entree allumee : celle dont l'adresse correspond le plus longuement,
     // comme la barre d'onglets (sinon « Tableau de bord » /center restait allume sur /center/classes).
     const actif = ongletActif(
@@ -20,9 +20,7 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
     );
     return (
         <SidebarGroup className="px-2 py-0">
-            <SidebarGroupLabel className="text-[0.65rem] font-bold tracking-widest uppercase opacity-50 mb-1">
-                Navigation
-            </SidebarGroupLabel>
+            <SidebarGroupLabel className="mb-1 text-[0.65rem] font-bold tracking-widest uppercase opacity-50">Navigation</SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => {
                     const isActive = item.url === actif;
@@ -34,9 +32,15 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                 tooltip={item.title}
                                 className="app-nav-item h-10 gap-3 rounded-lg transition-all"
                             >
-                                <Link href={item.url} aria-label={item.title} aria-current={isActive ? 'page' : undefined} prefetch={prefetch as any} cacheFor="1m">
+                                <Link
+                                    href={item.url}
+                                    aria-label={item.title}
+                                    aria-current={isActive ? 'page' : undefined}
+                                    prefetch={prefetch}
+                                    cacheFor="1m"
+                                >
                                     {item.icon && (
-                                        <span className="flex items-center justify-center w-7 h-7 shrink-0">
+                                        <span className="flex h-7 w-7 shrink-0 items-center justify-center">
                                             <item.icon />
                                         </span>
                                     )}

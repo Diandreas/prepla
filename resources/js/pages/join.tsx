@@ -1,9 +1,9 @@
-import { Head, useForm, usePage } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import { LogoDeCentre } from '@/components/app-logo';
-import type { Marque } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import AppLayout from '@/layouts/app-layout';
+import type { Marque } from '@/types';
+import { Head, useForm, usePage } from '@inertiajs/react';
 
 export default function Join({
     alreadyInCenter,
@@ -39,18 +39,18 @@ export default function Join({
                     <h1 className="text-2xl font-bold tracking-tight">
                         {centreInvitant ? `Rejoindre « ${centreInvitant.nom} »` : 'Rejoindre ton centre'}
                     </h1>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-muted-foreground text-sm">
                         {centreInvitant
                             ? `Classe « ${centreInvitant.classe} » : vérifie le code, puis rejoins-la.`
                             : currentCenter && !alreadyInCenter
-                            ? `Tu es inscrit à « ${currentCenter} ». Saisis le code d'une autre classe de ton établissement pour la rejoindre.`
-                            : "Saisis le code d'invitation fourni par ton établissement."}
+                              ? `Tu es inscrit à « ${currentCenter} ». Saisis le code d'une autre classe de ton établissement pour la rejoindre.`
+                              : "Saisis le code d'invitation fourni par ton établissement."}
                     </p>
                 </div>
 
                 {alreadyInCenter ? (
                     <Card>
-                        <CardContent className="p-4 text-sm text-muted-foreground">
+                        <CardContent className="text-muted-foreground p-4 text-sm">
                             Vous encadrez déjà un espace : ce code est réservé aux élèves.
                         </CardContent>
                     </Card>
@@ -63,7 +63,7 @@ export default function Join({
                             <form onSubmit={submit} className="space-y-4">
                                 <input
                                     autoFocus
-                                    className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-center text-lg font-bold uppercase tracking-widest focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                                    className="border-border bg-background focus:border-primary focus:ring-primary w-full rounded-lg border px-3 py-2.5 text-center text-lg font-bold tracking-widest uppercase focus:ring-1 focus:outline-none"
                                     placeholder="ABC12345"
                                     value={form.data.code}
                                     onChange={(e) => form.setData('code', e.target.value.toUpperCase())}

@@ -1,12 +1,12 @@
-import { router } from '@inertiajs/react';
 import OnboardingLayout, { choiceClass, OnboardingCta, OnboardingTitle } from '@/layouts/onboarding-layout';
-import { useState } from 'react';
 import type { ExamRecord, LanguageWithExams } from '@/types';
+import { router } from '@inertiajs/react';
+import { useState } from 'react';
 
 import * as Flags from 'country-flag-icons/react/3x2';
 
 function flagEmojiToCode(flag: string): string {
-    const points = [...flag].map(c => c.codePointAt(0)! - 0x1F1E6);
+    const points = [...flag].map((c) => c.codePointAt(0)! - 0x1f1e6);
     if (points.length === 2 && points[0] >= 0 && points[0] <= 25) {
         return String.fromCharCode(65 + points[0], 65 + points[1]);
     }
@@ -33,7 +33,12 @@ function article(langue: string): string {
 
 /** Le nom de la langue en francais, quelle que soit la graphie en base (« English »). */
 const NOMS_FR: Record<string, string> = {
-    english: 'anglais', french: 'français', german: 'allemand', spanish: 'espagnol', italian: 'italien', chinese: 'chinois',
+    english: 'anglais',
+    french: 'français',
+    german: 'allemand',
+    spanish: 'espagnol',
+    italian: 'italien',
+    chinese: 'chinois',
 };
 function nomFr(langue: LanguageWithExams): string {
     return NOMS_FR[langue.slug] ?? langue.name.toLocaleLowerCase('fr');
@@ -99,7 +104,7 @@ const POURQUOI: Record<string, string> = {
 function examenConseille(langue: LanguageWithExams, raison: Raison): ExamRecord | null {
     const ordre = CONSEILS[langue.slug]?.[raison] ?? [];
     for (const slug of ordre) {
-        const trouve = langue.exams.find(e => e.slug === slug);
+        const trouve = langue.exams.find((e) => e.slug === slug);
         if (trouve) return trouve;
     }
     return langue.exams[0] ?? null;
@@ -116,7 +121,7 @@ export default function ExamSelect({ languages }: Props) {
     const [submitting, setSubmitting] = useState(false);
 
     const conseil = selectedLanguage && raison ? examenConseille(selectedLanguage, raison) : null;
-    const examId = indecis ? conseil?.id ?? null : selectedExamId;
+    const examId = indecis ? (conseil?.id ?? null) : selectedExamId;
 
     function choisirLangue(lang: LanguageWithExams) {
         if (selectedLanguage?.id !== lang.id) {
@@ -182,7 +187,11 @@ export default function ExamSelect({ languages }: Props) {
         >
             {ecran === 'langue' && (
                 <>
-                    <OnboardingTitle mascotte="/illustrations/onboarding/bonjour.webp" title="Quelle langue veux-tu préparer ?" hint="Tu pourras en ajouter une autre plus tard." />
+                    <OnboardingTitle
+                        mascotte="/illustrations/onboarding/bonjour.webp"
+                        title="Quelle langue veux-tu préparer ?"
+                        hint="Tu pourras en ajouter une autre plus tard."
+                    />
                     <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-3">
                         {languages.map((lang) => {
                             const isSelected = selectedLanguage?.id === lang.id;
@@ -192,7 +201,10 @@ export default function ExamSelect({ languages }: Props) {
                                     type="button"
                                     aria-pressed={isSelected}
                                     onClick={() => choisirLangue(lang)}
-                                    className={choiceClass(isSelected, 'flex min-h-[84px] flex-col items-center justify-center gap-2 px-1 py-3 text-center')}
+                                    className={choiceClass(
+                                        isSelected,
+                                        'flex min-h-[84px] flex-col items-center justify-center gap-2 px-1 py-3 text-center',
+                                    )}
                                 >
                                     <FlagImage flag={lang.flag} />
                                     <span className="text-[14px] leading-tight font-semibold">{nomFrMajuscule(lang)}</span>
@@ -226,7 +238,7 @@ export default function ExamSelect({ languages }: Props) {
                                 >
                                     <span className="block text-[15px] leading-tight font-semibold">{exam.name}</span>
                                     {exam.levels && exam.levels.length > 0 && (
-                                        <span className="mt-1 block text-[12px] leading-snug text-muted-foreground tabular-nums">
+                                        <span className="text-muted-foreground mt-1 block text-[12px] leading-snug tabular-nums">
                                             {exam.levels[0]}
                                             {exam.levels.length > 1 ? ` → ${exam.levels[exam.levels.length - 1]}` : ''}
                                         </span>
@@ -245,10 +257,12 @@ export default function ExamSelect({ languages }: Props) {
                             }}
                             className={choiceClass(indecis, 'col-span-2 flex min-h-14 items-center gap-3 border-dashed px-3.5 py-2.5')}
                         >
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-lg font-bold text-muted-foreground">?</span>
+                            <span className="bg-muted text-muted-foreground flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-lg font-bold">
+                                ?
+                            </span>
                             <span className="min-w-0 flex-1">
                                 <span className="block text-[15px] font-semibold">Je ne sais pas quel examen passer</span>
-                                <span className="block text-[13px] text-muted-foreground">On te conseille selon ton projet</span>
+                                <span className="text-muted-foreground block text-[13px]">On te conseille selon ton projet</span>
                             </span>
                         </button>
                     </div>
@@ -257,7 +271,11 @@ export default function ExamSelect({ languages }: Props) {
 
             {ecran === 'raison' && selectedLanguage && (
                 <>
-                    <OnboardingTitle mascotte="/illustrations/prepla-guide/reflechit.webp" title={`Pourquoi apprends-tu ${avecArticle(selectedLanguage)} ?`} hint="On te conseille l’examen qui y répond." />
+                    <OnboardingTitle
+                        mascotte="/illustrations/prepla-guide/reflechit.webp"
+                        title={`Pourquoi apprends-tu ${avecArticle(selectedLanguage)} ?`}
+                        hint="On te conseille l’examen qui y répond."
+                    />
                     <div className="grid grid-cols-2 gap-2.5">
                         {RAISONS.map((r) => (
                             <button
@@ -268,13 +286,13 @@ export default function ExamSelect({ languages }: Props) {
                                 className={choiceClass(raison === r.cle, 'min-h-[72px] px-3 py-2.5')}
                             >
                                 <span className="block text-[15px] font-semibold">{r.titre}</span>
-                                <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{r.detail}</span>
+                                <span className="text-muted-foreground mt-0.5 block text-[13px] leading-snug">{r.detail}</span>
                             </button>
                         ))}
                     </div>
 
                     {conseil && (
-                        <p className="mt-4 rounded-xl bg-primary/8 px-3.5 py-3 text-[15px] leading-snug" role="status">
+                        <p className="bg-primary/8 mt-4 rounded-xl px-3.5 py-3 text-[15px] leading-snug" role="status">
                             Notre conseil : le <strong>{conseil.name}</strong>
                             {POURQUOI[conseil.slug] ? ` — ${POURQUOI[conseil.slug]}.` : '.'} Tu pourras changer d’examen à tout moment.
                         </p>

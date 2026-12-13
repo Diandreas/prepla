@@ -1,10 +1,10 @@
-import { Head, Link } from '@inertiajs/react';
-import QRCode from 'qrcode';
-import { useEffect, useRef, useState } from 'react';
-import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import AppLayout from '@/layouts/app-layout';
+import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Copy, Download, Film, Image as ImageIcon } from 'lucide-react';
+import QRCode from 'qrcode';
+import { useEffect, useRef, useState } from 'react';
 
 interface Kit {
     nom: string;
@@ -23,11 +23,10 @@ const L = 1080;
 const H = 1920;
 const DUREE = 15;
 const IPS = 30;
-const BLEU = '#4A90E2';
 const NUIT = '#0B2D63';
 const OR = '#FFC83D';
 
-const fcfa = (n: number) => `${n.toLocaleString('fr-FR').replace(/ | /g, ' ')} FCFA`;
+const fcfa = (n: number) => `${n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} FCFA`;
 /** 0 avant debut, 1 apres debut + duree, une courbe douce entre les deux. */
 const entree = (t: number, debut: number, duree = 0.6) => {
     const x = Math.min(1, Math.max(0, (t - debut) / duree));
@@ -250,47 +249,73 @@ export default function DelegueKit({ kit, logo }: { kit: Kit; logo: string | nul
     }
 
     return (
-        <AppLayout breadcrumbs={[{ title: 'Délégués', href: route('admin.delegues.index') }, { title: `Kit ${kit.code}`, href: '#' }]}>
+        <AppLayout
+            breadcrumbs={[
+                { title: 'Délégués', href: route('admin.delegues.index') },
+                { title: `Kit ${kit.code}`, href: '#' },
+            ]}
+        >
             <Head title={`Kit du délégué ${kit.code}`} />
             <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-6">
                 <div className="flex items-center justify-between gap-3">
                     <div>
                         <h1 className="text-2xl font-bold">Kit de {kit.nom}</h1>
-                        <p className="text-sm text-muted-foreground">Code {kit.code}, à envoyer au délégué pour son statut WhatsApp.</p>
+                        <p className="text-muted-foreground text-sm">Code {kit.code}, à envoyer au délégué pour son statut WhatsApp.</p>
                     </div>
-                    <Link href={route('admin.delegues.index')} className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+                    <Link href={route('admin.delegues.index')} className="text-primary inline-flex items-center gap-1 text-sm hover:underline">
                         <ArrowLeft className="h-4 w-4" /> Délégués
                     </Link>
                 </div>
 
                 <Card>
-                    <CardHeader><CardTitle className="text-base">Lien et message</CardTitle></CardHeader>
+                    <CardHeader>
+                        <CardTitle className="text-base">Lien et message</CardTitle>
+                    </CardHeader>
                     <CardContent className="space-y-3">
                         <div className="flex flex-wrap items-center gap-2">
-                            <code className="rounded bg-muted px-2 py-1 text-sm">{kit.lien}</code>
-                            <Button size="sm" variant="outline" onClick={() => copier(kit.lien)}><Copy className="mr-1 h-4 w-4" />{copie === kit.lien ? 'Copié' : 'Copier le lien'}</Button>
+                            <code className="bg-muted rounded px-2 py-1 text-sm">{kit.lien}</code>
+                            <Button size="sm" variant="outline" onClick={() => copier(kit.lien)}>
+                                <Copy className="mr-1 h-4 w-4" />
+                                {copie === kit.lien ? 'Copié' : 'Copier le lien'}
+                            </Button>
                         </div>
-                        <pre className="whitespace-pre-wrap rounded-lg bg-muted p-3 text-sm">{kit.message}</pre>
-                        <Button size="sm" variant="outline" onClick={() => copier(kit.message)}><Copy className="mr-1 h-4 w-4" />{copie === kit.message ? 'Copié' : 'Copier le message'}</Button>
+                        <pre className="bg-muted rounded-lg p-3 text-sm whitespace-pre-wrap">{kit.message}</pre>
+                        <Button size="sm" variant="outline" onClick={() => copier(kit.message)}>
+                            <Copy className="mr-1 h-4 w-4" />
+                            {copie === kit.message ? 'Copié' : 'Copier le message'}
+                        </Button>
                     </CardContent>
                 </Card>
 
                 <div className="grid gap-6 md:grid-cols-2">
                     <Card>
-                        <CardHeader><CardTitle className="flex items-center gap-2 text-base"><ImageIcon className="h-4 w-4" /> Image de statut</CardTitle></CardHeader>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 text-base">
+                                <ImageIcon className="h-4 w-4" /> Image de statut
+                            </CardTitle>
+                        </CardHeader>
                         <CardContent className="space-y-3">
                             <canvas ref={image} width={L} height={H} className="w-full rounded-xl border" />
-                            <Button className="w-full" disabled={!medias} onClick={() => telecharger(image.current!.toDataURL('image/png'), `statut-${kit.code}.png`)}>
+                            <Button
+                                className="w-full"
+                                disabled={!medias}
+                                onClick={() => telecharger(image.current!.toDataURL('image/png'), `statut-${kit.code}.png`)}
+                            >
                                 <Download className="mr-1 h-4 w-4" /> Télécharger l'image
                             </Button>
                         </CardContent>
                     </Card>
                     <Card>
-                        <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Film className="h-4 w-4" /> Vidéo de 15 secondes</CardTitle></CardHeader>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 text-base">
+                                <Film className="h-4 w-4" /> Vidéo de 15 secondes
+                            </CardTitle>
+                        </CardHeader>
                         <CardContent className="space-y-3">
                             <canvas ref={video} width={L} height={H} className="w-full rounded-xl border" />
                             <Button className="w-full" disabled={!medias || enCours} onClick={enregistrerVideo}>
-                                <Download className="mr-1 h-4 w-4" /> {enCours ? 'Enregistrement… 15 s, garde cet onglet ouvert' : 'Fabriquer et télécharger la vidéo'}
+                                <Download className="mr-1 h-4 w-4" />{' '}
+                                {enCours ? 'Enregistrement… 15 s, garde cet onglet ouvert' : 'Fabriquer et télécharger la vidéo'}
                             </Button>
                         </CardContent>
                     </Card>

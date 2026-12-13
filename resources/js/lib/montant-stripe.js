@@ -4,9 +4,7 @@
 // cent fois trop petites aux centres payes en francs.
 
 // Devises sans decimales chez Stripe (liste de la documentation Stripe).
-const SANS_DECIMALES = new Set([
-    'BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF',
-]);
+const SANS_DECIMALES = new Set(['BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF']);
 
 /** Le montant en unites de la devise (2500 centimes d'euro -> 25). */
 export function enUnites(montant, devise) {

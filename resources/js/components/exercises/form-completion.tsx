@@ -1,7 +1,7 @@
+import { optionList } from '@/lib/scoring';
 import { useState } from 'react';
 import { CHAMP_SAISIE } from './choice-option';
 import { coerceOption } from './normalize-options';
-import { optionList } from '@/lib/scoring';
 
 interface FormField {
     label: string;
@@ -42,7 +42,9 @@ export function FormCompletion({ question, onAnswer, selectedAnswer, disabled }:
     return (
         <div className="space-y-4">
             {(question.title || question.text) && (
-                <p data-enonce className="lecteur-enonce">{question.title ?? question.text}</p>
+                <p data-enonce className="lecteur-enonce">
+                    {question.title ?? question.text}
+                </p>
             )}
 
             {blankCount === 0 ? (
@@ -81,9 +83,12 @@ export function FormCompletion({ question, onAnswer, selectedAnswer, disabled }:
                         return (
                             <div
                                 key={i}
-                                className={`flex flex-col gap-1.5 border-b last:border-b-0 px-4 py-3 sm:flex-row sm:items-center sm:gap-3 ${blank ? 'bg-primary/5' : 'bg-muted/30'}`}
+                                className={`flex flex-col gap-1.5 border-b px-4 py-3 last:border-b-0 sm:flex-row sm:items-center sm:gap-3 ${blank ? 'bg-primary/5' : 'bg-muted/30'}`}
                             >
-                                <label htmlFor={blank ? `champ-${question.id}-${i}` : undefined} className="text-[0.9375rem] font-semibold text-foreground sm:w-40 sm:shrink-0">
+                                <label
+                                    htmlFor={blank ? `champ-${question.id}-${i}` : undefined}
+                                    className="text-foreground text-[0.9375rem] font-semibold sm:w-40 sm:shrink-0"
+                                >
                                     {field.label}
                                 </label>
                                 {blank ? (
@@ -97,7 +102,9 @@ export function FormCompletion({ question, onAnswer, selectedAnswer, disabled }:
                                         >
                                             <option value="">—</option>
                                             {optionList(field.options).map((opt, j) => (
-                                                <option key={j} value={opt}>{opt}</option>
+                                                <option key={j} value={opt}>
+                                                    {opt}
+                                                </option>
                                             ))}
                                         </select>
                                     ) : (
@@ -116,7 +123,7 @@ export function FormCompletion({ question, onAnswer, selectedAnswer, disabled }:
                                         />
                                     )
                                 ) : (
-                                    <span className="flex-1 text-[0.9375rem] text-muted-foreground">{display}</span>
+                                    <span className="text-muted-foreground flex-1 text-[0.9375rem]">{display}</span>
                                 )}
                             </div>
                         );

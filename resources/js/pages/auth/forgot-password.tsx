@@ -25,11 +25,17 @@ export default function ForgotPassword({ status }: { status?: string }) {
         <AuthLayout title="Mot de passe oublié" description="Indique ton e-mail : on t’envoie un lien pour en choisir un nouveau.">
             <Head title="Mot de passe oublié" />
 
-            {status && <div className="rounded-xl bg-green-50 px-3.5 py-2.5 text-center text-sm font-medium text-green-700 dark:bg-green-950/30 dark:text-green-300">{status}</div>}
+            {status && (
+                <div className="rounded-xl bg-green-50 px-3.5 py-2.5 text-center text-sm font-medium text-green-700 dark:bg-green-950/30 dark:text-green-300">
+                    {status}
+                </div>
+            )}
 
             <form onSubmit={submit} className="flex flex-col gap-4">
                 <div className="grid gap-1.5">
-                    <Label htmlFor="email" className="text-[14px]">Adresse e-mail</Label>
+                    <Label htmlFor="email" className="text-[14px]">
+                        Adresse e-mail
+                    </Label>
                     <Input
                         id="email"
                         type="email"
@@ -46,11 +52,13 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 </div>
 
                 <Button className={AUTH_BUTTON} disabled={processing} data-cta>
-                    {processing && <img src="/icons/loader.png" alt="" className="animate-spin" width={16} height={16} style={{ objectFit: 'contain' }} />}
+                    {processing && (
+                        <img src="/icons/loader.png" alt="" className="animate-spin" width={16} height={16} style={{ objectFit: 'contain' }} />
+                    )}
                     Envoyer le lien
                 </Button>
 
-                <p className="text-center text-[15px] text-muted-foreground">
+                <p className="text-muted-foreground text-center text-[15px]">
                     <TextLink href={route('login')} className="inline-flex min-h-11 items-center font-semibold">
                         Retour à la connexion
                     </TextLink>

@@ -1,14 +1,14 @@
+import { Illustration } from '@/components/illustration';
+import PaiementMobileMoney, { type MobileMoney } from '@/components/paiement-mobile-money';
+import { Renard } from '@/components/renard';
+import RetourFapshi, { type RetourFapshiInfo } from '@/components/retour-fapshi';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import AppLayout from '@/layouts/app-layout';
 import { instanceCourante } from '@/lib/instance';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import { Illustration } from '@/components/illustration';
-import { Renard } from '@/components/renard';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { useEffect, useState } from 'react';
-import PaiementMobileMoney, { type MobileMoney } from '@/components/paiement-mobile-money';
-import RetourFapshi, { type RetourFapshiInfo } from '@/components/retour-fapshi';
 
 interface Plan {
     id: string;
@@ -55,7 +55,18 @@ interface InvoiceItem {
     pdf_url: string | null;
 }
 
-export default function Subscription({ currentPlan, stripeEnabled, isSubscribed, onTrial, trialDaysLeft, cancelAtPeriodEnd, renewsAt, plans, mobileMoney, premiumUntil, fapshiRetour }: Props) {
+export default function Subscription({
+    stripeEnabled,
+    isSubscribed,
+    onTrial,
+    trialDaysLeft,
+    cancelAtPeriodEnd,
+    renewsAt,
+    plans,
+    mobileMoney,
+    premiumUntil,
+    fapshiRetour,
+}: Props) {
     // Un apprenant renvoyé ici par la limite gratuite arrivait sur une page de
     // paiement sans la moindre explication : le message du serveur n'était pas lu.
     const flash = usePage().props.flash as { error?: string; success?: string } | undefined;
@@ -113,7 +124,7 @@ export default function Subscription({ currentPlan, stripeEnabled, isSubscribed,
     };
 
     const handleCancel = () => {
-        if (confirm('Ton accès Premium restera actif jusqu\'à la fin de la période payée. Confirmer ?')) {
+        if (confirm("Ton accès Premium restera actif jusqu'à la fin de la période payée. Confirmer ?")) {
             setProcessing(true);
             router.post(route('subscription.cancel'), {}, { onFinish: () => setProcessing(false) });
         }
@@ -129,10 +140,10 @@ export default function Subscription({ currentPlan, stripeEnabled, isSubscribed,
     const features = [
         'Accès illimité à tous les examens (IELTS, DELF, Goethe...)',
         'Correction IA instantanée pour rédactions et oraux',
-        'Expliqueur d\'erreurs illimité sur chaque exercice',
-        'Générateur d\'exercices IA sans limites quotidiennes',
+        "Expliqueur d'erreurs illimité sur chaque exercice",
+        "Générateur d'exercices IA sans limites quotidiennes",
         'Statistiques de progression avancées',
-        'Audio TTS pour tous les exercices d\'écoute',
+        "Audio TTS pour tous les exercices d'écoute",
     ];
 
     return (
@@ -141,7 +152,10 @@ export default function Subscription({ currentPlan, stripeEnabled, isSubscribed,
 
             <div className="mx-auto max-w-2xl space-y-4 px-4 pt-3 pb-6 md:space-y-6 md:py-10">
                 <div className="md:hidden">
-                    <Link href={route('profile.edit')} className="-my-2 inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-foreground">
+                    <Link
+                        href={route('profile.edit')}
+                        className="text-muted-foreground hover:text-foreground -my-2 inline-flex min-h-11 items-center text-sm font-medium"
+                    >
                         ← Retour au profil
                     </Link>
                 </div>
@@ -151,27 +165,33 @@ export default function Subscription({ currentPlan, stripeEnabled, isSubscribed,
                     <Illustration src="/illustrations/abonnement/premium.webp" alt="" size={64} className="mx-0 h-16 w-16 shrink-0" />
                     <div className="min-w-0">
                         <h1 className="text-2xl font-bold tracking-tight">Ton abonnement</h1>
-                        <p className="text-sm text-muted-foreground">Booste ta préparation et réussis ton examen</p>
+                        <p className="text-muted-foreground text-sm">Booste ta préparation et réussis ton examen</p>
                     </div>
                 </div>
 
                 {fapshiRetour && <RetourFapshi retour={fapshiRetour} message={flash?.success ?? flash?.error} />}
 
                 {!fapshiRetour && flash?.success && (
-                    <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200">
+                    <div
+                        role="status"
+                        className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200"
+                    >
                         {flash.success}
                     </div>
                 )}
 
                 {!fapshiRetour && flash?.error && (
-                    <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-200">
+                    <div
+                        role="status"
+                        className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-200"
+                    >
                         {flash.error}
                     </div>
                 )}
 
                 {/* Confirmation de paiement au retour de Stripe Checkout */}
                 {showSuccess && (
-                    <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-center">
+                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center">
                         <Renard pose="merci" size={120} decoratif className="mb-2 h-24 w-24" />
                         <p className="text-sm font-bold text-emerald-800">✓ Paiement réussi — bienvenue dans {instanceCourante().nom} Plus !</p>
                     </div>
@@ -179,11 +199,16 @@ export default function Subscription({ currentPlan, stripeEnabled, isSubscribed,
 
                 {/* Bandeau essai */}
                 {onTrial && (
-                    <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-center dark:border-amber-900/50 dark:bg-amber-950/30">
+                    <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-center dark:border-amber-900/50 dark:bg-amber-950/30">
                         <p className="text-sm font-bold text-amber-900 dark:text-amber-200">
-                            Essai gratuit en cours — il te reste <span className="text-amber-700 dark:text-amber-300">{trialDaysLeft} jour{trialDaysLeft > 1 ? 's' : ''}</span>
+                            Essai gratuit en cours — il te reste{' '}
+                            <span className="text-amber-700 dark:text-amber-300">
+                                {trialDaysLeft} jour{trialDaysLeft > 1 ? 's' : ''}
+                            </span>
                         </p>
-                        <p className="text-[13px] text-amber-800 dark:text-amber-300 mt-0.5">Abonne-toi maintenant pour continuer après la fin de l'essai</p>
+                        <p className="mt-0.5 text-[13px] text-amber-800 dark:text-amber-300">
+                            Abonne-toi maintenant pour continuer après la fin de l'essai
+                        </p>
                     </div>
                 )}
 
@@ -191,9 +216,12 @@ export default function Subscription({ currentPlan, stripeEnabled, isSubscribed,
                 {premiumUntil && (
                     <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center dark:border-emerald-900/50 dark:bg-emerald-950/30">
                         <p className="text-sm font-bold text-emerald-800 dark:text-emerald-200">
-                            ✓ {instanceCourante().nom} Plus actif jusqu'au {new Date(premiumUntil).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
+                            ✓ {instanceCourante().nom} Plus actif jusqu'au{' '}
+                            {new Date(premiumUntil).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
                         </p>
-                        <p className="mt-0.5 text-xs text-emerald-700 dark:text-emerald-300">Payé par Mobile Money. Pour prolonger, paie à nouveau ci-dessous : les jours restants sont conservés.</p>
+                        <p className="mt-0.5 text-xs text-emerald-700 dark:text-emerald-300">
+                            Payé par Mobile Money. Pour prolonger, paie à nouveau ci-dessous : les jours restants sont conservés.
+                        </p>
                     </div>
                 )}
 
@@ -201,20 +229,16 @@ export default function Subscription({ currentPlan, stripeEnabled, isSubscribed,
                 {mobileMoney && !isPremium && <PaiementMobileMoney mobileMoney={mobileMoney} />}
 
                 {/* Plan Premium — toujours affiché en premier */}
-                <Card className={`relative border-2 shadow-sm transition-all ${hasAccess ? 'border-amber-400 ring-1 ring-amber-400' : 'border-border hover:border-amber-400/50'}`}>
-                    <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-transparent pointer-events-none rounded-xl" />
-                    {onTrial && (
-                        <Badge className="absolute top-3 right-3 bg-amber-100 text-amber-800 border border-amber-300">
-                            ESSAI EN COURS
-                        </Badge>
-                    )}
-                    {isPremium && !onTrial && (
-                        <Badge className="absolute top-3 right-3 bg-amber-400 text-amber-950 font-bold">ACTIF</Badge>
-                    )}
+                <Card
+                    className={`relative border-2 shadow-sm transition-all ${hasAccess ? 'border-amber-400 ring-1 ring-amber-400' : 'border-border hover:border-amber-400/50'}`}
+                >
+                    <div className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-br from-amber-500/5 to-transparent" />
+                    {onTrial && <Badge className="absolute top-3 right-3 border border-amber-300 bg-amber-100 text-amber-800">ESSAI EN COURS</Badge>}
+                    {isPremium && !onTrial && <Badge className="absolute top-3 right-3 bg-amber-400 font-bold text-amber-950">ACTIF</Badge>}
 
                     <CardHeader>
-                        <div className="flex items-center gap-1.5 text-amber-800 dark:text-amber-300 font-bold text-xs uppercase tracking-wide mb-1">
-                            <img src="/icons/star.png" alt="" width={12} height={12} style={{ objectFit: 'contain', }} />
+                        <div className="mb-1 flex items-center gap-1.5 text-xs font-bold tracking-wide text-amber-800 uppercase dark:text-amber-300">
+                            <img src="/icons/star.png" alt="" width={12} height={12} style={{ objectFit: 'contain' }} />
                             Recommandé
                         </div>
                         <CardTitle className="text-2xl font-black">{instanceCourante().nom} Plus</CardTitle>
@@ -227,25 +251,34 @@ export default function Subscription({ currentPlan, stripeEnabled, isSubscribed,
                                     className={`flex-1 rounded-xl border-2 p-3 text-center transition-all ${selectedPlan === 'monthly' ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border'}`}
                                 >
                                     <div className="text-2xl font-black text-amber-700 dark:text-amber-300">{formatPrice(plans?.monthly)}</div>
-                                    <div className="text-xs text-muted-foreground">/ mois</div>
+                                    <div className="text-muted-foreground text-xs">/ mois</div>
                                 </button>
                                 <button
                                     onClick={() => setSelectedPlan('annual')}
-                                    className={`flex-1 rounded-xl border-2 p-3 text-center transition-all relative ${selectedPlan === 'annual' ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border'}`}
+                                    className={`relative flex-1 rounded-xl border-2 p-3 text-center transition-all ${selectedPlan === 'annual' ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border'}`}
                                 >
-                                    <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-emerald-700 text-white text-xs font-bold px-2 rounded-full">-33%</div>
+                                    <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-emerald-700 px-2 text-xs font-bold text-white">
+                                        -33%
+                                    </div>
                                     <div className="text-2xl font-black text-amber-700 dark:text-amber-300">{formatPrice(plans?.annual)}</div>
-                                    <div className="text-xs text-muted-foreground">/ an</div>
+                                    <div className="text-muted-foreground text-xs">/ an</div>
                                 </button>
                             </div>
                         )}
                     </CardHeader>
 
                     <CardContent className="space-y-1.5">
-                        <div className="h-px bg-border mb-2" />
+                        <div className="bg-border mb-2 h-px" />
                         {features.map((f, i) => (
                             <div key={i} className="flex gap-2 text-sm font-medium">
-                                <img src="/icons/check-circle.png" alt="" width={16} height={16} style={{ objectFit: 'contain', }} className="mt-0.5 shrink-0" />
+                                <img
+                                    src="/icons/check-circle.png"
+                                    alt=""
+                                    width={16}
+                                    height={16}
+                                    style={{ objectFit: 'contain' }}
+                                    className="mt-0.5 shrink-0"
+                                />
                                 <span>{f}</span>
                             </div>
                         ))}
@@ -254,36 +287,42 @@ export default function Subscription({ currentPlan, stripeEnabled, isSubscribed,
                     <CardFooter className="flex-col gap-3">
                         {isPremium ? (
                             <>
-                                <div className="w-full rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-800 p-3 text-center text-sm font-bold text-amber-700 dark:text-amber-300">
+                                <div className="w-full rounded-xl border border-amber-100 bg-amber-50 p-3 text-center text-sm font-bold text-amber-700 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
                                     Abonnement Premium actif
                                 </div>
                                 {renewDate && !cancelAtPeriodEnd && (
-                                    <p className="text-xs text-muted-foreground text-center">Prochain renouvellement : {renewDate}</p>
+                                    <p className="text-muted-foreground text-center text-xs">Prochain renouvellement : {renewDate}</p>
                                 )}
                                 {cancelAtPeriodEnd ? (
                                     <>
-                                        <p className="text-xs text-orange-600 text-center font-medium">Annulé — accès jusqu'au {renewDate}</p>
+                                        <p className="text-center text-xs font-medium text-orange-600">Annulé — accès jusqu'au {renewDate}</p>
                                         <Button variant="outline" className="w-full" onClick={handleResume} disabled={processing}>
-                                            {processing ? 'Chargement...' : 'Réactiver l\'abonnement'}
+                                            {processing ? 'Chargement...' : "Réactiver l'abonnement"}
                                         </Button>
                                     </>
                                 ) : (
-                                    <Button variant="ghost" size="touch" className="w-full text-muted-foreground text-sm" onClick={handleCancel} disabled={processing}>
-                                        {processing ? 'Chargement...' : 'Annuler l\'abonnement'}
+                                    <Button
+                                        variant="ghost"
+                                        size="touch"
+                                        className="text-muted-foreground w-full text-sm"
+                                        onClick={handleCancel}
+                                        disabled={processing}
+                                    >
+                                        {processing ? 'Chargement...' : "Annuler l'abonnement"}
                                     </Button>
                                 )}
                                 <button
                                     type="button"
                                     onClick={loadInvoices}
-                                    className="min-h-11 text-center text-sm text-muted-foreground underline hover:text-foreground"
+                                    className="text-muted-foreground hover:text-foreground min-h-11 text-center text-sm underline"
                                 >
                                     {loadingInvoices ? 'Chargement des factures…' : 'Voir mes factures'}
                                 </button>
-                                {invoices !== null && (
-                                    invoices.length === 0 ? (
-                                        <p className="text-center text-xs text-muted-foreground">Aucune facture pour le moment.</p>
+                                {invoices !== null &&
+                                    (invoices.length === 0 ? (
+                                        <p className="text-muted-foreground text-center text-xs">Aucune facture pour le moment.</p>
                                     ) : (
-                                        <ul className="divide-y divide-border rounded-xl border border-border">
+                                        <ul className="divide-border border-border divide-y rounded-xl border">
                                             {invoices.map((inv) => (
                                                 <li key={inv.id} className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
                                                     <span className="text-muted-foreground">{inv.date}</span>
@@ -293,7 +332,7 @@ export default function Subscription({ currentPlan, stripeEnabled, isSubscribed,
                                                             href={inv.pdf_url ?? inv.hosted_url ?? '#'}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
-                                                            className="font-medium text-primary underline"
+                                                            className="text-primary font-medium underline"
                                                         >
                                                             PDF
                                                         </a>
@@ -303,21 +342,26 @@ export default function Subscription({ currentPlan, stripeEnabled, isSubscribed,
                                                 </li>
                                             ))}
                                         </ul>
-                                    )
-                                )}
+                                    ))}
                             </>
                         ) : (
                             <Button
-                                className="w-full h-12 bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold text-base rounded-xl disabled:opacity-50"
+                                className="h-12 w-full rounded-xl bg-amber-400 text-base font-bold text-amber-950 hover:bg-amber-500 disabled:opacity-50"
                                 onClick={handleCheckout}
                                 disabled={processing || !stripeEnabled}
                             >
-                                {processing ? 'Redirection...' : `S'abonner ${formatPrice(plans?.[selectedPlan])}${selectedPlan === 'monthly' ? '/mois' : '/an'}`}
+                                {processing
+                                    ? 'Redirection...'
+                                    : `S'abonner ${formatPrice(plans?.[selectedPlan])}${selectedPlan === 'monthly' ? '/mois' : '/an'}`}
                             </Button>
                         )}
-                        <p className="text-center text-xs text-muted-foreground">{stripeEnabled ? 'Paiement sécurisé Stripe · Annulable à tout moment' : 'Les abonnements sont temporairement indisponibles. Réessaie plus tard.'}</p>
+                        <p className="text-muted-foreground text-center text-xs">
+                            {stripeEnabled
+                                ? 'Paiement sécurisé Stripe · Annulable à tout moment'
+                                : 'Les abonnements sont temporairement indisponibles. Réessaie plus tard.'}
+                        </p>
                         {!isPremium && stripeEnabled && (
-                            <p className="text-center text-xs text-muted-foreground">Le montant est converti dans ta devise au moment du paiement.</p>
+                            <p className="text-muted-foreground text-center text-xs">Le montant est converti dans ta devise au moment du paiement.</p>
                         )}
                     </CardFooter>
                 </Card>

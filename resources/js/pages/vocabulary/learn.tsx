@@ -1,10 +1,10 @@
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 
 function Icon({ name, size = 20, className, style }: { name: string; size?: number; className?: string; style?: React.CSSProperties }) {
     return <img src={`/icons/${name}.png`} alt="" width={size} height={size} className={className} style={{ objectFit: 'contain', ...style }} />;
@@ -50,75 +50,69 @@ export default function VocabularyLearn({ language }: Props) {
     const handleSave = () => {
         if (!word || saving) return;
         setSaving(true);
-        router.post(route('vocabulary.store'), {
-            word: word.word,
-            language_slug: language,
-            source: 'dictionary'
-        }, {
-            onSuccess: () => {
-                setSaving(false);
-                fetchNewWord();
+        router.post(
+            route('vocabulary.store'),
+            {
+                word: word.word,
+                language_slug: language,
+                source: 'dictionary',
             },
-            onFinish: () => setSaving(false)
-        });
+            {
+                onSuccess: () => {
+                    setSaving(false);
+                    fetchNewWord();
+                },
+                onFinish: () => setSaving(false),
+            },
+        );
     };
 
     return (
         <AppLayout>
             <Head title={t('vocabulary.learn_title', 'Découvrir du vocabulaire')} />
 
-            <div className="mx-auto max-w-2xl px-4 py-10 space-y-8 text-center">
+            <div className="mx-auto max-w-2xl space-y-8 px-4 py-10 text-center">
                 <div className="space-y-2">
-                    <h1 className="text-3xl font-black text-slate-900 dark:text-white">
-                        {t('vocabulary.discover_words', 'Nouveaux mots')}
-                    </h1>
-                    <p className="text-slate-500 dark:text-slate-400 font-medium italic">
+                    <h1 className="text-3xl font-black text-slate-900 dark:text-white">{t('vocabulary.discover_words', 'Nouveaux mots')}</h1>
+                    <p className="font-medium text-slate-500 italic dark:text-slate-400">
                         {t('vocabulary.discover_subtitle', 'Enrichis ton lexique chaque jour')}
                     </p>
                 </div>
 
-                <Card className="rounded-[40px] border-none shadow-2xl shadow-indigo-100 overflow-hidden bg-white dark:bg-slate-900 min-h-[400px] flex flex-col justify-center transition-all duration-500">
-                    <CardContent className="p-10 space-y-8">
+                <Card className="flex min-h-[400px] flex-col justify-center overflow-hidden rounded-[40px] border-none bg-white shadow-2xl shadow-indigo-100 transition-all duration-500 dark:bg-slate-900">
+                    <CardContent className="space-y-8 p-10">
                         {loading ? (
-                            <div className="flex flex-col items-center justify-center space-y-4 animate-pulse">
-                                <div className="h-12 w-48 bg-slate-100 dark:bg-slate-800 rounded-full" />
-                                <div className="h-4 w-32 bg-slate-100 dark:bg-slate-800 rounded-full opacity-50" />
-                                <div className="h-20 w-full bg-slate-50 dark:bg-slate-800/50 rounded-3xl mt-8" />
+                            <div className="flex animate-pulse flex-col items-center justify-center space-y-4">
+                                <div className="h-12 w-48 rounded-full bg-slate-100 dark:bg-slate-800" />
+                                <div className="h-4 w-32 rounded-full bg-slate-100 opacity-50 dark:bg-slate-800" />
+                                <div className="mt-8 h-20 w-full rounded-3xl bg-slate-50 dark:bg-slate-800/50" />
                             </div>
                         ) : word ? (
-                            <div className="animate-in fade-in zoom-in duration-500 space-y-8">
+                            <div className="animate-in fade-in zoom-in space-y-8 duration-500">
                                 <div className="space-y-2">
-                                    <Badge className="bg-indigo-100 text-indigo-700 hover:bg-indigo-100 px-4 py-1 rounded-full uppercase font-black tracking-widest border-none">
+                                    <Badge className="rounded-full border-none bg-indigo-100 px-4 py-1 font-black tracking-widest text-indigo-700 uppercase hover:bg-indigo-100">
                                         {language}
                                     </Badge>
-                                    <h2 className="text-6xl font-black text-slate-900 dark:text-white tracking-tight">
-                                        {word.word}
-                                    </h2>
-                                    {word.ipa && (
-                                        <p className="text-xl font-mono text-indigo-500 font-medium italic">
-                                            /{word.ipa}/
-                                        </p>
-                                    )}
+                                    <h2 className="text-6xl font-black tracking-tight text-slate-900 dark:text-white">{word.word}</h2>
+                                    {word.ipa && <p className="font-mono text-xl font-medium text-indigo-500 italic">/{word.ipa}/</p>}
                                 </div>
 
                                 <div className="space-y-4">
-                                    <div className="p-6 bg-slate-50 dark:bg-slate-800/50 rounded-[32px] relative group">
-                                        <div className="absolute -top-3 left-6 px-3 py-1 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-full text-xs font-black uppercase text-slate-400 tracking-wider">
+                                    <div className="group relative rounded-[32px] bg-slate-50 p-6 dark:bg-slate-800/50">
+                                        <div className="absolute -top-3 left-6 rounded-full border border-slate-100 bg-white px-3 py-1 text-xs font-black tracking-wider text-slate-400 uppercase dark:border-slate-800 dark:bg-slate-900">
                                             {t('vocabulary.definition', 'Définition')}
                                         </div>
-                                        <p className="text-lg text-slate-700 dark:text-slate-300 font-medium leading-relaxed italic">
+                                        <p className="text-lg leading-relaxed font-medium text-slate-700 italic dark:text-slate-300">
                                             "{word.definition}"
                                         </p>
                                     </div>
 
                                     {word.examples && word.examples.length > 0 && (
-                                        <div className="text-left space-y-2 px-4">
-                                            <p className="text-xs font-black uppercase text-slate-400 tracking-wider ml-2">
+                                        <div className="space-y-2 px-4 text-left">
+                                            <p className="ml-2 text-xs font-black tracking-wider text-slate-400 uppercase">
                                                 {t('vocabulary.example', 'Exemple')}
                                             </p>
-                                            <p className="text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
-                                                • {word.examples[0]}
-                                            </p>
+                                            <p className="leading-relaxed font-medium text-slate-500 dark:text-slate-400">• {word.examples[0]}</p>
                                         </div>
                                     )}
                                 </div>
@@ -126,7 +120,9 @@ export default function VocabularyLearn({ language }: Props) {
                         ) : (
                             <div className="space-y-4">
                                 <p className="text-slate-400">Impossible de charger un mot.</p>
-                                <Button onClick={fetchNewWord} variant="outline" className="rounded-2xl font-bold">Réessayer</Button>
+                                <Button onClick={fetchNewWord} variant="outline" className="rounded-2xl font-bold">
+                                    Réessayer
+                                </Button>
                             </div>
                         )}
                     </CardContent>
@@ -138,7 +134,7 @@ export default function VocabularyLearn({ language }: Props) {
                         variant="outline"
                         onClick={fetchNewWord}
                         disabled={loading || saving}
-                        className="h-16 px-8 rounded-3xl border-2 border-slate-100 font-black uppercase tracking-widest hover:bg-slate-50 hover:border-slate-200 transition-all active:scale-95 disabled:opacity-50"
+                        className="h-16 rounded-3xl border-2 border-slate-100 px-8 font-black tracking-widest uppercase transition-all hover:border-slate-200 hover:bg-slate-50 active:scale-95 disabled:opacity-50"
                     >
                         {t('vocabulary.skip', 'Passer')}
                     </Button>
@@ -146,9 +142,11 @@ export default function VocabularyLearn({ language }: Props) {
                         size="lg"
                         onClick={handleSave}
                         disabled={loading || saving || !word}
-                        className="h-16 px-10 rounded-3xl bg-indigo-600 text-white font-black uppercase tracking-widest shadow-xl shadow-indigo-200 hover:bg-indigo-700 hover:shadow-indigo-300 transition-all active:scale-95 disabled:bg-slate-400 disabled:shadow-none"
+                        className="h-16 rounded-3xl bg-indigo-600 px-10 font-black tracking-widest text-white uppercase shadow-xl shadow-indigo-200 transition-all hover:bg-indigo-700 hover:shadow-indigo-300 active:scale-95 disabled:bg-slate-400 disabled:shadow-none"
                     >
-                        {saving ? t('vocabulary.saving', 'Enregistrement...') : (
+                        {saving ? (
+                            t('vocabulary.saving', 'Enregistrement...')
+                        ) : (
                             <div className="flex items-center gap-3">
                                 <Icon name="check" size={20} style={{ filter: 'brightness(0) invert(1)' }} />
                                 {t('vocabulary.add_word', 'Ajouter au lexique')}
@@ -157,9 +155,9 @@ export default function VocabularyLearn({ language }: Props) {
                     </Button>
                 </div>
 
-                <Link 
+                <Link
                     href={route('vocabulary.index')}
-                    className="inline-block text-sm font-bold text-slate-400 hover:text-indigo-600 transition-colors"
+                    className="inline-block text-sm font-bold text-slate-400 transition-colors hover:text-indigo-600"
                 >
                     {t('vocabulary.back_to_list', 'Retour à ma liste')}
                 </Link>

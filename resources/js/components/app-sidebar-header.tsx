@@ -1,15 +1,15 @@
-import { instanceCourante } from '@/lib/instance';
-import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
-import { Button } from '@/components/ui/button';
-import { Menu, Settings } from 'lucide-react';
-import { Link, usePage } from '@inertiajs/react';
-import { useTranslation } from 'react-i18next';
-import type { Marque, MenusDisponibles, SharedData } from '@/types';
-import { useAppearance } from '@/hooks/use-appearance';
-import { useState, useEffect, useRef } from 'react';
-import i18n from '@/lib/i18n/i18n';
 import ChoixLangue from '@/components/choix-langue';
+import { Button } from '@/components/ui/button';
+import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
+import { useAppearance } from '@/hooks/use-appearance';
+import i18n from '@/lib/i18n/i18n';
 import { useT } from '@/lib/i18n/traduire';
+import { instanceCourante } from '@/lib/instance';
+import type { Auth, Marque, MenusDisponibles, SharedData, UserProfile } from '@/types';
+import { Link, usePage } from '@inertiajs/react';
+import { Menu, Settings } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const GOLD = '#F5A623';
 
@@ -47,20 +47,15 @@ const PAGE_TITLE_KEYS: [string, string][] = [
 
 // Custom icon component using icons from /public/icons
 function CustomIcon({ name, className, style }: { name: string; className?: string; style?: React.CSSProperties }) {
-    return (
-        <img
-            src={`/icons/${name}.png`}
-            alt={name}
-            className={className || 'h-5 w-5'}
-            style={{ objectFit: 'contain', ...style }}
-        />
-    );
+    return <img src={`/icons/${name}.png`} alt={name} className={className || 'h-5 w-5'} style={{ objectFit: 'contain', ...style }} />;
 }
 
 export function ThemeToggleButton() {
     const { appearance, updateAppearance } = useAppearance();
 
-    const isDark = appearance === 'dark' || (appearance === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const isDark =
+        appearance === 'dark' ||
+        (appearance === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
     const toggle = () => {
         updateAppearance(isDark ? 'light' : 'dark');
@@ -87,7 +82,6 @@ export function ThemeToggleButton() {
                     height={18}
                     style={{
                         objectFit: 'contain',
-                        
                     }}
                 />
             ) : (
@@ -98,7 +92,6 @@ export function ThemeToggleButton() {
                     height={18}
                     style={{
                         objectFit: 'contain',
-                        
                     }}
                 />
             )}
@@ -110,7 +103,7 @@ export function AppSidebarHeader() {
     const { t } = useTranslation();
     const { t: tc } = useT();
     const { toggleSidebar } = useSidebar();
-    const page = usePage<SharedData & { userProfile?: any }>();
+    const page = usePage<SharedData & { userProfile?: (UserProfile & { interface_language?: string | null }) | null }>();
     const { userProfile, isPremium, freeExercisesUsedToday, freeExercisesLimit } = page.props;
     // Le compteur suit le middleware : un responsable d'espace libre-service est
     // limite, il doit le voir avant d'etre bloque.
@@ -120,20 +113,21 @@ export function AppSidebarHeader() {
     // Le staff d'un centre (admin/prof) n'a pas de pratique d'élève — quota
     // d'exercices gratuits, série et XP n'ont aucun sens pour ces comptes et
     // s'affichaient quand même (ex: "0/3 exercices gratuits" pour un center_admin).
-    const centerRole = (page.props.auth as any)?.center?.role as string | undefined;
+    const centerRole = (page.props.auth as Auth & { center?: { role?: string } | null })?.center?.role;
     const isCenterStaff = centerRole === 'center_admin' || centerRole === 'teacher';
     // Le responsable cherchait « les parametres de son centre » : un engrenage
     // toujours visible en haut, en plus de l'entree du menu.
     const menus = (page.props as { menus?: MenusDisponibles }).menus;
     const voitParametresDuCentre = centerRole === 'center_admin' && !!menus?.parametres;
-    const surLesParametres = ['/center/parametres', '/center/personnalisation', '/center/acces', '/center/parrainage']
-        .some((p) => url === p || url.startsWith(p + '/') || url.startsWith(p + '?'));
+    const surLesParametres = ['/center/parametres', '/center/personnalisation', '/center/acces', '/center/parrainage'].some(
+        (p) => url === p || url.startsWith(p + '/') || url.startsWith(p + '?'),
+    );
 
     // Find current page title (resolve its i18n key; fall back to the brand name)
     const titleKey = PAGE_TITLE_KEYS.find(([path]) => url === path || url.startsWith(path + '/'))?.[1];
     // Un centre en marque blanche remplace PrePla jusque dans ce titre par defaut.
     const marque = (page.props as { marque?: Marque }).marque;
-    const pageTitle = titleKey ? t(`page_titles.${titleKey}`) : (marque?.masquer_prepla ? marque.nom : instanceCourante().nom);
+    const pageTitle = titleKey ? t(`page_titles.${titleKey}`) : marque?.masquer_prepla ? marque.nom : instanceCourante().nom;
 
     // i18n est initialisé une seule fois au tout premier chargement de page
     // (createInertiaApp.setup, voir app.tsx) — la connexion se fait en
@@ -141,7 +135,7 @@ export function AppSidebarHeader() {
     // ne se produit après le login et la langue reste bloquée sur le fallback
     // 'en' même si le profil de l'utilisateur est en 'fr'. On resynchronise ici
     // à chaque rendu, dès que la prop partagée userProfile devient disponible.
-    const interfaceLanguage = (userProfile as any)?.interface_language;
+    const interfaceLanguage = userProfile?.interface_language;
     useEffect(() => {
         if (interfaceLanguage && i18n.language !== interfaceLanguage) {
             i18n.changeLanguage(interfaceLanguage);
@@ -151,8 +145,8 @@ export function AppSidebarHeader() {
     // La série EFFECTIVE : `streak_current` garde sa dernière valeur tant que
     // l'apprenant ne revient pas, et affichait « 7 » à quelqu'un parti depuis
     // trois semaines.
-    const streak = (userProfile as any)?.serie_effective ?? 0;
-    const xp = (userProfile as any)?.xp_total ?? 0;
+    const streak = userProfile?.serie_effective ?? 0;
+    const xp = userProfile?.xp_total ?? 0;
 
     // Bump the XP / streak chips briefly when their value increases.
     const [xpBump, setXpBump] = useState(false);
@@ -160,18 +154,26 @@ export function AppSidebarHeader() {
     const prevXp = useRef(xp);
     const prevStreak = useRef(streak);
     useEffect(() => {
-        if (xp > prevXp.current) { setXpBump(true); const t = setTimeout(() => setXpBump(false), 450); prevXp.current = xp; return () => clearTimeout(t); }
+        if (xp > prevXp.current) {
+            setXpBump(true);
+            const t = setTimeout(() => setXpBump(false), 450);
+            prevXp.current = xp;
+            return () => clearTimeout(t);
+        }
         prevXp.current = xp;
     }, [xp]);
     useEffect(() => {
-        if (streak > prevStreak.current) { setStreakBump(true); const t = setTimeout(() => setStreakBump(false), 450); prevStreak.current = streak; return () => clearTimeout(t); }
+        if (streak > prevStreak.current) {
+            setStreakBump(true);
+            const t = setTimeout(() => setStreakBump(false), 450);
+            prevStreak.current = streak;
+            return () => clearTimeout(t);
+        }
         prevStreak.current = streak;
     }, [streak]);
 
     return (
-        <header
-            className="app-topbar sticky top-0 z-40 flex h-12 shrink-0 items-center justify-between border-b border-border/60 bg-background/80 px-4 backdrop-blur-md md:static md:h-14"
-        >
+        <header className="app-topbar border-border/60 bg-background/80 sticky top-0 z-40 flex h-12 shrink-0 items-center justify-between border-b px-4 backdrop-blur-md md:static md:h-14">
             {/* Left: sidebar toggle + page title */}
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                 {/* Sur telephone, c'est le seul chemin vers les destinations que
@@ -189,39 +191,46 @@ export function AppSidebarHeader() {
                 <div className="hidden md:block">
                     <SidebarTrigger className="-ml-1" />
                 </div>
-                <span className="app-topbar-title truncate text-base font-bold tracking-tight text-foreground md:text-lg">
-                    {pageTitle}
-                </span>
+                <span className="app-topbar-title text-foreground truncate text-base font-bold tracking-tight md:text-lg">{pageTitle}</span>
             </div>
 
             {/* Right: a single discreet stat group + theme toggle */}
             <div className="flex shrink-0 items-center gap-2">
-                {!isPremium && !quotaExempt && (marque?.masquer_prepla ? (
-                    // Marque blanche : le compteur reste, sans mener a l'offre PrePla Plus.
-                    <span
-                        className="hidden items-center gap-1 rounded-full border border-amber-300/60 bg-amber-50 px-3 py-1 text-xs font-black tabular-nums text-amber-700 dark:bg-amber-950/30 dark:text-amber-300 sm:flex"
-                        title="Exercices gratuits aujourd'hui"
-                    >
-                        {freeExercisesUsedToday}/{freeExercisesLimit}
-                    </span>
-                ) : (
-                    <Link
-                        href={route('subscription.index')}
-                        className="hidden items-center gap-1 rounded-full border border-amber-300/60 bg-amber-50 px-3 py-1 text-xs font-black tabular-nums text-amber-700 dark:bg-amber-950/30 dark:text-amber-300 sm:flex"
-                        title="Exercices gratuits aujourd'hui"
-                    >
-                        {freeExercisesUsedToday}/{freeExercisesLimit}
-                    </Link>
-                ))}
+                {!isPremium &&
+                    !quotaExempt &&
+                    (marque?.masquer_prepla ? (
+                        // Marque blanche : le compteur reste, sans mener a l'offre PrePla Plus.
+                        <span
+                            className="hidden items-center gap-1 rounded-full border border-amber-300/60 bg-amber-50 px-3 py-1 text-xs font-black text-amber-700 tabular-nums sm:flex dark:bg-amber-950/30 dark:text-amber-300"
+                            title="Exercices gratuits aujourd'hui"
+                        >
+                            {freeExercisesUsedToday}/{freeExercisesLimit}
+                        </span>
+                    ) : (
+                        <Link
+                            href={route('subscription.index')}
+                            className="hidden items-center gap-1 rounded-full border border-amber-300/60 bg-amber-50 px-3 py-1 text-xs font-black text-amber-700 tabular-nums sm:flex dark:bg-amber-950/30 dark:text-amber-300"
+                            title="Exercices gratuits aujourd'hui"
+                        >
+                            {freeExercisesUsedToday}/{freeExercisesLimit}
+                        </Link>
+                    ))}
                 {!isCenterStaff && (
-                    <div className="flex items-center gap-3 rounded-full border border-border/60 bg-card/60 px-3 py-1">
-                        <span className={`flex items-center gap-1 text-xs font-black tabular-nums ${streakBump ? 'value-bump' : ''}`} style={{ color: '#F97316' }}>
+                    <div className="border-border/60 bg-card/60 flex items-center gap-3 rounded-full border px-3 py-1">
+                        <span
+                            className={`flex items-center gap-1 text-xs font-black tabular-nums ${streakBump ? 'value-bump' : ''}`}
+                            style={{ color: '#F97316' }}
+                        >
                             <img src="/animation/Fire.gif" alt="Série" className="h-4 w-4 object-contain" />
                             {streak}
                         </span>
-                        <span className="h-3 w-px bg-border" />
-                        <span data-compteur-xp className={`flex items-center gap-1 text-xs font-black tabular-nums ${xpBump ? 'value-bump' : ''}`} style={{ color: GOLD }}>
-                            <CustomIcon name="trophy" className="h-3.5 w-3.5" style={{ }} />
+                        <span className="bg-border h-3 w-px" />
+                        <span
+                            data-compteur-xp
+                            className={`flex items-center gap-1 text-xs font-black tabular-nums ${xpBump ? 'value-bump' : ''}`}
+                            style={{ color: GOLD }}
+                        >
+                            <CustomIcon name="trophy" className="h-3.5 w-3.5" style={{}} />
                             {xp}
                         </span>
                     </div>

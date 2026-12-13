@@ -33,13 +33,13 @@ export function InsertText({ question, onAnswer, selectedAnswer, disabled }: Ins
     return (
         <div className="space-y-4">
             {/* Sentence to insert */}
-            <div className="rounded-xl border-2 border-primary/30 bg-primary/5 p-4">
-                <p className="mb-1 text-xs font-bold uppercase tracking-wider text-primary">Phrase à insérer</p>
+            <div className="border-primary/30 bg-primary/5 rounded-xl border-2 p-4">
+                <p className="text-primary mb-1 text-xs font-bold tracking-wider uppercase">Phrase à insérer</p>
                 <p className="text-sm font-medium italic">{question.sentence ?? question.sentence_to_insert}</p>
             </div>
 
             {/* Passage with markers */}
-            <div className="rounded-xl border bg-muted/30 p-6 leading-relaxed text-sm">
+            <div className="bg-muted/30 rounded-xl border p-6 text-sm leading-relaxed">
                 {parts.map((part, i) => (
                     <span key={i}>
                         {part}
@@ -49,8 +49,8 @@ export function InsertText({ question, onAnswer, selectedAnswer, disabled }: Ins
                                 disabled={disabled}
                                 className={`mx-1 inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold transition-all ${
                                     selected === markers[i].replace(/[[\]]/g, '')
-                                        ? 'bg-primary text-primary-foreground shadow-md scale-110'
-                                        : 'border-2 border-primary/40 bg-background text-primary hover:bg-primary/10'
+                                        ? 'bg-primary text-primary-foreground scale-110 shadow-md'
+                                        : 'border-primary/40 bg-background text-primary hover:bg-primary/10 border-2'
                                 } disabled:opacity-50`}
                             >
                                 {markers[i].replace(/[[\]]/g, '')}
@@ -61,8 +61,8 @@ export function InsertText({ question, onAnswer, selectedAnswer, disabled }: Ins
             </div>
 
             {selected && (
-                <p className="text-sm text-muted-foreground">
-                    Position sélectionnée : <span className="font-bold text-primary">[{selected}]</span>
+                <p className="text-muted-foreground text-sm">
+                    Position sélectionnée : <span className="text-primary font-bold">[{selected}]</span>
                 </p>
             )}
         </div>

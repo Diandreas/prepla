@@ -1,17 +1,17 @@
-import { Head, Link } from '@inertiajs/react';
-import { coerceOption, collection } from '@/components/exercises/normalize-options';
-import AppLayout from '@/layouts/app-layout';
-import { useAttenteLeconSuivante } from "@/components/generation-en-cours";
-import { useEffect, useState, useCallback, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
-import axios from 'axios';
 import { ConfettiBurst } from '@/components/confetti-burst';
-import { Renard } from '@/components/renard';
-import { playSound } from '@/hooks/use-sound';
-import { LessonWords, type LessonWord } from '@/components/lesson-words';
 import { BuildASentence } from '@/components/exercises/build-a-sentence';
+import { coerceOption, collection } from '@/components/exercises/normalize-options';
+import { useAttenteLeconSuivante } from '@/components/generation-en-cours';
+import { LessonWords, type LessonWord } from '@/components/lesson-words';
+import { Renard } from '@/components/renard';
 import { Button } from '@/components/ui/button';
+import { playSound } from '@/hooks/use-sound';
+import AppLayout from '@/layouts/app-layout';
+import { Head, Link } from '@inertiajs/react';
+import axios from 'axios';
 import { ArrowLeft, ArrowRight, RotateCw, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface QuizQuestion {
     question: string;
@@ -39,9 +39,25 @@ interface LessonData {
     status: string;
     quiz_needs_repair?: boolean;
     generated_at: string;
-    based_on_errors: any[];
+    based_on_errors: unknown[];
     node_id?: number | null;
     skeleton_objective_index?: number | null;
+}
+
+interface QuizResultItem {
+    correct: boolean;
+    question: string;
+    user_answer: string;
+    correct_answer: string;
+    explanation?: string | null;
+}
+
+interface QuizResults {
+    passed: boolean;
+    accuracy: number;
+    message: string;
+    outcome?: string;
+    results?: QuizResultItem[];
 }
 
 interface SkeletonInfo {
@@ -78,12 +94,12 @@ function inlineMd(text: string): string {
 // Split markdown into paginated sections by H2 (or H1) boundary
 function splitIntoSections(md: string): { title: string | null; content: string }[] {
     if (!md) return [];
-    const normalized = md.replace(/\r\n/g, '\n').replace(/^﻿/, '');
+    const normalized = md.replace(/\r\n/g, '\n').replace(/^\uFEFF/, '');
     const lines = normalized.split('\n');
     const sections: { title: string | null; content: string }[] = [];
     let current: { title: string | null; lines: string[] } = { title: null, lines: [] };
 
-    lines.forEach(line => {
+    lines.forEach((line) => {
         const trimmed = line.trim();
         // Treat '---' as a section break too (Mistral often emits these between H2s)
         if (trimmed === '---' || trimmed === '***') {
@@ -126,7 +142,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
     const { demarrer: attendreLecon, attente: attenteLecon } = useAttenteLeconSuivante();
     const [phase, setPhase] = useState<Phase>('lesson');
     const [quizAnswers, setQuizAnswers] = useState<Record<number, string>>({});
-    const [quizResults, setQuizResults] = useState<any>(null);
+    const [quizResults, setQuizResults] = useState<QuizResults | null>(null);
     const [submittingQuiz, setSubmittingQuiz] = useState(false);
     const [quizError, setQuizError] = useState<string | null>(null);
     const [sectionIndex, setSectionIndex] = useState(0);
@@ -137,10 +153,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
     // forced a long scroll).
     const hasTakeaways = !!(lesson.key_takeaways && lesson.key_takeaways.length);
     const hasMistakes = !!(lesson.common_mistakes && lesson.common_mistakes.length);
-    const extras: ('takeaways' | 'mistakes')[] = [
-        ...(hasTakeaways ? ['takeaways' as const] : []),
-        ...(hasMistakes ? ['mistakes' as const] : []),
-    ];
+    const extras: ('takeaways' | 'mistakes')[] = [...(hasTakeaways ? ['takeaways' as const] : []), ...(hasMistakes ? ['mistakes' as const] : [])];
     const totalSections = sections.length + extras.length;
     const inExtras = sectionIndex >= sections.length;
     const currentExtra = inExtras ? extras[sectionIndex - sections.length] : null;
@@ -178,7 +191,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
     const isDraft = lesson.status === 'draft' || lesson.quiz_needs_repair;
 
     const handleQuizAnswer = useCallback((qIndex: number, answer: string) => {
-        setQuizAnswers(prev => ({ ...prev, [qIndex]: answer }));
+        setQuizAnswers((prev) => ({ ...prev, [qIndex]: answer }));
     }, []);
 
     const allQuizAnswered = quiz.length > 0 && quiz.every((_, index) => Boolean(quizAnswers[index]?.trim()));
@@ -189,13 +202,13 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
         setQuizError(null);
         try {
             const res = await axios.post(`/lessons/${lesson.id}/quiz`, {
-                answers: quiz.map((_, index) => quizAnswers[index])
+                answers: quiz.map((_, index) => quizAnswers[index]),
             });
             setQuizResults(res.data);
             setPhase('results');
             playSound(res.data?.passed ? 'complete' : 'incorrect');
-        } catch (e: any) {
-            console.error('Quiz submission failed', e.response?.data || e.message);
+        } catch (e) {
+            console.error('Quiz submission failed', axios.isAxiosError(e) ? e.response?.data || e.message : e instanceof Error ? e.message : e);
             setQuizError('Le quiz n’a pas pu être envoyé. Tes réponses sont conservées : vérifie ta connexion, puis réessaie.');
         } finally {
             setSubmittingQuiz(false);
@@ -205,13 +218,16 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
     // Render markdown-like content (simplified)
     const renderMarkdown = (md: string) => {
         if (!md) return null;
-        
+
         // 1. Pre-process lines into semantic blocks
         // Normalize line endings and handle invisible BOM
-        const lines = md.replace(/\r\n/g, '\n').replace(/^\uFEFF/, '').split('\n');
+        const lines = md
+            .replace(/\r\n/g, '\n')
+            .replace(/^\uFEFF/, '')
+            .split('\n');
         const blocks: { type: string; lines: string[] }[] = [];
-        
-        lines.forEach(line => {
+
+        lines.forEach((line) => {
             const raw = line;
             const trimmed = line.trim();
             const lastBlock = blocks[blocks.length - 1];
@@ -241,8 +257,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                 } else {
                     blocks.push({ type: 'olist', lines: [content] });
                 }
-            }
-            else if (trimmed.startsWith('|')) {
+            } else if (trimmed.startsWith('|')) {
                 if (lastBlock?.type === 'table') {
                     lastBlock.lines.push(trimmed);
                 } else {
@@ -252,7 +267,10 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
             // Tab-separated (or 2+ spaces) row → treat as a table too. AI sometimes
             // emits tables with tabs instead of pipes; normalize them to pipe rows.
             else if ((raw.includes('\t') || /\S {2,}\S/.test(raw)) && !/^[-*>#]/.test(trimmed)) {
-                const cells = raw.split(/\t+| {2,}/).map(c => c.trim()).filter((c, idx, arr) => !(c === '' && (idx === 0 || idx === arr.length - 1)));
+                const cells = raw
+                    .split(/\t+| {2,}/)
+                    .map((c) => c.trim())
+                    .filter((c, idx, arr) => !(c === '' && (idx === 0 || idx === arr.length - 1)));
                 if (cells.length >= 2) {
                     const pipeLine = '| ' + cells.join(' | ') + ' |';
                     if (lastBlock?.type === 'table') {
@@ -283,77 +301,132 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
         });
 
         const parseInline = (text: string) => {
-            return inlineMd(text)
-                // Strip any leftover unmatched markdown asterisks (AI sometimes opens
-                // emphasis it never closes, e.g. *"I'm not so sure...).
-                .replace(/\*/g, '');
+            return (
+                inlineMd(text)
+                    // Strip any leftover unmatched markdown asterisks (AI sometimes opens
+                    // emphasis it never closes, e.g. *"I'm not so sure...).
+                    .replace(/\*/g, '')
+            );
         };
 
         return blocks.map((block, bi) => {
             switch (block.type) {
-                case 'h1': return <h2 key={bi} className="mt-5 mb-2 text-[20px] font-bold leading-snug text-foreground">{block.lines[0]}</h2>;
-                case 'h2': return <h2 key={bi} className="mt-5 mb-2 text-[18px] font-bold leading-snug text-primary-texte">{block.lines[0]}</h2>;
-                case 'h3': return <h3 key={bi} className="mt-4 mb-1.5 text-[17px] font-bold leading-snug" style={{ color: OXFORD }}>{block.lines[0]}</h3>;
-                case 'empty': return <div key={bi} className="h-1.5 sm:h-3" />;
-                case 'text': return (
-                    <p key={bi} className="mb-2 text-[16px] leading-relaxed" style={{ color: OXFORD }}
-                       dangerouslySetInnerHTML={{ __html: parseInline(block.lines[0]) }} />
-                );
-                case 'quote': return (
-                    <div key={bi} className="my-3 rounded-r-xl border-l-4 py-2 pl-4 pr-3" style={{ borderColor: GOLD, background: 'rgba(245,166,35,0.06)' }}>
-                        {block.lines.map((l, li) => (
-                            <p key={li} className="mb-1 text-[15px] italic leading-relaxed" style={{ color: OXFORD }} dangerouslySetInnerHTML={{ __html: parseInline(l) }} />
-                        ))}
-                    </div>
-                );
-                case 'list': return (
-                    <ul key={bi} className="my-3 ml-1 space-y-2">
-                        {block.lines.map((l, li) => (
-                            <li key={li} className="flex gap-3">
-                                <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-                                <p className="text-[16px] leading-relaxed" style={{ color: OXFORD }} dangerouslySetInnerHTML={{ __html: parseInline(l) }} />
-                            </li>
-                        ))}
-                    </ul>
-                );
-                case 'olist': return (
-                    <ol key={bi} className="my-3 ml-1 space-y-2">
-                        {block.lines.map((l, li) => (
-                            <li key={li} className="flex gap-3">
-                                <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground" aria-hidden="true">{li + 1}</span>
-                                <p className="pt-px text-[16px] leading-relaxed" style={{ color: OXFORD }} dangerouslySetInnerHTML={{ __html: parseInline(l) }} />
-                            </li>
-                        ))}
-                    </ol>
-                );
-                case 'table':
-                    const headerRows = block.lines.filter(l => !l.includes('---'));
+                case 'h1':
+                    return (
+                        <h2 key={bi} className="text-foreground mt-5 mb-2 text-[20px] leading-snug font-bold">
+                            {block.lines[0]}
+                        </h2>
+                    );
+                case 'h2':
+                    return (
+                        <h2 key={bi} className="text-primary-texte mt-5 mb-2 text-[18px] leading-snug font-bold">
+                            {block.lines[0]}
+                        </h2>
+                    );
+                case 'h3':
+                    return (
+                        <h3 key={bi} className="mt-4 mb-1.5 text-[17px] leading-snug font-bold" style={{ color: OXFORD }}>
+                            {block.lines[0]}
+                        </h3>
+                    );
+                case 'empty':
+                    return <div key={bi} className="h-1.5 sm:h-3" />;
+                case 'text':
+                    return (
+                        <p
+                            key={bi}
+                            className="mb-2 text-[16px] leading-relaxed"
+                            style={{ color: OXFORD }}
+                            dangerouslySetInnerHTML={{ __html: parseInline(block.lines[0]) }}
+                        />
+                    );
+                case 'quote':
+                    return (
+                        <div
+                            key={bi}
+                            className="my-3 rounded-r-xl border-l-4 py-2 pr-3 pl-4"
+                            style={{ borderColor: GOLD, background: 'rgba(245,166,35,0.06)' }}
+                        >
+                            {block.lines.map((l, li) => (
+                                <p
+                                    key={li}
+                                    className="mb-1 text-[15px] leading-relaxed italic"
+                                    style={{ color: OXFORD }}
+                                    dangerouslySetInnerHTML={{ __html: parseInline(l) }}
+                                />
+                            ))}
+                        </div>
+                    );
+                case 'list':
+                    return (
+                        <ul key={bi} className="my-3 ml-1 space-y-2">
+                            {block.lines.map((l, li) => (
+                                <li key={li} className="flex gap-3">
+                                    <span className="bg-primary mt-2.5 size-1.5 shrink-0 rounded-full" aria-hidden="true" />
+                                    <p
+                                        className="text-[16px] leading-relaxed"
+                                        style={{ color: OXFORD }}
+                                        dangerouslySetInnerHTML={{ __html: parseInline(l) }}
+                                    />
+                                </li>
+                            ))}
+                        </ul>
+                    );
+                case 'olist':
+                    return (
+                        <ol key={bi} className="my-3 ml-1 space-y-2">
+                            {block.lines.map((l, li) => (
+                                <li key={li} className="flex gap-3">
+                                    <span
+                                        className="bg-primary text-primary-foreground mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+                                        aria-hidden="true"
+                                    >
+                                        {li + 1}
+                                    </span>
+                                    <p
+                                        className="pt-px text-[16px] leading-relaxed"
+                                        style={{ color: OXFORD }}
+                                        dangerouslySetInnerHTML={{ __html: parseInline(l) }}
+                                    />
+                                </li>
+                            ))}
+                        </ol>
+                    );
+                case 'table': {
+                    const headerRows = block.lines.filter((l) => !l.includes('---'));
                     if (headerRows.length === 0) return null;
 
-                    const tableData = headerRows.map(l => {
-                             const parts = l.split('|');
-                             // Remove empty parts at start/end
-                             if (parts[0].trim() === '') parts.shift();
-                             if (parts[parts.length - 1]?.trim() === '') parts.pop();
-                             return parts.map(c => c.trim());
+                    const tableData = headerRows.map((l) => {
+                        const parts = l.split('|');
+                        // Remove empty parts at start/end
+                        if (parts[0].trim() === '') parts.shift();
+                        if (parts[parts.length - 1]?.trim() === '') parts.pop();
+                        return parts.map((c) => c.trim());
                     });
-                    
+
                     return (
-                        <div key={bi} className="my-4 overflow-x-auto rounded-xl border border-border bg-card">
+                        <div key={bi} className="border-border bg-card my-4 overflow-x-auto rounded-xl border">
                             <table className="w-full border-collapse text-left text-[14px]">
                                 <thead className="bg-muted/50">
                                     <tr>
                                         {tableData[0].map((h, hi) => (
-                                            <th key={hi} className="border-b border-border px-3 py-2 font-bold text-primary-texte"
-                                                dangerouslySetInnerHTML={{ __html: parseInline(h) }} />
+                                            <th
+                                                key={hi}
+                                                className="border-border text-primary-texte border-b px-3 py-2 font-bold"
+                                                dangerouslySetInnerHTML={{ __html: parseInline(h) }}
+                                            />
                                         ))}
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-border">
+                                <tbody className="divide-border divide-y">
                                     {tableData.slice(1).map((row, ri) => (
                                         <tr key={ri} className="hover:bg-muted/30 transition-colors">
                                             {row.map((cell, ci) => (
-                                                <td key={ci} className="px-3 py-2 text-foreground" dangerouslySetInnerHTML={{ __html: parseInline(cell || '') }} />
+                                                <td
+                                                    key={ci}
+                                                    className="text-foreground px-3 py-2"
+                                                    dangerouslySetInnerHTML={{ __html: parseInline(cell || '') }}
+                                                />
                                             ))}
                                         </tr>
                                     ))}
@@ -361,7 +434,9 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                             </table>
                         </div>
                     );
-                default: return null;
+                }
+                default:
+                    return null;
             }
         });
     };
@@ -369,16 +444,20 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
     // La barre du haut, sur le modele de la seance : une etape par section, puis le quiz.
     const etapes = totalSections + (hasQuiz ? 1 : 0);
     const etapeCourante = phase === 'lesson' ? sectionIndex : totalSections;
-    const libelleEtape = phase === 'lesson'
-        ? `${sectionIndex + 1}/${totalSections}`
-        : phase === 'quiz' ? 'Quiz' : 'Résultat';
+    const libelleEtape = phase === 'lesson' ? `${sectionIndex + 1}/${totalSections}` : phase === 'quiz' ? 'Quiz' : 'Résultat';
     const reponsesDonnees = quiz.filter((_, index) => quizAnswers[index]?.trim()).length;
     const principal = 'h-12 min-w-0 flex-1 rounded-xl text-base font-semibold [&_svg]:size-5';
     const objectif = skeleton
-        ? t('lesson.objective_progress', 'Objectif {{current}} / {{total}}', { current: (lesson.skeleton_objective_index ?? skeleton.current_index) + 1, total: skeleton.total_objectives })
+        ? t('lesson.objective_progress', 'Objectif {{current}} / {{total}}', {
+              current: (lesson.skeleton_objective_index ?? skeleton.current_index) + 1,
+              total: skeleton.total_objectives,
+          })
         : null;
     const concept = lesson.concept
-        ? lesson.concept.split('.').map(segment => segment.charAt(0).toUpperCase() + segment.slice(1).replace(/_/g, ' ')).join(' › ')
+        ? lesson.concept
+              .split('.')
+              .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1).replace(/_/g, ' '))
+              .join(' › ')
         : null;
 
     return (
@@ -387,18 +466,18 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
             {attenteLecon}
 
             {/* ── Barre de lecon : fermer, titre, « 2/4 », progression segmentee ── */}
-            <header className="fixed inset-x-0 top-0 z-40 border-b border-border/70 bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+            <header className="border-border/70 bg-background/95 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
                 <div className="mx-auto flex h-11 max-w-2xl items-center gap-1 px-1 sm:px-2">
                     <Link
                         href="/dashboard"
                         aria-label="Retour au parcours"
                         title="Retour au parcours"
-                        className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="text-foreground hover:bg-muted focus-visible:ring-ring relative z-10 grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
                     >
                         <X className="size-5" aria-hidden="true" />
                     </Link>
                     <h1 className="min-w-0 flex-1 truncate text-[15px] font-semibold">{lesson.title}</h1>
-                    <span className="shrink-0 px-2 text-[13px] font-medium tabular-nums text-muted-foreground">{libelleEtape}</span>
+                    <span className="text-muted-foreground shrink-0 px-2 text-[13px] font-medium tabular-nums">{libelleEtape}</span>
                 </div>
                 {etapes > 1 && (
                     <ol className="mx-auto -mt-1 flex max-w-2xl gap-1 px-3 pb-1 sm:px-4" aria-label="Étapes de la leçon">
@@ -410,7 +489,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                                 <li key={i} className="flex-1">
                                     <button
                                         type="button"
-                                        disabled={!ouvert || estQuiz && !allQuizAnswered && phase !== 'quiz'}
+                                        disabled={!ouvert || (estQuiz && !allQuizAnswered && phase !== 'quiz')}
                                         onClick={() => {
                                             if (estQuiz) return setPhase('quiz');
                                             setPhase('lesson');
@@ -419,7 +498,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                                         aria-current={i === etapeCourante ? 'step' : undefined}
                                         aria-label={nom}
                                         title={nom}
-                                        className="relative flex h-6 w-full items-center disabled:cursor-default after:absolute after:inset-x-0 after:-top-3.5 after:-bottom-1.5 after:content-['']"
+                                        className="relative flex h-6 w-full items-center after:absolute after:inset-x-0 after:-top-3.5 after:-bottom-1.5 after:content-[''] disabled:cursor-default"
                                     >
                                         <span
                                             className={`block h-1 w-full rounded-full transition-colors ${i === etapeCourante && phase !== 'results' ? 'bg-primary' : i < etapeCourante || phase === 'results' ? 'bg-emerald-500' : 'bg-muted-foreground/20'}`}
@@ -443,16 +522,18 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                 {phase === 'lesson' && (
                     <div style={stagger(0)}>
                         {sectionIndex === 0 && (objectif || concept) && (
-                            <p className="mb-2 text-[13px] font-medium text-muted-foreground">
-                                {[objectif, concept].filter(Boolean).join(' · ')}
-                            </p>
+                            <p className="text-muted-foreground mb-2 text-[13px] font-medium">{[objectif, concept].filter(Boolean).join(' · ')}</p>
                         )}
 
                         {isDraft && (
                             <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/40">
-                                <p className="text-[15px] font-bold text-amber-900 dark:text-amber-100">{lesson.quiz_needs_repair ? 'Quiz en attente de correction' : 'Leçon pas encore rédigée'}</p>
+                                <p className="text-[15px] font-bold text-amber-900 dark:text-amber-100">
+                                    {lesson.quiz_needs_repair ? 'Quiz en attente de correction' : 'Leçon pas encore rédigée'}
+                                </p>
                                 <p className="mt-1 text-[14px] text-amber-950/80 dark:text-amber-100/80">
-                                    {lesson.quiz_needs_repair ? 'Ce quiz contient une incohérence et ne sera pas noté. Relance la génération depuis ton parcours ; tes progrès restent conservés.' : 'Le service qui écrit les cours est momentanément indisponible. Relance la génération ci-dessous.'}
+                                    {lesson.quiz_needs_repair
+                                        ? 'Ce quiz contient une incohérence et ne sera pas noté. Relance la génération depuis ton parcours ; tes progrès restent conservés.'
+                                        : 'Le service qui écrit les cours est momentanément indisponible. Relance la génération ci-dessous.'}
                                 </p>
                             </div>
                         )}
@@ -462,32 +543,44 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                         {/* La section courante (theorie, points cles ou pieges). Pas de carte
                             sur telephone : le texte est sur le fond, comme un article. */}
                         {currentExtra === 'takeaways' ? (
-                            <section className="animate-in fade-in slide-in-from-right-2 duration-300 motion-reduce:animate-none sm:rounded-2xl sm:border sm:bg-card sm:p-6" key={sectionIndex}>
-                                <h2 className="mb-3 text-[20px] font-bold text-foreground">{t('lesson.key_takeaways', 'Points clés à retenir')}</h2>
+                            <section
+                                className="animate-in fade-in slide-in-from-right-2 sm:bg-card duration-300 motion-reduce:animate-none sm:rounded-2xl sm:border sm:p-6"
+                                key={sectionIndex}
+                            >
+                                <h2 className="text-foreground mb-3 text-[20px] font-bold">{t('lesson.key_takeaways', 'Points clés à retenir')}</h2>
                                 <ul className="space-y-3">
                                     {collection<unknown>(lesson.key_takeaways).map((brut, i: number) => (
                                         <li key={i} className="flex items-start gap-3">
-                                            <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-                                            <p className="text-[16px] font-medium leading-relaxed text-foreground" dangerouslySetInnerHTML={{ __html: inlineMd(coerceOption(brut)) }} />
+                                            <span className="bg-primary mt-2 size-2 shrink-0 rounded-full" aria-hidden="true" />
+                                            <p
+                                                className="text-foreground text-[16px] leading-relaxed font-medium"
+                                                dangerouslySetInnerHTML={{ __html: inlineMd(coerceOption(brut)) }}
+                                            />
                                         </li>
                                     ))}
                                 </ul>
                             </section>
                         ) : currentExtra === 'mistakes' ? (
-                            <section className="animate-in fade-in slide-in-from-right-2 duration-300 motion-reduce:animate-none sm:rounded-2xl sm:border sm:bg-card sm:p-6" key={sectionIndex}>
-                                <h2 className="mb-3 text-[20px] font-bold text-foreground">{t('lesson.common_mistakes', 'Pièges typiques')}</h2>
-                                <ul className="divide-y divide-border">
+                            <section
+                                className="animate-in fade-in slide-in-from-right-2 sm:bg-card duration-300 motion-reduce:animate-none sm:rounded-2xl sm:border sm:p-6"
+                                key={sectionIndex}
+                            >
+                                <h2 className="text-foreground mb-3 text-[20px] font-bold">{t('lesson.common_mistakes', 'Pièges typiques')}</h2>
+                                <ul className="divide-border divide-y">
                                     {(lesson.common_mistakes || []).map((m: CommonMistake, i: number) => (
                                         <li key={i} className="py-3 first:pt-0">
                                             <p className="text-[15px] font-semibold text-rose-800 dark:text-rose-300">
-                                                <span className="font-normal">À éviter : </span><span dangerouslySetInnerHTML={{ __html: inlineMd(m.mistake) }} />
+                                                <span className="font-normal">À éviter : </span>
+                                                <span dangerouslySetInnerHTML={{ __html: inlineMd(m.mistake) }} />
                                             </p>
                                             <p className="mt-1 text-[15px] font-semibold text-emerald-800 dark:text-emerald-300">
-                                                <span className="font-normal">Correct : </span><span dangerouslySetInnerHTML={{ __html: inlineMd(m.correction) }} />
+                                                <span className="font-normal">Correct : </span>
+                                                <span dangerouslySetInnerHTML={{ __html: inlineMd(m.correction) }} />
                                             </p>
                                             {m.tip && (
-                                                <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">
-                                                    <span className="font-semibold">Astuce : </span><span dangerouslySetInnerHTML={{ __html: inlineMd(m.tip) }} />
+                                                <p className="text-muted-foreground mt-1.5 text-[14px] leading-relaxed">
+                                                    <span className="font-semibold">Astuce : </span>
+                                                    <span dangerouslySetInnerHTML={{ __html: inlineMd(m.tip) }} />
                                                 </p>
                                             )}
                                         </li>
@@ -495,9 +588,9 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                                 </ul>
                             </section>
                         ) : (
-                            <section className="sm:rounded-2xl sm:border sm:bg-card sm:p-6" key={sectionIndex}>
+                            <section className="sm:bg-card sm:rounded-2xl sm:border sm:p-6" key={sectionIndex}>
                                 {currentSection?.title && (
-                                    <h2 className="mb-3 text-[20px] font-bold leading-snug text-primary-texte">{currentSection.title}</h2>
+                                    <h2 className="text-primary-texte mb-3 text-[20px] leading-snug font-bold">{currentSection.title}</h2>
                                 )}
                                 <div className="lesson-content animate-in fade-in slide-in-from-right-2 duration-300 motion-reduce:animate-none">
                                     {renderMarkdown(currentSection?.content || '')}
@@ -510,25 +603,46 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                 {/* ─── PHASE: QUIZ ─── */}
                 {phase === 'quiz' && (
                     <div style={stagger(0)}>
-                        <h2 className="text-[20px] font-bold text-foreground">Quiz de compréhension</h2>
-                        <p className="mt-1 text-[15px] text-muted-foreground">
+                        <h2 className="text-foreground text-[20px] font-bold">Quiz de compréhension</h2>
+                        <p className="text-muted-foreground mt-1 text-[15px]">
                             {quiz.length === 1
                                 ? 'Une question pour vérifier ce que tu as retenu.'
                                 : `${quiz.length} questions pour utiliser ce que tu as appris.`}
                         </p>
 
-                        <ol className="mt-3 divide-y divide-border">
+                        <ol className="divide-border mt-3 divide-y">
                             {quiz.map((q: QuizQuestion, qIndex: number) => (
                                 <li key={qIndex} className="py-4">
-                                    <p className="mb-3 flex gap-2 text-[16px] font-semibold leading-snug text-foreground">
-                                        <span className="mt-px inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground" aria-hidden="true">
+                                    <p className="text-foreground mb-3 flex gap-2 text-[16px] leading-snug font-semibold">
+                                        <span
+                                            className="bg-primary text-primary-foreground mt-px inline-flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+                                            aria-hidden="true"
+                                        >
                                             {qIndex + 1}
                                         </span>
                                         <span dangerouslySetInnerHTML={{ __html: inlineMd(q.question) }} />
                                     </p>
                                     <div className="space-y-2">
-                                        {q.type === 'sentence-order' && <BuildASentence question={{ id: String(qIndex), words: q.words }} selectedAnswer={quizAnswers[qIndex]} disabled={submittingQuiz} onAnswer={(_, answer) => handleQuizAnswer(qIndex, answer)} />}
-                                        {q.type !== 'sentence-order' && (q.options ?? []).length === 0 && <input aria-label={`Réponse à la question ${qIndex + 1}`} autoComplete="off" spellCheck={false} disabled={submittingQuiz} value={quizAnswers[qIndex] ?? ''} onChange={event => handleQuizAnswer(qIndex, event.target.value)} placeholder="Écris ta réponse…" className="h-12 w-full rounded-xl border border-border bg-background px-4 text-base" />}
+                                        {q.type === 'sentence-order' && (
+                                            <BuildASentence
+                                                question={{ id: String(qIndex), words: q.words }}
+                                                selectedAnswer={quizAnswers[qIndex]}
+                                                disabled={submittingQuiz}
+                                                onAnswer={(_, answer) => handleQuizAnswer(qIndex, answer)}
+                                            />
+                                        )}
+                                        {q.type !== 'sentence-order' && (q.options ?? []).length === 0 && (
+                                            <input
+                                                aria-label={`Réponse à la question ${qIndex + 1}`}
+                                                autoComplete="off"
+                                                spellCheck={false}
+                                                disabled={submittingQuiz}
+                                                value={quizAnswers[qIndex] ?? ''}
+                                                onChange={(event) => handleQuizAnswer(qIndex, event.target.value)}
+                                                placeholder="Écris ta réponse…"
+                                                className="border-border bg-background h-12 w-full rounded-xl border px-4 text-base"
+                                            />
+                                        )}
                                         {(q.options ?? []).map((opt: string, oIndex: number) => {
                                             const selected = quizAnswers[qIndex] === opt;
                                             return (
@@ -538,9 +652,12 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                                                     onClick={() => handleQuizAnswer(qIndex, opt)}
                                                     aria-pressed={selected}
                                                     disabled={submittingQuiz}
-                                                    className={`duo-press flex min-h-12 w-full items-center gap-3 rounded-xl border-[1.5px] px-3 py-2.5 text-left text-[15px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${selected ? 'border-primary bg-primary/10 text-foreground' : 'border-border bg-card text-foreground hover:bg-muted'}`}
+                                                    className={`duo-press focus-visible:ring-ring flex min-h-12 w-full items-center gap-3 rounded-xl border-[1.5px] px-3 py-2.5 text-left text-[15px] font-medium focus-visible:ring-2 focus-visible:outline-none ${selected ? 'border-primary bg-primary/10 text-foreground' : 'border-border bg-card text-foreground hover:bg-muted'}`}
                                                 >
-                                                    <span aria-hidden="true" className={`flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${selected ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground'}`}>
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className={`flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${selected ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground'}`}
+                                                    >
                                                         {selected ? '✓' : String.fromCharCode(65 + oIndex)}
                                                     </span>
                                                     <span dangerouslySetInnerHTML={{ __html: inlineMd(opt.replace(/^[A-Z][).]\s*/, '')) }} />
@@ -562,17 +679,19 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                         <div className={`flex items-center gap-4 ${quizResults.passed ? 'answer-pop' : 'answer-shake'}`}>
                             <Renard pose={quizResults.passed ? 'lecon-finie' : 'encourage'} size={88} className="mx-0 shrink-0" />
                             <div className="min-w-0">
-                                <p className={`text-xs font-bold uppercase tracking-wide ${quizResults.passed ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}>
+                                <p
+                                    className={`text-xs font-bold tracking-wide uppercase ${quizResults.passed ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}
+                                >
                                     {quizResults.passed ? 'Réussi' : 'À retravailler'}
                                 </p>
-                                <p className="text-[32px] font-black leading-tight tabular-nums text-foreground">{quizResults.accuracy}%</p>
-                                <p className="text-[15px] text-muted-foreground">{quizResults.message}</p>
+                                <p className="text-foreground text-[32px] leading-tight font-black tabular-nums">{quizResults.accuracy}%</p>
+                                <p className="text-muted-foreground text-[15px]">{quizResults.message}</p>
                             </div>
                         </div>
 
                         {/* Le detail des questions, en lignes denses */}
-                        <ul className="mt-4 divide-y divide-border border-y border-border">
-                            {quizResults.results?.map((r: any, i: number) => (
+                        <ul className="divide-border border-border mt-4 divide-y border-y">
+                            {quizResults.results?.map((r, i) => (
                                 <li key={i} className="py-3">
                                     <div className="flex items-start gap-2">
                                         <span
@@ -581,22 +700,28 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                                         >
                                             {r.correct ? '✓' : '✕'}
                                         </span>
-                                        <p className="text-[15px] font-semibold text-foreground">
+                                        <p className="text-foreground text-[15px] font-semibold">
                                             <span className="sr-only">{r.correct ? 'Juste : ' : 'Faux : '}</span>
                                             <span dangerouslySetInnerHTML={{ __html: inlineMd(r.question) }} />
                                         </p>
                                     </div>
                                     {!r.correct && (
-                                        <div className="ml-7 mt-1 space-y-0.5 text-[14px] text-muted-foreground">
+                                        <div className="text-muted-foreground mt-1 ml-7 space-y-0.5 text-[14px]">
                                             <p>
-                                                Ta réponse : <span className="font-semibold text-rose-700 dark:text-rose-300" dangerouslySetInnerHTML={{ __html: inlineMd(r.user_answer) }} />
+                                                Ta réponse :{' '}
+                                                <span
+                                                    className="font-semibold text-rose-700 dark:text-rose-300"
+                                                    dangerouslySetInnerHTML={{ __html: inlineMd(r.user_answer) }}
+                                                />
                                             </p>
                                             <p>
-                                                Bonne réponse : <span className="font-semibold text-emerald-700 dark:text-emerald-300" dangerouslySetInnerHTML={{ __html: inlineMd(r.correct_answer) }} />
+                                                Bonne réponse :{' '}
+                                                <span
+                                                    className="font-semibold text-emerald-700 dark:text-emerald-300"
+                                                    dangerouslySetInnerHTML={{ __html: inlineMd(r.correct_answer) }}
+                                                />
                                             </p>
-                                            {r.explanation && (
-                                                <p className="mt-1" dangerouslySetInnerHTML={{ __html: inlineMd(r.explanation) }} />
-                                            )}
+                                            {r.explanation && <p className="mt-1" dangerouslySetInnerHTML={{ __html: inlineMd(r.explanation) }} />}
                                         </div>
                                     )}
                                 </li>
@@ -608,9 +733,14 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
 
             {/* ── Barre d'action, collee en bas, hors des blocs animes (un parent
                 transforme deviendrait le repere du position:fixed). ── */}
-            <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 backdrop-blur-xl" aria-label="Navigation de la leçon">
+            <nav
+                className="border-border/70 bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl"
+                aria-label="Navigation de la leçon"
+            >
                 {phase === 'quiz' && quizError && (
-                    <p role="alert" className="mx-auto max-w-2xl px-4 pt-2 text-[14px] text-destructive">{quizError}</p>
+                    <p role="alert" className="text-destructive mx-auto max-w-2xl px-4 pt-2 text-[14px]">
+                        {quizError}
+                    </p>
                 )}
                 <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
                     {phase === 'lesson' && (
@@ -637,7 +767,8 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                             ) : (
                                 <Button asChild className={principal}>
                                     <Link href="/lessons/next" onClick={attendreLecon}>
-                                        <span className="truncate">{isDraft ? 'Réessayer la génération' : 'Prochaine leçon'}</span> <ArrowRight aria-hidden="true" />
+                                        <span className="truncate">{isDraft ? 'Réessayer la génération' : 'Prochaine leçon'}</span>{' '}
+                                        <ArrowRight aria-hidden="true" />
                                     </Link>
                                 </Button>
                             )}
@@ -657,14 +788,21 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                             </Button>
                             <Button className={principal} disabled={!allQuizAnswered || submittingQuiz} onClick={submitQuiz}>
                                 <span className="truncate">{submittingQuiz ? 'Envoi…' : 'Valider le quiz'}</span>
-                                {!submittingQuiz && <span className="text-[14px] font-medium tabular-nums opacity-80" aria-live="polite">{reponsesDonnees}/{quiz.length}</span>}
+                                {!submittingQuiz && (
+                                    <span className="text-[14px] font-medium tabular-nums opacity-80" aria-live="polite">
+                                        {reponsesDonnees}/{quiz.length}
+                                    </span>
+                                )}
                             </Button>
                         </>
                     )}
-                    {phase === 'results' && quizResults && (
-                        quizResults.passed ? (
+                    {phase === 'results' &&
+                        quizResults &&
+                        (quizResults.passed ? (
                             <Button asChild className={principal}>
-                                <Link href="/dashboard">Revenir au parcours <ArrowRight aria-hidden="true" /></Link>
+                                <Link href="/dashboard">
+                                    Revenir au parcours <ArrowRight aria-hidden="true" />
+                                </Link>
                             </Button>
                         ) : (
                             <>
@@ -676,12 +814,13 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                                 <Button asChild className={principal}>
                                     <Link href="/lessons/next" onClick={attendreLecon}>
                                         <RotateCw aria-hidden="true" />
-                                        <span className="truncate">{quizResults.outcome === 'consolidation' ? 'Essayer une autre leçon' : 'Réessayer la leçon'}</span>
+                                        <span className="truncate">
+                                            {quizResults.outcome === 'consolidation' ? 'Essayer une autre leçon' : 'Réessayer la leçon'}
+                                        </span>
                                     </Link>
                                 </Button>
                             </>
-                        )
-                    )}
+                        ))}
                 </div>
             </nav>
         </AppLayout>

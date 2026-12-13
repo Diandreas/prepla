@@ -1,11 +1,11 @@
-import { Head, router, usePage } from '@inertiajs/react';
-import { useState } from 'react';
-import AppLayout from '@/layouts/app-layout';
 import OngletsReleves from '@/components/onglets-releves';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import AppLayout from '@/layouts/app-layout';
 import { dateHeure } from '@/lib/suivi';
+import { Head, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 
 interface Ligne {
     acces_id: number;
@@ -43,7 +43,8 @@ function fcfa(n: number): string {
     return `${n.toLocaleString('fr-FR')} FCFA`;
 }
 
-const select = 'rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
+const select =
+    'rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
 
 /**
  * Onglet « Revente » des relevés : par mois, la part PrePla des accès vendus
@@ -78,7 +79,7 @@ export default function ReleveRevente({
             <div className="mx-auto w-full max-w-5xl space-y-5 p-4 md:p-6">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight">Relevés</h1>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-muted-foreground text-sm">
                         Part PrePla ({taux} %) des accès ouverts dans le mois par les centres en formule revente, coupés ou non.
                     </p>
                 </div>
@@ -92,13 +93,25 @@ export default function ReleveRevente({
                 )}
 
                 <div className="flex flex-wrap items-center gap-3">
-                    <select className={select} value={mois} onChange={(e) => router.get(route('admin.releves.revente'), { mois: e.target.value }, { preserveState: true })}>
-                        {mois_disponibles.map((m) => <option key={m} value={m}>{libelleMois(m)}</option>)}
+                    <select
+                        className={select}
+                        value={mois}
+                        onChange={(e) => router.get(route('admin.releves.revente'), { mois: e.target.value }, { preserveState: true })}
+                    >
+                        {mois_disponibles.map((m) => (
+                            <option key={m} value={m}>
+                                {libelleMois(m)}
+                            </option>
+                        ))}
                     </select>
                     {en_cours ? (
                         <Badge variant="secondary">Mois en cours : provisoire</Badge>
                     ) : (
-                        <Button size="sm" variant="outline" onClick={() => router.post(route('admin.releves.revente.calculer'), { mois }, { preserveScroll: true })}>
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => router.post(route('admin.releves.revente.calculer'), { mois }, { preserveScroll: true })}
+                        >
                             Recalculer les brouillons
                         </Button>
                     )}
@@ -109,7 +122,7 @@ export default function ReleveRevente({
 
                 {releves.length === 0 ? (
                     <Card>
-                        <CardContent className="pt-6 text-sm text-muted-foreground">
+                        <CardContent className="text-muted-foreground pt-6 text-sm">
                             {en_cours ? 'Aucun centre en formule revente.' : `Aucun relevé de revente pour ${libelleMois(mois)}.`}
                         </CardContent>
                     </Card>
@@ -120,33 +133,50 @@ export default function ReleveRevente({
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <CardTitle className="text-base">{r.centre ?? '—'}</CardTitle>
                                     {r.id !== null && r.statut !== null ? (
-                                        <select className={select} value={r.statut} onChange={(e) => changerStatut(r, e.target.value)} aria-label="Statut du relevé">
-                                            {statuts.map((s) => <option key={s} value={s}>{STATUTS[s] ?? s}</option>)}
+                                        <select
+                                            className={select}
+                                            value={r.statut}
+                                            onChange={(e) => changerStatut(r, e.target.value)}
+                                            aria-label="Statut du relevé"
+                                        >
+                                            {statuts.map((s) => (
+                                                <option key={s} value={s}>
+                                                    {STATUTS[s] ?? s}
+                                                </option>
+                                            ))}
                                         </select>
                                     ) : (
                                         <Badge variant="secondary">Provisoire</Badge>
                                     )}
                                 </div>
-                                <p className="text-xs text-muted-foreground">
+                                <p className="text-muted-foreground text-xs">
                                     Encaissé : {fcfa(r.montant_brut)} · part PrePla : <span className="font-semibold">{fcfa(r.part_prepla)}</span>
                                     {r.computed_at && <> · calculé le {dateHeure(r.computed_at)}</>}
                                 </p>
                             </CardHeader>
                             <CardContent className="space-y-2">
                                 {r.lignes.length === 0 ? (
-                                    <p className="text-sm text-muted-foreground">Aucun accès ouvert ce mois-là.</p>
+                                    <p className="text-muted-foreground text-sm">Aucun accès ouvert ce mois-là.</p>
                                 ) : (
                                     <>
-                                        <button type="button" className="text-sm text-primary hover:underline" onClick={() => setDeplie(deplie === r.centre_id ? null : r.centre_id)}>
+                                        <button
+                                            type="button"
+                                            className="text-primary text-sm hover:underline"
+                                            onClick={() => setDeplie(deplie === r.centre_id ? null : r.centre_id)}
+                                        >
                                             {deplie === r.centre_id ? 'Masquer' : 'Voir'} les {r.lignes.length} accès
                                         </button>
                                         {deplie === r.centre_id &&
                                             r.lignes.map((l) => (
-                                                <div key={l.acces_id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm">
+                                                <div
+                                                    key={l.acces_id}
+                                                    className="flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm"
+                                                >
                                                     <span>
                                                         <span className="font-medium">{l.eleve ?? '—'}</span>
                                                         <span className="text-muted-foreground">
-                                                            {' '}· {dateHeure(l.ouvert_le)} · {MOYENS[l.moyen] ?? l.moyen}
+                                                            {' '}
+                                                            · {dateHeure(l.ouvert_le)} · {MOYENS[l.moyen] ?? l.moyen}
                                                             {l.reference ? ` · ${l.reference}` : ''}
                                                             {l.ouvert_par ? ` · par ${l.ouvert_par}` : ''}
                                                         </span>

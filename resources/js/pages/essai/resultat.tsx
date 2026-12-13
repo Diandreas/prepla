@@ -1,9 +1,9 @@
-import { Head, Link } from '@inertiajs/react';
-import { Check, Lightbulb, X } from 'lucide-react';
-import { Fragment, type ReactNode } from 'react';
 import { EssaiEntete } from '@/components/essai/essai-entete';
 import { Badge } from '@/components/ui/badge';
 import { useApparenceEnregistree } from '@/hooks/use-appearance';
+import { Head, Link } from '@inertiajs/react';
+import { Check, Lightbulb, X } from 'lucide-react';
+import { Fragment, type ReactNode } from 'react';
 
 interface QuestionCorrigee {
     id: string | null;
@@ -119,8 +119,8 @@ function AnneauDeScore({ justes, total, reussi }: { justes: number; total: numbe
                 />
             </svg>
             <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-['Plus_Jakarta_Sans',system-ui,sans-serif] text-4xl font-extrabold tabular-nums leading-none">{justes}</span>
-                <span className="mt-1 text-[0.875rem] font-semibold text-muted-foreground">sur {total}</span>
+                <span className="font-['Plus_Jakarta_Sans',system-ui,sans-serif] text-4xl leading-none font-extrabold tabular-nums">{justes}</span>
+                <span className="text-muted-foreground mt-1 text-[0.875rem] font-semibold">sur {total}</span>
             </div>
         </div>
     );
@@ -141,7 +141,7 @@ export default function EssaiResultat({ exercise, score, questions }: Props) {
                 <EssaiEntete />
 
                 <main className="mx-auto max-w-3xl px-4 pt-8 pb-24 sm:pt-10">
-                    <section className="rounded-3xl border-[1.5px] border-border bg-card p-6 sm:p-8">
+                    <section className="border-border bg-card rounded-3xl border-[1.5px] p-6 sm:p-8">
                         <div className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
                             {exercise.officiel ? (
                                 <Badge className="bg-emerald-700 text-white hover:bg-emerald-700">Format officiel</Badge>
@@ -153,7 +153,7 @@ export default function EssaiResultat({ exercise, score, questions }: Props) {
                                 {exercise.niveau ? ` · ${exercise.niveau}` : ''}
                             </span>
                         </div>
-                        <h1 className="mt-3 font-['Plus_Jakarta_Sans',system-ui,sans-serif] text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
+                        <h1 className="mt-3 font-['Plus_Jakarta_Sans',system-ui,sans-serif] text-2xl leading-tight font-extrabold tracking-tight sm:text-3xl">
                             {exercise.titre}
                         </h1>
 
@@ -163,7 +163,7 @@ export default function EssaiResultat({ exercise, score, questions }: Props) {
                                 <p className="text-lg font-bold">
                                     {erreurs === 0 ? 'Aucune erreur.' : erreurs === 1 ? '1 erreur à revoir' : `${erreurs} erreurs à revoir`}
                                 </p>
-                                <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted-foreground">
+                                <p className="text-muted-foreground mt-1.5 text-[0.9375rem] leading-relaxed">
                                     {reussi
                                         ? 'Belle base. Un parcours adapté te ferait viser plus haut, plus vite.'
                                         : 'Chaque erreur ci-dessous a son explication. C’est exactement là qu’un parcours adapté fait la différence.'}
@@ -174,18 +174,18 @@ export default function EssaiResultat({ exercise, score, questions }: Props) {
                         <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                             <Link
                                 href={route('register')}
-                                className="inline-flex min-h-13 items-center justify-center rounded-full bg-[var(--essai)] px-6 text-base font-extrabold text-[var(--sur-essai)] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                                className="focus-visible:ring-ring focus-visible:ring-offset-background inline-flex min-h-13 items-center justify-center rounded-full bg-[var(--essai)] px-6 text-base font-extrabold text-[var(--sur-essai)] transition hover:brightness-105 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                             >
                                 Créer mon compte — 7 jours gratuits
                             </Link>
                             <Link
                                 href={autreExercice}
-                                className="inline-flex min-h-12 items-center justify-center rounded-full border-[1.5px] border-primary/50 px-6 text-[0.9375rem] font-bold text-foreground transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                                className="border-primary/50 text-foreground hover:bg-primary/10 focus-visible:ring-ring focus-visible:ring-offset-background inline-flex min-h-12 items-center justify-center rounded-full border-[1.5px] px-6 text-[0.9375rem] font-bold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                             >
                                 Essayer un autre exercice
                             </Link>
                         </div>
-                        <p className="mt-3 text-[0.8125rem] text-muted-foreground">
+                        <p className="text-muted-foreground mt-3 text-[0.8125rem]">
                             Avec un compte : test de niveau, parcours construit pour ton examen, suivi de tes erreurs.
                         </p>
                     </section>
@@ -199,27 +199,37 @@ export default function EssaiResultat({ exercise, score, questions }: Props) {
                             return (
                                 <li
                                     key={q.id ?? i}
-                                    className={`rounded-2xl border-[1.5px] bg-card p-4 sm:p-5 ${q.juste ? 'border-emerald-300 dark:border-emerald-800' : 'border-red-300 dark:border-red-900'}`}
+                                    className={`bg-card rounded-2xl border-[1.5px] p-4 sm:p-5 ${q.juste ? 'border-emerald-300 dark:border-emerald-800' : 'border-red-300 dark:border-red-900'}`}
                                 >
                                     <div className="flex items-start gap-3">
                                         <span
                                             className={`mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white ${q.juste ? 'bg-emerald-700' : 'bg-red-700'}`}
                                         >
-                                            {q.juste ? <Check aria-hidden="true" className="h-4 w-4" /> : <X aria-hidden="true" className="h-4 w-4" />}
+                                            {q.juste ? (
+                                                <Check aria-hidden="true" className="h-4 w-4" />
+                                            ) : (
+                                                <X aria-hidden="true" className="h-4 w-4" />
+                                            )}
                                             <span className="sr-only">{q.juste ? 'Juste' : 'Faux'}</span>
                                         </span>
                                         <div className="min-w-0 flex-1">
-                                            <p className="text-[0.8125rem] font-semibold text-muted-foreground">Question {i + 1}</p>
-                                            {q.texte && <p className="mt-0.5 text-base font-semibold leading-relaxed whitespace-pre-line">{q.texte}</p>}
+                                            <p className="text-muted-foreground text-[0.8125rem] font-semibold">Question {i + 1}</p>
+                                            {q.texte && (
+                                                <p className="mt-0.5 text-base leading-relaxed font-semibold whitespace-pre-line">{q.texte}</p>
+                                            )}
                                             <dl className="mt-2 grid gap-1 text-[0.9375rem]">
                                                 <div className="flex flex-wrap gap-x-2">
                                                     <dt className="text-muted-foreground">Ta réponse :</dt>
-                                                    <dd className={q.juste ? '' : 'line-through decoration-red-500 decoration-2'}>{lisible(q.ta_reponse, q.options)}</dd>
+                                                    <dd className={q.juste ? '' : 'line-through decoration-red-500 decoration-2'}>
+                                                        {lisible(q.ta_reponse, q.options)}
+                                                    </dd>
                                                 </div>
                                                 {!q.juste && (
                                                     <div className="flex flex-wrap gap-x-2">
                                                         <dt className="text-muted-foreground">Bonne réponse :</dt>
-                                                        <dd className="font-semibold text-emerald-800 dark:text-emerald-300">{lisible(q.bonne_reponse, q.options)}</dd>
+                                                        <dd className="font-semibold text-emerald-800 dark:text-emerald-300">
+                                                            {lisible(q.bonne_reponse, q.options)}
+                                                        </dd>
                                                     </div>
                                                 )}
                                             </dl>
@@ -230,12 +240,12 @@ export default function EssaiResultat({ exercise, score, questions }: Props) {
                                                 </p>
                                             )}
                                             {q.explication && (
-                                                <div className="mt-3 rounded-xl bg-muted/60 px-4 py-3">
-                                                    <p className="flex items-center gap-1.5 text-[0.8125rem] font-bold text-foreground">
+                                                <div className="bg-muted/60 mt-3 rounded-xl px-4 py-3">
+                                                    <p className="text-foreground flex items-center gap-1.5 text-[0.8125rem] font-bold">
                                                         <Lightbulb aria-hidden="true" className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                                                         Pourquoi
                                                     </p>
-                                                    <p className="mt-1 text-[0.9375rem] leading-relaxed text-foreground">{q.explication}</p>
+                                                    <p className="text-foreground mt-1 text-[0.9375rem] leading-relaxed">{q.explication}</p>
                                                 </div>
                                             )}
                                         </div>
@@ -245,14 +255,14 @@ export default function EssaiResultat({ exercise, score, questions }: Props) {
                         })}
                     </ol>
 
-                    <div className="mt-10 rounded-3xl border-[1.5px] border-primary/20 bg-primary/5 p-6 text-center">
+                    <div className="border-primary/20 bg-primary/5 mt-10 rounded-3xl border-[1.5px] p-6 text-center">
                         <p className="text-lg font-bold">Tu veux continuer sur ton examen ?</p>
-                        <p className="mt-1 text-[0.9375rem] text-muted-foreground">
+                        <p className="text-muted-foreground mt-1 text-[0.9375rem]">
                             Un test de niveau, puis des exercices choisis pour toi, au format de ton épreuve.
                         </p>
                         <Link
                             href={route('register')}
-                            className="mt-4 inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 text-[0.9375rem] font-bold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                            className="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring focus-visible:ring-offset-background mt-4 inline-flex min-h-12 items-center justify-center rounded-full px-6 text-[0.9375rem] font-bold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                         >
                             Commencer gratuitement
                         </Link>

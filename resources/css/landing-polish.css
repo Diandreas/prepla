@@ -45,7 +45,9 @@
     font-weight: 800;
     font-size: 1rem;
     box-shadow: 0 8px 28px rgba(245, 166, 35, 0.32);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .bouton-essai:hover {
@@ -64,7 +66,9 @@
     color: var(--texte);
     font-weight: 700;
     font-size: 0.95rem;
-    transition: border-color 0.2s ease, background 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
 }
 
 .bouton-compte:hover {
@@ -79,8 +83,7 @@
     overflow: hidden;
     background:
         radial-gradient(ellipse 60% 55% at 85% 10%, color-mix(in srgb, var(--ciel) 16%, transparent), transparent 70%),
-        radial-gradient(ellipse 45% 40% at 10% 95%, rgba(245, 166, 35, 0.07), transparent 70%),
-        var(--fond);
+        radial-gradient(ellipse 45% 40% at 10% 95%, rgba(245, 166, 35, 0.07), transparent 70%), var(--fond);
 }
 
 .accueil-haut-grille {
@@ -93,10 +96,22 @@
     padding: 1.25rem 1rem 3rem;
 }
 
-.accueil-haut-texte { grid-area: texte; min-width: 0; }
-.accueil-haut-choix { grid-area: choix; min-width: 0; }
-.accueil-haut-video { grid-area: video; min-width: 0; }
-.accueil-haut-actions { grid-area: actions; min-width: 0; }
+.accueil-haut-texte {
+    grid-area: texte;
+    min-width: 0;
+}
+.accueil-haut-choix {
+    grid-area: choix;
+    min-width: 0;
+}
+.accueil-haut-video {
+    grid-area: video;
+    min-width: 0;
+}
+.accueil-haut-actions {
+    grid-area: actions;
+    min-width: 0;
+}
 
 /* Les dix examens, en boutons : un toucher ouvre un vrai exercice. */
 .accueil-choix {
@@ -151,7 +166,9 @@
     font-size: 0.9rem;
     font-weight: 800;
     box-shadow: 0 4px 14px rgba(245, 166, 35, 0.22);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
 }
 
 .puce-examen:hover {
@@ -310,7 +327,9 @@
     border: 1px solid var(--bordure);
     border-radius: 1.25rem;
     background: #0b1322;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(59, 130, 224, 0.08);
+    box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.35),
+        0 0 0 1px rgba(59, 130, 224, 0.08);
 }
 
 .lecteur > img,
@@ -363,7 +382,9 @@
     transform: translateY(-50%);
     border-radius: 999px;
     background: #fff;
-    box-shadow: 0 0 0 6px rgba(245, 166, 35, 0.55), 0 12px 30px rgba(0, 0, 0, 0.35);
+    box-shadow:
+        0 0 0 6px rgba(245, 166, 35, 0.55),
+        0 12px 30px rgba(0, 0, 0, 0.35);
     pointer-events: none;
     transition: transform 0.2s ease;
 }
@@ -569,7 +590,9 @@
     .lecteur-jouer {
         width: 56px;
         height: 56px;
-        box-shadow: 0 0 0 5px rgba(245, 166, 35, 0.55), 0 10px 24px rgba(0, 0, 0, 0.35);
+        box-shadow:
+            0 0 0 5px rgba(245, 166, 35, 0.55),
+            0 10px 24px rgba(0, 0, 0, 0.35);
     }
 }
 
@@ -665,16 +688,24 @@
 }
 
 @media (min-width: 640px) {
-    .accueil-grille.deux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .accueil-grille.quatre { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .accueil-grille.deux {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .accueil-grille.quatre {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (min-width: 900px) {
-    .accueil-grille.trois { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .accueil-grille.trois {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
 @media (min-width: 1024px) {
-    .accueil-grille.quatre { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .accueil-grille.quatre {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
 }
 
 .accueil-puces {
@@ -691,7 +722,10 @@
     color: var(--texte-moyen);
     font-size: 0.88rem;
     font-weight: 600;
-    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        color 0.2s ease,
+        background 0.2s ease;
 }
 
 .accueil-puce[aria-pressed='true'] {

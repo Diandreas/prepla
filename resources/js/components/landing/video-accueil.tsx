@@ -1,7 +1,7 @@
+import type { VideoAccueil } from '@/data/languages';
 import { Link } from '@inertiajs/react';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { VideoAccueil } from '@/data/languages';
 import { REPLIQUES } from './video-repliques';
 
 /**
@@ -84,7 +84,7 @@ function langueDe(code: string | undefined): Langue {
 function enMegaOctets(octets: number, langue: Langue): string {
     const nombre = new Intl.NumberFormat(langue, { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(octets / 1_000_000);
 
-    return `${nombre} ${langue === 'fr' ? 'Mo' : 'MB'}`;
+    return `${nombre}\u00a0${langue === 'fr' ? 'Mo' : 'MB'}`;
 }
 
 export function LecteurAccueil({ video }: { video: VideoAccueil }) {
@@ -157,19 +157,25 @@ export function LecteurAccueil({ video }: { video: VideoAccueil }) {
             if (!v) return;
             const doitJouer = dansLEcran && document.visibilityState === 'visible' && !apercuEnPause && etat === 'attente' && tours.current < 3;
             if (doitJouer && v.paused) {
-                void v.play().then(() => setApercuVisible(true)).catch(() => {
-                    // Lecture automatique refusee (economie d'energie, navigateur) :
-                    // l'affiche reste, la page est complete sans l'apercu.
-                });
+                void v
+                    .play()
+                    .then(() => setApercuVisible(true))
+                    .catch(() => {
+                        // Lecture automatique refusee (economie d'energie, navigateur) :
+                        // l'affiche reste, la page est complete sans l'apercu.
+                    });
             } else if (!doitJouer && !v.paused) {
                 v.pause();
             }
         };
 
-        const observateur = new IntersectionObserver(([entree]) => {
-            dansLEcran = entree.isIntersecting;
-            appliquer();
-        }, { threshold: 0.25 });
+        const observateur = new IntersectionObserver(
+            ([entree]) => {
+                dansLEcran = entree.isIntersecting;
+                appliquer();
+            },
+            { threshold: 0.25 },
+        );
         observateur.observe(element);
         document.addEventListener('visibilitychange', appliquer);
 
@@ -212,7 +218,14 @@ export function LecteurAccueil({ video }: { video: VideoAccueil }) {
                 v.muted = false;
                 if (depuis > 0) {
                     if (v.readyState >= 1) v.currentTime = depuis;
-                    else v.addEventListener('loadedmetadata', () => { v.currentTime = depuis; }, { once: true });
+                    else
+                        v.addEventListener(
+                            'loadedmetadata',
+                            () => {
+                                v.currentTime = depuis;
+                            },
+                            { once: true },
+                        );
                 } else if (v.readyState >= 1) {
                     v.currentTime = 0;
                 }
@@ -265,9 +278,7 @@ export function LecteurAccueil({ video }: { video: VideoAccueil }) {
 
     const repliques = REPLIQUES[langue];
     const replique = repliques.find((r) => instant >= r.debut && instant < r.fin);
-    const libelleJouer = langue === 'fr'
-        ? t('landing.video_jouer_aria')
-        : `${t('landing.video_jouer_aria')} ${t('landing.video_en_francais_aria')}`;
+    const libelleJouer = langue === 'fr' ? t('landing.video_jouer_aria') : `${t('landing.video_jouer_aria')} ${t('landing.video_en_francais_aria')}`;
 
     const ecranDeFin = (
         <div className="lecteur-fin" role="group" aria-labelledby="lecteur-fin-titre">
@@ -291,7 +302,11 @@ export function LecteurAccueil({ video }: { video: VideoAccueil }) {
         <div>
             <div ref={cadre} className="lecteur">
                 <picture>
-                    <source type="image/webp" srcSet={`${video.sources.affiche_640} 640w, ${video.sources.affiche_1280} 1280w`} sizes="(min-width: 1024px) 640px, 100vw" />
+                    <source
+                        type="image/webp"
+                        srcSet={`${video.sources.affiche_640} 640w, ${video.sources.affiche_1280} 1280w`}
+                        sizes="(min-width: 1024px) 640px, 100vw"
+                    />
                     <img
                         src={video.sources.affiche_640_jpg}
                         srcSet={`${video.sources.affiche_640_jpg} 640w, ${video.sources.affiche_1280_jpg} 1280w`}
@@ -337,15 +352,11 @@ export function LecteurAccueil({ video }: { video: VideoAccueil }) {
 
                 {etat !== 'dansLeCadre' && (
                     <>
-                        <button
-                            ref={declencheur}
-                            type="button"
-                            className="lecteur-declencheur"
-                            aria-label={libelleJouer}
-                            onClick={() => lancer(0)}
-                        />
+                        <button ref={declencheur} type="button" className="lecteur-declencheur" aria-label={libelleJouer} onClick={() => lancer(0)} />
                         <span className="lecteur-jouer" aria-hidden="true">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="#0b1322"><path d="M8 5.5v13l11-6.5z" /></svg>
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="#0b1322">
+                                <path d="M8 5.5v13l11-6.5z" />
+                            </svg>
                         </span>
                     </>
                 )}
@@ -358,9 +369,13 @@ export function LecteurAccueil({ video }: { video: VideoAccueil }) {
                         onClick={() => setApercuEnPause((p) => !p)}
                     >
                         {apercuEnPause ? (
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M8 5.5v13l11-6.5z" />
+                            </svg>
                         ) : (
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
+                            </svg>
                         )}
                     </button>
                 )}
@@ -370,7 +385,9 @@ export function LecteurAccueil({ video }: { video: VideoAccueil }) {
 
             {/* Le film est en francais : ailleurs, une bande traduite HORS de l'image. */}
             {etat === 'dansLeCadre' && langue !== 'fr' && (
-                <p className="lecteur-bande" aria-live="off">{replique?.texte ?? ' '}</p>
+                <p className="lecteur-bande" aria-live="off">
+                    {replique?.texte ?? ' '}
+                </p>
             )}
 
             <div className="lecteur-legende">
@@ -383,7 +400,13 @@ export function LecteurAccueil({ video }: { video: VideoAccueil }) {
                     {' · '}
                     <span className="whitespace-nowrap">{enMegaOctets(poids, langue)}</span>
                 </button>
-                <button type="button" className="lecteur-lire" aria-expanded={transcription} aria-controls="lecteur-transcription" onClick={() => setTranscription((o) => !o)}>
+                <button
+                    type="button"
+                    className="lecteur-lire"
+                    aria-expanded={transcription}
+                    aria-controls="lecteur-transcription"
+                    onClick={() => setTranscription((o) => !o)}
+                >
                     {t('landing.video_lire_texte')}
                 </button>
             </div>
@@ -406,20 +429,21 @@ export function LecteurAccueil({ video }: { video: VideoAccueil }) {
                 </div>
             )}
 
-            <dialog
-                ref={dialogue}
-                className="lecteur-dialogue"
-                aria-label={t('landing.video_titre')}
-                onClose={fermerPleinEcran}
-            >
+            <dialog ref={dialogue} className="lecteur-dialogue" aria-label={t('landing.video_titre')} onClose={fermerPleinEcran}>
                 <div className="lecteur-dialogue-haut">
-                    <span>{t('landing.video_titre')} · {t('landing.video_duree', { secondes: video.duree })}</span>
+                    <span>
+                        {t('landing.video_titre')} · {t('landing.video_duree', { secondes: video.duree })}
+                    </span>
                     <button type="button" aria-label={t('landing.video_fermer')} onClick={() => dialogue.current?.close()}>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                            <path d="M6 6l12 12M18 6L6 18" />
+                        </svg>
                     </button>
                 </div>
                 {langue !== 'fr' && etat === 'pleinEcran' && (
-                    <p className="lecteur-bande" aria-live="off">{replique?.texte ?? ' '}</p>
+                    <p className="lecteur-bande" aria-live="off">
+                        {replique?.texte ?? ' '}
+                    </p>
                 )}
                 <div className="lecteur-dialogue-scene">
                     <video

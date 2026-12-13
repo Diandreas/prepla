@@ -1,12 +1,11 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { LearningScene } from '@/components/learning-scene';
 import AppLayout from '@/layouts/app-layout';
-import { Badge } from '@/components/ui/badge';
+import type { ExamRecord } from '@/types';
+import { Head, Link } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 function Icon({ name, size = 20, style }: { name: string; size?: number; style?: React.CSSProperties }) {
     return <img src={`/icons/${name}.png`} alt="" width={size} height={size} style={{ objectFit: 'contain', ...style }} />;
 }
-import { useEffect, useState } from 'react';
-import type { ExamRecord } from '@/types';
-import { LearningScene } from '@/components/learning-scene';
 
 interface Props {
     exams: ExamRecord[];
@@ -19,14 +18,7 @@ const GOLD = '#F5A623';
 
 // Custom icon component using icons from /public/icons
 function CustomIcon({ name, className, style }: { name: string; className?: string; style?: React.CSSProperties }) {
-    return (
-        <img
-            src={`/icons/${name}.png`}
-            alt={name}
-            className={className || 'h-5 w-5'}
-            style={{ objectFit: 'contain', ...style }}
-        />
-    );
+    return <img src={`/icons/${name}.png`} alt={name} className={className || 'h-5 w-5'} style={{ objectFit: 'contain', ...style }} />;
 }
 
 export default function PracticeIndex({ exams, targetExamId }: Props) {
@@ -55,7 +47,7 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
                 <div className="mb-5 grid grid-cols-2 gap-3">
                     <Link
                         href={route('dictionary.index')}
-                        className="duo-press flex flex-col gap-2 rounded-2xl p-3.5 bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900"
+                        className="duo-press flex flex-col gap-2 rounded-2xl border border-indigo-100 bg-indigo-50 p-3.5 dark:border-indigo-900 dark:bg-indigo-950/30"
                     >
                         <CustomIcon name="book" className="h-6 w-6" />
                         <div>
@@ -78,10 +70,7 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
 
                 {Object.entries(examsByLanguage).map(([langName, langExams], gIdx) => (
                     <div key={langName} className="mb-5">
-                        <p
-                            className="mb-3 text-xs font-black uppercase tracking-widest"
-                            style={{ color: OXFORD, opacity: 0.5 }}
-                        >
+                        <p className="mb-3 text-xs font-black tracking-widest uppercase" style={{ color: OXFORD, opacity: 0.5 }}>
                             {langName}
                         </p>
                         <div className="grid gap-3 sm:grid-cols-2">
@@ -104,9 +93,7 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
                                         <div
                                             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
                                             style={{
-                                                background: isTarget
-                                                    ? `linear-gradient(135deg, ${SKY}, #3478c8)`
-                                                    : 'rgba(26,43,72,0.06)',
+                                                background: isTarget ? `linear-gradient(135deg, ${SKY}, #3478c8)` : 'rgba(26,43,72,0.06)',
                                                 boxShadow: isTarget ? `0 4px 0 0 #2a6fc0` : '0 3px 0 0 #e5e7eb',
                                             }}
                                         >
@@ -118,17 +105,21 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
                                         </div>
 
                                         {/* Content */}
-                                        <div className="flex-1 min-w-0">
+                                        <div className="min-w-0 flex-1">
                                             <div className="flex items-center gap-2">
-                                                <h3 className="font-black text-sm truncate text-foreground">
-                                                    {exam.name}
-                                                </h3>
+                                                <h3 className="text-foreground truncate text-sm font-black">{exam.name}</h3>
                                                 {isTarget && (
                                                     <span
-                                                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-black uppercase tracking-wider text-white"
+                                                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-black tracking-wider text-white uppercase"
                                                         style={{ background: GOLD, boxShadow: '0 2px 0 0 #d48b10' }}
                                                     >
-                                                        <img src="/icons/star.png" alt="" width={10} height={10} style={{ objectFit: 'contain', filter: 'brightness(0) invert(1)' }} />
+                                                        <img
+                                                            src="/icons/star.png"
+                                                            alt=""
+                                                            width={10}
+                                                            height={10}
+                                                            style={{ objectFit: 'contain', filter: 'brightness(0) invert(1)' }}
+                                                        />
                                                         Mon examen
                                                     </span>
                                                 )}

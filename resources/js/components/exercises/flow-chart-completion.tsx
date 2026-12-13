@@ -34,9 +34,7 @@ export function FlowChartCompletion({ question, onAnswer, selectedAnswer, disabl
     const [values, setValues] = useState<Record<string, string>>(selectedAnswer ?? {});
 
     const steps = question.steps || [];
-    const blankIndices = steps
-        .map((s, i) => (isBlankStep(s) ? String(i) : null))
-        .filter(Boolean) as string[];
+    const blankIndices = steps.map((s, i) => (isBlankStep(s) ? String(i) : null)).filter(Boolean) as string[];
 
     // Cles = index absolu uniquement. L'ancien double-envoi (absolu + relatif) se
     // telescopait des que les trous n'etaient pas en tete : la cle relative d'un trou
@@ -64,32 +62,30 @@ export function FlowChartCompletion({ question, onAnswer, selectedAnswer, disabl
                 {steps.map((step, i) => {
                     const blank = isBlankStep(step);
                     return (
-                        <div key={i} className="flex flex-col items-center w-full">
+                        <div key={i} className="flex w-full flex-col items-center">
                             {/* Arrow connector */}
                             {i > 0 && (
                                 <div className="flex flex-col items-center">
-                                    <div className="h-6 w-0.5 bg-primary/40" />
-                                    <div className="h-0 w-0 border-l-[6px] border-r-[6px] border-t-[8px] border-l-transparent border-r-transparent border-t-primary/40" />
+                                    <div className="bg-primary/40 h-6 w-0.5" />
+                                    <div className="border-t-primary/40 h-0 w-0 border-t-[8px] border-r-[6px] border-l-[6px] border-r-transparent border-l-transparent" />
                                 </div>
                             )}
 
                             {/* Step card */}
                             {blank ? (
-                                <div className="w-full max-w-md rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 p-3">
-                                    <div className="mb-1 text-center text-xs font-bold uppercase tracking-wider text-primary/60">
-                                        Étape {i + 1}
-                                    </div>
+                                <div className="border-primary/40 bg-primary/5 w-full max-w-md rounded-xl border-2 border-dashed p-3">
+                                    <div className="text-primary/60 mb-1 text-center text-xs font-bold tracking-wider uppercase">Étape {i + 1}</div>
                                     <input
                                         type="text"
                                         value={values[String(i)] ?? ''}
                                         onChange={(e) => setBoth(String(i), e.target.value)}
                                         disabled={disabled}
-                                        className="w-full rounded border border-border bg-background px-3 py-2 text-center text-base focus:border-primary focus:outline-none disabled:opacity-50"
+                                        className="border-border bg-background focus:border-primary w-full rounded border px-3 py-2 text-center text-base focus:outline-none disabled:opacity-50"
                                         placeholder="Complète cette étape..."
                                     />
                                 </div>
                             ) : (
-                                <div className="w-full max-w-md rounded-xl border-2 border-border bg-background p-3 text-center text-sm font-medium shadow-sm">
+                                <div className="border-border bg-background w-full max-w-md rounded-xl border-2 p-3 text-center text-sm font-medium shadow-sm">
                                     {coerceOption(step.text)}
                                 </div>
                             )}

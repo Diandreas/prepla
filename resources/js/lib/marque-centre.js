@@ -26,10 +26,17 @@ function rgb(hexa) {
 }
 
 function hexa(composantes) {
-    return '#' + composantes
-        .map((c) => Math.round(Math.max(0, Math.min(255, c))).toString(16).padStart(2, '0'))
-        .join('')
-        .toUpperCase();
+    return (
+        '#' +
+        composantes
+            .map((c) =>
+                Math.round(Math.max(0, Math.min(255, c)))
+                    .toString(16)
+                    .padStart(2, '0'),
+            )
+            .join('')
+            .toUpperCase()
+    );
 }
 
 export function luminance(couleur) {
@@ -81,8 +88,10 @@ export function cssDeLaMarque(marque) {
         `--primary:${primaire};--primary-foreground:${texte};--ring:${primaire};--sidebar-primary:${primaire};` +
         `--sidebar-primary-foreground:${texte};--sidebar-ring:${primaire};--marque-accent:${accent}`;
 
-    return `html:root{${bloc(t.primaire, t.texte_sur_primaire, t.accent)}}\n` +
-        `html.dark{${bloc(t.primaire_sombre, t.texte_sur_primaire_sombre, t.accent_sombre)}}`;
+    return (
+        `html:root{${bloc(t.primaire, t.texte_sur_primaire, t.accent)}}\n` +
+        `html.dark{${bloc(t.primaire_sombre, t.texte_sur_primaire_sombre, t.accent_sombre)}}`
+    );
 }
 
 /** Le nom du site dans le titre : celui du centre s'il masque PrePla. */

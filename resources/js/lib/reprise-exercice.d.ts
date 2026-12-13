@@ -24,9 +24,4 @@ export function ecrireReprise(
     etat: { index: number; answers: Record<string, unknown>; questionIds: (string | number)[]; tempsPasse: number },
     maintenant?: number,
 ): boolean;
-export function lireReprise(
-    stockage: StockageReprise | null,
-    cle: string,
-    questionIds: (string | number)[],
-    maintenant?: number,
-): Reprise | null;
+export function lireReprise(stockage: StockageReprise | null, cle: string, questionIds: (string | number)[], maintenant?: number): Reprise | null;

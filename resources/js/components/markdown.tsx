@@ -1,5 +1,3 @@
-import React from 'react';
-
 /**
  * Lightweight, dependency-free Markdown renderer.
  *
@@ -28,7 +26,10 @@ interface Block {
 }
 
 function toBlocks(md: string): Block[] {
-    const lines = md.replace(/\r\n/g, '\n').replace(/^﻿/, '').split('\n');
+    const lines = md
+        .replace(/\r\n/g, '\n')
+        .replace(/^\uFEFF/, '')
+        .split('\n');
     const blocks: Block[] = [];
     let inCode = false;
 
@@ -38,8 +39,12 @@ function toBlocks(md: string): Block[] {
 
         // Fenced code block toggle
         if (trimmed.startsWith('```')) {
-            if (inCode) { inCode = false; }
-            else { inCode = true; blocks.push({ type: 'code', lines: [] }); }
+            if (inCode) {
+                inCode = false;
+            } else {
+                inCode = true;
+                blocks.push({ type: 'code', lines: [] });
+            }
             continue;
         }
         if (inCode) {
@@ -86,7 +91,9 @@ export function Markdown({ content, className = '' }: { content: string; classNa
             {blocks.map((block, bi) => {
                 switch (block.type) {
                     case 'h1':
-                        return <h1 key={bi} className="mt-2 text-base font-black" dangerouslySetInnerHTML={{ __html: parseInline(block.lines[0]) }} />;
+                        return (
+                            <h1 key={bi} className="mt-2 text-base font-black" dangerouslySetInnerHTML={{ __html: parseInline(block.lines[0]) }} />
+                        );
                     case 'h2':
                         return <h2 key={bi} className="mt-2 text-sm font-black" dangerouslySetInnerHTML={{ __html: parseInline(block.lines[0]) }} />;
                     case 'h3':
@@ -132,13 +139,13 @@ export function Markdown({ content, className = '' }: { content: string; classNa
                             </ol>
                         );
                     case 'table': {
-                        const rows = block.lines.filter(l => !/^\s*\|?[\s:|-]+\|?\s*$/.test(l)); // drop |---|---| separator
+                        const rows = block.lines.filter((l) => !/^\s*\|?[\s:|-]+\|?\s*$/.test(l)); // drop |---|---| separator
                         if (rows.length === 0) return null;
                         const parse = (l: string) => {
                             const parts = l.split('|');
                             if (parts[0].trim() === '') parts.shift();
                             if (parts[parts.length - 1]?.trim() === '') parts.pop();
-                            return parts.map(c => c.trim());
+                            return parts.map((c) => c.trim());
                         };
                         const data = rows.map(parse);
                         return (
@@ -147,7 +154,11 @@ export function Markdown({ content, className = '' }: { content: string; classNa
                                     <thead className="bg-current/5">
                                         <tr>
                                             {data[0].map((h, hi) => (
-                                                <th key={hi} className="border-b border-current/15 px-3 py-1.5 font-bold" dangerouslySetInnerHTML={{ __html: parseInline(h) }} />
+                                                <th
+                                                    key={hi}
+                                                    className="border-b border-current/15 px-3 py-1.5 font-bold"
+                                                    dangerouslySetInnerHTML={{ __html: parseInline(h) }}
+                                                />
                                             ))}
                                         </tr>
                                     </thead>
@@ -155,7 +166,11 @@ export function Markdown({ content, className = '' }: { content: string; classNa
                                         {data.slice(1).map((row, ri) => (
                                             <tr key={ri} className="border-b border-current/10 last:border-0">
                                                 {row.map((cell, ci) => (
-                                                    <td key={ci} className="px-3 py-1.5" dangerouslySetInnerHTML={{ __html: parseInline(cell || '') }} />
+                                                    <td
+                                                        key={ci}
+                                                        className="px-3 py-1.5"
+                                                        dangerouslySetInnerHTML={{ __html: parseInline(cell || '') }}
+                                                    />
                                                 ))}
                                             </tr>
                                         ))}

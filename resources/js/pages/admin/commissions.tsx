@@ -1,8 +1,8 @@
-import { Head, router } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import OngletsReleves from '@/components/onglets-releves';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import AppLayout from '@/layouts/app-layout';
 import { formaterMontant } from '@/lib/montant-stripe';
+import { Head, router } from '@inertiajs/react';
 
 interface LigneCentre {
     center_id: number;
@@ -41,7 +41,7 @@ export default function Commissions({
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">Relevés</h1>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-muted-foreground text-sm">
                             Commissions de parrainage : {taux} % des factures payées par les comptes qu'un centre a amenés, remboursements déduits.
                         </p>
                     </div>
@@ -49,10 +49,12 @@ export default function Commissions({
                         aria-label="Mois"
                         value={periode}
                         onChange={(e) => router.get(route('admin.commissions.index'), { periode: e.target.value }, { preserveScroll: true })}
-                        className="rounded-md border bg-background px-3 py-1.5 text-sm"
+                        className="bg-background rounded-md border px-3 py-1.5 text-sm"
                     >
                         {periodes.map((p) => (
-                            <option key={p} value={p}>{moisEnClair(p)}</option>
+                            <option key={p} value={p}>
+                                {moisEnClair(p)}
+                            </option>
                         ))}
                     </select>
                 </div>
@@ -65,12 +67,12 @@ export default function Commissions({
                     </CardHeader>
                     <CardContent>
                         {parCentre.length === 0 ? (
-                            <p className="text-sm text-muted-foreground">Aucune commission ce mois-ci.</p>
+                            <p className="text-muted-foreground text-sm">Aucune commission ce mois-ci.</p>
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-sm">
                                     <thead>
-                                        <tr className="border-b text-left text-muted-foreground">
+                                        <tr className="text-muted-foreground border-b text-left">
                                             <th className="py-2 pr-3 font-medium">Centre</th>
                                             <th className="py-2 pr-3 text-right font-medium">Comptes</th>
                                             <th className="py-2 pr-3 text-right font-medium">Lignes</th>
@@ -85,7 +87,9 @@ export default function Commissions({
                                                 <td className="py-2 pr-3 text-right tabular-nums">{c.comptes}</td>
                                                 <td className="py-2 pr-3 text-right tabular-nums">{c.lignes}</td>
                                                 <td className="py-2 pr-3 text-right tabular-nums">{formaterMontant(c.encaisse, c.devise)}</td>
-                                                <td className="py-2 text-right font-semibold tabular-nums">{formaterMontant(c.commission, c.devise)}</td>
+                                                <td className="py-2 text-right font-semibold tabular-nums">
+                                                    {formaterMontant(c.commission, c.devise)}
+                                                </td>
                                             </tr>
                                         ))}
                                     </tbody>

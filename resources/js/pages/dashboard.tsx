@@ -1,13 +1,12 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import BandeauLive from '@/components/live/bandeau-live';
-import { useEffect, useState, useMemo } from 'react';
-import { LoadingAnimation } from '@/components/loading-animation';
-import { ArtIcon } from '@/components/art-icon';
-import { DailyMission, LigneAccueil, MissionExtras, type JourneyAction } from '@/components/daily-mission';
-import { Check, ChevronLeft, ChevronRight, ClipboardList } from 'lucide-react';
-import type { SharedData, UserProfile } from '@/types';
 import { BilanNiveauCarte, type BilanNiveau } from '@/components/bilan-niveau';
+import { DailyMission, LigneAccueil, MissionExtras, type JourneyAction } from '@/components/daily-mission';
+import BandeauLive from '@/components/live/bandeau-live';
+import { LoadingAnimation } from '@/components/loading-animation';
+import AppLayout from '@/layouts/app-layout';
+import type { SharedData, UserProfile } from '@/types';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Check, ChevronLeft, ChevronRight, ClipboardList } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 
 function Icon({ name, size = 20, style, className }: { name: string; size?: number; style?: React.CSSProperties; className?: string }) {
     return <img src={`/icons/${name}.png`} alt="" width={size} height={size} className={className} style={{ objectFit: 'contain', ...style }} />;
@@ -15,8 +14,13 @@ function Icon({ name, size = 20, style, className }: { name: string; size?: numb
 
 /* ─── Types ─── */
 interface RoadmapNode {
-    id: string | number; title: string; description: string;
-    icon: string; skill_type: string; level: string; xp_reward: number;
+    id: string | number;
+    title: string;
+    description: string;
+    icon: string;
+    skill_type: string;
+    level: string;
+    xp_reward: number;
     status: 'locked' | 'available' | 'in_progress' | 'completed' | 'attempted';
     scheduled_for?: string;
     type?: 'lesson' | 'practice';
@@ -41,6 +45,7 @@ interface CurriculumData {
     total_objectives: number;
     progress_percent: number;
     consecutive_failures: number;
+    journey_complete?: boolean;
 }
 
 interface ErrorDiag {
@@ -82,29 +87,44 @@ function StepCircleIcon({ icon, status, size = 48 }: { icon: string; status: Roa
     const isActive = status === 'available' || status === 'in_progress' || status === 'attempted';
 
     const iconMap: Record<string, string> = {
-        book: 'book', headphones: 'headphones', pen: 'writing', mic: 'mic',
-        brain: 'lightbulb', target: 'target', trophy: 'trophy',
+        book: 'book',
+        headphones: 'headphones',
+        pen: 'writing',
+        mic: 'mic',
+        brain: 'lightbulb',
+        target: 'target',
+        trophy: 'trophy',
     };
     const iconName = iconMap[icon] ?? icon;
 
     return (
         <div
-            className="flex items-center justify-center rounded-full flex-shrink-0"
+            className="flex flex-shrink-0 items-center justify-center rounded-full"
             style={{
-                width: size, height: size,
+                width: size,
+                height: size,
                 background: isLocked ? 'var(--muted)' : 'linear-gradient(145deg, #fff, #e7f2ff)',
                 boxShadow: isActive ? `0 4px 12px rgba(74,144,226,0.4)` : isCompleted ? '0 2px 8px rgba(74,144,226,0.25)' : 'none',
                 border: isActive ? '3px solid #3a82cc' : isCompleted ? '3px solid #3a82cc' : '3px solid #d1d5db',
                 position: 'relative',
             }}
         >
-            {isLocked
-                ? <svg width={size * 0.38} height={size * 0.38} viewBox="0 0 24 24" fill="none"><rect x="6" y="11" width="12" height="9" rx="2" fill="#6b7280" /><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#6b7280" strokeWidth="2" /></svg>
-                : <img src={`/icons/${iconName}.png`} alt="" width={size * 0.56} height={size * 0.56} style={{ objectFit: 'contain' }} />
-            }
+            {isLocked ? (
+                <svg width={size * 0.38} height={size * 0.38} viewBox="0 0 24 24" fill="none">
+                    <rect x="6" y="11" width="12" height="9" rx="2" fill="#6b7280" />
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#6b7280" strokeWidth="2" />
+                </svg>
+            ) : (
+                <img src={`/icons/${iconName}.png`} alt="" width={size * 0.56} height={size * 0.56} style={{ objectFit: 'contain' }} />
+            )}
             {isCompleted && (
-                <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center border-2 border-white" style={{ background: GOLD }}>
-                    <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>
+                <div
+                    className="absolute -right-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white"
+                    style={{ background: GOLD }}
+                >
+                    <svg width="10" height="10" viewBox="0 0 10 10">
+                        <path d="M2 5l2.5 2.5L8 3" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                    </svg>
                 </div>
             )}
         </div>
@@ -112,7 +132,7 @@ function StepCircleIcon({ icon, status, size = 48 }: { icon: string; status: Roa
 }
 
 /* ─── Step label → display name ─── */
-function stepLabel(node: RoadmapNode, _idx: number): string {
+function stepLabel(node: RoadmapNode): string {
     // A node's place in the chapter doesn't determine its learning activity.
     if (node.type === 'lesson') return 'Leçon & quiz';
     if (node.type === 'practice') return 'Mise en pratique';
@@ -143,10 +163,14 @@ const PASTILLE = {
 } as const;
 
 function StatusBadge({ status }: { status: RoadmapNode['status'] }) {
-    const [ton, texte] = status === 'completed' ? ['vert', 'Terminé'] as const
-        : status === 'attempted' ? ['ambre', 'À améliorer'] as const
-        : status === 'available' || status === 'in_progress' ? ['bleu', 'À faire'] as const
-        : ['gris', 'À venir'] as const;
+    const [ton, texte] =
+        status === 'completed'
+            ? (['vert', 'Terminé'] as const)
+            : status === 'attempted'
+              ? (['ambre', 'À améliorer'] as const)
+              : status === 'available' || status === 'in_progress'
+                ? (['bleu', 'À faire'] as const)
+                : (['gris', 'À venir'] as const);
     return <span className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-bold ${PASTILLE[ton]}`}>{texte}</span>;
 }
 
@@ -165,26 +189,40 @@ interface CenterAssignment {
 
 /** Les autres devoirs, en lignes denses. Les devoirs finis tiennent en une ligne. */
 function CenterAssignmentsList({ assignments }: { assignments: CenterAssignment[] }) {
-    const finis = assignments.filter(a => a.total > 0 && a.done >= a.total);
-    const enCours = assignments.filter(a => !(a.total > 0 && a.done >= a.total));
+    const finis = assignments.filter((a) => a.total > 0 && a.done >= a.total);
+    const enCours = assignments.filter((a) => !(a.total > 0 && a.done >= a.total));
     return (
         <section aria-labelledby="mes-devoirs" className="space-y-2">
             <div className="flex items-center justify-between px-1">
-                <h2 id="mes-devoirs" className="text-sm font-bold">Mes autres devoirs</h2>
-                <Link href={route('devoirs.index')} className="-my-2 -mr-2 inline-flex min-h-11 items-center px-2 text-[13px] font-bold text-primary-texte hover:underline">Tout voir</Link>
+                <h2 id="mes-devoirs" className="text-sm font-bold">
+                    Mes autres devoirs
+                </h2>
+                <Link
+                    href={route('devoirs.index')}
+                    className="text-primary-texte -my-2 -mr-2 inline-flex min-h-11 items-center px-2 text-[13px] font-bold hover:underline"
+                >
+                    Tout voir
+                </Link>
             </div>
-            <ul className="divide-y divide-border/70 overflow-hidden rounded-2xl border border-border/70 bg-card">
-                {enCours.map(a => (
+            <ul className="divide-border/70 border-border/70 bg-card divide-y overflow-hidden rounded-2xl border">
+                {enCours.map((a) => (
                     <LigneAccueil
                         key={a.id}
                         href={a.next_exercise_id ? route('exercise.show', a.next_exercise_id) : route('devoirs.show', a.id)}
                         teinte={a.overdue ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300' : 'bg-primary/10 text-primary-texte'}
                         icone={<ClipboardList size={18} />}
                         titre={a.title}
-                        detail={<>
-                            {a.done}/{a.total} exercice{a.total > 1 ? 's' : ''}
-                            {a.due_at && <span className={a.overdue ? 'text-rose-700 dark:text-rose-300' : ''}>{' · '}{a.echeance ?? `échéance ${new Date(a.due_at).toLocaleDateString()}`}</span>}
-                        </>}
+                        detail={
+                            <>
+                                {a.done}/{a.total} exercice{a.total > 1 ? 's' : ''}
+                                {a.due_at && (
+                                    <span className={a.overdue ? 'text-rose-700 dark:text-rose-300' : ''}>
+                                        {' · '}
+                                        {a.echeance ?? `échéance ${new Date(a.due_at).toLocaleDateString()}`}
+                                    </span>
+                                )}
+                            </>
+                        }
                     />
                 ))}
                 {finis.length > 0 && (
@@ -193,7 +231,7 @@ function CenterAssignmentsList({ assignments }: { assignments: CenterAssignment[
                         teinte="bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
                         icone={<Check size={18} />}
                         titre={finis.length === 1 ? '1 devoir terminé' : `${finis.length} devoirs terminés`}
-                        detail={finis.map(a => a.title).join(' · ')}
+                        detail={finis.map((a) => a.title).join(' · ')}
                     />
                 )}
             </ul>
@@ -202,7 +240,21 @@ function CenterAssignmentsList({ assignments }: { assignments: CenterAssignment[
 }
 
 export default function Dashboard() {
-    const { auth, profile, chapters, stats, curriculum, dueErrorsCount, centerMode, centerAssignments, contenuCentre, nextAction, wordReviewCount, aujourdhui, bilanNiveau } = usePage<SharedData & PageProps>().props;
+    const {
+        auth,
+        profile,
+        chapters,
+        stats,
+        curriculum,
+        dueErrorsCount,
+        centerMode,
+        centerAssignments,
+        contenuCentre,
+        nextAction,
+        wordReviewCount,
+        aujourdhui,
+        bilanNiveau,
+    } = usePage<SharedData & PageProps>().props;
 
     const [loadingNode, setLoadingNode] = useState<{ id: string | number; title: string } | null>(null);
 
@@ -215,36 +267,42 @@ export default function Dashboard() {
         }
     };
 
-    const allNodes = useMemo(() => chapters.flatMap(c => c.nodes), [chapters]);
+    const allNodes = useMemo(() => chapters.flatMap((c) => c.nodes), [chapters]);
     const firstIncompleteNodeId = useMemo(() => {
-        return allNodes.find(n => n.status === 'in_progress')?.id
-            ?? allNodes.find(n => n.status === 'attempted')?.id
-            ?? allNodes.find(n => n.status === 'available')?.id
-            ?? allNodes.find(n => n.status === 'locked')?.id;
+        return (
+            allNodes.find((n) => n.status === 'in_progress')?.id ??
+            allNodes.find((n) => n.status === 'attempted')?.id ??
+            allNodes.find((n) => n.status === 'available')?.id ??
+            allNodes.find((n) => n.status === 'locked')?.id
+        );
     }, [allNodes]);
 
     const activeChapterIdx = useMemo(() => {
         // No incomplete node left = whole journey done → point to the last chapter
         // (otherwise we'd snap back to chapter 0 and lock navigation forward).
         if (!firstIncompleteNodeId) return Math.max(0, chapters.length - 1);
-        const idx = chapters.findIndex(c => c.nodes.some(n => n.id === firstIncompleteNodeId));
+        const idx = chapters.findIndex((c) => c.nodes.some((n) => n.id === firstIncompleteNodeId));
         return idx >= 0 ? idx : 0;
     }, [chapters, firstIncompleteNodeId]);
 
     const [viewedChapterIdx, setViewedChapterIdx] = useState(activeChapterIdx);
-    useEffect(() => { setViewedChapterIdx(activeChapterIdx); }, [activeChapterIdx]);
+    useEffect(() => {
+        setViewedChapterIdx(activeChapterIdx);
+    }, [activeChapterIdx]);
 
     // Les etapes sont repliees sur telephone (la prochaine est deja la grande
     // carte du haut) et ouvertes sur ordinateur, ou la place ne manque pas.
     const [etapesOuvertes, setEtapesOuvertes] = useState(false);
-    useEffect(() => { if (window.matchMedia('(min-width: 1024px)').matches) setEtapesOuvertes(true); }, []);
+    useEffect(() => {
+        if (window.matchMedia('(min-width: 1024px)').matches) setEtapesOuvertes(true);
+    }, []);
 
     const viewedChapter = chapters[viewedChapterIdx];
     const isViewingActive = viewedChapterIdx === activeChapterIdx;
-    const completedInChapter = viewedChapter ? viewedChapter.nodes.filter(n => n.status === 'completed').length : 0;
+    const completedInChapter = viewedChapter ? viewedChapter.nodes.filter((n) => n.status === 'completed').length : 0;
     const totalInChapter = viewedChapter ? viewedChapter.nodes.length : 0;
     const chapterPct = totalInChapter > 0 ? Math.round((completedInChapter / totalInChapter) * 100) : 0;
-    const journeyComplete = Boolean((curriculum as any)?.journey_complete);
+    const journeyComplete = Boolean(curriculum?.journey_complete);
 
     /* Le devoir déjà mis en avant par la mission du haut : on ne le répète pas
        dans la liste « Mes devoirs » juste dessous. Son identifiant se lit dans
@@ -254,12 +312,12 @@ export default function Dashboard() {
         const m = nextAction.url.match(/\/devoirs\/(\d+)(?:[/?#]|$)/);
         return m ? Number(m[1]) : null;
     }, [nextAction]);
-    const autresDevoirs = (centerAssignments ?? []).filter(a => a.id !== devoirEnAvant);
+    const autresDevoirs = (centerAssignments ?? []).filter((a) => a.id !== devoirEnAvant);
 
     // Only ONE step should read as "the next thing to do". Steps unlocked
     // *after* it are shown as waiting until the current one is done.
     const firstActionableIdx = viewedChapter
-        ? viewedChapter.nodes.findIndex(n => n.status === 'available' || n.status === 'in_progress' || n.status === 'attempted')
+        ? viewedChapter.nodes.findIndex((n) => n.status === 'available' || n.status === 'in_progress' || n.status === 'attempted')
         : -1;
 
     return (
@@ -270,16 +328,28 @@ export default function Dashboard() {
             {centerMode && <BandeauLive className="mx-auto w-full max-w-3xl px-4 pt-4" />}
 
             {/* Le salut, le niveau et LA prochaine action (devoir, étape ou leçon). */}
-            {nextAction && <DailyMission action={nextAction} reviewCount={wordReviewCount ?? 0} name={auth.user?.name} level={profile?.current_level ?? undefined} serie={profile?.serie_effective ?? 0} seriePerdue={Boolean(profile?.serie_perdue)} />}
+            {nextAction && (
+                <DailyMission
+                    action={nextAction}
+                    reviewCount={wordReviewCount ?? 0}
+                    name={auth.user?.name}
+                    level={profile?.current_level ?? undefined}
+                    serie={profile?.serie_effective ?? 0}
+                    seriePerdue={Boolean(profile?.serie_perdue)}
+                />
+            )}
 
             {/* Loading overlay — marked data-page-loader so the global NavigationOverlay
                 stays hidden and we never stack two hourglasses. */}
             {loadingNode && (
-                <div data-page-loader className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-background/90 backdrop-blur-md">
+                <div
+                    data-page-loader
+                    className="bg-background/90 fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 backdrop-blur-md"
+                >
                     <LoadingAnimation size={140} />
                     <div className="text-center">
-                        <p className="text-base font-bold text-foreground">Préparation en cours</p>
-                        <p className="mt-1 text-sm font-medium text-muted-foreground">{loadingNode.title}</p>
+                        <p className="text-foreground text-base font-bold">Préparation en cours</p>
+                        <p className="text-muted-foreground mt-1 text-sm font-medium">{loadingNode.title}</p>
                     </div>
                 </div>
             )}
@@ -294,7 +364,10 @@ export default function Dashboard() {
                                 'Aujourd’hui : rien encore. Un exercice suffit pour commencer.'
                             ) : (
                                 <>
-                                    Aujourd’hui : <span className="text-foreground">{aujourdhui.exercices} exercice{aujourdhui.exercices > 1 ? 's' : ''}</span>
+                                    Aujourd’hui :{' '}
+                                    <span className="text-foreground">
+                                        {aujourdhui.exercices} exercice{aujourdhui.exercices > 1 ? 's' : ''}
+                                    </span>
                                     {aujourdhui.minutes > 0 && <> · {aujourdhui.minutes} min</>}
                                     {aujourdhui.reussite !== null && <> · {aujourdhui.reussite} % de réussite</>}
                                 </>
@@ -309,49 +382,66 @@ export default function Dashboard() {
                         la liste des étapes se déplie. Sans parcours (niveau qui vient
                         d'être déclaré), rien ne s'affiche. */}
                     {viewedChapter && (
-                        <section aria-labelledby="mon-parcours" className="rounded-2xl border border-border/70 bg-card">
+                        <section aria-labelledby="mon-parcours" className="border-border/70 bg-card rounded-2xl border">
                             <div className="flex items-center gap-1 p-2">
                                 <button
-                                    onClick={() => setViewedChapterIdx(i => Math.max(0, i - 1))}
+                                    onClick={() => setViewedChapterIdx((i) => Math.max(0, i - 1))}
                                     disabled={viewedChapterIdx === 0}
-                                    className="flex size-11 shrink-0 items-center justify-center rounded-full transition hover:bg-muted disabled:opacity-25"
+                                    className="hover:bg-muted flex size-11 shrink-0 items-center justify-center rounded-full transition disabled:opacity-25"
                                     aria-label="Chapitre précédent"
                                 >
                                     <ChevronLeft size={18} aria-hidden="true" />
                                 </button>
                                 <div className="min-w-0 flex-1 py-1">
                                     <div className="flex items-center gap-2">
-                                        <span className="truncate text-xs font-bold uppercase tracking-wide text-muted-foreground">Ch. {viewedChapterIdx + 1}/{chapters.length}</span>
-                                        {isViewingActive && <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.vert}`}>En cours</span>}
-                                        {!isViewingActive && viewedChapterIdx < activeChapterIdx && <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.vert}`}>Terminé</span>}
-                                        {!isViewingActive && viewedChapterIdx > activeChapterIdx && <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.gris}`}>Verrouillé</span>}
+                                        <span className="text-muted-foreground truncate text-xs font-bold tracking-wide uppercase">
+                                            Ch. {viewedChapterIdx + 1}/{chapters.length}
+                                        </span>
+                                        {isViewingActive && (
+                                            <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.vert}`}>En cours</span>
+                                        )}
+                                        {!isViewingActive && viewedChapterIdx < activeChapterIdx && (
+                                            <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.vert}`}>Terminé</span>
+                                        )}
+                                        {!isViewingActive && viewedChapterIdx > activeChapterIdx && (
+                                            <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.gris}`}>Verrouillé</span>
+                                        )}
                                     </div>
-                                    <h2 id="mon-parcours" className="truncate text-[15px] font-bold text-foreground">{viewedChapter.name}</h2>
-                                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                                        <div className="h-full rounded-full bg-primary transition-all duration-700" style={{ width: `${chapterPct}%` }} />
+                                    <h2 id="mon-parcours" className="text-foreground truncate text-[15px] font-bold">
+                                        {viewedChapter.name}
+                                    </h2>
+                                    <div className="bg-muted mt-1.5 h-1.5 w-full overflow-hidden rounded-full">
+                                        <div
+                                            className="bg-primary h-full rounded-full transition-all duration-700"
+                                            style={{ width: `${chapterPct}%` }}
+                                        />
                                     </div>
                                     {/* La progression globale tient sur la même ligne : plus de carte à part. */}
-                                    <p className="mt-1 text-xs font-semibold text-muted-foreground">
+                                    <p className="text-muted-foreground mt-1 text-xs font-semibold">
                                         {completedInChapter}/{totalInChapter} étapes
                                         {!contenuCentre && stats.total_nodes > 0 && <> · {stats.progress_percent} % du parcours</>}
                                     </p>
                                 </div>
                                 <button
-                                    onClick={() => setViewedChapterIdx(i => Math.min(chapters.length - 1, i + 1))}
+                                    onClick={() => setViewedChapterIdx((i) => Math.min(chapters.length - 1, i + 1))}
                                     disabled={viewedChapterIdx >= chapters.length - 1 || viewedChapterIdx >= activeChapterIdx}
-                                    className="flex size-11 shrink-0 items-center justify-center rounded-full transition hover:bg-muted disabled:opacity-25"
+                                    className="hover:bg-muted flex size-11 shrink-0 items-center justify-center rounded-full transition disabled:opacity-25"
                                     aria-label="Chapitre suivant"
                                 >
                                     <ChevronRight size={18} aria-hidden="true" />
                                 </button>
                             </div>
 
-                            <details open={etapesOuvertes} onToggle={e => setEtapesOuvertes((e.currentTarget as HTMLDetailsElement).open)} className="group border-t border-border/70">
-                                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-[13px] font-semibold text-primary-texte [&::-webkit-details-marker]:hidden">
+                            <details
+                                open={etapesOuvertes}
+                                onToggle={(e) => setEtapesOuvertes((e.currentTarget as HTMLDetailsElement).open)}
+                                className="group border-border/70 border-t"
+                            >
+                                <summary className="text-primary-texte flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-[13px] font-semibold [&::-webkit-details-marker]:hidden">
                                     <span>{etapesOuvertes ? 'Masquer les étapes' : `Voir les ${totalInChapter} étapes`}</span>
                                     <ChevronRight size={16} aria-hidden="true" className="transition group-open:rotate-90" />
                                 </summary>
-                                <ol className="divide-y divide-border/60 border-t border-border/60">
+                                <ol className="divide-border/60 border-border/60 divide-y border-t">
                                     {viewedChapter.nodes.map((node, idx) => {
                                         const rawActive = node.status === 'available' || node.status === 'in_progress' || node.status === 'attempted';
                                         const isActive = rawActive && idx === firstActionableIdx;
@@ -369,10 +459,17 @@ export default function Dashboard() {
                                                 >
                                                     <StepCircleIcon icon={node.icon} status={isWaiting ? 'locked' : node.status} size={32} />
                                                     <span className="min-w-0 flex-1">
-                                                        <span className={`block truncate text-[15px] font-semibold ${isLocked ? 'text-muted-foreground' : 'text-foreground'}`}>
-                                                            <span className={isActive ? 'text-primary-texte' : 'text-muted-foreground'}>{idx + 1}.</span> {stepLabel(node, idx)}
+                                                        <span
+                                                            className={`block truncate text-[15px] font-semibold ${isLocked ? 'text-muted-foreground' : 'text-foreground'}`}
+                                                        >
+                                                            <span className={isActive ? 'text-primary-texte' : 'text-muted-foreground'}>
+                                                                {idx + 1}.
+                                                            </span>{' '}
+                                                            {stepLabel(node)}
                                                         </span>
-                                                        <span className="block truncate text-[13px] text-muted-foreground">{stepDescription(node, idx)}</span>
+                                                        <span className="text-muted-foreground block truncate text-[13px]">
+                                                            {stepDescription(node, idx)}
+                                                        </span>
                                                     </span>
                                                     <StatusBadge status={isWaiting ? 'locked' : node.status} />
                                                 </button>
@@ -380,19 +477,28 @@ export default function Dashboard() {
                                         );
                                     })}
                                 </ol>
-                                <Link href="/lessons" className="flex min-h-11 items-center justify-center border-t border-border/60 text-[13px] font-semibold text-muted-foreground hover:bg-accent">Toutes mes leçons</Link>
+                                <Link
+                                    href="/lessons"
+                                    className="border-border/60 text-muted-foreground hover:bg-accent flex min-h-11 items-center justify-center border-t text-[13px] font-semibold"
+                                >
+                                    Toutes mes leçons
+                                </Link>
                             </details>
 
                             {/* Chapter boss */}
                             {completedInChapter === totalInChapter && totalInChapter > 0 && (
                                 <Link
                                     href={route('chapter.synthesis', { chapterOrder: viewedChapter.order })}
-                                    className="flex min-h-14 items-center gap-3 border-t border-border/70 bg-amber-50 px-3 py-2 transition hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/15"
+                                    className="border-border/70 flex min-h-14 items-center gap-3 border-t bg-amber-50 px-3 py-2 transition hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/15"
                                 >
                                     <Icon name="trophy" size={28} className="shrink-0" />
                                     <span className="min-w-0 flex-1">
-                                        <span className="block text-[15px] font-bold text-amber-900 dark:text-amber-100">Boss du chapitre : la synthèse</span>
-                                        <span className="block text-[13px] text-amber-800 dark:text-amber-200">Au moins 60 % pour valider le chapitre</span>
+                                        <span className="block text-[15px] font-bold text-amber-900 dark:text-amber-100">
+                                            Boss du chapitre : la synthèse
+                                        </span>
+                                        <span className="block text-[13px] text-amber-800 dark:text-amber-200">
+                                            Au moins 60 % pour valider le chapitre
+                                        </span>
                                     </span>
                                     <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-amber-800 dark:text-amber-200" />
                                 </Link>
@@ -402,10 +508,17 @@ export default function Dashboard() {
 
                     {/* Parcours terminé */}
                     {journeyComplete && (
-                        <Link href="/dictionary/review" className="flex min-h-14 items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-2 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+                        <Link
+                            href="/dictionary/review"
+                            className="flex min-h-14 items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-2 dark:border-emerald-500/30 dark:bg-emerald-500/10"
+                        >
                             <span className="min-w-0 flex-1">
-                                <span className="block text-[15px] font-bold text-emerald-900 dark:text-emerald-100">Bravo, ton parcours est terminé !</span>
-                                <span className="block text-[13px] text-emerald-800 dark:text-emerald-200">Continue en mode entretien : révise ton vocabulaire et tes erreurs.</span>
+                                <span className="block text-[15px] font-bold text-emerald-900 dark:text-emerald-100">
+                                    Bravo, ton parcours est terminé !
+                                </span>
+                                <span className="block text-[13px] text-emerald-800 dark:text-emerald-200">
+                                    Continue en mode entretien : révise ton vocabulaire et tes erreurs.
+                                </span>
                             </span>
                             <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-emerald-800 dark:text-emerald-200" />
                         </Link>
@@ -415,7 +528,9 @@ export default function Dashboard() {
                 {/* ─── Colonne de droite sur ordinateur ; à la suite sur téléphone ─── */}
                 <aside className="mt-3 space-y-3 lg:sticky lg:top-20 lg:col-span-1 lg:mt-0">
                     {bilanNiveau && <BilanNiveauCarte bilan={bilanNiveau} />}
-                    {nextAction && <MissionExtras reviewCount={wordReviewCount ?? 0} dueErrorsCount={dueErrorsCount ?? 0} centreSeul={!!contenuCentre} />}
+                    {nextAction && (
+                        <MissionExtras reviewCount={wordReviewCount ?? 0} dueErrorsCount={dueErrorsCount ?? 0} centreSeul={!!contenuCentre} />
+                    )}
                 </aside>
             </div>
         </AppLayout>

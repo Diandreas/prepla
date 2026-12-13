@@ -1,5 +1,5 @@
-import { router } from '@inertiajs/react';
 import OnboardingLayout, { choiceClass, OnboardingCta, OnboardingTitle } from '@/layouts/onboarding-layout';
+import { router } from '@inertiajs/react';
 import * as Flags from 'country-flag-icons/react/3x2';
 import { useState } from 'react';
 
@@ -13,9 +13,9 @@ interface Props {
 // français, allemand). Ajouter une entrée ici quand une nouvelle langue est
 // réellement prise en charge.
 const NATIVE_LANGUAGES = [
-    { code: 'fr', name: 'Français',   nativeName: 'Français',   flag: 'FR', value: 'Français' },
-    { code: 'en', name: 'Anglais',    nativeName: 'English',    flag: 'GB', value: 'English' },
-    { code: 'de', name: 'Allemand',   nativeName: 'Deutsch',    flag: 'DE', value: 'Allemand' },
+    { code: 'fr', name: 'Français', nativeName: 'Français', flag: 'FR', value: 'Français' },
+    { code: 'en', name: 'Anglais', nativeName: 'English', flag: 'GB', value: 'English' },
+    { code: 'de', name: 'Allemand', nativeName: 'Deutsch', flag: 'DE', value: 'Allemand' },
 ];
 
 function FlagComponent({ code }: { code: string }) {
@@ -55,10 +55,13 @@ export default function NativeLanguage({ currentNativeLanguage, langueDeLExamen 
             />
 
             {langueDeLExamen && (
-                <div role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-sm font-medium text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200">
+                <div
+                    role="alert"
+                    className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-sm font-medium text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200"
+                >
                     Tu as indiqué {langueDeLExamen === 'English' ? "l'anglais" : langueDeLExamen === 'Allemand' ? "l'allemand" : 'le français'} comme
-                    langue maternelle, et ton examen est dans cette même langue. Vérifie ton choix : tes leçons seront expliquées et
-                    traduites dans ta langue maternelle.
+                    langue maternelle, et ton examen est dans cette même langue. Vérifie ton choix : tes leçons seront expliquées et traduites dans ta
+                    langue maternelle.
                 </div>
             )}
 
@@ -77,7 +80,7 @@ export default function NativeLanguage({ currentNativeLanguage, langueDeLExamen 
                             <FlagComponent code={lang.flag} />
                             <span className="min-w-0 flex-1">
                                 <span className="block text-base font-semibold">{lang.nativeName}</span>
-                                {lang.nativeName !== lang.name && <span className="block text-[13px] text-muted-foreground">{lang.name}</span>}
+                                {lang.nativeName !== lang.name && <span className="text-muted-foreground block text-[13px]">{lang.name}</span>}
                             </span>
                             <span
                                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
@@ -85,7 +88,7 @@ export default function NativeLanguage({ currentNativeLanguage, langueDeLExamen 
                                 }`}
                                 aria-hidden
                             >
-                                {isSelected && <span className="h-2 w-2 rounded-full bg-primary-foreground" />}
+                                {isSelected && <span className="bg-primary-foreground h-2 w-2 rounded-full" />}
                             </span>
                         </button>
                     );

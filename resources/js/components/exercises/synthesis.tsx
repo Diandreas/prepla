@@ -5,7 +5,7 @@ interface SynthesisProps {
     question: {
         id: string;
         documents: { title: string; content: string }[];
-        sources?: any[];
+        sources?: { title?: unknown; content?: unknown }[];
         writing_prompt: string;
         min_words?: number;
         max_words?: number;
@@ -31,28 +31,26 @@ export function Synthesis({ question, onAnswer, selectedAnswer, disabled }: Synt
     return (
         <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Documents sources</p>
-                {collection<any>(question.documents ?? question.sources).map((doc, i) => {
+                <p className="text-muted-foreground text-xs font-bold tracking-wider uppercase">Documents sources</p>
+                {collection<{ title?: unknown; content?: unknown } | null>(question.documents ?? question.sources).map((doc, i) => {
                     const title = coerceOption(doc?.title);
                     const content = coerceOption(doc?.content);
                     return (
                         <div key={i} className="overflow-hidden rounded-xl border">
                             <button
                                 onClick={() => setExpandedDoc(expandedDoc === i ? null : i)}
-                                className="flex w-full items-center justify-between bg-muted/30 px-4 py-3 text-left"
+                                className="bg-muted/30 flex w-full items-center justify-between px-4 py-3 text-left"
                             >
                                 <div className="flex items-center gap-2">
-                                    <span className="flex h-6 w-6 items-center justify-center rounded bg-primary text-xs font-bold text-primary-foreground">
+                                    <span className="bg-primary text-primary-foreground flex h-6 w-6 items-center justify-center rounded text-xs font-bold">
                                         {i + 1}
                                     </span>
                                     <span className="text-sm font-semibold">{title}</span>
                                 </div>
-                                <span className="text-xs text-muted-foreground">
-                                    {expandedDoc === i ? '▲' : '▼'}
-                                </span>
+                                <span className="text-muted-foreground text-xs">{expandedDoc === i ? '▲' : '▼'}</span>
                             </button>
                             {expandedDoc === i && (
-                                <div className="border-t bg-background p-4">
+                                <div className="bg-background border-t p-4">
                                     <p className="text-sm leading-relaxed whitespace-pre-line">{content}</p>
                                 </div>
                             )}
@@ -62,13 +60,13 @@ export function Synthesis({ question, onAnswer, selectedAnswer, disabled }: Synt
             </div>
 
             {/* Writing prompt */}
-            <div className="rounded-xl border-2 border-primary/20 bg-primary/5 p-4">
+            <div className="border-primary/20 bg-primary/5 rounded-xl border-2 p-4">
                 <p className="text-sm font-medium">{coerceOption(question.writing_prompt)}</p>
             </div>
 
             {/* Textarea */}
             <textarea
-                className="min-h-[200px] w-full rounded-lg border border-border bg-background p-4 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
+                className="border-border bg-background focus:border-primary focus:ring-primary min-h-[200px] w-full rounded-lg border p-4 text-base focus:ring-1 focus:outline-none disabled:opacity-50"
                 placeholder="Rédige ta synthèse ici..."
                 value={value}
                 onChange={(e) => handleChange(e.target.value)}
@@ -76,10 +74,14 @@ export function Synthesis({ question, onAnswer, selectedAnswer, disabled }: Synt
             />
 
             <div className="flex justify-between text-sm">
-                <span className={inRange ? 'font-medium text-green-600' : wordCount > maxWords ? 'font-medium text-red-500' : 'text-muted-foreground'}>
+                <span
+                    className={inRange ? 'font-medium text-green-600' : wordCount > maxWords ? 'font-medium text-red-500' : 'text-muted-foreground'}
+                >
                     {wordCount} mot{wordCount !== 1 ? 's' : ''}
                 </span>
-                <span className="text-muted-foreground">{minWords}–{maxWords} mots</span>
+                <span className="text-muted-foreground">
+                    {minWords}–{maxWords} mots
+                </span>
             </div>
         </div>
     );

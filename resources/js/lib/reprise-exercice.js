@@ -97,14 +97,17 @@ export function ecrireReprise(stockage, cle, { index, answers, questionIds, temp
     const reponses = reponsesLegeres(answers);
     if (Object.keys(reponses).length === 0) return false;
     try {
-        stockage.setItem(cle, JSON.stringify({
-            v: VERSION,
-            enregistre_le: maintenant,
-            questions: questionIds.map(String),
-            index,
-            reponses,
-            temps: Number.isFinite(tempsPasse) && tempsPasse > 0 ? Math.round(tempsPasse) : 0,
-        }));
+        stockage.setItem(
+            cle,
+            JSON.stringify({
+                v: VERSION,
+                enregistre_le: maintenant,
+                questions: questionIds.map(String),
+                index,
+                reponses,
+                temps: Number.isFinite(tempsPasse) && tempsPasse > 0 ? Math.round(tempsPasse) : 0,
+            }),
+        );
         return true;
     } catch {
         // Quota plein ou stockage refuse : l'exercice continue, sans reprise.
@@ -138,16 +141,17 @@ export function lireReprise(stockage, cle, questionIds, maintenant = Date.now())
         return null;
     }
 
-    const valide = estObjetSimple(donnees)
-        && donnees.v === VERSION
-        && typeof donnees.enregistre_le === 'number'
-        && maintenant - donnees.enregistre_le >= 0
-        && maintenant - donnees.enregistre_le < DUREE_DE_VIE_MS
-        && Array.isArray(donnees.questions)
-        && donnees.questions.length === ids.length
-        && donnees.questions.every((id, i) => id === ids[i])
-        && Number.isInteger(donnees.index)
-        && estObjetSimple(donnees.reponses);
+    const valide =
+        estObjetSimple(donnees) &&
+        donnees.v === VERSION &&
+        typeof donnees.enregistre_le === 'number' &&
+        maintenant - donnees.enregistre_le >= 0 &&
+        maintenant - donnees.enregistre_le < DUREE_DE_VIE_MS &&
+        Array.isArray(donnees.questions) &&
+        donnees.questions.length === ids.length &&
+        donnees.questions.every((id, i) => id === ids[i]) &&
+        Number.isInteger(donnees.index) &&
+        estObjetSimple(donnees.reponses);
     if (!valide) {
         effacerReprise(stockage, cle);
         return null;

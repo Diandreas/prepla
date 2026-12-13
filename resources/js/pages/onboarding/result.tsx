@@ -1,14 +1,14 @@
-import { router } from '@inertiajs/react';
-import OnboardingLayout, { OnboardingCta } from '@/layouts/onboarding-layout';
 import PushNotificationToggle from '@/components/push-notification-toggle';
 import { Renard } from '@/components/renard';
+import OnboardingLayout, { OnboardingCta } from '@/layouts/onboarding-layout';
 import { instanceCourante } from '@/lib/instance';
-import { useEffect, useState } from 'react';
-import * as Flags from 'country-flag-icons/react/3x2';
 import type { UserProfile } from '@/types';
+import { router } from '@inertiajs/react';
+import * as Flags from 'country-flag-icons/react/3x2';
+import { useEffect, useState } from 'react';
 
 function flagEmojiToCode(flag: string): string {
-    const points = [...flag].map(c => c.codePointAt(0)! - 0x1F1E6);
+    const points = [...flag].map((c) => c.codePointAt(0)! - 0x1f1e6);
     if (points.length === 2 && points[0] >= 0 && points[0] <= 25) {
         return String.fromCharCode(65 + points[0], 65 + points[1]);
     }
@@ -24,14 +24,7 @@ function FlagImg({ flag, size = 20 }: { flag: string; size?: number }) {
 
 // Custom icon component using icons from /public/icons
 function CustomIcon({ name, className, style }: { name: string; className?: string; style?: React.CSSProperties }) {
-    return (
-        <img
-            src={`/icons/${name}.png`}
-            alt=""
-            className={className || 'h-5 w-5'}
-            style={{ objectFit: 'contain', ...style }}
-        />
-    );
+    return <img src={`/icons/${name}.png`} alt="" className={className || 'h-5 w-5'} style={{ objectFit: 'contain', ...style }} />;
 }
 
 interface FocusArea {
@@ -112,7 +105,7 @@ const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 function nomLangue(nom?: string): string {
     if (!nom) return 'cette langue';
     const n = nom.toLocaleLowerCase('fr');
-    return ({ english: 'anglais', deutsch: 'allemand', 'español': 'espagnol', italiano: 'italien' } as Record<string, string>)[n] ?? n;
+    return ({ english: 'anglais', deutsch: 'allemand', español: 'espagnol', italiano: 'italien' } as Record<string, string>)[n] ?? n;
 }
 
 export default function Result({ profile, exam, program: initialProgram }: Props) {
@@ -131,35 +124,49 @@ export default function Result({ profile, exam, program: initialProgram }: Props
         let cancelled = false;
         setLoadingProgram(true);
         fetch(route('onboarding.program'), {
-            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
         })
-            .then(res => res.json())
-            .then(data => { if (!cancelled) setProgram(data.program ?? null); })
-            .catch(() => { /* leave program null — the page still renders the level + CTA */ })
-            .finally(() => { if (!cancelled) setLoadingProgram(false); });
-        return () => { cancelled = true; };
+            .then((res) => res.json())
+            .then((data) => {
+                if (!cancelled) setProgram(data.program ?? null);
+            })
+            .catch(() => {
+                /* leave program null — the page still renders the level + CTA */
+            })
+            .finally(() => {
+                if (!cancelled) setLoadingProgram(false);
+            });
+        return () => {
+            cancelled = true;
+        };
     }, [initialProgram]);
 
     // Determine target level: use highest CEFR level from the exam if available,
     // otherwise fall back to next level after current
-    const examCefrLevels = (exam?.levels ?? []).filter(l => CEFR.includes(l));
-    const targetLevel = examCefrLevels.length > 0
-        ? examCefrLevels[examCefrLevels.length - 1]
-        : (program?.next_level ?? CEFR[Math.min(levelIndex + 1, 5)]);
+    const examCefrLevels = (exam?.levels ?? []).filter((l) => CEFR.includes(l));
+    const targetLevel =
+        examCefrLevels.length > 0 ? examCefrLevels[examCefrLevels.length - 1] : (program?.next_level ?? CEFR[Math.min(levelIndex + 1, 5)]);
 
     function handleComplete() {
         // Building the curriculum is another AI call; show a loading state on the
         // button so the user knows it's working and the dashboard redirect is coming.
         setCompleting(true);
-        router.post(route('onboarding.complete'), {}, {
-            onError: () => setCompleting(false),
-        });
+        router.post(
+            route('onboarding.complete'),
+            {},
+            {
+                onError: () => setCompleting(false),
+            },
+        );
     }
 
-    const aDuDetail = !!program && (
-        (program.strengths?.length ?? 0) > 0 || (program.focus_areas?.length ?? 0) > 0 || !!program.weekly_plan
-        || (program.milestones?.length ?? 0) > 0 || !!program.daily_tip
-    );
+    const aDuDetail =
+        !!program &&
+        ((program.strengths?.length ?? 0) > 0 ||
+            (program.focus_areas?.length ?? 0) > 0 ||
+            !!program.weekly_plan ||
+            (program.milestones?.length ?? 0) > 0 ||
+            !!program.daily_tip);
 
     return (
         <OnboardingLayout
@@ -187,13 +194,17 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                             className="renard-entree h-[140px] w-[140px] object-contain"
                         />
                         {level !== 'A0' && (
-                            <span className={`absolute -right-3 bottom-2 rounded-xl px-2.5 py-1 text-xl font-bold text-white shadow-sm ring-4 ring-background ${color}`}>
+                            <span
+                                className={`ring-background absolute -right-3 bottom-2 rounded-xl px-2.5 py-1 text-xl font-bold text-white shadow-sm ring-4 ${color}`}
+                            >
                                 {level}
                             </span>
                         )}
                     </div>
                 ) : (
-                    <div className={`flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-2xl text-white animate-in zoom-in-75 duration-500 ${color}`}>
+                    <div
+                        className={`animate-in zoom-in-75 flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-2xl text-white duration-500 ${color}`}
+                    >
                         {level === 'A0' ? (
                             <CustomIcon name="rocket" className="h-9 w-9" style={{ filter: 'brightness(0) invert(1)' }} />
                         ) : (
@@ -205,7 +216,7 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                     {level === 'A0' ? 'Parfait point de départ !' : profile.level_source === 'tested' ? 'Ton niveau estimé' : 'Ton point de départ'}
                 </h1>
                 {profile.target_exam && (
-                    <p className="mt-1 inline-flex flex-wrap items-center justify-center gap-1.5 text-[14px] text-muted-foreground">
+                    <p className="text-muted-foreground mt-1 inline-flex flex-wrap items-center justify-center gap-1.5 text-[14px]">
                         <FlagImg flag={profile.target_exam.language.flag} size={18} />
                         {profile.target_exam.name}
                         {profile.target_score ? ` · score visé ${profile.target_score}` : ''}
@@ -214,7 +225,7 @@ export default function Result({ profile, exam, program: initialProgram }: Props
             </div>
 
             {level === 'A0' ? (
-                <p className="mt-3 text-center text-[15px] leading-snug text-muted-foreground">
+                <p className="text-muted-foreground mt-3 text-center text-[15px] leading-snug">
                     Tu pars de zéro en {nomLangue(profile.target_exam?.language.name)} : c'est exactement là que commence la vraie progression.
                 </p>
             ) : (
@@ -223,7 +234,9 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                         {CEFR.map((l, i) => (
                             <div key={l} className="flex flex-1 flex-col items-center gap-1">
                                 <div className={`h-2 w-full rounded-full ${i <= levelIndex ? color : 'bg-muted'}`} />
-                                <span className={`text-[12px] font-semibold ${i === levelIndex ? 'text-foreground' : 'text-muted-foreground'}`}>{l}</span>
+                                <span className={`text-[12px] font-semibold ${i === levelIndex ? 'text-foreground' : 'text-muted-foreground'}`}>
+                                    {l}
+                                </span>
                             </div>
                         ))}
                     </div>
@@ -232,7 +245,9 @@ export default function Result({ profile, exam, program: initialProgram }: Props
 
             {profile.level_source !== 'tested' && level !== 'A0' && (
                 <div className="mt-4 flex items-center gap-3 rounded-xl bg-amber-50 px-3.5 py-2.5 dark:bg-amber-950/30">
-                    <p className="min-w-0 flex-1 text-[14px] leading-snug text-amber-900 dark:text-amber-200">Niveau déclaré par toi. Pour une vraie évaluation :</p>
+                    <p className="min-w-0 flex-1 text-[14px] leading-snug text-amber-900 dark:text-amber-200">
+                        Niveau déclaré par toi. Pour une vraie évaluation :
+                    </p>
                     <button
                         type="button"
                         onClick={() => router.get(route('onboarding.placement'))}
@@ -243,11 +258,9 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                 </div>
             )}
 
-            <div className="mt-4 flex items-center gap-2 rounded-xl bg-muted px-3.5 py-3">
+            <div className="bg-muted mt-4 flex items-center gap-2 rounded-xl px-3.5 py-3">
                 <CustomIcon name="flame" className="h-5 w-5 shrink-0" />
-                <p className="text-[15px] font-semibold">
-                    {level === 'A0' ? 'Objectif : premiers pas vers A1' : `Objectif : niveau ${targetLevel}`}
-                </p>
+                <p className="text-[15px] font-semibold">{level === 'A0' ? 'Objectif : premiers pas vers A1' : `Objectif : niveau ${targetLevel}`}</p>
             </div>
 
             {loadingProgram && (
@@ -255,15 +268,13 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                     {/* Le renard reflechit pendant que l'IA prepare le programme. */}
                     <Renard pose="reflechit" size={56} decoratif />
                     <div>
-                        <p className="text-[15px] font-semibold text-foreground">Préparation de ton programme…</p>
-                        <p className="text-[13px] text-muted-foreground">On bâtit ta feuille de route à partir de ton niveau.</p>
+                        <p className="text-foreground text-[15px] font-semibold">Préparation de ton programme…</p>
+                        <p className="text-muted-foreground text-[13px]">On bâtit ta feuille de route à partir de ton niveau.</p>
                     </div>
                 </div>
             )}
 
-            {program?.summary && (
-                <p className="mt-4 line-clamp-5 text-[15px] leading-relaxed text-foreground">{program.summary}</p>
-            )}
+            {program?.summary && <p className="text-foreground mt-4 line-clamp-5 text-[15px] leading-relaxed">{program.summary}</p>}
 
             {aDuDetail && (
                 <div className="mt-3">
@@ -271,16 +282,27 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                         type="button"
                         onClick={() => setDetail((d) => !d)}
                         aria-expanded={detail}
-                        className="flex min-h-11 w-full items-center justify-between rounded-xl px-1 text-[15px] font-semibold text-primary"
+                        className="text-primary flex min-h-11 w-full items-center justify-between rounded-xl px-1 text-[15px] font-semibold"
                     >
                         {detail ? 'Masquer le détail' : 'Voir le détail de ton programme'}
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`transition-transform duration-200 ${detail ? 'rotate-180' : ''}`}>
+                        <svg
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.4"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden
+                            className={`transition-transform duration-200 ${detail ? 'rotate-180' : ''}`}
+                        >
                             <path d="M6 9l6 6 6-6" />
                         </svg>
                     </button>
 
                     {detail && program && (
-                        <div className="mt-2 space-y-5 animate-in fade-in slide-in-from-top-1 duration-200">
+                        <div className="animate-in fade-in slide-in-from-top-1 mt-2 space-y-5 duration-200">
                             {level !== 'A0' && (program.strengths?.length ?? 0) > 0 && (
                                 <section>
                                     <h2 className="mb-2 text-[15px] font-bold">Tes points forts</h2>
@@ -298,7 +320,7 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                             {(program.focus_areas?.length ?? 0) > 0 && (
                                 <section>
                                     <h2 className="mb-2 text-[15px] font-bold">Par compétence</h2>
-                                    <ul className="divide-y divide-border rounded-xl border border-border">
+                                    <ul className="divide-border border-border divide-y rounded-xl border">
                                         {program.focus_areas.map((area) => (
                                             <li key={area.skill} className="px-3.5 py-2.5">
                                                 <div className="flex items-center justify-between gap-2">
@@ -306,9 +328,13 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                                                         <CustomIcon name={skillIcons[area.skill] ?? 'book'} className="h-4 w-4 dark:invert" />
                                                         {skillLabels[area.skill] ?? area.skill}
                                                     </span>
-                                                    <span className={`rounded-full px-2 py-0.5 text-[12px] font-medium ${priorityBadge[area.priority] ?? ''}`}>{area.priority}</span>
+                                                    <span
+                                                        className={`rounded-full px-2 py-0.5 text-[12px] font-medium ${priorityBadge[area.priority] ?? ''}`}
+                                                    >
+                                                        {area.priority}
+                                                    </span>
                                                 </div>
-                                                <p className="mt-0.5 text-[14px] leading-snug text-muted-foreground">{area.description}</p>
+                                                <p className="text-muted-foreground mt-0.5 text-[14px] leading-snug">{area.description}</p>
                                             </li>
                                         ))}
                                     </ul>
@@ -320,11 +346,11 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                                     <h2 className="mb-2 text-[15px] font-bold">Chaque semaine</h2>
                                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                                         {Object.entries(program.weekly_plan).map(([skill, count]) => (
-                                            <div key={skill} className="flex items-center gap-2.5 rounded-xl bg-muted px-3 py-2.5">
+                                            <div key={skill} className="bg-muted flex items-center gap-2.5 rounded-xl px-3 py-2.5">
                                                 <CustomIcon name={skillIcons[skill] ?? 'book'} className="h-5 w-5 shrink-0 dark:invert" />
                                                 <span className="min-w-0">
                                                     <span className="block text-lg leading-none font-bold">{count}</span>
-                                                    <span className="block text-[12px] text-muted-foreground">{skillLabels[skill] ?? skill}</span>
+                                                    <span className="text-muted-foreground block text-[12px]">{skillLabels[skill] ?? skill}</span>
                                                 </span>
                                             </div>
                                         ))}
@@ -338,9 +364,13 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                                     <ol className="space-y-2.5">
                                         {program.milestones.map((m, i) => (
                                             <li key={i} className="flex items-start gap-3">
-                                                <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white ${color}`}>{i + 1}</span>
+                                                <span
+                                                    className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white ${color}`}
+                                                >
+                                                    {i + 1}
+                                                </span>
                                                 <span>
-                                                    <span className="block text-[13px] font-semibold text-primary">Semaine {m.week}</span>
+                                                    <span className="text-primary block text-[13px] font-semibold">Semaine {m.week}</span>
                                                     <span className="block text-[15px] leading-snug">{m.goal}</span>
                                                 </span>
                                             </li>

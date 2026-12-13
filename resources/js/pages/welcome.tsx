@@ -1,6 +1,3 @@
-import { instanceCourante } from '@/lib/instance';
-import { Head } from '@inertiajs/react';
-import { useTranslation } from 'react-i18next';
 import { CentresSection } from '@/components/landing/centres-section';
 import { CtaSection } from '@/components/landing/cta-section';
 import { EssaiSection } from '@/components/landing/essai-section';
@@ -13,6 +10,9 @@ import { LandingThemeProvider, useTokens } from '@/components/landing/landing-th
 import { PricingSection } from '@/components/landing/pricing-section';
 import { VideoAccueilProvider } from '@/components/landing/video-accueil';
 import type { EssaiLangue, Language, VideoAccueil } from '@/data/languages';
+import { instanceCourante } from '@/lib/instance';
+import { Head } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 
 interface WelcomeProps {
     languages: Language[];
@@ -52,9 +52,18 @@ function WelcomeInner({ languages, video, essai }: WelcomeProps) {
     return (
         <div
             className="accueil overflow-x-hidden"
-            style={{ ...variables, minHeight: '100vh', background: T.bg, color: T.text, fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif', transition: 'background 0.3s ease, color 0.3s ease' }}
+            style={{
+                ...variables,
+                minHeight: '100vh',
+                background: T.bg,
+                color: T.text,
+                fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+                transition: 'background 0.3s ease, color 0.3s ease',
+            }}
         >
-            <a href="#contenu" className="accueil-aller-au-contenu">{t('landing.aller_au_contenu')}</a>
+            <a href="#contenu" className="accueil-aller-au-contenu">
+                {t('landing.aller_au_contenu')}
+            </a>
             <LandingNavbar />
             <main id="contenu">
                 <HeroSection langues={languages} essai={essai} video={video} />

@@ -1,6 +1,6 @@
+import { langueInterface } from '@/lib/i18n/traduire';
 import { router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
-import { langueInterface } from '@/lib/i18n/traduire';
 
 /**
  * FR / EN dans l'en-tete : l'interface change tout de suite, et le choix est
@@ -17,7 +17,11 @@ export default function ChoixLangue() {
     };
 
     return (
-        <div className="flex items-center rounded-full border border-border/60 bg-card/60 p-0.5 text-xs font-bold" role="group" aria-label="Langue / Language">
+        <div
+            className="border-border/60 bg-card/60 flex items-center rounded-full border p-0.5 text-xs font-bold"
+            role="group"
+            aria-label="Langue / Language"
+        >
             {(['fr', 'en'] as const).map((l) => (
                 <button
                     key={l}
