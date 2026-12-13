@@ -402,3 +402,32 @@ test('les nouveaux examens n ont pas de grille officielle et ne cassent rien', f
             ->and(GrilleOfficielleEcrit::calculer($examen, 6, []))->toBeNull();
     }
 });
+
+test('un oral qui demande de regarder une image absente est refuse, pas celui qui a son image', function () {
+    $generateur = app(ExerciseGeneratorService::class);
+    [$exam, $type] = nlcType('italian', 'speaking-recorder', 'speaking');
+    $oral = fn (array $q) => ['content' => ['instructions' => 'Guarda l’immagine e immagina la situazione.'], 'questions' => [$q + [
+        'id' => 'q1', 'type' => 'speaking-recorder', 'text' => 'Descrivi quello che vedi.', 'correct_answer' => null,
+    ]]];
+    $defauts = fn (array $candidat) => nlcPrive($generateur, 'defautsDeQualite', $candidat, $type, 'A2', 'speaking', null, null, 'Français');
+
+    expect($defauts($oral([])))->toContain('consigne qui renvoie a une image absente')
+        ->and($defauts($oral(['image_prompt' => 'a family at the beach'])))->not->toContain('consigne qui renvoie a une image absente');
+
+    // Sans image demandee, rien a redire.
+    $presentation = ['content' => ['instructions' => 'Presentati.'], 'questions' => [['id' => 'q1', 'type' => 'speaking-recorder', 'text' => 'Come ti chiami?', 'correct_answer' => null]]];
+    expect($defauts($presentation))->not->toContain('consigne qui renvoie a une image absente');
+});
+
+test('un oral qui demande de resumer un texte absent est refuse', function () {
+    $generateur = app(ExerciseGeneratorService::class);
+    [$exam, $type] = nlcType('italian', 'speaking-recorder', 'speaking');
+    $candidat = fn (array $contenu) => ['content' => $contenu + ['instructions' => 'Leggi attentamente il seguente testo. Poi riassumilo.'], 'questions' => [[
+        'id' => 'q1', 'type' => 'speaking-recorder', 'text' => 'Riassumi il testo che hai appena letto.', 'correct_answer' => null,
+    ]]];
+    $defauts = fn (array $c) => nlcPrive($generateur, 'defautsDeQualite', $c, $type, 'B1', 'speaking', null, null, 'Français');
+
+    expect($defauts($candidat([])))->toContain('consigne qui renvoie a un texte absent')
+        ->and($defauts($candidat(['passage' => str_repeat('Marco vive a Napoli e lavora in un ristorante vicino al porto. ', 4)])))
+        ->not->toContain('consigne qui renvoie a un texte absent');
+});

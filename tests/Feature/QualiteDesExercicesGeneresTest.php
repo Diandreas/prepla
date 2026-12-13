@@ -290,6 +290,16 @@ test('une ecoute de moins de 25 mots est refusee', function () {
         ->toThrow(RuntimeException::class, 'il en faut au moins 25');
 });
 
+test('une ecoute sans aucun texte a entendre est refusee (controle du 13/12)', function () {
+    [$exam, $type] = qegType('german', 'listening', 'mcq');
+    // Ni audio_text dans la question, ni passage dans le contenu : rien a faire entendre.
+    $muette = qegReponse([qegQcm('q1'), qegQcm('q2'), qegQcm('q3')]);
+    qegFournisseur($this, [$muette, $muette]);
+
+    expect(fn () => app(ExerciseGeneratorService::class)->generate($type, $exam, 'A2'))
+        ->toThrow(RuntimeException::class, 'ecoute sans texte a entendre');
+});
+
 // ── h. Le vrai/faux de l'epreuve ───────────────────────────────────────────
 
 function qegAffirmation(string $id, string $reponse): array

@@ -708,6 +708,37 @@ class ExerciseGeneratorService
             }
         }
 
+        //    Une ecoute sans RIEN a entendre : ni texte parle dans le contenu, ni
+        //    dans aucune question. Le controle ci-dessus passait son chemin
+        //    (« pas de son ecrit : rien a juger ») et 33 tableaux d'ecoute CELI,
+        //    DELE et SIELE sont partis sans son possible (controle du 13/12).
+        $ecoute = new Exercise(['content' => $content, 'questions' => $questions]);
+        $ecoute->setRelation('exerciseType', $exerciseType);
+        if ($ecoute->estUneEcoute()
+            && trim($ecoute->texteParle()) === ''
+            && collect($questions)->every(fn ($q) => ! is_array($q) || trim($ecoute->texteParle($q)) === '')) {
+            $defauts[] = 'ecoute sans texte a entendre';
+        }
+
+        //    Une consigne qui renvoie a une image ou a un texte... absents :
+        //    « Guarda l'immagine », « la fotografía de la tarea 2 », « riassumi il
+        //    testo che hai appena letto » sans texte. L'eleve ne peut rien faire :
+        //    42 oraux et ecrits retires au controle du 13/12.
+        if (in_array($skillType, ['speaking', 'writing'], true)) {
+            $consignes = (string) json_encode([$content['instructions'] ?? '', array_map(fn ($q) => is_array($q) ? ($q['text'] ?? '') : '', $questions)], JSON_UNESCAPED_UNICODE);
+            $uneImage = ! empty($content['image_url']) || ! empty($content['image_prompt'])
+                || collect($questions)->contains(fn ($q) => is_array($q) && (! empty($q['image_url']) || ! empty($q['image_prompt']) || ! empty($q['image_prompts'])));
+            if (! $uneImage && preg_match('/\b(immagin[ei]|imagen(es)?|fotograf[ií]as?|photos?|pictures?|images?|Bild(er)?|Fotos?)\b|图片|照片/iu', $consignes)) {
+                $defauts[] = 'consigne qui renvoie a une image absente';
+            }
+            $unTexte = collect([$content['passage'] ?? null, $content['text'] ?? null, $content['reading_text'] ?? null, $content['source_text'] ?? null])
+                ->merge(collect($questions)->flatMap(fn ($q) => is_array($q) ? [$q['passage'] ?? null, $q['reading_text'] ?? null, $q['source_text'] ?? null, $q['context'] ?? null] : []))
+                ->contains(fn ($t) => is_string($t) && mb_strlen(trim($t)) > 80);
+            if (! $unTexte && preg_match('/(testo|texto|text|Text|texte)\b.{0,40}(letto|leído|lu|read|gelesen)|appena letto|acabas de leer|que vous avez lu|you have read|gelesen hast|testo seguente|seguente testo|texto siguiente|este texto|le texte suivant|the following text|folgenden Text/iu', $consignes)) {
+                $defauts[] = 'consigne qui renvoie a un texte absent';
+            }
+        }
+
         //    Et la MEME regle que le service : un son que
         //    Exercise::answerableQuestions remplacerait par le passage (moins du
         //    tiers du passage) n'est pas jouable tel quel, et sa piste serait
