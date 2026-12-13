@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { formatEnregistrement } from '@/lib/format-audio';
+import { traduireMaintenant } from '@/lib/i18n/traduire';
 
 interface UseAudioRecorderReturn {
     isRecording: boolean;
@@ -27,7 +28,7 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
             chunksRef.current = [];
 
             if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-                setError("Ce navigateur ne sait pas enregistrer le micro. Mets-le à jour, ou essaie avec Chrome ou Safari.");
+                setError(traduireMaintenant("Ce navigateur ne sait pas enregistrer le micro. Mets-le à jour, ou essaie avec Chrome ou Safari."));
                 return;
             }
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -53,7 +54,7 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
             mediaRecorder.start(100);
             setIsRecording(true);
         } catch {
-            setError('Impossible d\'accéder au microphone. Vérifie les autorisations.');
+            setError(traduireMaintenant('Impossible d\'accéder au microphone. Vérifie les autorisations.'));
             setIsRecording(false);
         }
     }, []);

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 import { illustrationUrl } from '@/lib/illustration';
 
 interface Label {
@@ -22,6 +23,7 @@ interface DiagramLabelingProps {
 }
 
 export function DiagramLabeling({ question, onAnswer, selectedAnswer, disabled }: DiagramLabelingProps) {
+    const { t } = useT();
     const [values, setValues] = useState<Record<string, string>>(selectedAnswer ?? {});
 
     const labels = question.labels || [];
@@ -46,7 +48,7 @@ export function DiagramLabeling({ question, onAnswer, selectedAnswer, disabled }
             {/* Diagram with markers */}
             {(question.image_url || question.image_prompt) ? (
                 <div className="relative overflow-hidden rounded-xl border bg-white">
-                    <img src={question.image_url ?? illustrationUrl(question.image_prompt ?? '')} alt="Diagram" className="w-full object-contain" />
+                    <img src={question.image_url ?? illustrationUrl(question.image_prompt ?? '')} alt={t('Diagramme')} className="w-full object-contain" />
                     {/* Numbered markers positioned on the image */}
                     {labels.map((label, i) => (
                         <div
@@ -64,7 +66,7 @@ export function DiagramLabeling({ question, onAnswer, selectedAnswer, disabled }
                 </div>
             ) : (
                 <div className="flex items-center justify-center rounded-xl border-2 border-dashed border-muted-foreground/30 py-16">
-                    <p className="text-sm text-muted-foreground">Diagramme non disponible</p>
+                    <p className="text-sm text-muted-foreground">{t('Diagramme non disponible')}</p>
                 </div>
             )}
 
@@ -81,7 +83,7 @@ export function DiagramLabeling({ question, onAnswer, selectedAnswer, disabled }
                             onChange={(e) => handleChange(label.id, e.target.value)}
                             disabled={disabled}
                             className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-base focus:border-primary focus:outline-none disabled:opacity-50"
-                            placeholder={`Label ${i + 1}...`}
+                            placeholder={t('Étiquette {n}...', { n: i + 1 })}
                         />
                     </div>
                 ))}

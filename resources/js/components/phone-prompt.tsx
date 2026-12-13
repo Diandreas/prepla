@@ -1,7 +1,7 @@
-import { instanceCourante } from '@/lib/instance';
 import { router, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useT } from '@/lib/i18n/traduire';
 
 /**
  * Demander son numéro à qui est entré par Google.
@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
  * et elle ne bloque rien : qui veut travailler ferme et travaille.
  */
 export function PhonePrompt() {
+    const { t } = useT();
     const needsPhone = usePage().props.needsPhone as boolean | undefined;
     // La question est marquee posee DES l'affichage. Sans cela, elle revenait a
     // chaque page tant qu'on n'avait ni repondu ni clique « Plus tard » : naviguer
@@ -43,9 +44,9 @@ export function PhonePrompt() {
     return (
         <div role="dialog" aria-modal="true" aria-labelledby="phone-prompt-title" className="fixed inset-0 z-[120] flex items-end justify-center bg-black/40 p-0 backdrop-blur-sm sm:items-center sm:p-4">
             <div className="w-full max-w-sm rounded-t-2xl border border-border bg-card p-5 shadow-2xl sm:rounded-2xl">
-                <h2 id="phone-prompt-title" className="text-base font-bold">Ton numéro de téléphone</h2>
+                <h2 id="phone-prompt-title" className="text-base font-bold">{t('Ton numéro de téléphone')}</h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                    Pour te joindre si ton compte a un souci, et te demander ton avis sur {instanceCourante().nom}. Jamais partagé, et tu peux refuser.
+                    {t('Pour te joindre si ton compte a un souci, et te demander ton avis sur {marque}. Jamais partagé, et tu peux refuser.')}
                 </p>
 
                 <form onSubmit={submit} className="mt-4 space-y-3">
@@ -54,7 +55,7 @@ export function PhonePrompt() {
                         type="tel"
                         autoComplete="tel"
                         inputMode="tel"
-                        aria-label="Numéro de téléphone"
+                        aria-label={t('Numéro de téléphone')}
                         placeholder="+237 6 00 00 00 00"
                         className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                         value={form.data.phone}
@@ -65,10 +66,10 @@ export function PhonePrompt() {
 
                     <div className="flex gap-2">
                         <Button type="button" variant="ghost" className="flex-1" onClick={later} disabled={form.processing}>
-                            Plus tard
+                            {t('Plus tard')}
                         </Button>
                         <Button type="submit" className="flex-1" disabled={form.processing || form.data.phone.trim().length < 6}>
-                            {form.processing ? 'Envoi…' : 'Enregistrer'}
+                            {form.processing ? t('Envoi…') : t('Enregistrer')}
                         </Button>
                     </div>
                 </form>

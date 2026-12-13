@@ -3,6 +3,7 @@ import { Head } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import type { LeaderboardEntry } from '@/types';
 import { Trophy } from 'lucide-react';
+import { useT } from '@/lib/i18n/traduire';
 
 interface Props {
     entries: LeaderboardEntry[];
@@ -18,23 +19,24 @@ const medailles = [
 
 export default function Leaderboard({ entries, currentUserId }: Props) {
     const monRang = entries.findIndex((entry) => entry.user_id === currentUserId);
+    const { t } = useT();
 
     return (
         <AppLayout>
-            <Head title="Classement" />
+            <Head title={t('Classement')} />
             <div className="mx-auto max-w-2xl space-y-3 px-4 pt-3 pb-6 md:py-8">
                 {/* « Classement » est deja dans l'en-tete : le titre reste pour les lecteurs d'ecran. */}
-                <h1 className="sr-only">Classement</h1>
+                <h1 className="sr-only">{t('Classement')}</h1>
                 <div className="flex min-h-11 items-center justify-between gap-3 px-1">
-                    <p className="text-muted-foreground text-[15px]">XP gagnés cette semaine</p>
-                    {monRang >= 0 && <p className="text-primary-texte text-[15px] font-bold">Tu es n° {monRang + 1}</p>}
+                    <p className="text-muted-foreground text-[15px]">{t('XP gagnés cette semaine')}</p>
+                    {monRang >= 0 && <p className="text-primary-texte text-[15px] font-bold">{t('Tu es n° {rang}', { rang: monRang + 1 })}</p>}
                 </div>
 
                 {entries.length === 0 ? (
                     <div className="space-y-2 px-4 py-8 text-center">
-                        <Illustration src="/illustrations/etats/classement-vide.webp" alt="Un podium encore vide" size={130} />
-                        <p className="text-foreground text-base font-bold">Personne encore cette semaine.</p>
-                        <p className="text-muted-foreground text-[15px]">Termine un exercice pour gagner des XP et entrer au classement.</p>
+                        <Illustration src="/illustrations/etats/classement-vide.webp" alt={t('Un podium encore vide')} size={130} />
+                        <p className="text-foreground text-base font-bold">{t('Personne encore cette semaine.')}</p>
+                        <p className="text-muted-foreground text-[15px]">{t('Termine un exercice pour gagner des XP et entrer au classement.')}</p>
                     </div>
                 ) : (
                     <ol className="border-border divide-border divide-y overflow-hidden rounded-2xl border">
@@ -56,8 +58,8 @@ export default function Leaderboard({ entries, currentUserId }: Props) {
                                         {(entry.user?.name ?? 'U').charAt(0).toUpperCase()}
                                     </span>
                                     <span className="text-foreground min-w-0 flex-1 truncate text-[15px] font-bold">
-                                        {entry.user?.name ?? 'Utilisateur'}
-                                        {moi && <span className="text-primary-texte ml-1.5 text-sm font-bold">(toi)</span>}
+                                        {entry.user?.name ?? t('Utilisateur')}
+                                        {moi && <span className="text-primary-texte ml-1.5 text-sm font-bold">{t('(toi)')}</span>}
                                     </span>
                                     <span className="inline-flex shrink-0 items-center gap-1 text-sm font-black text-amber-700 tabular-nums dark:text-amber-300">
                                         <Trophy className="h-4 w-4" aria-hidden="true" />
@@ -73,7 +75,7 @@ export default function Leaderboard({ entries, currentUserId }: Props) {
                     <div className="flex items-center gap-3 px-1 pt-2">
                         <Illustration src="/illustrations/etats/classement-vide.webp" alt="" size={72} className="mx-0 shrink-0" />
                         <p className="text-muted-foreground text-[15px] leading-snug">
-                            À plusieurs, c'est plus motivant : invite ta classe à faire un exercice cette semaine.
+                            {t("À plusieurs, c'est plus motivant : invite ta classe à faire un exercice cette semaine.")}
                         </p>
                     </div>
                 )}

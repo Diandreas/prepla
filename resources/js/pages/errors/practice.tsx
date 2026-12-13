@@ -2,6 +2,7 @@ import { BlankSentence } from '@/components/blank-sentence';
 import { Renard } from '@/components/renard';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
+import { useT } from '@/lib/i18n/traduire';
 import { instanceCourante } from '@/lib/instance';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowRight, CheckCircle2, Lightbulb, Shuffle, X } from 'lucide-react';
@@ -134,6 +135,7 @@ function Reperee({ text, part, tone }: { text: string; part?: string | null; ton
 
 export default function ErrorsPractice({ errors, type = null }: Props) {
     const { t } = useTranslation();
+    const { t: tr } = useT();
     // Le centre qui crée le parcours de ses classes ferme les exercices écrits
     // par l'IA hors devoir : l'exercice similaire n'y est pas proposé.
     const centreSeul = (usePage().props as { eleveDeCentre?: { contenu: string } }).eleveDeCentre?.contenu === 'centre';
@@ -204,7 +206,7 @@ export default function ErrorsPractice({ errors, type = null }: Props) {
             const data = await poster<{ question: FreshQuestion }>(route('errors.similar', item.id));
             setFresh(data.question);
         } catch (e) {
-            setErreur((e instanceof Error && e.message) || 'L’exercice n’a pas pu être écrit. Réessaie.');
+            setErreur((e instanceof Error && e.message) || tr('L’exercice n’a pas pu être écrit. Réessaie.'));
         } finally {
             setEnvoi(false);
         }
@@ -458,7 +460,8 @@ function BarreBas({ children, erreur }: { children: ReactNode; erreur: string })
 
 /** D'où vient la faute et quelle difficulté elle touche, en clair. */
 function Etiquettes({ item }: { item: Item }) {
-    const origine = item.kind === 'ecrit' ? (item.source === 'oral' ? 'Ta réponse orale' : 'Ta rédaction') : (SKILLS[item.skill_type] ?? 'Question');
+    const { t } = useT();
+    const origine = t(item.kind === 'ecrit' ? (item.source === 'oral' ? 'Ta réponse orale' : 'Ta rédaction') : (SKILLS[item.skill_type] ?? 'Question'));
     return (
         <p className="mb-2 flex flex-wrap items-center gap-1.5 text-[13px] font-medium">
             <span className="bg-muted text-muted-foreground rounded-full px-2.5 py-0.5">{origine}</span>

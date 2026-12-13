@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 
 interface BuildASentenceProps {
     question: {
@@ -28,6 +29,7 @@ const label = (tagged: string) => tagged.split('\u0000')[0];
  * pour former une phrase correcte. On clique les mots dans l'ordre voulu.
  */
 export function BuildASentence({ question, onAnswer, selectedAnswer, disabled }: BuildASentenceProps) {
+    const { t: tr } = useT();
     const correctWords = Array.isArray(question.words) ? question.words : [];
     // Stable shuffled pool (once).
     const [pool] = useState<string[]>(() => {
@@ -71,13 +73,13 @@ export function BuildASentence({ question, onAnswer, selectedAnswer, disabled }:
     if (correctWords.length === 0) {
         return (
             <div className="space-y-3 rounded-xl border border-border bg-muted/50 px-6 py-4 text-sm text-muted-foreground">
-                <p>Exercice non disponible.</p>
+                <p>{tr('Exercice non disponible.')}</p>
                 {!disabled && !selectedAnswer && (
                     <button
                         onClick={() => onAnswer(question.id, '__skipped__')}
                         className="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground"
                     >
-                        Passer cette question
+                        {tr('Passer cette question')}
                     </button>
                 )}
             </div>
@@ -87,11 +89,11 @@ export function BuildASentence({ question, onAnswer, selectedAnswer, disabled }:
     return (
         <div className="space-y-4">
             {question.text && <p className="text-sm font-medium">{question.text}</p>}
-            <p className="text-sm font-bold text-muted-foreground">Construis la réponse complète avec tous les mots. Clique sur un mot placé pour le retirer.</p>
+            <p className="text-sm font-bold text-muted-foreground">{tr('Construis la réponse complète avec tous les mots. Clique sur un mot placé pour le retirer.')}</p>
 
             {/* Sentence being built */}
             <div className="min-h-[52px] rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 p-2 flex flex-wrap gap-2">
-                {chosen.length === 0 && <span className="text-sm text-muted-foreground self-center px-2">Clique les mots ci-dessous…</span>}
+                {chosen.length === 0 && <span className="text-sm text-muted-foreground self-center px-2">{tr('Clique les mots ci-dessous…')}</span>}
                 {chosen.map((t, i) => (
                     <button key={i} onClick={() => unpick(i)} disabled={disabled}
                         className="rounded-lg bg-primary px-3 py-1.5 text-sm font-bold text-primary-foreground">
@@ -102,7 +104,11 @@ export function BuildASentence({ question, onAnswer, selectedAnswer, disabled }:
 
             {/* Word pool */}
             <p className="text-sm font-semibold" aria-live="polite">
-                {remaining.length > 0 ? `${remaining.length} mot${remaining.length > 1 ? 's' : ''} encore à placer` : 'Tous les mots sont placés. Relis ta phrase avant de vérifier.'}
+                {remaining.length > 0
+                    ? remaining.length > 1
+                        ? tr('{n} mots encore à placer', { n: remaining.length })
+                        : tr('{n} mot encore à placer', { n: remaining.length })
+                    : tr('Tous les mots sont placés. Relis ta phrase avant de vérifier.')}
             </p>
             <div className="flex flex-wrap gap-2">
                 {remaining.map((t) => (
@@ -112,7 +118,7 @@ export function BuildASentence({ question, onAnswer, selectedAnswer, disabled }:
                     </button>
                 ))}
             </div>
-            {chosen.length > 0 && <p className="rounded-lg bg-muted/50 p-3 text-base leading-relaxed" aria-label="Ta phrase">{chosen.map(display).join(' ')}</p>}
+            {chosen.length > 0 && <p className="rounded-lg bg-muted/50 p-3 text-base leading-relaxed" aria-label={tr('Ta phrase')}>{chosen.map(display).join(' ')}</p>}
         </div>
     );
 }

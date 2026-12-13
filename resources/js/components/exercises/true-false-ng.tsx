@@ -1,4 +1,5 @@
 import { ChoiceOption, verdictDuChoix } from './choice-option';
+import { useT } from '@/lib/i18n/traduire';
 
 interface TrueFalseNgProps {
     question: {
@@ -49,6 +50,7 @@ const PAR_DEFAUT = [
  * l'affiche.
  */
 export function TrueFalseNg({ question, onAnswer, selectedAnswer, disabled, revealed = disabled }: TrueFalseNgProps) {
+    const { t } = useT();
     const expected = String(question.correct_answer ?? '').trim().toLowerCase();
 
     const declares = Array.isArray(question.answer_options)
@@ -77,7 +79,7 @@ export function TrueFalseNg({ question, onAnswer, selectedAnswer, disabled, reve
                             disabled={disabled}
                             onSelect={() => onAnswer(question.id, value)}
                         >
-                            {label}
+                            {t(label)}
                         </ChoiceOption>
                     );
                 })}

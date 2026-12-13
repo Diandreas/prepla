@@ -8,6 +8,7 @@ import { CeQuilFautRetenir } from '@/components/exercises/ce-quil-faut-retenir';
 import { cn } from '@/lib/utils';
 import { Renard } from '@/components/renard';
 import { langueEnFrancais } from '@/lib/types-exercice';
+import { useT } from '@/lib/i18n/traduire';
 
 // AI-evaluated question types (essay/speaking/short-answer) return `explanation`
 // as an object ({concept,evidence,hint,french_translation}), not a string.
@@ -69,11 +70,12 @@ const POLICE_TITRES = "font-['Plus_Jakarta_Sans',system-ui,sans-serif]";
  */
 function AnneauDeScore({ pourcentage, reussi, seuil }: { pourcentage: number; reussi: boolean; seuil: number }) {
     const rayon = 52;
+    const { t } = useT();
     const tour = 2 * Math.PI * rayon;
     const part = Math.max(0, Math.min(1, pourcentage / 100));
 
     return (
-        <div className="relative h-20 w-20 shrink-0 sm:h-32 sm:w-32" role="img" aria-label={`Précision : ${pourcentage} %, seuil de validation ${seuil} %`}>
+        <div className="relative h-20 w-20 shrink-0 sm:h-32 sm:w-32" role="img" aria-label={t('Précision : {pourcentage} %, seuil de validation {seuil} %', { pourcentage, seuil })}>
             <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
                 <circle cx="60" cy="60" r={rayon} fill="none" strokeWidth="10" className="stroke-muted" />
                 <circle
@@ -90,7 +92,7 @@ function AnneauDeScore({ pourcentage, reussi, seuil }: { pourcentage: number; re
             </svg>
             <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center">
                 <span className={cn(POLICE_TITRES, 'text-[22px] font-extrabold tabular-nums leading-none sm:text-4xl')}>{pourcentage}<span className="text-sm sm:text-2xl">%</span></span>
-                <span className="mt-0.5 hidden text-xs font-semibold text-muted-foreground sm:block">seuil {seuil} %</span>
+                <span className="mt-0.5 hidden text-xs font-semibold text-muted-foreground sm:block">{t('seuil {seuil} %', { seuil })}</span>
             </div>
         </div>
     );
@@ -134,6 +136,7 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
     const timeSpent = report?.time_spent ?? 0;
     const nodeTitle = report?.node_title ?? node?.title ?? '';
     const reussis = details.filter(d => (d.accuracy ?? 0) >= 60).length;
+    const { t } = useT();
 
     // Victory sound + haptics on arrival (xp gained when the concept is mastered).
     useEffect(() => {
@@ -154,37 +157,37 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
     };
 
     const message = unavailable
-        ? 'Une partie de la correction est indisponible. Ce problème technique ne compte pas comme une lacune : réessaie pour terminer la validation.'
+        ? t('Une partie de la correction est indisponible. Ce problème technique ne compte pas comme une lacune : réessaie pour terminer la validation.')
         : hasRemediation
-          ? 'Une reprise ciblée t’attend : revois la notion, entraîne-toi, puis valide à nouveau cet objectif.'
+          ? t('Une reprise ciblée t’attend : revois la notion, entraîne-toi, puis valide à nouveau cet objectif.')
           : isExam
             ? passed
-                ? `Examen validé (≥${threshold} %). Continue ton parcours au niveau ${userLevel}.`
-                : `Il faut ${threshold} % pour valider ce palier. Revois les notions manquées avec une leçon ciblée et des exercices : l’examen se rouvrira ensuite.`
+                ? t('Examen validé (≥{seuil} %). Continue ton parcours au niveau {niveau}.', { seuil: threshold, niveau: userLevel })
+                : t('Il faut {seuil} % pour valider ce palier. Revois les notions manquées avec une leçon ciblée et des exercices : l’examen se rouvrira ensuite.', { seuil: threshold })
             : passed
-              ? `Concept validé (≥${threshold} %). Tu peux passer au suivant.`
-              : `Il te faut ${threshold} % pour valider ce concept. Tu es à ${Math.round(accuracy)} % — refais une session ou revois la leçon.`;
-    const statut = unavailable ? 'Correction incomplète' : isExam ? (passed ? 'Palier validé' : 'Reprises personnalisées') : (passed ? 'Concept validé' : 'À consolider');
+              ? t('Concept validé (≥{seuil} %). Tu peux passer au suivant.', { seuil: threshold })
+              : t('Il te faut {seuil} % pour valider ce concept. Tu es à {score} % — refais une session ou revois la leçon.', { seuil: threshold, score: Math.round(accuracy) });
+    const statut = unavailable ? t('Correction incomplète') : isExam ? (passed ? t('Palier validé') : t('Reprises personnalisées')) : (passed ? t('Concept validé') : t('À consolider'));
     // Memes boutons que la seance de reference et la page de resultat d'exercice.
     const secondaire = 'inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3 sm:px-4 text-[15px] font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
     const principal = 'inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-base font-bold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
     // L'action adaptee au resultat, toujours visible dans la barre basse fixe.
     const actionPrincipale = passed
-        ? { label: isExam ? 'Continuer mon parcours' : 'Concept suivant', href: '/lessons/next', icone: ArrowRight }
+        ? { label: isExam ? t('Continuer mon parcours') : t('Concept suivant'), href: '/lessons/next', icone: ArrowRight }
         : unavailable
-            ? { label: 'Réessayer la séance', href: route('node.start', node.id), icone: RotateCcw }
+            ? { label: t('Réessayer la séance'), href: route('node.start', node.id), icone: RotateCcw }
             : isExam || hasRemediation
-                ? { label: 'Comprendre mes erreurs', href: '/lessons/next', icone: ArrowRight }
-                : { label: 'Refaire la séance', href: route('node.start', node.id), icone: RotateCcw };
+                ? { label: t('Comprendre mes erreurs'), href: '/lessons/next', icone: ArrowRight }
+                : { label: t('Refaire la séance'), href: route('node.start', node.id), icone: RotateCcw };
     const actionSecondaire = passed
-        ? { label: 'Parcours', href: '/dashboard' }
-        : { label: isExam ? 'Mes reprises' : 'Revoir la leçon', href: isExam ? '/dashboard' : lessonId ? `/lessons/${lessonId}` : '/lessons/next' };
+        ? { label: t('Parcours'), href: '/dashboard' }
+        : { label: isExam ? t('Mes reprises') : t('Revoir la leçon'), href: isExam ? '/dashboard' : lessonId ? `/lessons/${lessonId}` : '/lessons/next' };
     const IconePrincipale = actionPrincipale.icone;
 
     return (
         <>
-            <Head title={`Résultats : ${nodeTitle}`} />
+            <Head title={t('Résultats : {titre}', { titre: nodeTitle })} />
             {passed && accuracy >= 80 && <ConfettiBurst />}
 
             {/* Barre haute fine : fermer, titre, bilan */}
@@ -192,12 +195,12 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                 <div className="mx-auto flex h-12 max-w-4xl items-center gap-1 px-1">
                     <Link
                         href="/dashboard"
-                        aria-label="Fermer les résultats"
+                        aria-label={t('Fermer les résultats')}
                         className="grid size-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <X className="size-5" aria-hidden="true" />
                     </Link>
-                    <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">Résultats de la séance</p>
+                    <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">{t('Résultats de la séance')}</p>
                     {/* Le « x/y » sans libellé répétait la ligne « Réussite » : on centre le titre à la place. */}
                     <span className="size-11 shrink-0" aria-hidden="true" />
                 </div>
@@ -250,26 +253,26 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                     <motion.div variants={item} className="grid grid-cols-2 gap-x-3 border-y border-border lg:grid-cols-4">
                         <Chiffre
                             icone={Clock}
-                            libelle="Temps total"
-                            valeur={`${Math.floor(timeSpent / 60)} min ${timeSpent % 60} s`}
+                            libelle={t('Temps total')}
+                            valeur={t('{min} min {s} s', { min: Math.floor(timeSpent / 60), s: timeSpent % 60 })}
                             ton="bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-200"
                         />
                         <Chiffre
                             icone={CheckCircle2}
-                            libelle="Réussite"
-                            valeur={details.length === 0 ? 'Aucun exercice fait' : `${reussis} / ${details.length} exercice${details.length > 1 ? 's' : ''}`}
+                            libelle={t('Réussite')}
+                            valeur={details.length === 0 ? t('Aucun exercice fait') : details.length > 1 ? t('{reussis} / {total} exercices', { reussis, total: details.length }) : t('{reussis} / {total} exercice', { reussis, total: details.length })}
                             ton="bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200"
                         />
                         <Chiffre
                             icone={Sparkles}
-                            libelle="XP gagnés"
+                            libelle={t('XP gagnés')}
                             valeur={`+${xpEarned}`}
                             ton="bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
                         />
                         <Chiffre
                             icone={TrendingUp}
-                            libelle="Niveau"
-                            valeur={[langueEnFrancais(node?.exam?.language?.name), userLevel].filter(Boolean).join(' · ')}
+                            libelle={t('Niveau')}
+                            valeur={[t(langueEnFrancais(node?.exam?.language?.name)), userLevel].filter(Boolean).join(' · ')}
                             ton="bg-primary/10 text-primary-texte"
                         />
                     </motion.div>
@@ -278,7 +281,7 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                     {details.length > 0 && (
                         <motion.section variants={item}>
                             <h2 className={cn(POLICE_TITRES, 'mb-1 text-[18px] font-extrabold text-foreground sm:text-xl')}>
-                                Ta correction, exercice par exercice
+                                {t('Ta correction, exercice par exercice')}
                             </h2>
                             {details.map((detail, idx) => {
                                 const exerciceReussi = (detail.accuracy ?? 0) >= 60;
@@ -290,7 +293,7 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                                                     {idx + 1}
                                                 </span>
                                                 <h3 className="truncate text-[0.9375rem] font-bold text-foreground">
-                                                    <span className="sr-only">Exercice {idx + 1} : </span>
+                                                    <span className="sr-only">{t('Exercice {n} : ', { n: idx + 1 })}</span>
                                                     {detail.type ?? detail.title ?? ''}
                                                 </h3>
                                             </div>
@@ -320,25 +323,25 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                                                             )}
                                                         >
                                                             {f.correct ? <Check aria-hidden="true" className="h-4 w-4" /> : <X aria-hidden="true" className="h-4 w-4" />}
-                                                            <span className="sr-only">{f.correct ? 'Bonne réponse' : 'Réponse incorrecte'}</span>
+                                                            <span className="sr-only">{f.correct ? t('Bonne réponse') : t('Réponse incorrecte')}</span>
                                                         </span>
                                                         <div className="min-w-0 flex-1">
                                                             <p className="text-[15px] font-semibold leading-snug text-foreground">
-                                                                {f.question_text || `Question ${fIdx + 1}`}
+                                                                {f.question_text || t('Question {n}', { n: fIdx + 1 })}
                                                             </p>
                                                             {!f.correct && (
                                                                 <div className="mt-1.5 space-y-0.5 text-[15px]">
                                                                     {f.given_answer ? (
                                                                         <p className="text-red-800 dark:text-red-200">
-                                                                            <span className="text-muted-foreground">Ta réponse : </span>
+                                                                            <span className="text-muted-foreground">{t('Ta réponse : ')}</span>
                                                                             <span className="font-semibold line-through">{asText(f.given_answer)}</span>
                                                                         </p>
                                                                     ) : (
-                                                                        <p className="italic text-muted-foreground">Aucune réponse donnée</p>
+                                                                        <p className="italic text-muted-foreground">{t('Aucune réponse donnée')}</p>
                                                                     )}
                                                                     {f.expected_answer && (
                                                                         <p className="text-emerald-800 dark:text-emerald-200">
-                                                                            <span className="text-muted-foreground">Réponse attendue : </span>
+                                                                            <span className="text-muted-foreground">{t('Réponse attendue : ')}</span>
                                                                             <span className="font-semibold">{asText(f.expected_answer)}</span>
                                                                         </p>
                                                                     )}
@@ -362,7 +365,7 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
 
             {/* Barre d'action basse, hors des sections animees (un parent transforme
                 deviendrait le repere du position:fixed). */}
-            <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/90 backdrop-blur-xl" aria-label="Et maintenant ?">
+            <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/90 backdrop-blur-xl" aria-label={t('Et maintenant ?')}>
                 <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
                     <Link href={actionSecondaire.href} className={secondaire}>
                         {actionSecondaire.label}

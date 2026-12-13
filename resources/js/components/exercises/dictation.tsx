@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 
 interface DictationProps {
     question: { id: string; audio_url: string; text?: string; hint?: string };
@@ -17,6 +18,7 @@ interface DictationProps {
  * maintenant passer la question, qui sort alors du score.
  */
 export function Dictation({ question, onAnswer, selectedAnswer, disabled }: DictationProps) {
+    const { t } = useT();
     const [playing, setPlaying] = useState(false);
     const [playCount, setPlayCount] = useState(0);
     const [audioFailed, setAudioFailed] = useState(false);
@@ -48,7 +50,7 @@ export function Dictation({ question, onAnswer, selectedAnswer, disabled }: Dict
 
     return (
         <div className="space-y-4">
-            <p className="text-lg font-medium">Écoute, puis écris ce que tu entends.</p>
+            <p className="text-lg font-medium">{t('Écoute, puis écris ce que tu entends.')}</p>
             {question.hint && <p className="text-muted-foreground text-sm">{question.hint}</p>}
 
             {hasAudio && (
@@ -59,7 +61,7 @@ export function Dictation({ question, onAnswer, selectedAnswer, disabled }: Dict
                 >
                     <img src="/icons/listening.png" alt="" width={24} height={24} style={{ objectFit: 'contain' }} />
                     <span className="font-medium">
-                        {playing ? 'Lecture…' : playCount === 0 ? 'Écouter' : `Réécouter (${playCount})`}
+                        {playing ? t('Lecture…') : playCount === 0 ? t('Écouter') : t('Réécouter ({n})', { n: playCount })}
                     </span>
                 </button>
             )}
@@ -70,18 +72,18 @@ export function Dictation({ question, onAnswer, selectedAnswer, disabled }: Dict
                     className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
                 >
                     <p className="font-bold">
-                        {hasAudio ? "L'enregistrement n'a pas pu être lu." : "Cet exercice est arrivé sans enregistrement."}
+                        {hasAudio ? t("L'enregistrement n'a pas pu être lu.") : t('Cet exercice est arrivé sans enregistrement.')}
                     </p>
-                    <p>Sans le son, la dictée est impossible : passe la question, elle ne comptera pas dans ton score.</p>
+                    <p>{t('Sans le son, la dictée est impossible : passe la question, elle ne comptera pas dans ton score.')}</p>
                     {!disabled && !selectedAnswer && (
                         <button
                             onClick={() => onAnswer(question.id, '__skipped__')}
                             className="bg-primary text-primary-foreground rounded-lg px-4 py-2 text-xs font-bold"
                         >
-                            Passer cette question
+                            {t('Passer cette question')}
                         </button>
                     )}
-                    {skipped && <p className="font-medium">Question passée.</p>}
+                    {skipped && <p className="font-medium">{t('Question passée.')}</p>}
                 </div>
             )}
 
@@ -91,8 +93,8 @@ export function Dictation({ question, onAnswer, selectedAnswer, disabled }: Dict
                     onChange={(e) => onAnswer(question.id, e.target.value)}
                     className="border-border bg-background focus:border-primary focus:ring-primary w-full rounded-lg border px-4 py-3 text-base focus:ring-1 focus:outline-none disabled:opacity-60"
                     rows={4}
-                    aria-label="Ce que tu entends"
-                    placeholder="Écris ce que tu entends…"
+                    aria-label={t('Ce que tu entends')}
+                    placeholder={t('Écris ce que tu entends…')}
                     disabled={disabled}
                 />
             )}

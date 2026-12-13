@@ -12,6 +12,7 @@ import axios from 'axios';
 import { ArrowLeft, ArrowRight, RotateCw, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useT } from '@/lib/i18n/traduire';
 
 interface QuizQuestion {
     question: string;
@@ -137,6 +138,7 @@ function splitIntoSections(md: string): { title: string | null; content: string 
 
 export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props) {
     const { t } = useTranslation();
+    const { t: tr } = useT();
     const [mounted, setMounted] = useState(false);
     // Seuil de Doherty : squelette et etapes pendant que la lecon suivante se genere.
     const { demarrer: attendreLecon, attente: attenteLecon } = useAttenteLeconSuivante();
@@ -209,7 +211,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
             playSound(res.data?.passed ? 'complete' : 'incorrect');
         } catch (e) {
             console.error('Quiz submission failed', axios.isAxiosError(e) ? e.response?.data || e.message : e instanceof Error ? e.message : e);
-            setQuizError('Le quiz n’a pas pu être envoyé. Tes réponses sont conservées : vérifie ta connexion, puis réessaie.');
+            setQuizError(tr('Le quiz n’a pas pu être envoyé. Tes réponses sont conservées : vérifie ta connexion, puis réessaie.'));
         } finally {
             setSubmittingQuiz(false);
         }
@@ -444,7 +446,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
     // La barre du haut, sur le modele de la seance : une etape par section, puis le quiz.
     const etapes = totalSections + (hasQuiz ? 1 : 0);
     const etapeCourante = phase === 'lesson' ? sectionIndex : totalSections;
-    const libelleEtape = phase === 'lesson' ? `${sectionIndex + 1}/${totalSections}` : phase === 'quiz' ? 'Quiz' : 'Résultat';
+    const libelleEtape = phase === 'lesson' ? `${sectionIndex + 1}/${totalSections}` : phase === 'quiz' ? tr('Quiz') : tr('Résultat');
     const reponsesDonnees = quiz.filter((_, index) => quizAnswers[index]?.trim()).length;
     const principal = 'h-12 min-w-0 flex-1 rounded-xl text-base font-semibold [&_svg]:size-5';
     const objectif = skeleton
@@ -470,8 +472,8 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                 <div className="mx-auto flex h-11 max-w-2xl items-center gap-1 px-1 sm:px-2">
                     <Link
                         href="/dashboard"
-                        aria-label="Retour au parcours"
-                        title="Retour au parcours"
+                        aria-label={tr('Retour au parcours')}
+                        title={tr('Retour au parcours')}
                         className="text-foreground hover:bg-muted focus-visible:ring-ring relative z-10 grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
                     >
                         <X className="size-5" aria-hidden="true" />
@@ -480,11 +482,11 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                     <span className="text-muted-foreground shrink-0 px-2 text-[13px] font-medium tabular-nums">{libelleEtape}</span>
                 </div>
                 {etapes > 1 && (
-                    <ol className="mx-auto -mt-1 flex max-w-2xl gap-1 px-3 pb-1 sm:px-4" aria-label="Étapes de la leçon">
+                    <ol className="mx-auto -mt-1 flex max-w-2xl gap-1 px-3 pb-1 sm:px-4" aria-label={tr('Étapes de la leçon')}>
                         {Array.from({ length: etapes }, (_, i) => {
                             const estQuiz = hasQuiz && i === totalSections;
                             const ouvert = phase === 'lesson' ? i < totalSections : phase === 'quiz' ? true : false;
-                            const nom = estQuiz ? 'Quiz' : `Section ${i + 1}`;
+                            const nom = estQuiz ? tr('Quiz') : tr('Section {n}', { n: i + 1 });
                             return (
                                 <li key={i} className="flex-1">
                                     <button
@@ -514,7 +516,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
             <main className="mx-auto w-full max-w-2xl px-4 pt-[calc(4.75rem+env(safe-area-inset-top))] pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pt-20">
                 {lesson.status === 'consolidation' && phase === 'lesson' && sectionIndex === 0 && (
                     <p className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[14px] text-rose-900 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-100">
-                        <strong>Leçon de consolidation.</strong> Ce concept est repris autrement pour t’aider à mieux le comprendre.
+                        <strong>{tr('Leçon de consolidation.')}</strong> {tr('Ce concept est repris autrement pour t’aider à mieux le comprendre.')}
                     </p>
                 )}
 
@@ -528,12 +530,12 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                         {isDraft && (
                             <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/40">
                                 <p className="text-[15px] font-bold text-amber-900 dark:text-amber-100">
-                                    {lesson.quiz_needs_repair ? 'Quiz en attente de correction' : 'Leçon pas encore rédigée'}
+                                    {lesson.quiz_needs_repair ? tr('Quiz en attente de correction') : tr('Leçon pas encore rédigée')}
                                 </p>
                                 <p className="mt-1 text-[14px] text-amber-950/80 dark:text-amber-100/80">
                                     {lesson.quiz_needs_repair
-                                        ? 'Ce quiz contient une incohérence et ne sera pas noté. Relance la génération depuis ton parcours ; tes progrès restent conservés.'
-                                        : 'Le service qui écrit les cours est momentanément indisponible. Relance la génération ci-dessous.'}
+                                        ? tr('Ce quiz contient une incohérence et ne sera pas noté. Relance la génération depuis ton parcours ; tes progrès restent conservés.')
+                                        : tr('Le service qui écrit les cours est momentanément indisponible. Relance la génération ci-dessous.')}
                                 </p>
                             </div>
                         )}
@@ -570,16 +572,16 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                                     {(lesson.common_mistakes || []).map((m: CommonMistake, i: number) => (
                                         <li key={i} className="py-3 first:pt-0">
                                             <p className="text-[15px] font-semibold text-rose-800 dark:text-rose-300">
-                                                <span className="font-normal">À éviter : </span>
+                                                <span className="font-normal">{tr('À éviter : ')}</span>
                                                 <span dangerouslySetInnerHTML={{ __html: inlineMd(m.mistake) }} />
                                             </p>
                                             <p className="mt-1 text-[15px] font-semibold text-emerald-800 dark:text-emerald-300">
-                                                <span className="font-normal">Correct : </span>
+                                                <span className="font-normal">{tr('Correct : ')}</span>
                                                 <span dangerouslySetInnerHTML={{ __html: inlineMd(m.correction) }} />
                                             </p>
                                             {m.tip && (
                                                 <p className="text-muted-foreground mt-1.5 text-[14px] leading-relaxed">
-                                                    <span className="font-semibold">Astuce : </span>
+                                                    <span className="font-semibold">{tr('Astuce : ')}</span>
                                                     <span dangerouslySetInnerHTML={{ __html: inlineMd(m.tip) }} />
                                                 </p>
                                             )}
@@ -603,11 +605,11 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                 {/* ─── PHASE: QUIZ ─── */}
                 {phase === 'quiz' && (
                     <div style={stagger(0)}>
-                        <h2 className="text-foreground text-[20px] font-bold">Quiz de compréhension</h2>
+                        <h2 className="text-foreground text-[20px] font-bold">{tr('Quiz de compréhension')}</h2>
                         <p className="text-muted-foreground mt-1 text-[15px]">
                             {quiz.length === 1
-                                ? 'Une question pour vérifier ce que tu as retenu.'
-                                : `${quiz.length} questions pour utiliser ce que tu as appris.`}
+                                ? tr('Une question pour vérifier ce que tu as retenu.')
+                                : tr('{n} questions pour utiliser ce que tu as appris.', { n: quiz.length })}
                         </p>
 
                         <ol className="divide-border mt-3 divide-y">
@@ -633,13 +635,13 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                                         )}
                                         {q.type !== 'sentence-order' && (q.options ?? []).length === 0 && (
                                             <input
-                                                aria-label={`Réponse à la question ${qIndex + 1}`}
+                                                aria-label={tr('Réponse à la question {n}', { n: qIndex + 1 })}
                                                 autoComplete="off"
                                                 spellCheck={false}
                                                 disabled={submittingQuiz}
                                                 value={quizAnswers[qIndex] ?? ''}
                                                 onChange={(event) => handleQuizAnswer(qIndex, event.target.value)}
-                                                placeholder="Écris ta réponse…"
+                                                placeholder={tr('Écris ta réponse…')}
                                                 className="border-border bg-background h-12 w-full rounded-xl border px-4 text-base"
                                             />
                                         )}
@@ -682,10 +684,10 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                                 <p
                                     className={`text-xs font-bold tracking-wide uppercase ${quizResults.passed ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}
                                 >
-                                    {quizResults.passed ? 'Réussi' : 'À retravailler'}
+                                    {quizResults.passed ? tr('Réussi') : tr('À retravailler')}
                                 </p>
                                 <p className="text-foreground text-[32px] leading-tight font-black tabular-nums">{quizResults.accuracy}%</p>
-                                <p className="text-muted-foreground text-[15px]">{quizResults.message}</p>
+                                <p className="text-muted-foreground text-[15px]">{tr(quizResults.message)}</p>
                             </div>
                         </div>
 
@@ -701,21 +703,21 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                                             {r.correct ? '✓' : '✕'}
                                         </span>
                                         <p className="text-foreground text-[15px] font-semibold">
-                                            <span className="sr-only">{r.correct ? 'Juste : ' : 'Faux : '}</span>
+                                            <span className="sr-only">{r.correct ? tr('Juste : ') : tr('Faux : ')}</span>
                                             <span dangerouslySetInnerHTML={{ __html: inlineMd(r.question) }} />
                                         </p>
                                     </div>
                                     {!r.correct && (
                                         <div className="text-muted-foreground mt-1 ml-7 space-y-0.5 text-[14px]">
                                             <p>
-                                                Ta réponse :{' '}
+                                                {tr('Ta réponse :')}{' '}
                                                 <span
                                                     className="font-semibold text-rose-700 dark:text-rose-300"
                                                     dangerouslySetInnerHTML={{ __html: inlineMd(r.user_answer) }}
                                                 />
                                             </p>
                                             <p>
-                                                Bonne réponse :{' '}
+                                                {tr('Bonne réponse :')}{' '}
                                                 <span
                                                     className="font-semibold text-emerald-700 dark:text-emerald-300"
                                                     dangerouslySetInnerHTML={{ __html: inlineMd(r.correct_answer) }}
@@ -735,7 +737,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                 transforme deviendrait le repere du position:fixed). ── */}
             <nav
                 className="border-border/70 bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl"
-                aria-label="Navigation de la leçon"
+                aria-label={tr('Navigation de la leçon')}
             >
                 {phase === 'quiz' && quizError && (
                     <p role="alert" className="text-destructive mx-auto max-w-2xl px-4 pt-2 text-[14px]">
@@ -751,23 +753,23 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                                 className="size-12 shrink-0 rounded-xl [&_svg]:size-5"
                                 disabled={isFirstSection}
                                 onClick={() => setSectionIndex(Math.max(0, sectionIndex - 1))}
-                                aria-label="Précédent"
-                                title="Précédent"
+                                aria-label={tr('Précédent')}
+                                title={tr('Précédent')}
                             >
                                 <ArrowLeft aria-hidden="true" />
                             </Button>
                             {!isLastSection ? (
                                 <Button className={principal} onClick={() => setSectionIndex(Math.min(totalSections - 1, sectionIndex + 1))}>
-                                    Suivant <ArrowRight aria-hidden="true" />
+                                    {tr('Suivant')} <ArrowRight aria-hidden="true" />
                                 </Button>
                             ) : hasQuiz ? (
                                 <Button className={principal} onClick={() => setPhase('quiz')}>
-                                    <span className="truncate">J’ai compris, passer au quiz</span> <ArrowRight aria-hidden="true" />
+                                    <span className="truncate">{tr('J’ai compris, passer au quiz')}</span> <ArrowRight aria-hidden="true" />
                                 </Button>
                             ) : (
                                 <Button asChild className={principal}>
                                     <Link href="/lessons/next" onClick={attendreLecon}>
-                                        <span className="truncate">{isDraft ? 'Réessayer la génération' : 'Prochaine leçon'}</span>{' '}
+                                        <span className="truncate">{isDraft ? tr('Réessayer la génération') : tr('Prochaine leçon')}</span>{' '}
                                         <ArrowRight aria-hidden="true" />
                                     </Link>
                                 </Button>
@@ -781,13 +783,13 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                                 size="icon"
                                 className="size-12 shrink-0 rounded-xl [&_svg]:size-5"
                                 onClick={() => setPhase('lesson')}
-                                aria-label="Relire la leçon"
-                                title="Relire la leçon"
+                                aria-label={tr('Relire la leçon')}
+                                title={tr('Relire la leçon')}
                             >
                                 <ArrowLeft aria-hidden="true" />
                             </Button>
                             <Button className={principal} disabled={!allQuizAnswered || submittingQuiz} onClick={submitQuiz}>
-                                <span className="truncate">{submittingQuiz ? 'Envoi…' : 'Valider le quiz'}</span>
+                                <span className="truncate">{submittingQuiz ? tr('Envoi…') : tr('Valider le quiz')}</span>
                                 {!submittingQuiz && (
                                     <span className="text-[14px] font-medium tabular-nums opacity-80" aria-live="polite">
                                         {reponsesDonnees}/{quiz.length}
@@ -801,13 +803,13 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                         (quizResults.passed ? (
                             <Button asChild className={principal}>
                                 <Link href="/dashboard">
-                                    Revenir au parcours <ArrowRight aria-hidden="true" />
+                                    {tr('Revenir au parcours')} <ArrowRight aria-hidden="true" />
                                 </Link>
                             </Button>
                         ) : (
                             <>
                                 <Button asChild variant="outline" size="icon" className="size-12 shrink-0 rounded-xl [&_svg]:size-5">
-                                    <Link href="/dashboard" aria-label="Revenir au parcours" title="Revenir au parcours">
+                                    <Link href="/dashboard" aria-label={tr('Revenir au parcours')} title={tr('Revenir au parcours')}>
                                         <X aria-hidden="true" />
                                     </Link>
                                 </Button>
@@ -815,7 +817,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                                     <Link href="/lessons/next" onClick={attendreLecon}>
                                         <RotateCw aria-hidden="true" />
                                         <span className="truncate">
-                                            {quizResults.outcome === 'consolidation' ? 'Essayer une autre leçon' : 'Réessayer la leçon'}
+                                            {quizResults.outcome === 'consolidation' ? tr('Essayer une autre leçon') : tr('Réessayer la leçon')}
                                         </span>
                                     </Link>
                                 </Button>

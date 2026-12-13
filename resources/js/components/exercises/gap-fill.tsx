@@ -1,5 +1,6 @@
 import { CHAMP_DANS_LA_PHRASE, ChoiceOption, lettreDuChoix, verdictDuChoix } from './choice-option';
 import { normalizeOptions } from './normalize-options';
+import { useT } from '@/lib/i18n/traduire';
 
 type GapAnswer = string | Record<string, string>;
 
@@ -33,6 +34,7 @@ function gapWidth(value: string) {
  * valeurs dans l'ordre, exactement comme le fait la correction locale.
  */
 export function GapFill({ question, onAnswer, selectedAnswer, disabled, revealed = disabled }: GapFillProps) {
+    const { t } = useT();
     const raw = question.text ?? '';
     const options = normalizeOptions(question.options);
     const parts = raw.split(/_{2,}/);
@@ -90,7 +92,7 @@ export function GapFill({ question, onAnswer, selectedAnswer, disabled, revealed
                         value={value}
                         onChange={(e) => onAnswer(question.id, e.target.value)}
                         disabled={disabled}
-                        aria-label={`Compléter le blanc dans la phrase : ${before}…${after}`}
+                        aria-label={t('Compléter le blanc dans la phrase : {avant}…{apres}', { avant: before, apres: after })}
                         autoComplete="off"
                         autoCapitalize="off"
                         spellCheck={false}
@@ -126,7 +128,7 @@ export function GapFill({ question, onAnswer, selectedAnswer, disabled, revealed
                                     value={value}
                                     onChange={(e) => setGap(index, e.target.value)}
                                     disabled={disabled}
-                                    aria-label={`Blanc ${index + 1} sur ${gapCount}`}
+                                    aria-label={t('Blanc {n} sur {total}', { n: index + 1, total: gapCount })}
                                     autoComplete="off"
                                     autoCapitalize="off"
                                     spellCheck={false}
@@ -140,7 +142,7 @@ export function GapFill({ question, onAnswer, selectedAnswer, disabled, revealed
                 })}
             </p>
             <p className="text-[0.8125rem] text-muted-foreground">
-                Cette phrase compte {gapCount} blancs : remplis-les tous avant de vérifier.
+                {t('Cette phrase compte {n} blancs : remplis-les tous avant de vérifier.', { n: gapCount })}
             </p>
         </div>
     );

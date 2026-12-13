@@ -1,5 +1,6 @@
 import { Illustration } from '@/components/illustration';
 import AppLayout from '@/layouts/app-layout';
+import { useT } from '@/lib/i18n/traduire';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -66,6 +67,7 @@ const libelle = (skill: string) => skillLabels[skill] ?? skill;
 
 export default function ErrorsIndex({ errors, groups, comprehensionBySkill = {}, dueForReviewCount }: Props) {
     const { t } = useTranslation();
+    const { t: tr } = useT();
     const totalErrors = errors.total;
     const titreSection = 'text-muted-foreground mb-2 px-1 text-[13px] font-semibold';
     const ecrit = groups?.ecrit ?? { total: 0, due: 0 };
@@ -74,34 +76,36 @@ export default function ErrorsIndex({ errors, groups, comprehensionBySkill = {},
         {
             cle: 'ecrit',
             icone: 'writing',
-            titre: 'Écrit et oral',
-            texte: 'Corrige tes phrases',
+            titre: tr('Écrit et oral'),
+            texte: tr('Corrige tes phrases'),
             ...ecrit,
         },
         {
             cle: 'questions',
             icone: 'target',
-            titre: 'Questions',
-            texte: 'Grammaire et vocabulaire',
+            titre: tr('Questions'),
+            texte: tr('Grammaire et vocabulaire'),
             ...questions,
         },
     ];
 
     return (
         <AppLayout>
-            <Head title="Mes erreurs" />
+            <Head title={tr('Mes erreurs')} />
 
             <div className="mx-auto max-w-3xl space-y-5 px-4 pt-3 pb-6 md:py-8">
                 {/* En-tête : le compte, puis l'action principale, visible tout de suite */}
                 <div className="space-y-3">
                     <div>
-                        <h1 className="text-foreground text-xl leading-tight font-bold md:text-2xl">Mes erreurs</h1>
+                        <h1 className="text-foreground text-xl leading-tight font-bold md:text-2xl">{tr('Mes erreurs')}</h1>
                         <p className="text-muted-foreground text-[15px]">
                             {totalErrors === 0
-                                ? 'Rien à revoir pour l’instant'
+                                ? tr('Rien à revoir pour l’instant')
                                 : dueForReviewCount > 0
-                                  ? `${dueForReviewCount} à revoir aujourd’hui`
-                                  : `${totalErrors} erreur${totalErrors !== 1 ? 's' : ''} pas encore maîtrisée${totalErrors !== 1 ? 's' : ''}`}
+                                  ? tr('{n} à revoir aujourd’hui', { n: dueForReviewCount })
+                                  : totalErrors !== 1
+                                    ? tr('{n} erreurs pas encore maîtrisées', { n: totalErrors })
+                                    : tr('{n} erreur pas encore maîtrisée', { n: totalErrors })}
                         </p>
                     </div>
                     {totalErrors > 0 && (
@@ -110,7 +114,7 @@ export default function ErrorsIndex({ errors, groups, comprehensionBySkill = {},
                             data-action-principale
                             className="bg-primary text-primary-foreground focus-visible:ring-ring inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none md:w-auto"
                         >
-                            {dueForReviewCount > 0 ? `Revoir mes erreurs (${dueForReviewCount})` : 'Revoir mes erreurs'}
+                            {dueForReviewCount > 0 ? tr('Revoir mes erreurs ({n})', { n: dueForReviewCount }) : tr('Revoir mes erreurs')}
                             <ArrowRight className="size-5" aria-hidden="true" />
                         </Link>
                     )}
@@ -119,16 +123,16 @@ export default function ErrorsIndex({ errors, groups, comprehensionBySkill = {},
                 {/* Empty state */}
                 {totalErrors === 0 && (
                     <div className="space-y-3 py-6 text-center">
-                        <Illustration src="/illustrations/etats/zero-erreur.webp" alt="Un carnet d’erreurs vide, le renard est content" size={140} />
-                        <h2 className="text-foreground text-xl font-bold">Aucune erreur !</h2>
+                        <Illustration src="/illustrations/etats/zero-erreur.webp" alt={tr('Un carnet d’erreurs vide, le renard est content')} size={140} />
+                        <h2 className="text-foreground text-xl font-bold">{tr('Aucune erreur !')}</h2>
                         <p className="text-muted-foreground text-[15px]">
-                            Continue à t’entraîner : tes erreurs arriveront ici pour que tu les revoies au bon moment.
+                            {tr('Continue à t’entraîner : tes erreurs arriveront ici pour que tu les revoies au bon moment.')}
                         </p>
                         <Link
                             href="/practice"
                             className="bg-primary text-primary-foreground mt-2 inline-flex h-12 items-center rounded-xl px-6 text-base font-semibold"
                         >
-                            Aller m’entraîner
+                            {tr('Aller m’entraîner')}
                         </Link>
                     </div>
                 )}
@@ -136,7 +140,7 @@ export default function ErrorsIndex({ errors, groups, comprehensionBySkill = {},
                 {/* Les deux façons de revoir : corriger ses phrases, ou répondre de nouveau. */}
                 {totalErrors > 0 && (
                     <section>
-                        <h2 className={titreSection}>Que veux-tu revoir ?</h2>
+                        <h2 className={titreSection}>{tr('Que veux-tu revoir ?')}</h2>
                         <ul className="border-border divide-border divide-y overflow-hidden rounded-2xl border">
                             {portes.map((porte) => {
                                 const contenu = (
@@ -154,7 +158,7 @@ export default function ErrorsIndex({ errors, groups, comprehensionBySkill = {},
                                             <span className="text-foreground block text-base font-bold tabular-nums">{porte.total}</span>
                                             {porte.due > 0 && (
                                                 <span className="block text-[12px] font-medium text-amber-700 dark:text-amber-300">
-                                                    {porte.due} aujourd’hui
+                                                    {tr('{n} aujourd’hui', { n: porte.due })}
                                                 </span>
                                             )}
                                         </span>
@@ -168,7 +172,11 @@ export default function ErrorsIndex({ errors, groups, comprehensionBySkill = {},
                                             <Link
                                                 href={`/errors/practice?type=${porte.cle}`}
                                                 className={`${classe} hover:bg-muted/60 focus-visible:ring-ring transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset`}
-                                                aria-label={`${porte.titre} : ${porte.total} erreur${porte.total !== 1 ? 's' : ''}, revoir`}
+                                                aria-label={
+                                                    porte.total !== 1
+                                                        ? tr('{titre} : {n} erreurs, revoir', { titre: porte.titre, n: porte.total })
+                                                        : tr('{titre} : {n} erreur, revoir', { titre: porte.titre, n: porte.total })
+                                                }
                                             >
                                                 {contenu}
                                             </Link>
@@ -186,15 +194,16 @@ export default function ErrorsIndex({ errors, groups, comprehensionBySkill = {},
                     lecture ou d'ecoute ne se rejoue pas sans son texte d'origine. */}
                 {Object.keys(comprehensionBySkill).length > 0 && (
                     <section>
-                        <h2 className={titreSection}>Compréhension (bilan)</h2>
+                        <h2 className={titreSection}>{tr('Compréhension (bilan)')}</h2>
                         <p className="text-muted-foreground px-1 text-[15px] leading-snug">
                             {Object.entries(comprehensionBySkill)
-                                .map(([skill, count]) => `${libelle(skill)} : ${count}`)
+                                .map(([skill, count]) => `${tr(libelle(skill))} : ${count}`)
                                 .join(' · ')}
                         </p>
                         <p className="text-muted-foreground mt-1 px-1 text-[13px] leading-snug">
-                            Ces erreurs portent sur un texte ou un enregistrement précis : elles ne se rejouent pas. Refais plutôt une séance de la
-                            compétence.
+                            {tr(
+                                'Ces erreurs portent sur un texte ou un enregistrement précis : elles ne se rejouent pas. Refais plutôt une séance de la compétence.',
+                            )}
                         </p>
                     </section>
                 )}
@@ -202,7 +211,7 @@ export default function ErrorsIndex({ errors, groups, comprehensionBySkill = {},
                 {/* Error list */}
                 {errors.data.length > 0 && (
                     <section>
-                        <h2 className={titreSection}>Erreurs récentes</h2>
+                        <h2 className={titreSection}>{tr('Erreurs récentes')}</h2>
                         <ul className="border-border divide-border divide-y overflow-hidden rounded-2xl border">
                             {errors.data.map((error) => (
                                 <li key={error.id} className="min-h-14 px-3 py-2.5">
@@ -212,15 +221,15 @@ export default function ErrorsIndex({ errors, groups, comprehensionBySkill = {},
                                         >
                                             {error.kind === 'ecrit'
                                                 ? error.skill_type === 'speaking'
-                                                    ? 'Oral'
-                                                    : 'Écrit'
-                                                : libelle(error.skill_type)}
+                                                    ? tr('Oral')
+                                                    : tr('Écrit')
+                                                : tr(libelle(error.skill_type))}
                                             {error.category_label ? ` · ${error.category_label}` : ''}
                                         </span>
                                         <span
                                             className={`ml-auto shrink-0 text-[12px] font-semibold ${error.mastered ? 'text-green-700 dark:text-green-300' : 'text-muted-foreground'}`}
                                         >
-                                            {error.mastered ? 'Maîtrisée' : error.review_count > 0 ? `Revue ${error.review_count}×` : 'Jamais revue'}
+                                            {error.mastered ? tr('Maîtrisée') : error.review_count > 0 ? tr('Revue {n}×', { n: error.review_count }) : tr('Jamais revue')}
                                         </span>
                                     </div>
                                     {error.kind === 'ecrit' ? (
@@ -231,7 +240,7 @@ export default function ErrorsIndex({ errors, groups, comprehensionBySkill = {},
                                         <>
                                             <p className="text-foreground mt-1 line-clamp-1 text-[15px] leading-snug">{error.prompt}</p>
                                             <p className="text-muted-foreground line-clamp-1 text-[13px]">
-                                                Ta réponse : <span className="text-red-700 dark:text-red-300">{error.user_answer}</span>
+                                                {tr('Ta réponse :')} <span className="text-red-700 dark:text-red-300">{error.user_answer}</span>
                                             </p>
                                         </>
                                     )}
@@ -248,26 +257,26 @@ export default function ErrorsIndex({ errors, groups, comprehensionBySkill = {},
 
                         {/* Les erreurs passe les vingt premieres doivent rester atteignables. */}
                         {errors.last_page > 1 && (
-                            <nav aria-label="Pages" className="mt-3 flex items-center justify-between gap-2">
+                            <nav aria-label={tr('Pages')} className="mt-3 flex items-center justify-between gap-2">
                                 {errors.current_page > 1 ? (
                                     <Link
                                         href={`/errors?page=${errors.current_page - 1}`}
                                         className="border-border hover:bg-muted inline-flex h-11 items-center rounded-xl border px-4 text-sm font-bold"
                                     >
-                                        Précédent
+                                        {tr('Précédent')}
                                     </Link>
                                 ) : (
                                     <span />
                                 )}
                                 <p className="text-muted-foreground text-center text-[13px]">
-                                    Page {errors.current_page} sur {errors.last_page}
+                                    {tr('Page {n} sur {total}', { n: errors.current_page, total: errors.last_page })}
                                 </p>
                                 {errors.current_page < errors.last_page ? (
                                     <Link
                                         href={`/errors?page=${errors.current_page + 1}`}
                                         className="border-border hover:bg-muted inline-flex h-11 items-center rounded-xl border px-4 text-sm font-bold"
                                     >
-                                        Suivant
+                                        {tr('Suivant')}
                                     </Link>
                                 ) : (
                                     <span />

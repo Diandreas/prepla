@@ -1,6 +1,7 @@
-import { avecMarque, instanceCourante } from '@/lib/instance';
+import { instanceCourante } from '@/lib/instance';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { useT } from '@/lib/i18n/traduire';
 
 export type PoseRenard = 'bravo' | 'encourage' | 'reflechit' | 'ecoute' | 'lecon-finie' | 'serie' | 'serie-perdue' | 'merci' | 'welcome';
 
@@ -46,6 +47,7 @@ export function Renard(props: RenardProps) {
 }
 
 function RenardPose({ pose, size = 120, decoratif = false, className }: RenardProps) {
+    const { t } = useT();
     const [repli, setRepli] = useState(false);
     const [absent, setAbsent] = useState(false);
     if (absent) return null;
@@ -53,7 +55,7 @@ function RenardPose({ pose, size = 120, decoratif = false, className }: RenardPr
     return (
         <img
             src={repli ? REPLI : cheminDeLaPose(pose)}
-            alt={decoratif ? '' : avecMarque(DESCRIPTIONS[pose])}
+            alt={decoratif ? '' : t(DESCRIPTIONS[pose])}
             aria-hidden={decoratif || undefined}
             width={size}
             height={size}

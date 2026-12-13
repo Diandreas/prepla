@@ -9,6 +9,7 @@ import { Head, Link } from '@inertiajs/react';
 import axios from 'axios';
 import { ArrowLeft, Send, Trash2 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 
 interface Message {
     role: 'user' | 'assistant';
@@ -52,13 +53,17 @@ function Avatar() {
 }
 
 function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
-    const langueExplications = nomDeLangue(tutorContext.explanationLanguage);
+    const { t, langue } = useT();
+    const langueExplications = t(nomDeLangue(tutorContext.explanationLanguage));
+    const languePratiquee = tutorContext.practiceLanguage ? t(tutorContext.practiceLanguage) : null;
     const STORAGE_KEY = `prepla-tutor-v2:${tutorContext.userId}:${tutorContext.examId ?? 'none'}:${tutorContext.explanationLanguage}`;
     const GREETING: Message = {
         role: 'assistant',
-        content: tutorContext.practiceLanguage
-            ? `Je t’aide à pratiquer : **${tutorContext.practiceLanguage}**${tutorContext.level ? ` · niveau **${tutorContext.level}**` : ''}. Mes explications suivent ta langue de profil : **${langueExplications}**. Quelle notion veux-tu travailler ?`
-            : 'Quelle langue souhaites-tu pratiquer ? Choisis ton objectif dans ton profil pour que je puisse adapter mes réponses.',
+        content: languePratiquee
+            ? tutorContext.level
+                ? t('Je t’aide à pratiquer : **{langue}** · niveau **{niveau}**. Mes explications suivent ta langue de profil : **{explications}**. Quelle notion veux-tu travailler ?', { langue: languePratiquee, niveau: tutorContext.level, explications: langueExplications })
+                : t('Je t’aide à pratiquer : **{langue}**. Mes explications suivent ta langue de profil : **{explications}**. Quelle notion veux-tu travailler ?', { langue: languePratiquee, explications: langueExplications })
+            : t('Quelle langue souhaites-tu pratiquer ? Choisis ton objectif dans ton profil pour que je puisse adapter mes réponses.'),
     };
     // Persist the conversation so it survives reloads/navigation.
     const [messages, setMessages] = useState<Message[]>(() => {
@@ -165,8 +170,8 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
             setInput(question);
             setSendError(
                 axios.isAxiosError(error) && [429, 503].includes(error.response?.status ?? 0)
-                    ? 'Le tuteur est très sollicité pour le moment. Ta question est conservée : réessaie dans quelques instants.'
-                    : 'La réponse n’a pas pu être chargée. Ta question est conservée : vérifie ta connexion et réessaie.',
+                    ? t('Le tuteur est très sollicité pour le moment. Ta question est conservée : réessaie dans quelques instants.')
+                    : t('La réponse n’a pas pu être chargée. Ta question est conservée : vérifie ta connexion et réessaie.'),
             );
         } finally {
             setSending(false);
@@ -177,23 +182,23 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
 
     return (
         <AppLayout focusMode>
-            <Head title="Ton coach" />
+            <Head title={t('Ton coach')} />
 
             {/* Barre fine : retour, titre, effacer. */}
             <header className="border-border/70 bg-background/90 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
                 <div className="mx-auto flex h-12 max-w-2xl items-center gap-1 px-1">
                     <Link
                         href="/ai-tools"
-                        aria-label="Retour aux outils IA"
+                        aria-label={t('Retour aux outils IA')}
                         className="text-foreground hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
                     >
                         <ArrowLeft className="size-5" aria-hidden="true" />
                     </Link>
                     <div className="min-w-0 flex-1 leading-tight">
-                        <h1 className="truncate text-[15px] font-semibold">Ton coach</h1>
+                        <h1 className="truncate text-[15px] font-semibold">{t('Ton coach')}</h1>
                         <p className="text-muted-foreground truncate text-xs">
-                            {[tutorContext.practiceLanguage ?? 'Langue à choisir', tutorContext.level].filter(Boolean).join(' · ')} · explications en{' '}
-                            {langueExplications.toLowerCase()}
+                            {[languePratiquee ?? t('Langue à choisir'), tutorContext.level].filter(Boolean).join(' · ')} ·{' '}
+                            {t('explications en {langue}', { langue: ['fr', 'es', 'it'].includes(langue) ? langueExplications.toLowerCase() : langueExplications })}
                         </p>
                     </div>
                     {messages.length > 1 ? (
@@ -201,8 +206,8 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
                             type="button"
                             onClick={clearChat}
                             disabled={sending}
-                            aria-label="Effacer la conversation"
-                            title="Effacer la conversation"
+                            aria-label={t('Effacer la conversation')}
+                            title={t('Effacer la conversation')}
                             className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40"
                         >
                             <Trash2 className="size-5" aria-hidden="true" />
@@ -218,7 +223,7 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
                 className="text-foreground mx-auto max-w-2xl px-4 pt-[calc(3.75rem+env(safe-area-inset-top))]"
                 style={{ paddingBottom: hauteurBarre + 12 }}
             >
-                <div className="space-y-4" role="log" aria-label="Conversation avec le tuteur" aria-live="polite" aria-relevant="additions text">
+                <div className="space-y-4" role="log" aria-label={t('Conversation avec le tuteur')} aria-live="polite" aria-relevant="additions text">
                     {messages.map((msg, i) => (
                         <div key={i}>
                             <div className={`flex items-end gap-2 ${msg.role === 'user' ? 'justify-end' : ''}`}>
@@ -236,8 +241,7 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
                             {/* Un seul rappel, sous le premier message. */}
                             {i === 0 && (
                                 <p className="text-muted-foreground mt-2 pl-11 text-[13px] leading-snug">
-                                    L’IA peut se tromper : vérifie l’important dans tes cours. Audio et photos sont envoyés au service IA pour en lire
-                                    le texte.
+                                    {t('L’IA peut se tromper : vérifie l’important dans tes cours. Audio et photos sont envoyés au service IA pour en lire le texte.')}
                                 </p>
                             )}
                         </div>
@@ -246,25 +250,25 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
                         <div className="flex items-end gap-2">
                             <Avatar />
                             <p className="bg-muted text-muted-foreground rounded-2xl rounded-bl-md px-3.5 py-2.5 text-[15px]" role="status">
-                                Le coach réfléchit…
+                                {t('Le coach réfléchit…')}
                             </p>
                         </div>
                     )}
                     {messages.length === 1 && !sending && (
                         <div className="pl-11">
-                            <p className="text-muted-foreground mb-2 text-[13px] font-semibold">Pour commencer :</p>
+                            <p className="text-muted-foreground mb-2 text-[13px] font-semibold">{t('Pour commencer :')}</p>
                             <div className="flex flex-wrap gap-2">
                                 {STARTERS.map((question) => (
                                     <button
                                         key={question}
                                         type="button"
                                         onClick={() => {
-                                            setInput(question);
+                                            setInput(t(question));
                                             inputRef.current?.focus();
                                         }}
                                         className="border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring min-h-11 rounded-2xl border px-3.5 py-2 text-left text-[15px] leading-snug transition-colors focus-visible:ring-2 focus-visible:outline-none"
                                     >
-                                        {question}
+                                        {t(question)}
                                     </button>
                                 ))}
                             </div>
@@ -297,10 +301,10 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
                         <textarea
                             ref={inputRef}
                             rows={1}
-                            aria-label="Ta question au tuteur"
+                            aria-label={t('Ta question au tuteur')}
                             disabled={sending}
                             className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 max-h-[136px] min-h-12 min-w-0 flex-1 resize-none rounded-3xl border px-4 py-3 text-base leading-snug focus:ring-2 focus:outline-none"
-                            placeholder="Ta question…"
+                            placeholder={t('Ta question…')}
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
                             onKeyDown={(e) => {
@@ -312,7 +316,7 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
                         />
                         <button
                             type="submit"
-                            aria-label="Envoyer ma question"
+                            aria-label={t('Envoyer ma question')}
                             disabled={envoiImpossible}
                             className="bg-primary text-primary-foreground focus-visible:ring-ring ml-1 grid size-12 shrink-0 place-items-center rounded-full transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                         >

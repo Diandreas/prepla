@@ -62,6 +62,7 @@ function CustomIcon({ name, className, style }: { name: string; className?: stri
 
 export function ThemeToggleButton() {
     const { appearance, updateAppearance } = useAppearance();
+    const { t } = useT();
 
     const isDark =
         appearance === 'dark' ||
@@ -74,7 +75,7 @@ export function ThemeToggleButton() {
     return (
         <button
             onClick={toggle}
-            title={isDark ? 'Passer en mode clair' : 'Passer en mode sombre'}
+            title={isDark ? t('Passer en mode clair') : t('Passer en mode sombre')}
             className="flex items-center justify-center rounded-full transition-all duration-200 hover:scale-105 active:scale-95"
             style={{
                 width: 34,
@@ -87,7 +88,7 @@ export function ThemeToggleButton() {
             {isDark ? (
                 <img
                     src="/icons/sun.png"
-                    alt="Mode clair"
+                    alt={t('Mode clair')}
                     width={18}
                     height={18}
                     style={{
@@ -97,7 +98,7 @@ export function ThemeToggleButton() {
             ) : (
                 <img
                     src="/icons/moon.png"
-                    alt="Mode sombre"
+                    alt={t('Mode sombre')}
                     width={18}
                     height={18}
                     style={{
@@ -232,7 +233,7 @@ export function AppSidebarHeader() {
                         // Marque blanche : le compteur reste, sans mener a l'offre PrePla Plus.
                         <span
                             className="hidden items-center gap-1 rounded-full border border-amber-300/60 bg-amber-50 px-3 py-1 text-xs font-black text-amber-700 tabular-nums sm:flex dark:bg-amber-950/30 dark:text-amber-300"
-                            title="Exercices gratuits aujourd'hui"
+                            title={tc("Exercices gratuits aujourd'hui")}
                         >
                             {freeExercisesUsedToday}/{freeExercisesLimit}
                         </span>
@@ -240,7 +241,7 @@ export function AppSidebarHeader() {
                         <Link
                             href={route('subscription.index')}
                             className="hidden items-center gap-1 rounded-full border border-amber-300/60 bg-amber-50 px-3 py-1 text-xs font-black text-amber-700 tabular-nums sm:flex dark:bg-amber-950/30 dark:text-amber-300"
-                            title="Exercices gratuits aujourd'hui"
+                            title={tc("Exercices gratuits aujourd'hui")}
                         >
                             {freeExercisesUsedToday}/{freeExercisesLimit}
                         </Link>
@@ -251,7 +252,7 @@ export function AppSidebarHeader() {
                             className={`flex items-center gap-1 text-xs font-black tabular-nums ${streakBump ? 'value-bump' : ''}`}
                             style={{ color: '#F97316' }}
                         >
-                            <img src="/animation/Fire.gif" alt="Série" className="h-4 w-4 object-contain" />
+                            <img src="/animation/Fire.gif" alt={tc('Série de jours')} className="h-4 w-4 object-contain" />
                             {streak}
                         </span>
                         <span className="bg-border h-3 w-px" />
@@ -287,6 +288,13 @@ export function AppSidebarHeader() {
                     <ChoixLangue />
                     <ThemeToggleButton />
                 </div>
+                {/* Telephone : l'apprenant n'a plus de menu lateral ; ses deux langues
+                    (maternelle, apprise) restent a portee de pouce, en haut. */}
+                {!isCenterStaff && !isSuperAdmin && (
+                    <div className="sm:hidden">
+                        <ChoixLangue compact />
+                    </div>
+                )}
                 {/* Telephone : le profil etait au fond du menu, sous neuf entrees.
                     En haut a droite, la ou chaque appli le met, d'un seul geste. */}
                 {utilisateur && (

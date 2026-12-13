@@ -3,6 +3,7 @@ import { useTts } from '@/hooks/use-tts';
 import { nomFichierAudio } from '@/lib/format-audio';
 import { prefetchTts } from '@/lib/tts-cache';
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 
 // Read the freshest CSRF token (cookie tracks the live session).
 function csrfToken(): string {
@@ -55,6 +56,7 @@ function asText(v: unknown): string {
 }
 
 export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 'en' }: RolePlayProps) {
+    const { t: tr } = useT();
     const { speak, stop, isSpeaking } = useTts();
     const [currentTurn, setCurrentTurn] = useState(0);
     const { isRecording, audioUrl, audioBlob, startRecording, stopRecording, clearRecording, error } = useAudioRecorder();
@@ -145,7 +147,7 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
                     transcription: '',
                     covered: [],
                     missing: [],
-                    explanation: "Ce tour n'a pas pu être analysé. Il ne compte pas dans ta moyenne.",
+                    explanation: tr("Ce tour n'a pas pu être analysé. Il ne compte pas dans ta moyenne."),
                     failed: true,
                 },
             }));
@@ -178,9 +180,9 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
         <div className="space-y-4">
             {/* Scenario */}
             <div className="border-primary/20 bg-primary/5 rounded-xl border-2 p-4">
-                <p className="text-primary mb-1 text-xs font-bold tracking-wider uppercase">Scénario</p>
+                <p className="text-primary mb-1 text-xs font-bold tracking-wider uppercase">{tr('Scénario')}</p>
                 <p className="text-sm">{question.scenario}</p>
-                <p className="text-primary mt-2 text-sm font-medium italic">Ton rôle : {question.role}</p>
+                <p className="text-primary mt-2 text-sm font-medium italic">{tr('Ton rôle : {role}', { role: question.role })}</p>
             </div>
 
             {/* Whose turn */}
@@ -195,7 +197,7 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
                                 <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4" />
                             </svg>
                         </span>
-                        <p className="text-sm font-black text-emerald-700">À toi de parler</p>
+                        <p className="text-sm font-black text-emerald-700">{tr('À toi de parler')}</p>
                     </div>
                 ) : (
                     <div className="border-border bg-muted/50 flex items-center gap-2 rounded-xl border px-4 py-2.5">
@@ -205,20 +207,20 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
                                 <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
                             </svg>
                         </span>
-                        <p className="text-muted-foreground text-sm font-bold">L'examinateur parle — écoutez puis « Continuer »</p>
+                        <p className="text-muted-foreground text-sm font-bold">{tr("L'examinateur parle — écoute puis « Continuer »")}</p>
                     </div>
                 ))}
 
             {error && <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</div>}
             {turns.length === 0 && (
                 <div className="border-border bg-muted/50 text-muted-foreground space-y-3 rounded-xl border px-6 py-4 text-sm">
-                    <p>Dialogue non disponible pour cet exercice.</p>
+                    <p>{tr('Dialogue non disponible pour cet exercice.')}</p>
                     {!disabled && !selectedAnswer && (
                         <button
                             onClick={() => onAnswer(question.id, '__no_dialogue__')}
                             className="bg-primary text-primary-foreground rounded-lg px-4 py-2 text-xs font-bold"
                         >
-                            Passer cette question
+                            {tr('Passer cette question')}
                         </button>
                     )}
                 </div>
@@ -240,7 +242,7 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
                                 className={`max-w-[85%] rounded-2xl p-3 ${isExaminer ? 'bg-muted/50 rounded-tl-sm' : 'bg-primary/10 rounded-tr-sm'}`}
                             >
                                 <p className="text-muted-foreground mb-1 text-xs font-bold tracking-wider uppercase">
-                                    {isExaminer ? 'Examinateur' : 'Toi'}
+                                    {isExaminer ? tr('Examinateur') : tr('Toi')}
                                 </p>
 
                                 {isExaminer ? (
@@ -256,7 +258,7 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
                                                 <button
                                                     type="button"
                                                     onClick={() => (isSpeaking ? stop() : speak(turn.text!, lang))}
-                                                    title={isSpeaking ? 'Arrêter' : 'Écouter'}
+                                                    title={isSpeaking ? tr('Arrêter') : tr('Écouter')}
                                                     className={`text-primary hover:bg-primary/10 inline-flex shrink-0 items-center justify-center rounded-full p-1.5 transition ${isSpeaking ? 'animate-pulse' : ''}`}
                                                 >
                                                     {isSpeaking ? (
@@ -276,7 +278,7 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
                                                 onClick={goNext}
                                                 className="bg-primary text-primary-foreground rounded-xl px-4 py-2 text-sm font-bold"
                                             >
-                                                Continuer
+                                                {tr('Continuer')}
                                             </button>
                                         )}
                                     </div>
@@ -292,14 +294,14 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
                                                     className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all ${isRecording ? 'animate-pulse bg-red-600 text-white' : 'bg-primary text-primary-foreground'}`}
                                                 >
                                                     <div className={`h-3 w-3 rounded-full ${isRecording ? 'bg-white' : 'bg-white/60'}`} />
-                                                    {isRecording ? 'Stop' : 'Enregistrer'}
+                                                    {isRecording ? tr('Stop') : tr('Enregistrer@@audio')}
                                                 </button>
                                                 {audioUrl && !isRecording && (
                                                     <button
                                                         onClick={submitTurn}
                                                         className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white"
                                                     >
-                                                        Valider ma réponse
+                                                        {tr('Valider ma réponse')}
                                                     </button>
                                                 )}
                                             </div>
@@ -312,7 +314,7 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
                                         {evaluatingTurn === i && (
                                             <div className="text-primary flex items-center gap-2 text-xs font-bold">
                                                 <img src="/animation/loading.gif" alt="" width={20} height={20} />
-                                                Analyse de ta réponse…
+                                                {tr('Analyse de ta réponse…')}
                                             </div>
                                         )}
 
@@ -322,7 +324,7 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
                                                 {result.transcription ? (
                                                     <p className="text-xs text-slate-600 italic">« {result.transcription} »</p>
                                                 ) : (
-                                                    <p className="text-xs text-amber-600 italic">Aucun son détecté.</p>
+                                                    <p className="text-xs text-amber-600 italic">{tr('Aucun son détecté.')}</p>
                                                 )}
                                                 <div className="flex items-center gap-2">
                                                     <span
@@ -330,7 +332,7 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
                                                     >
                                                         {result.accuracy}%
                                                     </span>
-                                                    {result.accuracy >= 50 && <span className="text-xs font-bold text-emerald-600">Validé</span>}
+                                                    {result.accuracy >= 50 && <span className="text-xs font-bold text-emerald-600">{tr('Validé@@exercice')}</span>}
                                                 </div>
                                                 {result.covered.length > 0 && (
                                                     <ul className="space-y-0.5">
@@ -356,7 +358,7 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
                                                         onClick={goNext}
                                                         className="bg-primary text-primary-foreground mt-1 rounded-xl px-4 py-2 text-sm font-bold"
                                                     >
-                                                        Continuer
+                                                        {tr('Continuer')}
                                                     </button>
                                                 )}
                                             </div>
@@ -371,9 +373,9 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
 
             {allDone && (
                 <div className="rounded-xl border-2 border-emerald-200 bg-emerald-50 p-4 text-center">
-                    <p className="text-sm font-black text-emerald-700">Dialogue terminé !</p>
+                    <p className="text-sm font-black text-emerald-700">{tr('Dialogue terminé !')}</p>
                     <p className="text-xs text-emerald-600">
-                        Score moyen :{' '}
+                        {tr('Score moyen :')}{' '}
                         {Object.values(turnResults).filter((r) => !r.failed).length
                             ? Math.round(
                                   Object.values(turnResults)

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 import { coerceOption } from './normalize-options';
 
 interface Paragraph { id: string; text: string; }
@@ -23,6 +24,7 @@ interface GappedTextProps {
 export function GappedText({ question, onAnswer, selectedAnswer, disabled }: GappedTextProps) {
     // Normalize to: an array of text blocks + gap slots, and a list of movable items
     // {key, label} where key is what we compare against correct_order/answer.
+    const { t: tr } = useT();
     const usingGenerator = Array.isArray(question.passage_parts) && Array.isArray(question.paragraphs);
 
     // Build the rendered sequence: [text, GAP, text, GAP, …]
@@ -127,11 +129,11 @@ export function GappedText({ question, onAnswer, selectedAnswer, disabled }: Gap
                                         {(node.gapIndex ?? 0) + 1}
                                     </span>
                                     <span className="italic">{labelOf(placed)}</span>
-                                    {!disabled && <span className="ml-auto shrink-0 text-[0.8125rem] text-muted-foreground" aria-label="Retirer">✕</span>}
+                                    {!disabled && <span className="ml-auto shrink-0 text-[0.8125rem] text-muted-foreground" aria-label={tr('Retirer')}>✕</span>}
                                 </div>
                             ) : (
                                 <span className="text-muted-foreground">
-                                    Espace {(node.gapIndex ?? 0) + 1} — {selectedItem ? 'Touche ici pour placer le paragraphe' : 'Choisis d’abord un paragraphe ci-dessous'}
+                                    {tr('Espace {n}', { n: (node.gapIndex ?? 0) + 1 })} — {selectedItem ? tr('Touche ici pour placer le paragraphe') : tr('Choisis d’abord un paragraphe ci-dessous')}
                                 </span>
                             )}
                         </button>
@@ -141,7 +143,7 @@ export function GappedText({ question, onAnswer, selectedAnswer, disabled }: Gap
 
             {/* Movable items */}
             <div>
-                <p className="mb-2 text-[0.8125rem] font-semibold text-muted-foreground">Paragraphes à placer</p>
+                <p className="mb-2 text-[0.8125rem] font-semibold text-muted-foreground">{tr('Paragraphes à placer')}</p>
                 <div className="space-y-2">
                     {items.map((it) => {
                         const isPlaced = placedKeys.has(it.key);

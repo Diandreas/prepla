@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 import { coerceOption, collection } from './normalize-options';
 
 interface MultipleMatchingProps {
@@ -13,6 +14,7 @@ interface MultipleMatchingProps {
 }
 
 export function MultipleMatching({ question, onAnswer, selectedAnswer, disabled }: MultipleMatchingProps) {
+    const { t: tr } = useT();
     const [values, setValues] = useState<Record<string, string>>(selectedAnswer ?? {});
 
     const handleSelect = (statementId: string, textId: string) => {
@@ -67,7 +69,7 @@ export function MultipleMatching({ question, onAnswer, selectedAnswer, disabled 
             {/* Statements */}
             <div className="space-y-2">
                 <p data-enonce className="lecteur-enonce">
-                    Associe chaque affirmation au bon texte
+                    {tr('Associe chaque affirmation au bon texte')}
                 </p>
                 {statements.map((stmt, i) => {
                     const selected = values[stmt.id];
@@ -78,7 +80,7 @@ export function MultipleMatching({ question, onAnswer, selectedAnswer, disabled 
                         >
                             <span className="text-muted-foreground min-w-[24px] text-[0.9375rem] font-bold">{i + 1}.</span>
                             <p className="flex-1 text-base">{stmt.text}</p>
-                            <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Texte pour l’affirmation ${i + 1}`}>
+                            <div className="flex flex-wrap gap-1.5" role="group" aria-label={tr('Texte pour l’affirmation {n}', { n: i + 1 })}>
                                 {textIds.map((tid) => (
                                     <button
                                         key={tid}

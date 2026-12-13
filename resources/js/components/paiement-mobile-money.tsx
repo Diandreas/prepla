@@ -1,6 +1,7 @@
 import { avecMarque } from '@/lib/instance';
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 
 export interface MobileMoney {
     orange: string;
@@ -24,7 +25,7 @@ function numero(n: string): string {
     return chiffres.length === 9 ? `${chiffres.slice(0, 3)} ${chiffres.slice(3, 5)} ${chiffres.slice(5, 7)} ${chiffres.slice(7)}` : n;
 }
 
-const fcfa = (n: number) => `${n.toLocaleString('fr-FR')} FCFA`;
+const fcfaDans = (n: number, locale: string) => `${n.toLocaleString(locale)} FCFA`;
 
 /**
  * Payer PrePla Plus par Orange Money ou MTN MoMo.
@@ -34,6 +35,8 @@ const fcfa = (n: number) => `${n.toLocaleString('fr-FR')} FCFA`;
  */
 /** sansTitre : la page affiche deja un onglet « Mobile Money ». */
 export default function PaiementMobileMoney({ mobileMoney, sansTitre = false }: { mobileMoney: MobileMoney; sansTitre?: boolean }) {
+    const { t, locale } = useT();
+    const fcfa = (n: number) => fcfaDans(n, locale);
     const [formule, setFormule] = useState<'mensuel' | 'annuel'>('mensuel');
     const [moyen, setMoyen] = useState<'orange' | 'mtn'>('orange');
     const [copie, setCopie] = useState<string | null>(null);
@@ -93,8 +96,8 @@ export default function PaiementMobileMoney({ mobileMoney, sansTitre = false }: 
             <li className="flex gap-3">
                 <span className={pastille}>1</span>
                 <div className="min-w-0 flex-1 space-y-2">
-                    <p className="text-[15px] font-semibold">Envoie {fcfa(montant)} à ce numéro</p>
-                    <div role="radiogroup" aria-label="Moyen de paiement" className="bg-muted grid grid-cols-2 gap-1 rounded-xl p-1">
+                    <p className="text-[15px] font-semibold">{t('Envoie {montant} à ce numéro', { montant: fcfa(montant) })}</p>
+                    <div role="radiogroup" aria-label={t('Moyen de paiement')} className="bg-muted grid grid-cols-2 gap-1 rounded-xl p-1">
                         {moyens.map(([cle, nom]) => (
                             <button
                                 key={cle}
@@ -115,7 +118,7 @@ export default function PaiementMobileMoney({ mobileMoney, sansTitre = false }: 
                             onClick={() => copier(numeroChoisi)}
                             className="text-primary -mr-1 h-11 shrink-0 rounded-lg px-3 text-sm font-bold"
                         >
-                            {copie === numeroChoisi ? 'Copié ✓' : 'Copier'}
+                            {copie === numeroChoisi ? t('Copié ✓') : t('Copier')}
                         </button>
                     </div>
                 </div>
@@ -123,9 +126,9 @@ export default function PaiementMobileMoney({ mobileMoney, sansTitre = false }: 
             <li className="flex gap-3">
                 <span className={pastille}>2</span>
                 <div className="min-w-0 flex-1 space-y-2">
-                    <p className="text-[15px] font-semibold">Envoie la capture du paiement sur WhatsApp</p>
+                    <p className="text-[15px] font-semibold">{t('Envoie la capture du paiement sur WhatsApp')}</p>
                     <p className="text-muted-foreground text-[13px]">
-                        Le message avec ton e-mail ({mobileMoney.email}) est déjà écrit : il te reste à joindre la capture.
+                        {t('Le message avec ton e-mail ({email}) est déjà écrit : il te reste à joindre la capture.', { email: mobileMoney.email })}
                     </p>
                     <a
                         href={lienWhatsapp}
@@ -133,10 +136,10 @@ export default function PaiementMobileMoney({ mobileMoney, sansTitre = false }: 
                         rel="noopener noreferrer"
                         className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#0f7a43] text-base font-black text-white shadow-md transition hover:bg-[#0d6b3b]"
                     >
-                        Envoyer sur WhatsApp
+                        {t('Envoyer sur WhatsApp')}
                     </a>
                     <p className="text-muted-foreground text-center text-[13px]">
-                        Accès activé en quelques minutes en journée · WhatsApp {numero(mobileMoney.whatsapp.replace(/^237/, ''))}
+                        {t('Accès activé en quelques minutes en journée · WhatsApp {numero}', { numero: numero(mobileMoney.whatsapp.replace(/^237/, '')) })}
                     </p>
                 </div>
             </li>
@@ -147,13 +150,13 @@ export default function PaiementMobileMoney({ mobileMoney, sansTitre = false }: 
         <section className="space-y-4">
             {sansTitre ? (
                 <p className="text-muted-foreground text-sm">
-                    {fapshi ? 'Orange Money ou MTN MoMo · accès ouvert tout de suite' : 'Orange Money ou MTN MoMo'}
+                    {fapshi ? t('Orange Money ou MTN MoMo · accès ouvert tout de suite') : t('Orange Money ou MTN MoMo')}
                 </p>
             ) : (
                 <div>
-                    <h2 className="text-lg font-bold">Payer par Mobile Money</h2>
+                    <h2 className="text-lg font-bold">{t('Payer par Mobile Money')}</h2>
                     <p className="text-muted-foreground text-sm">
-                        {fapshi ? 'Orange Money ou MTN MoMo · accès ouvert tout de suite' : 'Orange Money ou MTN MoMo'}
+                        {fapshi ? t('Orange Money ou MTN MoMo · accès ouvert tout de suite') : t('Orange Money ou MTN MoMo')}
                     </p>
                 </div>
             )}
@@ -171,7 +174,7 @@ export default function PaiementMobileMoney({ mobileMoney, sansTitre = false }: 
                     <div className="text-lg font-black whitespace-nowrap text-amber-600 tabular-nums sm:text-xl">
                         {fcfa(mobileMoney.prix.mensuel)}
                     </div>
-                    <div className="text-muted-foreground text-[13px]">1 mois</div>
+                    <div className="text-muted-foreground text-[13px]">{t('1 mois')}</div>
                 </button>
                 <button
                     type="button"
@@ -184,19 +187,19 @@ export default function PaiementMobileMoney({ mobileMoney, sansTitre = false }: 
                     )}
                     <div className="text-lg font-black whitespace-nowrap text-amber-600 tabular-nums sm:text-xl">{fcfa(mobileMoney.prix.annuel)}</div>
                     <div className="text-muted-foreground text-[13px]">
-                        1 an{economie > 0 && <span className="ml-1 font-bold text-emerald-700 dark:text-emerald-400">· −{economie} %</span>}
+                        {t('1 an')}{economie > 0 && <span className="ml-1 font-bold text-emerald-700 dark:text-emerald-400">· −{economie} %</span>}
                     </div>
                 </button>
             </div>
 
             {code ? (
                 <p className="rounded-xl bg-emerald-50 px-3 py-2 text-center text-sm font-semibold text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
-                    Code {code.code} appliqué{code.reduction > 0 ? ` : −${code.reduction} %` : ''}
+                    {code.reduction > 0 ? t('Code {code} appliqué : −{reduction} %', { code: code.code, reduction: code.reduction }) : t('Code {code} appliqué', { code: code.code })}
                 </p>
             ) : (
                 <details className="group" open={Boolean(form.errors.code) || undefined}>
                     <summary className="text-primary -my-2 inline-flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-semibold">
-                        J'ai un code promo
+                        {t("J'ai un code promo")}
                         <span aria-hidden className="transition group-open:rotate-180">
                             ▾
                         </span>
@@ -206,8 +209,8 @@ export default function PaiementMobileMoney({ mobileMoney, sansTitre = false }: 
                             <input
                                 value={form.data.code}
                                 onChange={(e) => form.setData('code', e.target.value.toUpperCase())}
-                                placeholder="Code promo"
-                                aria-label="Code promo"
+                                placeholder={t('Code promo')}
+                                aria-label={t('Code promo')}
                                 className="border-border bg-background h-11 min-w-0 flex-1 rounded-xl border px-3 text-base font-semibold tracking-wide uppercase placeholder:font-normal placeholder:tracking-normal placeholder:normal-case"
                             />
                             <button
@@ -215,7 +218,7 @@ export default function PaiementMobileMoney({ mobileMoney, sansTitre = false }: 
                                 disabled={!form.data.code || form.processing}
                                 className="bg-foreground text-background h-11 rounded-xl px-4 text-sm font-bold disabled:opacity-40"
                             >
-                                Appliquer
+                                {t('Appliquer')}
                             </button>
                         </div>
                         {form.errors.code && <p className="text-sm text-red-600">{form.errors.code}</p>}
@@ -228,13 +231,13 @@ export default function PaiementMobileMoney({ mobileMoney, sansTitre = false }: 
                     {enAttente && (
                         <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-900/50 dark:bg-amber-950/30">
                             <p className="font-semibold text-amber-900 dark:text-amber-200">
-                                Tu as déjà un paiement commencé : {fcfa(enAttente.montant)} pour {enAttente.formule === 'annuel' ? '1 an' : '1 mois'}.
+                                {t('Tu as déjà un paiement commencé : {montant} pour {duree}.', { montant: fcfa(enAttente.montant), duree: enAttente.formule === 'annuel' ? t('1 an') : t('1 mois') })}
                             </p>
                             <a
                                 href={enAttente.lien}
                                 className="mt-1 inline-flex min-h-11 items-center font-bold text-amber-800 underline dark:text-amber-300"
                             >
-                                Reprendre mon paiement →
+                                {t('Reprendre mon paiement →')}
                             </a>
                         </div>
                     )}
@@ -246,17 +249,16 @@ export default function PaiementMobileMoney({ mobileMoney, sansTitre = false }: 
                             disabled={envoi}
                             className="bg-primary text-primary-foreground hover:bg-primary/90 flex h-12 w-full items-center justify-center rounded-2xl px-4 text-base font-black shadow-md transition disabled:opacity-60"
                         >
-                            {envoi ? 'Ouverture du paiement…' : `Payer ${fcfa(montant)}`}
+                            {envoi ? t('Ouverture du paiement…') : t('Payer {montant}', { montant: fcfa(montant) })}
                         </button>
                         <p className="text-muted-foreground text-center text-[13px]">
-                            Sur la page sécurisée Fapshi, choisis Orange Money ou MTN MoMo et valide avec ton code secret. Ton accès s'ouvre tout de
-                            suite.
+                            {t("Sur la page sécurisée Fapshi, choisis Orange Money ou MTN MoMo et valide avec ton code secret. Ton accès s'ouvre tout de suite.")}
                         </p>
                     </div>
 
                     <details className="group border-border rounded-xl border">
                         <summary className="text-muted-foreground flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold">
-                            Ça ne marche pas ? Paie via WhatsApp
+                            {t('Ça ne marche pas ? Paie via WhatsApp')}
                             <span aria-hidden className="transition group-open:rotate-180">
                                 ▾
                             </span>

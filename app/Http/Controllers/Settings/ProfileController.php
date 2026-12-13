@@ -68,7 +68,7 @@ class ProfileController extends Controller
                 new \App\Rules\ExamenDuCentre($request->user()->center(), $request->user()->profile?->target_exam_id)],
             'target_score' => 'nullable|numeric|min:0',
             'exam_date' => 'nullable|date',
-            'interface_language' => 'nullable|string|in:en,fr',
+            'interface_language' => ['nullable', 'string', \Illuminate\Validation\Rule::in(\App\Support\LanguesInterface::TOUTES)],
         ]);
 
         $user    = $request->user();

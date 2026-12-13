@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
+import { useT } from '@/lib/i18n/traduire';
 import AppLayout from '@/layouts/app-layout';
 import { Renard } from '@/components/renard';
 import type { AchievementRecord } from '@/types';
@@ -29,6 +30,7 @@ interface Props {
 
 export default function Achievements({ achievements, earnedIds }: Props) {
     const { t } = useTranslation();
+    const { t: tr } = useT();
     // Les badges sont enregistres en anglais : on les traduit par leur slug, et
     // un badge ajoute plus tard sans traduction garde son texte d'origine.
     const nom = (a: AchievementRecord) => t(`achievements.badges.${a.slug}.name`, a.name);
@@ -61,7 +63,7 @@ export default function Achievements({ achievements, earnedIds }: Props) {
                             data-action-principale
                             className="bg-primary text-primary-foreground focus-visible:ring-ring mt-3 flex h-12 w-full max-w-sm items-center justify-center rounded-xl px-4 text-base font-bold hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none"
                         >
-                            Faire un exercice
+                            {tr('Faire un exercice')}
                         </Link>
                     </div>
                 ) : (

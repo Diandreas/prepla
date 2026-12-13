@@ -1,4 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
+import { useT, type Vars } from '@/lib/i18n/traduire';
 import { langueEnFrancais } from '@/lib/types-exercice';
 import type { ExamRecord, SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
@@ -27,10 +28,10 @@ function Drapeau({ flag }: { flag?: string | null }) {
 }
 
 /** « A1 → C2 » : les niveaux couverts, en texte. */
-function niveaux(exam: ExamRecord): string | null {
+function niveaux(exam: ExamRecord, t: (fr: string, vars?: Vars) => string): string | null {
     const liste = (exam.levels ?? []).filter(Boolean);
     if (liste.length === 0) return null;
-    if (liste.length === 1) return `Niveau ${liste[0]}`;
+    if (liste.length === 1) return t('Niveau {niveau}', { niveau: liste[0] });
     return `${liste[0]} → ${liste[liste.length - 1]}`;
 }
 
@@ -45,6 +46,7 @@ const ligne =
  * et ne voit que les examens ; l'apprenant garde le dictionnaire et le test.
  */
 export default function PracticeIndex({ exams, targetExamId }: Props) {
+    const { t } = useT();
     const { auth } = usePage<SharedData & { auth: { role?: string | null; center?: { role?: string } | null } }>().props;
     const personnel = auth.role === 'super_admin' || auth.center?.role === 'center_admin' || auth.center?.role === 'teacher';
 
@@ -59,31 +61,31 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
 
     return (
         <AppLayout>
-            <Head title="Pratiquer" />
+            <Head title={t('Pratiquer')} />
             <div className="mx-auto max-w-2xl space-y-5 px-4 pt-3 pb-6 sm:py-8">
                 <div>
-                    <h1 className="text-foreground text-xl font-black tracking-tight sm:text-2xl">{personnel ? 'Examens' : 'Pratiquer'}</h1>
+                    <h1 className="text-foreground text-xl font-black tracking-tight sm:text-2xl">{personnel ? t('Examens') : t('Pratiquer')}</h1>
                     <p className="text-muted-foreground mt-0.5 text-sm">
-                        {personnel ? 'Choisissez un examen à essayer, comme vos élèves le voient.' : 'Choisis ton examen pour t’entraîner.'}
+                        {personnel ? t('Choisissez un examen à essayer, comme vos élèves le voient.') : t('Choisis ton examen pour t’entraîner.')}
                     </p>
                 </div>
 
                 {!personnel && (
-                    <section aria-label="Outils">
+                    <section aria-label={t('Outils')}>
                         <div className={groupe}>
                             <Link href={route('dictionary.index')} className={ligne}>
                                 <img src="/icons/book.png" alt="" width={24} height={24} className="h-6 w-6 shrink-0 object-contain" />
                                 <span className="min-w-0 flex-1">
-                                    <span className="text-foreground block text-[15px] font-semibold">Dictionnaire</span>
-                                    <span className="text-muted-foreground block truncate text-[13px]">Réviser ton vocabulaire</span>
+                                    <span className="text-foreground block text-[15px] font-semibold">{t('Dictionnaire')}</span>
+                                    <span className="text-muted-foreground block truncate text-[13px]">{t('Réviser ton vocabulaire')}</span>
                                 </span>
                                 <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
                             </Link>
                             <Link href={route('practice.simulate', targetExamId || exams[0]?.id || 1)} className={ligne}>
                                 <img src="/icons/sparkles.png" alt="" width={24} height={24} className="h-6 w-6 shrink-0 object-contain" />
                                 <span className="min-w-0 flex-1">
-                                    <span className="text-foreground block text-[15px] font-semibold">Test de niveau</span>
-                                    <span className="text-muted-foreground block truncate text-[13px]">Une évaluation complète, corrigée par l’IA</span>
+                                    <span className="text-foreground block text-[15px] font-semibold">{t('Test de niveau')}</span>
+                                    <span className="text-muted-foreground block truncate text-[13px]">{t('Une évaluation complète, corrigée par l’IA')}</span>
                                 </span>
                                 <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
                             </Link>
@@ -95,7 +97,7 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
                     l'examen visé (ou la première) est ouverte d'emblée. */}
                 <section aria-labelledby="titre-langues">
                     <h2 id="titre-langues" className={titreSection}>
-                        {personnel ? 'Examens par langue' : 'Tous les examens'}
+                        {personnel ? t('Examens par langue') : t('Tous les examens')}
                     </h2>
                     <div className={groupe}>
                         {parLangue.map(({ langue, exams: examsDeLaLangue }, index) => {
@@ -107,7 +109,7 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
                                             <Drapeau flag={examsDeLaLangue[0]?.language?.flag} />
                                         </span>
                                         <span className="min-w-0 flex-1">
-                                            <span className="text-foreground block text-[15px] font-bold">{langue}</span>
+                                            <span className="text-foreground block text-[15px] font-bold">{t(langue)}</span>
                                             <span className="text-muted-foreground block truncate text-[13px]">{examsDeLaLangue.map((e) => e.name).join(', ')}</span>
                                         </span>
                                         <ChevronDown className="text-muted-foreground size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
@@ -115,7 +117,7 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
                                     <ul className="divide-border border-border divide-y border-t">
                                         {examsDeLaLangue.map((exam) => {
                                             const estCible = exam.id === targetExamId;
-                                            const n = niveaux(exam);
+                                            const n = niveaux(exam, t);
                                             return (
                                                 <li key={exam.id}>
                                                     <Link href={route('practice.exam', exam.id)} className={`${ligne} pl-[3.25rem] ${estCible ? 'bg-primary/5' : ''}`}>
@@ -123,7 +125,7 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
                                                             <span className="text-foreground block truncate text-[15px] font-semibold">{exam.name}</span>
                                                             {(n || estCible) && (
                                                                 <span className="text-muted-foreground block truncate text-[13px]">
-                                                                    {[estCible ? (personnel ? 'Votre examen' : 'Ton examen') : null, n].filter(Boolean).join(' · ')}
+                                                                    {[estCible ? (personnel ? t('Votre examen') : t('Ton examen')) : null, n].filter(Boolean).join(' · ')}
                                                                 </span>
                                                             )}
                                                         </span>

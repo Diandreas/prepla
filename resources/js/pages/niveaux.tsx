@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { EssaiEntete } from '@/components/essai/essai-entete';
 import { useApparenceEnregistree } from '@/hooks/use-appearance';
 import type { FicheCecrl, NiveauCecrl, SharedData } from '@/types';
+import { useT } from '@/lib/i18n/traduire';
 
 /*
  * LES SIX NIVEAUX DU CECRL, tels que PrePla les emploie partout : la meme
@@ -28,6 +29,7 @@ const COMPETENCES = [
 function CarteNiveau({ niveau, couleur, actuel }: { niveau: NiveauCecrl; couleur: string; actuel: boolean }) {
     // Replie par defaut : une ligne de 64 px par niveau. Seul le niveau de
     // l'apprenant s'ouvre d'office.
+    const { t } = useT();
     return (
         <details id={niveau.code} open={actuel} className={`group scroll-mt-20 ${actuel ? 'bg-primary/5' : ''}`}>
             <summary className="hover:bg-muted/60 flex min-h-16 cursor-pointer list-none items-center gap-3 px-3 py-2 transition-colors [&::-webkit-details-marker]:hidden">
@@ -37,7 +39,7 @@ function CarteNiveau({ niveau, couleur, actuel }: { niveau: NiveauCecrl; couleur
                 <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-x-2">
                         <span className="text-foreground text-base font-bold">{niveau.nom}</span>
-                        {actuel && <span className="bg-primary text-primary-foreground rounded-full px-2 py-0.5 text-xs font-bold">Ton niveau</span>}
+                        {actuel && <span className="bg-primary text-primary-foreground rounded-full px-2 py-0.5 text-xs font-bold">{t('Ton niveau')}</span>}
                     </span>
                     <span className="text-muted-foreground block truncate text-sm group-open:whitespace-normal">{niveau.profil}</span>
                 </span>
@@ -48,12 +50,12 @@ function CarteNiveau({ niveau, couleur, actuel }: { niveau: NiveauCecrl; couleur
                     <div key={cle}>
                         <dt className="text-foreground flex items-center gap-1.5 text-sm font-bold">
                             <Icone className="h-4 w-4 shrink-0" style={{ color: couleur }} aria-hidden="true" />
-                            {titre}
+                            {t(titre)}
                         </dt>
                         <dd className="text-foreground/85 mt-0.5 text-[15px] leading-snug">{niveau[cle]}</dd>
                     </div>
                 ))}
-                {niveau.heures && <p className="text-muted-foreground text-sm">Apprentissage guidé indicatif pour l’atteindre : {niveau.heures}.</p>}
+                {niveau.heures && <p className="text-muted-foreground text-sm">{t('Apprentissage guidé indicatif pour l’atteindre : {heures}.', { heures: niveau.heures })}</p>}
             </dl>
         </details>
     );
@@ -63,6 +65,7 @@ export default function Niveaux({ fiche, niveauActuel }: Props) {
     useApparenceEnregistree();
     const { auth } = usePage<SharedData>().props;
     const actuel = (niveauActuel ?? '').toUpperCase();
+    const { t } = useT();
 
     // Venu par un lien « /niveaux#B1 » (onboarding) : ce niveau s'ouvre.
     useEffect(() => {
@@ -77,13 +80,13 @@ export default function Niveaux({ fiche, niveauActuel }: Props) {
 
     return (
         <>
-            <Head title="Les niveaux de langue (CECRL)" />
+            <Head title={t('Les niveaux de langue (CECRL)')} />
             <div className="palette-lecteur min-h-screen bg-background">
                 {auth?.user ? (
                     <header className="border-b bg-background/85 backdrop-blur-xl">
                         <div className="mx-auto flex max-w-3xl items-center px-4 py-3">
                             <Link href={route('dashboard')} className="text-primary-texte inline-flex min-h-11 items-center text-[15px] font-semibold">
-                                ← Retour
+                                {t('← Retour')}
                             </Link>
                         </div>
                     </header>
@@ -92,18 +95,18 @@ export default function Niveaux({ fiche, niveauActuel }: Props) {
                 )}
 
                 <main className="mx-auto max-w-3xl px-4 pt-5 pb-16 sm:pt-8">
-                    <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">Les niveaux de langue (CECRL)</h1>
+                    <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">{t('Les niveaux de langue (CECRL)')}</h1>
                     <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground sm:text-base">
-                        Six niveaux, de A1 à C2, utilisés par les écoles, les certifications (DELF/DALF, Cambridge, Goethe, DELE…) et les CV.
-                        Ce sont ceux que nous employons dans tout ton parcours.
+                        {t('Six niveaux, de A1 à C2, utilisés par les écoles, les certifications (DELF/DALF, Cambridge, Goethe, DELE…) et les CV.')}{' '}
+                        {t('Ce sont ceux que nous employons dans tout ton parcours.')}
                     </p>
 
                     {actuel === 'A0' && (
                         <div id="A0" className="mt-4 rounded-2xl border-2 border-primary bg-primary/5 p-3 sm:p-4">
                             <p className="font-bold text-foreground">
-                                Ton niveau : {fiche.A0.nom}
+                                {t('Ton niveau : {nom}', { nom: fiche.A0.nom })}
                             </p>
-                            <p className="mt-1 text-[15px] text-muted-foreground">{fiche.A0.profil} Prochaine étape : le A1.</p>
+                            <p className="mt-1 text-[15px] text-muted-foreground">{fiche.A0.profil} {t('Prochaine étape : le A1.')}</p>
                         </div>
                     )}
 
@@ -124,10 +127,10 @@ export default function Niveaux({ fiche, niveauActuel }: Props) {
                     ))}
 
                     <p className="text-muted-foreground mt-6 text-sm leading-relaxed">
-                        <strong className="text-foreground">Repères :</strong> {fiche.reperes} Le volume complémentaire ajoute un niveau Pré-A1 (notre A0) et distingue des niveaux « plus » (A2+, B1+, B2+).
+                        <strong className="text-foreground">{t('Repères :')}</strong> {fiche.reperes} {t('Le volume complémentaire ajoute un niveau Pré-A1 (notre A0) et distingue des niveaux « plus » (A2+, B1+, B2+).')}
                     </p>
                     <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-                        Source : {fiche.source}. Descripteurs reformulés de façon synthétique.
+                        {t('Source : {source}. Descripteurs reformulés de façon synthétique.', { source: fiche.source })}
                     </p>
                     <a
                         href={fiche.lien_officiel}
@@ -135,7 +138,7 @@ export default function Niveaux({ fiche, niveauActuel }: Props) {
                         rel="noopener noreferrer"
                         className="text-primary-texte mt-1 inline-flex min-h-11 items-center text-[15px] font-semibold underline underline-offset-4"
                     >
-                        Lire le texte officiel du Conseil de l’Europe
+                        {t('Lire le texte officiel du Conseil de l’Europe')}
                     </a>
                 </main>
             </div>

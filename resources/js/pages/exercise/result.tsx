@@ -8,6 +8,7 @@ import { normalizeTtsLang } from '@/lib/tts-cache';
 import type { ExerciseAttempt } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { libelleDuType } from '@/lib/createur-exercices';
+import { useT } from '@/lib/i18n/traduire';
 import { ArrowLeft, ArrowRight, CheckCircle2, X, XCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -135,10 +136,11 @@ interface GrilleOfficielle {
  * Toujours presentee comme une estimation : ce n'est pas une note officielle.
  */
 function NoteOfficielle({ grille }: { grille: GrilleOfficielle }) {
+    const { t: tr } = useT();
     return (
         <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-3 dark:border-sky-900 dark:bg-sky-950/30">
             <div className="flex items-baseline justify-between gap-2">
-                <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">Échelle {grille.examen}</p>
+                <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">{tr('Échelle {examen}', { examen: grille.examen })}</p>
                 <p className="text-xl font-black tabular-nums text-foreground">{grille.affichage}</p>
             </div>
             {(grille.criteres ?? []).length > 0 && (
@@ -158,6 +160,7 @@ function NoteOfficielle({ grille }: { grille: GrilleOfficielle }) {
 }
 
 function CorrectionRedaction({ item }: { item: { band_score?: number; sub_scores?: Record<string, number>; grille_officielle?: GrilleOfficielle | null; corrections?: Array<{ original?: string; corrected?: string; explanation?: string }>; diagnostic?: Array<{ observation?: string }> } }) {
+    const { t: tr } = useT();
     const criteres = Object.entries(item.sub_scores ?? {}).filter(([, v]) => typeof v === 'number');
     const corrections = (item.corrections ?? []).filter((c) => c.original && c.corrected);
     const tendances = (item.diagnostic ?? []).map((d) => d.observation).filter(Boolean) as string[];
@@ -167,7 +170,7 @@ function CorrectionRedaction({ item }: { item: { band_score?: number; sub_scores
             {item.grille_officielle && <NoteOfficielle grille={item.grille_officielle} />}
             <div className="rounded-xl border border-border bg-card p-3">
                 <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">Note d'entraînement</p>
+                    <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">{tr("Note d'entraînement")}</p>
                     <p className="text-xl font-black tabular-nums text-foreground">
                         {Number(item.band_score).toFixed(1).replace('.', ',')}
                         <span className="text-sm font-bold text-muted-foreground"> / 9</span>
@@ -178,7 +181,7 @@ function CorrectionRedaction({ item }: { item: { band_score?: number; sub_scores
                         {criteres.map(([cle, note]) => (
                             <div key={cle}>
                                 <div className="flex justify-between text-xs">
-                                    <span className="font-semibold text-foreground">{CRITERES[cle] ?? cle.replace(/_/g, ' ')}</span>
+                                    <span className="font-semibold text-foreground">{CRITERES[cle] ? tr(CRITERES[cle]) : cle.replace(/_/g, ' ')}</span>
                                     <span className="tabular-nums text-muted-foreground">{String(note).replace('.', ',')} / 9</span>
                                 </div>
                                 <div className="mt-0.5 h-1.5 rounded-full bg-muted">
@@ -193,7 +196,9 @@ function CorrectionRedaction({ item }: { item: { band_score?: number; sub_scores
             {corrections.length > 0 && (
                 <div className="rounded-xl border border-border bg-card p-3">
                     <p className="mb-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
-                        {corrections.length} correction{corrections.length > 1 ? 's' : ''}
+                        {corrections.length > 1
+                            ? tr('{n} corrections', { n: corrections.length })
+                            : tr('{n} correction', { n: corrections.length })}
                     </p>
                     <ul className="space-y-2.5">
                         {corrections.map((c, k) => (
@@ -209,7 +214,7 @@ function CorrectionRedaction({ item }: { item: { band_score?: number; sub_scores
 
             {tendances.length > 0 && (
                 <div className="rounded-xl border border-border bg-card p-3">
-                    <p className="mb-1.5 text-xs font-black uppercase tracking-widest text-muted-foreground">À travailler</p>
+                    <p className="mb-1.5 text-xs font-black uppercase tracking-widest text-muted-foreground">{tr('À travailler')}</p>
                     <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
                         {tendances.slice(0, 3).map((t, k) => <li key={k}>{t}</li>)}
                     </ul>
@@ -224,13 +229,14 @@ function CorrectionRedaction({ item }: { item: { band_score?: number; sub_scores
  * modele, tendances. Enregistree avec la tentative, elle n'etait pas montree.
  */
 function CorrectionOrale({ item }: { item: { accuracy?: number; covered_points?: string[]; missing_points?: string[]; model_answer?: string; diagnostic?: Array<{ observation?: string }> } }) {
+    const { t: tr } = useT();
     const tendances = (item.diagnostic ?? []).map((d) => d.observation).filter(Boolean) as string[];
 
     return (
         <div className="mt-3 space-y-3">
             <div className="rounded-xl border border-border bg-card p-3">
                 <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">Ta prise de parole</p>
+                    <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">{tr('Ta prise de parole')}</p>
                     {typeof item.accuracy === 'number' && <p className="text-xl font-black tabular-nums text-foreground">{Math.round(item.accuracy)} %</p>}
                 </div>
                 <ul className="mt-2 space-y-1.5 text-[13px]">
@@ -238,21 +244,21 @@ function CorrectionOrale({ item }: { item: { accuracy?: number; covered_points?:
                         <li key={`c${k}`} className="flex gap-2"><span className="font-black text-emerald-600">✓</span><span className="text-foreground">{p}</span></li>
                     ))}
                     {(item.missing_points ?? []).map((p, k) => (
-                        <li key={`m${k}`} className="flex gap-2"><span className="font-black text-red-600">✗</span><span className="text-foreground">{p} <span className="text-xs text-red-600">— oublié</span></span></li>
+                        <li key={`m${k}`} className="flex gap-2"><span className="font-black text-red-600">✗</span><span className="text-foreground">{p} <span className="text-xs text-red-600">— {tr('oublié')}</span></span></li>
                     ))}
                 </ul>
             </div>
 
             {item.model_answer && (
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 dark:border-emerald-900 dark:bg-emerald-950/30">
-                    <p className="mb-1 text-xs font-black uppercase tracking-widest text-emerald-800 dark:text-emerald-300">Exemple de réponse</p>
+                    <p className="mb-1 text-xs font-black uppercase tracking-widest text-emerald-800 dark:text-emerald-300">{tr('Exemple de réponse')}</p>
                     <p className="break-words text-[13px] italic leading-snug text-foreground">{item.model_answer}</p>
                 </div>
             )}
 
             {tendances.length > 0 && (
                 <div className="rounded-xl border border-border bg-card p-3">
-                    <p className="mb-1.5 text-xs font-black uppercase tracking-widest text-muted-foreground">L'analyse de l'IA</p>
+                    <p className="mb-1.5 text-xs font-black uppercase tracking-widest text-muted-foreground">{tr("L'analyse de l'IA")}</p>
                     <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
                         {tendances.slice(0, 3).map((t, k) => <li key={k}>{t}</li>)}
                     </ul>
@@ -264,6 +270,7 @@ function CorrectionOrale({ item }: { item: { accuracy?: number; covered_points?:
 
 export default function ExerciseResult({ attempt, nodeProgress, correctionEnseignant, historique = null }: Props) {
     const { t } = useTranslation();
+    const { t: tr, locale } = useT();
     const [mounted, setMounted] = useState(false);
     useEffect(() => setMounted(true), []);
 
@@ -321,7 +328,7 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                 audioRef.current = audio;
                 audio.onended = finish;
                 audio.onerror = () => {
-                    setTtsError('La lecture audio est indisponible pour le moment. Tu peux continuer à lire les corrections.');
+                    setTtsError(tr('La lecture audio est indisponible pour le moment. Tu peux continuer à lire les corrections.'));
                     finish();
                 };
                 await audio.play();
@@ -329,7 +336,7 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                 throw new Error('Audio unavailable');
             }
         } catch {
-            setTtsError('La lecture audio est indisponible pour le moment. Tu peux continuer à lire les corrections.');
+            setTtsError(tr('La lecture audio est indisponible pour le moment. Tu peux continuer à lire les corrections.'));
             finish();
         }
     };
@@ -373,43 +380,43 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
     let actionSecondaire: { label: string; href: string };
     let actionPrincipale: { label: string; href: string };
     if (historique) {
-        actionSecondaire = { label: 'Mes tentatives', href: historique.retour };
-        actionPrincipale = { label: 'S’entraîner', href: exercise?.exam_id ? `/practice/${exercise.exam_id}` : '/practice' };
+        actionSecondaire = { label: tr('Mes tentatives'), href: historique.retour };
+        actionPrincipale = { label: tr('S’entraîner'), href: exercise?.exam_id ? `/practice/${exercise.exam_id}` : '/practice' };
     } else if (nodeProgress && !nodeCompleted) {
-        actionSecondaire = { label: 'Parcours', href: '/dashboard' };
-        actionPrincipale = { label: `Continuer (${exercisesDone}/${exercisesRequired})`, href: `/node/${nodeProgress.node_id}/start` };
+        actionSecondaire = { label: tr('Parcours'), href: '/dashboard' };
+        actionPrincipale = { label: tr('Continuer ({fait}/{total})', { fait: exercisesDone, total: exercisesRequired }), href: `/node/${nodeProgress.node_id}/start` };
     } else if (nodeCompleted) {
-        actionSecondaire = { label: 'Pratiquer', href: '/practice' };
-        actionPrincipale = { label: 'Voir le parcours', href: '/dashboard' };
+        actionSecondaire = { label: tr('Pratiquer'), href: '/practice' };
+        actionPrincipale = { label: tr('Voir le parcours'), href: '/dashboard' };
     } else if (isStarter && exercise) {
-        actionSecondaire = { label: 'Autre format', href: `/practice/${exercise.exam_id}` };
-        actionPrincipale = { label: 'Revoir cet exercice', href: route('exercise.show', exercise.id) };
+        actionSecondaire = { label: tr('Autre format'), href: `/practice/${exercise.exam_id}` };
+        actionPrincipale = { label: tr('Revoir cet exercice'), href: route('exercise.show', exercise.id) };
     } else if (exercise?.exam_id && exercise?.exercise_type_id) {
         // « Autre exercice » du même type (bibliothèque d'abord, sinon généré).
-        actionSecondaire = { label: 'Pratiquer', href: '/practice' };
-        actionPrincipale = { label: 'Autre exercice', href: route('practice.drill.type', [exercise.exam_id, exercise.exercise_type_id]) };
+        actionSecondaire = { label: tr('Pratiquer'), href: '/practice' };
+        actionPrincipale = { label: tr('Autre exercice'), href: route('practice.drill.type', [exercise.exam_id, exercise.exercise_type_id]) };
     } else {
-        actionSecondaire = { label: 'Pratiquer', href: '/practice' };
-        actionPrincipale = { label: 'Retour au parcours', href: '/dashboard' };
+        actionSecondaire = { label: tr('Pratiquer'), href: '/practice' };
+        actionPrincipale = { label: tr('Retour au parcours'), href: '/dashboard' };
     }
     const reussies = feedback.filter((item) => item.correct).length;
     const fermer = nodeProgress ? '/dashboard' : exercise?.exam_id ? `/practice/${exercise.exam_id}` : '/practice';
 
     return (
         <>
-            <Head title="Résultats" />
+            <Head title={tr('Résultats')} />
 
             {/* ── Barre haute fine : fermer, titre, bilan ── */}
             <header className="border-border/70 bg-background/90 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
                 <div className="mx-auto flex h-12 max-w-2xl items-center gap-1 px-1">
                     <Link
                         href={historique ? historique.retour : fermer}
-                        aria-label={historique ? 'Retour à mes tentatives' : 'Fermer les résultats'}
+                        aria-label={historique ? tr('Retour à mes tentatives') : tr('Fermer les résultats')}
                         className="text-foreground hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
                     >
                         {historique ? <ArrowLeft className="size-5" aria-hidden="true" /> : <X className="size-5" aria-hidden="true" />}
                     </Link>
-                    <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">{exerciseTitle ?? 'Résultats'}</p>
+                    <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">{exerciseTitle ?? tr('Résultats')}</p>
                     {/* Le « x/y » sans libellé ne disait rien ici : il est dans la bande de chiffres. */}
                     <span className="size-11 shrink-0" aria-hidden="true" />
                 </div>
@@ -421,15 +428,17 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                     <Renard pose={isSuccess ? 'bravo' : 'encourage'} size={96} className="mx-0 h-24 w-24 shrink-0" />
                     <div className="min-w-0 flex-1">
                         <h1 className="text-foreground text-2xl leading-tight font-black tracking-tight">
-                            {historique ? (isSuccess ? 'Bien réussi' : 'À retravailler') : isSuccess ? 'Excellent !' : 'Exercice terminé !'}
+                            {historique ? (isSuccess ? tr('Bien réussi') : tr('À retravailler')) : isSuccess ? tr('Excellent !') : tr('Exercice terminé !')}
                         </h1>
                         <p className="text-muted-foreground mt-1 text-sm leading-snug">
-                            {isStarter ? `${exercise?.exam?.language?.name ?? 'Langue'} · Niveau ${exercise?.difficulty}` : exercise?.exam?.name}
-                            {historique && ` · ${new Date(attempt.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`}
+                            {isStarter
+                                ? `${exercise?.exam?.language?.name ?? tr('Langue')} · ${tr('Niveau {niveau}', { niveau: exercise?.difficulty })}`
+                                : exercise?.exam?.name}
+                            {historique && ` · ${new Date(attempt.created_at).toLocaleDateString(locale, { day: 'numeric', month: 'long' })}`}
                         </p>
                         {isStarter && (
                             <p className="bg-primary/10 text-primary-texte mt-1.5 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold">
-                                Bibliothèque {nomDuSiteCourant()} · entraînement général
+                                {tr('Bibliothèque {site} · entraînement général', { site: nomDuSiteCourant() })}
                             </p>
                         )}
                     </div>
@@ -447,20 +456,20 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                             {correctionEnseignant
                                 ? t('correction_enseignant.carte')
                                 : feedback.length > 0
-                                  ? `${reussies}/${feedback.length} justes`
-                                  : 'Précision'}
+                                  ? tr('{n}/{total} justes', { n: reussies, total: feedback.length })
+                                  : tr('Précision')}
                         </p>
                     </div>
                     <div ref={carteXp} className="relative flex flex-col items-center justify-center px-2 py-2.5">
                         {!historique && <XpEnvol xp={Number(attempt.xp_earned ?? 0)} />}
                         <p className="text-xl font-black text-amber-700 tabular-nums dark:text-amber-300">+{attempt.xp_earned}</p>
-                        <p className="text-muted-foreground text-xs font-semibold">XP gagnés</p>
+                        <p className="text-muted-foreground text-xs font-semibold">{tr('XP gagnés')}</p>
                     </div>
                     <div className="flex flex-col items-center justify-center px-2 py-2.5">
                         <p className="text-foreground text-xl font-black tabular-nums">
                             {mins}:{String(secs).padStart(2, '0')}
                         </p>
-                        <p className="text-muted-foreground text-xs font-semibold">Temps</p>
+                        <p className="text-muted-foreground text-xs font-semibold">{tr('Temps')}</p>
                     </div>
                 </div>
 
@@ -473,15 +482,17 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                         <ArtIcon name={nodeCompleted ? 'award' : 'star'} size={36} tone="amber" />
                         <div className="min-w-0 flex-1">
                             <p className="text-foreground text-[15px] font-bold">
-                                {nodeCompleted ? 'Étape complétée !' : `${exercisesDone}/${exercisesRequired} exercices complétés`}
+                                {nodeCompleted
+                                    ? tr('Étape complétée !')
+                                    : tr('{fait}/{total} exercices complétés', { fait: exercisesDone, total: exercisesRequired })}
                             </p>
                             {nodeCompleted ? (
-                                <p className="text-muted-foreground text-sm">La prochaine étape est débloquée</p>
+                                <p className="text-muted-foreground text-sm">{tr('La prochaine étape est débloquée')}</p>
                             ) : (
                                 <div
                                     className="bg-muted mt-1.5 h-2 overflow-hidden rounded-full"
                                     role="progressbar"
-                                    aria-label="Progression de l’étape"
+                                    aria-label={tr('Progression de l’étape')}
                                     aria-valuemin={0}
                                     aria-valuemax={exercisesRequired}
                                     aria-valuenow={exercisesDone}
@@ -498,7 +509,7 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                 {/* Question review */}
                 <section className="space-y-2" aria-labelledby="revoir-reponses" style={stagger(3)}>
                     <h2 id="revoir-reponses" className="text-muted-foreground px-1 pt-1 text-xs font-bold tracking-wider uppercase">
-                        Comprendre tes réponses
+                        {tr('Comprendre tes réponses')}
                     </h2>
                     {ttsError && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">{ttsError}</p>}
                     {feedback.map((item, i) => {
@@ -518,27 +529,27 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                                     )}
                                     <div className="min-w-0 flex-1 space-y-1">
                                         <p className={`text-xs font-bold ${item.correct ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>
-                                            Question {i + 1} · {item.correct ? 'Bonne réponse' : 'À revoir'}
+                                            {tr('Question {n}', { n: i + 1 })} · {item.correct ? tr('Bonne réponse') : tr('À revoir')}
                                         </p>
                                         <p className="text-foreground text-[15px] leading-snug font-bold break-words">
-                                            {question?.text ?? question?.prompt ?? `Question ${i + 1}`}
+                                            {question?.text ?? question?.prompt ?? tr('Question {n}', { n: i + 1 })}
                                         </p>
                                         <p className="text-muted-foreground text-sm break-words">
                                             {item.transcription
-                                                ? <>Ce que l'IA a entendu : <span className="text-foreground italic">« {item.transcription} »</span></>
-                                                : <>Ta réponse : {givenAnswer || 'Aucune réponse'}</>}
+                                                ? <>{tr("Ce que l'IA a entendu :")} <span className="text-foreground italic">« {item.transcription} »</span></>
+                                                : <>{tr('Ta réponse :')} {givenAnswer || tr('Aucune réponse')}</>}
                                         </p>
                                         {(item.covered_points?.length || item.missing_points?.length) ? <CorrectionOrale item={item} /> : null}
                                         {!item.correct && expectedAnswer.length > 0 && (
                                             <div className="flex items-center justify-between gap-2">
                                                 <p className="text-foreground min-w-0 text-sm break-words">
-                                                    Bonne réponse : <strong className="text-emerald-700 dark:text-emerald-300">{expectedAnswer}</strong>
+                                                    {tr('Bonne réponse :')} <strong className="text-emerald-700 dark:text-emerald-300">{expectedAnswer}</strong>
                                                 </p>
                                                 <button
                                                     type="button"
                                                     onClick={() => playTts(expectedAnswer, `correct-${i}`)}
                                                     disabled={playingTts !== null}
-                                                    aria-label={`Écouter la bonne réponse à la question ${i + 1}`}
+                                                    aria-label={tr('Écouter la bonne réponse à la question {n}', { n: i + 1 })}
                                                     aria-busy={playingTts === `correct-${i}`}
                                                     className="hover:bg-muted focus-visible:ring-ring -my-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
                                                 >
@@ -550,14 +561,14 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                                         {item.explanation && (
                                             <div className="border-border/70 mt-1 flex items-start gap-2 border-t pt-2">
                                                 <p className="text-muted-foreground min-w-0 flex-1 text-sm leading-relaxed break-words">
-                                                    <span className="mr-1 font-bold text-indigo-700 dark:text-indigo-300">Explication :</span>
+                                                    <span className="mr-1 font-bold text-indigo-700 dark:text-indigo-300">{tr('Explication :')}</span>
                                                     {asText(item.explanation).replace(/<\/?evidence>/g, '')}
                                                 </p>
                                                 <button
                                                     type="button"
                                                     onClick={() => playTts(asText(item.explanation), `expl-${i}`, isStarter ? 'fr' : nodeCode)}
                                                     disabled={playingTts !== null}
-                                                    aria-label={`Écouter l’explication de la question ${i + 1}`}
+                                                    aria-label={tr('Écouter l’explication de la question {n}', { n: i + 1 })}
                                                     aria-busy={playingTts === `expl-${i}`}
                                                     className="hover:bg-muted focus-visible:ring-ring -my-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
                                                 >
@@ -574,14 +585,14 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
 
                 {isStarter && exercise && !nodeProgress && (
                     <p className="text-muted-foreground px-1 text-center text-xs leading-relaxed">
-                        La bibliothèque propose une série par format et niveau. Rejouer cette série permet de consolider tes acquis.
+                        {tr('La bibliothèque propose une série par format et niveau. Rejouer cette série permet de consolider tes acquis.')}
                     </p>
                 )}
             </main>
 
             {/* ── Barre d'action basse, hors des sections animées (un parent transformé
                 deviendrait le repère du position:fixed) ── */}
-            <nav className="border-border/70 bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl" aria-label="Et maintenant ?">
+            <nav className="border-border/70 bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl" aria-label={tr('Et maintenant ?')}>
                 <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
                     <Link href={actionSecondaire.href} className={secondaire}>
                         {actionSecondaire.label}

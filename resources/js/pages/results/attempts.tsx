@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { Illustration } from '@/components/illustration';
 import { instanceCourante } from '@/lib/instance';
+import { useT, type Vars } from '@/lib/i18n/traduire';
 import { ArrowLeft } from 'lucide-react';
 import { AttemptRow } from './index';
 import * as Flags from 'country-flag-icons/react/3x2';
@@ -34,19 +35,20 @@ interface Props {
 }
 
 /** « Aujourd’hui », « Hier », « vendredi 5 déc. » : le jour d'une tentative. */
-function jourDe(iso: string): { cle: string; libelle: string } {
+function jourDe(iso: string, t: (fr: string, vars?: Vars) => string, locale: string): { cle: string; libelle: string } {
     const d = new Date(iso);
     const cle = d.toLocaleDateString('fr-CA');
     const aujourdhui = new Date();
     const hier = new Date();
     hier.setDate(aujourdhui.getDate() - 1);
-    if (cle === aujourdhui.toLocaleDateString('fr-CA')) return { cle, libelle: 'Aujourd’hui' };
-    if (cle === hier.toLocaleDateString('fr-CA')) return { cle, libelle: 'Hier' };
+    if (cle === aujourdhui.toLocaleDateString('fr-CA')) return { cle, libelle: t('Aujourd’hui') };
+    if (cle === hier.toLocaleDateString('fr-CA')) return { cle, libelle: t('Hier') };
     const memeAnnee = d.getFullYear() === aujourdhui.getFullYear();
-    return { cle, libelle: d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short', ...(memeAnnee ? {} : { year: 'numeric' }) }) };
+    return { cle, libelle: d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'short', ...(memeAnnee ? {} : { year: 'numeric' }) }) };
 }
 
 export default function Attempts({ attempts }: Props) {
+    const { t, locale } = useT();
     // « Voir plus » ajoute la page suivante sous les précédentes (pas de pagination).
     const [liste, setListe] = useState<ExerciseAttempt[]>(attempts.data);
     const [chargement, setChargement] = useState(false);
@@ -73,7 +75,7 @@ export default function Attempts({ attempts }: Props) {
     // Groupées par jour, dans l'ordre (les plus récentes d'abord).
     const jours: { cle: string; libelle: string; tentatives: ExerciseAttempt[] }[] = [];
     for (const attempt of liste) {
-        const jour = jourDe(attempt.created_at);
+        const jour = jourDe(attempt.created_at, t, locale);
         const dernier = jours[jours.length - 1];
         if (dernier && dernier.cle === jour.cle) dernier.tentatives.push(attempt);
         else jours.push({ ...jour, tentatives: [attempt] });
@@ -81,17 +83,17 @@ export default function Attempts({ attempts }: Props) {
 
     return (
         <AppLayout>
-            <Head title="Mes tentatives" />
+            <Head title={t('Mes tentatives')} />
             <div className="mx-auto max-w-3xl space-y-4 px-4 pt-1 pb-6 md:py-6">
                 <div className="-ml-2 flex items-center gap-1">
                     <Link
                         href={route('results.index')}
-                        aria-label="Retour aux résultats"
+                        aria-label={t('Retour aux résultats')}
                         className="text-foreground hover:bg-muted focus-visible:ring-ring inline-flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
                     >
                         <ArrowLeft className="h-5 w-5" aria-hidden="true" />
                     </Link>
-                    <h1 className="text-foreground min-w-0 flex-1 text-xl font-black tracking-tight">Mes tentatives</h1>
+                    <h1 className="text-foreground min-w-0 flex-1 text-xl font-black tracking-tight">{t('Mes tentatives')}</h1>
                 </div>
 
                 {liste.length === 0 ? (
@@ -101,13 +103,13 @@ export default function Attempts({ attempts }: Props) {
                         ) : (
                             <img src="/icons/tasks.png" alt="" width={48} height={48} className="mb-4 opacity-40" style={{ objectFit: 'contain' }} />
                         )}
-                        <p className="text-foreground text-lg font-black">Aucune tentative pour le moment</p>
-                        <p className="text-muted-foreground mt-1 text-[15px]">Fais des exercices pour voir tes résultats ici.</p>
+                        <p className="text-foreground text-lg font-black">{t('Aucune tentative pour le moment')}</p>
+                        <p className="text-muted-foreground mt-1 text-[15px]">{t('Fais des exercices pour voir tes résultats ici.')}</p>
                         <Link
                             href={route('practice.index')}
                             className="bg-primary text-primary-foreground mt-5 flex h-12 w-full max-w-sm items-center justify-center rounded-xl px-5 text-base font-bold transition-opacity hover:opacity-90"
                         >
-                            Commencer à pratiquer
+                            {t('Commencer à pratiquer')}
                         </Link>
                     </div>
                 ) : (
@@ -142,7 +144,7 @@ export default function Attempts({ attempts }: Props) {
                         disabled={chargement}
                         className="border-border text-foreground hover:bg-muted focus-visible:ring-ring flex h-12 w-full items-center justify-center rounded-xl border text-[15px] font-semibold focus-visible:ring-2 focus-visible:outline-none disabled:opacity-60"
                     >
-                        {chargement ? 'Chargement…' : 'Voir plus'}
+                        {chargement ? t('Chargement…') : t('Voir plus')}
                     </button>
                 )}
             </div>

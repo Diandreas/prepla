@@ -42,6 +42,8 @@ export interface SharedData {
     marque?: Marque;
     instance?: Instance;
     menus?: MenusDisponibles;
+    /** Les deux langues d'interface de l'apprenant ; null pour un visiteur. */
+    languesInterface?: import('@/lib/i18n/langues').LanguesInterface | null;
     [key: string]: unknown;
 }
 

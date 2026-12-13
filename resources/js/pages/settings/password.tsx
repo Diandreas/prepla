@@ -1,5 +1,6 @@
 import InputError from '@/components/input-error';
 import AppLayout from '@/layouts/app-layout';
+import { useT } from '@/lib/i18n/traduire';
 import { type BreadcrumbItem } from '@/types';
 import { Transition } from '@headlessui/react';
 import { Head, useForm } from '@inertiajs/react';
@@ -27,6 +28,8 @@ const ChampMotDePasse = forwardRef<
     HTMLInputElement,
     { id: string; libelle: string; value: string; onChange: (v: string) => void; autoComplete: string; erreur?: string }
 >(function ChampMotDePasse({ id, libelle, value, onChange, autoComplete, erreur }, ref) {
+    const { t, langue } = useT();
+    const champ = langue === 'de' ? libelle : libelle.toLowerCase();
     const [visible, setVisible] = useState(false);
     return (
         <div>
@@ -48,7 +51,7 @@ const ChampMotDePasse = forwardRef<
                 <button
                     type="button"
                     onClick={() => setVisible((v) => !v)}
-                    aria-label={visible ? `Masquer : ${libelle.toLowerCase()}` : `Afficher : ${libelle.toLowerCase()}`}
+                    aria-label={visible ? t('Masquer : {champ}', { champ }) : t('Afficher : {champ}', { champ })}
                     aria-pressed={visible}
                     className="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute right-0.5 bottom-0.5 grid size-11 place-items-center rounded-lg focus-visible:ring-2 focus-visible:outline-none"
                 >
@@ -61,6 +64,7 @@ const ChampMotDePasse = forwardRef<
 });
 
 export default function Password() {
+    const { t } = useT();
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
 
@@ -91,23 +95,23 @@ export default function Password() {
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Mot de passe" />
+        <AppLayout breadcrumbs={breadcrumbs.map((b) => ({ ...b, title: t(b.title) }))}>
+            <Head title={t('Mot de passe')} />
 
             <div className="mx-auto max-w-2xl space-y-4 px-4 pt-1 pb-6 md:py-10">
                 <EnTeteRetour
                     href={route('profile.edit')}
-                    libelleRetour="Retour au profil"
+                    libelleRetour={t('Retour au profil')}
                     flecheMobileSeule
-                    titre="Mot de passe"
-                    sousTitre="Choisis un mot de passe long, que tu n’utilises nulle part ailleurs."
+                    titre={t('Mot de passe')}
+                    sousTitre={t('Choisis un mot de passe long, que tu n’utilises nulle part ailleurs.')}
                 />
 
                 <form onSubmit={updatePassword} className="space-y-4">
                     <ChampMotDePasse
                         id="current_password"
                         ref={currentPasswordInput}
-                        libelle="Mot de passe actuel"
+                        libelle={t('Mot de passe actuel')}
                         value={data.current_password}
                         onChange={(v) => setData('current_password', v)}
                         autoComplete="current-password"
@@ -116,7 +120,7 @@ export default function Password() {
                     <ChampMotDePasse
                         id="password"
                         ref={passwordInput}
-                        libelle="Nouveau mot de passe"
+                        libelle={t('Nouveau mot de passe')}
                         value={data.password}
                         onChange={(v) => setData('password', v)}
                         autoComplete="new-password"
@@ -124,7 +128,7 @@ export default function Password() {
                     />
                     <ChampMotDePasse
                         id="password_confirmation"
-                        libelle="Répète le nouveau mot de passe"
+                        libelle={t('Répète le nouveau mot de passe')}
                         value={data.password_confirmation}
                         onChange={(v) => setData('password_confirmation', v)}
                         autoComplete="new-password"
@@ -144,7 +148,7 @@ export default function Password() {
                             role="status"
                             className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center text-[15px] font-semibold text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200"
                         >
-                            Ton mot de passe a été mis à jour.
+                            {t('Ton mot de passe a été mis à jour.')}
                         </p>
                     </Transition>
 
@@ -154,7 +158,7 @@ export default function Password() {
                         data-action-principale
                         className="bg-primary text-primary-foreground focus-visible:ring-ring flex h-12 w-full items-center justify-center rounded-xl px-4 text-base font-bold hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none disabled:opacity-60"
                     >
-                        {processing ? 'Enregistrement…' : 'Enregistrer le mot de passe'}
+                        {processing ? t('Enregistrement…') : t('Enregistrer le mot de passe')}
                     </button>
                 </form>
             </div>

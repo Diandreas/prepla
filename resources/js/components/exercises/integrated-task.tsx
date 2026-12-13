@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTts } from '@/hooks/use-tts';
+import { useT } from '@/lib/i18n/traduire';
 import { SpeakingRecorder } from './speaking-recorder';
 
 interface IntegratedTaskProps {
@@ -27,6 +28,7 @@ interface IntegratedTaskProps {
 type Step = 'reading' | 'listening' | 'responding';
 
 export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, lang = 'en' }: IntegratedTaskProps) {
+    const { t } = useT();
     const hasReading = !!question.reading_passage;
     const hasAudio = !!(question.audio_text || question.audio_url);
 
@@ -68,9 +70,9 @@ export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, l
     };
 
     const steps: { key: Step; label: string }[] = [];
-    if (hasReading) steps.push({ key: 'reading', label: 'Lecture' });
-    if (hasAudio) steps.push({ key: 'listening', label: 'Écoute' });
-    steps.push({ key: 'responding', label: question.response_type === 'speaking' ? 'Expression orale' : 'Rédaction' });
+    if (hasReading) steps.push({ key: 'reading', label: t('Lecture') });
+    if (hasAudio) steps.push({ key: 'listening', label: t('Écoute') });
+    steps.push({ key: 'responding', label: question.response_type === 'speaking' ? t('Expression orale') : t('Rédaction') });
 
     const currentIdx = steps.findIndex((s) => s.key === step);
 
@@ -114,7 +116,7 @@ export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, l
                                 onClick={goToListening}
                                 className="rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground"
                             >
-                                {hasAudio ? 'Passer à l\'écoute' : 'Passer à la rédaction'} →
+                                {hasAudio ? t("Passer à l'écoute") : t('Passer à la rédaction')} →
                             </button>
                         </div>
                     )}
@@ -144,14 +146,14 @@ export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, l
                                         isSpeaking ? 'bg-red-500' : 'bg-primary'
                                     }`}
                                 >
-                                    {isSpeaking ? 'Arrêter' : 'Écouter le passage'}
+                                    {isSpeaking ? t('Arrêter') : t('Écouter le passage')}
                                 </button>
                                 <p className="text-xs text-muted-foreground">
-                                    Écoute attentivement : à l'examen, tu ne pourras écouter qu'une seule fois.
+                                    {t("Écoute attentivement : à l'examen, tu ne pourras écouter qu'une seule fois.")}
                                 </p>
                             </>
                         ) : (
-                            <p className="text-sm text-muted-foreground">Audio non disponible</p>
+                            <p className="text-sm text-muted-foreground">{t('Audio non disponible')}</p>
                         )}
                     </div>
                     {!disabled && (
@@ -160,7 +162,7 @@ export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, l
                                 onClick={goToResponding}
                                 className="rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground"
                             >
-                                Passer à la rédaction →
+                                {t('Passer à la rédaction')} →
                             </button>
                         </div>
                     )}
@@ -175,7 +177,7 @@ export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, l
                     </div>
                     <textarea
                         className="min-h-[200px] w-full rounded-lg border border-border bg-background p-4 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
-                        placeholder="Rédige ta réponse..."
+                        placeholder={t('Rédige ta réponse...')}
                         value={value}
                         onChange={(e) => handleChange(e.target.value)}
                         disabled={disabled}
@@ -190,10 +192,10 @@ export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, l
                                       : 'text-muted-foreground'
                             }
                         >
-                            {wordCount} mot{wordCount !== 1 ? 's' : ''}
+                            {wordCount !== 1 ? t('{n} mots', { n: wordCount }) : t('{n} mot', { n: wordCount })}
                         </span>
                         <span className="text-muted-foreground">
-                            {minWords}–{maxWords} mots
+                            {t('{min}–{max} mots', { min: minWords, max: maxWords })}
                         </span>
                     </div>
                 </div>
@@ -204,7 +206,7 @@ export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, l
                 <SpeakingRecorder
                     question={{
                         id: question.id,
-                        text: question.speaking_prompt ?? question.text ?? 'Réponds à l’oral.',
+                        text: question.speaking_prompt ?? question.text ?? t('Réponds à l’oral.'),
                         prep_time: question.prep_time,
                         speak_time: question.speak_time,
                     }}

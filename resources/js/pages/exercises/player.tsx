@@ -8,6 +8,7 @@ import { Head, router } from '@inertiajs/react';
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { useT } from '@/lib/i18n/traduire';
 import { playSound } from '@/hooks/use-sound';
 import { jouerSonReponse, memoriserSonReponse, sonReponseActif } from '@/lib/bip-reponse';
 import { getCachedTtsUrl, rememberTtsUrl, prefetchExercisesAudio } from '@/lib/tts-cache';
@@ -243,6 +244,7 @@ function HighlightedPassage({ text, highlight }: { text: string; highlight: stri
  * questions et muettes pour un lecteur d'ecran.
  */
 function BarreDeProgression({ libelle, fait, total }: { libelle: string; fait: number; total: number }) {
+    const { t: tr } = useT();
     const faites = Math.max(0, Math.min(fait, total));
     const pourcent = total > 0 ? (faites / total) * 100 : 0;
 
@@ -254,11 +256,11 @@ function BarreDeProgression({ libelle, fait, total }: { libelle: string; fait: n
             </span>
             <div
                 role="progressbar"
-                aria-label="Progression dans la séance"
+                aria-label={tr('Progression dans la séance')}
                 aria-valuemin={0}
                 aria-valuemax={total}
                 aria-valuenow={faites}
-                aria-valuetext={`${faites} sur ${total}`}
+                aria-valuetext={tr('{n} sur {total}', { n: faites, total })}
                 className="h-1 overflow-hidden rounded-full bg-muted"
             >
                 <div className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${pourcent}%` }} />
@@ -276,6 +278,7 @@ function ArcTimer({ seconds, limit, warning, critical, expired }: {
     seconds: number; limit: number;
     warning: boolean; critical: boolean; expired: boolean;
 }) {
+    const { t: tr } = useT();
     const r = 9;
     const circ = 2 * Math.PI * r;
     const pct = limit > 0 ? Math.max(0, Math.min(1, seconds / limit)) : 1;
@@ -286,7 +289,7 @@ function ArcTimer({ seconds, limit, warning, critical, expired }: {
     return (
         <div
             role="timer"
-            aria-label={`Temps restant pour cette question : ${mins} min ${secs} s`}
+            aria-label={tr('Temps restant pour cette question : {min} min {s} s', { min: mins, s: secs })}
             className={cn(
                 'inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-2 text-[14px] font-bold tabular-nums',
                 alerte
@@ -359,6 +362,7 @@ const estChampTexte = (t: EventTarget | null): t is HTMLInputElement | HTMLTextA
  * champ garde le focus (le bouton ne le prend pas).
  */
 function CaracteresSpeciaux({ langue, zone, cle }: { langue: string; zone: React.RefObject<HTMLElement | null>; cle: string }) {
+    const { t: tr } = useT();
     const jeu = CARACTERES[langue];
     const [visible, setVisible] = useState(false);
     const [majuscules, setMajuscules] = useState(false);
@@ -406,9 +410,9 @@ function CaracteresSpeciaux({ langue, zone, cle }: { langue: string; zone: React
     const touche = 'inline-flex h-11 min-w-11 items-center justify-center rounded-xl border-[1.5px] border-border bg-card px-2 text-lg font-semibold text-foreground transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
     return (
-        <div role="group" aria-label="Caractères spéciaux" className="mt-4 flex flex-wrap items-center gap-1.5">
+        <div role="group" aria-label={tr('Caractères spéciaux')} className="mt-4 flex flex-wrap items-center gap-1.5">
             {(majuscules ? jeu.majuscules : jeu.minuscules).map((c) => (
-                <button key={c} type="button" onMouseDown={garderLeFocus} onClick={() => inserer(c)} aria-label={`Insérer ${c}`} className={touche}>
+                <button key={c} type="button" onMouseDown={garderLeFocus} onClick={() => inserer(c)} aria-label={tr('Insérer {c}', { c })} className={touche}>
                     {c}
                 </button>
             ))}
@@ -417,10 +421,10 @@ function CaracteresSpeciaux({ langue, zone, cle }: { langue: string; zone: React
                 onMouseDown={garderLeFocus}
                 onClick={() => setMajuscules((m) => !m)}
                 aria-pressed={majuscules}
-                aria-label="Majuscules"
+                aria-label={tr('Majuscules')}
                 className={cn(touche, 'px-3 text-[0.9375rem]', majuscules && 'border-primary bg-primary/10')}
             >
-                Maj
+                {tr('Maj')}
             </button>
         </div>
     );
@@ -587,6 +591,7 @@ function FormattedFeedback({ text, className }: { text: string; className?: stri
 
 export default function SessionPlayer({ node, exercises, sessionToken }: Props) {
     const { t, i18n } = useTranslation();
+    const { t: tr } = useT();
     const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [isReviewMode, setIsReviewMode] = useState(false);
@@ -736,8 +741,8 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
         : [];
     const consigneDuType =
         activeComponentKey === 'true-false-ng' && choixDeclares.length === 2
-            ? 'Choisis entre les deux réponses proposées'
-            : INSTRUCTIONS[activeComponentKey];
+            ? tr('Choisis entre les deux réponses proposées')
+            : INSTRUCTIONS[activeComponentKey] && tr(INSTRUCTIONS[activeComponentKey]);
     // Passage LU : il est rendu HORS de la barriere d'erreur, donc un passage
     // arrive en liste de paragraphes ou en objet vidait la seance entiere, pas
     // seulement la question.
@@ -939,7 +944,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
             questionObj.prompt, questionObj.text, questionObj.statement, questionObj.title,
             questionObj.audio_text, exercise?.content?.passage, exercise?.exercise_type?.name,
         ].find((value): value is string => typeof value === 'string' && value.trim() !== '') ?? 'Exercice';
-        const unavailableText = 'L’explication détaillée n’est pas disponible pour le moment.';
+        const unavailableText = tr('L’explication détaillée n’est pas disponible pour le moment.');
 
         setFetchingExplanation(true);
         try {
@@ -970,7 +975,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
         } finally {
             setFetchingExplanation(false);
         }
-    }, [question, answers, answerKey, node.exam.language.name, exercise]);
+    }, [question, answers, answerKey, node.exam.language.name, exercise, tr]);
 
     const checkAnswer = useCallback(async () => {
         if (!question || isChecked || isVerifying) return;
@@ -1150,13 +1155,17 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                 onSuccess: (page) => {
                     if (page.component === 'exercises/player') {
                         const erreur = (page.props as { flash?: { error?: string } }).flash?.error;
-                        setSubmitError(erreur || 'La séance n’a pas pu être enregistrée. Réessaie dans un instant.');
+                        setSubmitError(erreur || tr('La séance n’a pas pu être enregistrée. Réessaie dans un instant.'));
                         setIsChecked(true);
                     }
                 },
                 onError: (errors) => {
                     const premiere = Object.values(errors)[0];
-                    setSubmitError(premiere ? `La séance n’a pas pu être enregistrée : ${premiere}` : 'La séance n’a pas pu être enregistrée. Réessaie dans un instant.');
+                    setSubmitError(
+                        premiere
+                            ? tr('La séance n’a pas pu être enregistrée : {erreur}', { erreur: String(premiere) })
+                            : tr('La séance n’a pas pu être enregistrée. Réessaie dans un instant.'),
+                    );
                     setIsChecked(true);
                 },
                 onFinish: () => {
@@ -1179,7 +1188,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
             setTimerKey(k => k + 1);
             advancingRef.current = false;
         }, 220);
-    }, [currentExerciseIndex, currentQuestionIndex, exercises, questions.length, answers, node.id, mistakes, reviewQueue, isReviewMode, exercise, sessionToken]);
+    }, [currentExerciseIndex, currentQuestionIndex, exercises, questions.length, answers, node.id, mistakes, reviewQueue, isReviewMode, exercise, sessionToken, tr]);
 
     const handleTimeUpdate = useCallback((elapsed: number) => {
         timeSpentRef.current += 1;
@@ -1354,7 +1363,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
             <AppLayout focusMode>
                 <div className="flex flex-col items-center justify-center py-20">
                     <AlertCircle aria-hidden="true" className="h-12 w-12 text-muted-foreground" />
-                    <h1 className="mt-4 text-xl font-medium">Session non disponible</h1>
+                    <h1 className="mt-4 text-xl font-medium">{tr('Session non disponible')}</h1>
                 </div>
             </AppLayout>
         );
@@ -1373,19 +1382,21 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
     const limiteAtteinte = listenCount >= maxEcoutes;
     const ecoutesRestantes = Math.max(0, maxEcoutes - listenCount);
     const libelleEcoute = enLecture
-        ? 'Lecture en cours…'
+        ? tr('Lecture en cours…')
         : listenCount === 0
-            ? 'Écouter l’enregistrement'
+            ? tr('Écouter l’enregistrement')
             : limiteAtteinte
-                ? 'Limite d’écoutes atteinte'
+                ? tr('Limite d’écoutes atteinte')
                 : maxEcoutes === Infinity
-                    ? 'Réécouter'
-                    : `Réécouter (${ecoutesRestantes} restante${ecoutesRestantes > 1 ? 's' : ''})`;
+                    ? tr('Réécouter')
+                    : ecoutesRestantes > 1
+                        ? tr('Réécouter ({n} restantes)', { n: ecoutesRestantes })
+                        : tr('Réécouter ({n} restante)', { n: ecoutesRestantes });
 
     const totalAffiche = isReviewMode ? reviewQueue.length : totalQuestionsInSession;
     const rangAffiche = isReviewMode ? currentQuestionIndex + 1 : Math.min(overallProgressCount + 1, totalQuestionsInSession);
     const faites = (isReviewMode ? currentQuestionIndex : overallProgressCount) + (isChecked ? 1 : 0);
-    const libelleProgression = `${isReviewMode ? t('exercise.review', 'Révision') : 'Question'} ${rangAffiche}/${totalAffiche}`;
+    const libelleProgression = `${isReviewMode ? t('exercise.review', 'Révision') : tr('Question')} ${rangAffiche}/${totalAffiche}`;
 
     const etat: 'neutre' | 'passee' | 'juste' | 'faux' = !isChecked ? 'neutre' : skipped ? 'passee' : isCorrect ? 'juste' : 'faux';
     const enAttente = submitting || isVerifying;
@@ -1408,11 +1419,11 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
             <GenerationEnCours
                 actif={isVerifying && (activeSkillType === 'writing' || activeSkillType === 'speaking')}
                 etapes={activeSkillType === 'speaking' ? ETAPES_ORAL : ETAPES_ECRIT}
-                titre='Correction en cours'
+                titre={tr('Correction en cours')}
                 pose={activeSkillType === 'speaking' ? 'ecoute' : 'reflechit'}
                 pleinEcran
             />
-            <GenerationEnCours actif={submitting} etapes={ETAPES_SESSION} titre='Bilan de ta séance' pleinEcran />
+            <GenerationEnCours actif={submitting} etapes={ETAPES_SESSION} titre={tr('Bilan de ta séance')} pleinEcran />
 
             {/* Hauteur d'ecran en style en ligne : `.learning-canvas` (CSS hors couche,
                 `min-height: 100%`) l'emporte sur `min-h-screen`. `palette-lecteur` : le
@@ -1455,8 +1466,8 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                             onClick={basculerSon}
                             aria-pressed={sonActif}
                             data-bouton-son
-                            title={sonActif ? 'Couper le son des réponses' : 'Activer le son des réponses'}
-                            aria-label={sonActif ? 'Couper le son des réponses' : 'Activer le son des réponses'}
+                            title={sonActif ? tr('Couper le son des réponses') : tr('Activer le son des réponses')}
+                            aria-label={sonActif ? tr('Couper le son des réponses') : tr('Activer le son des réponses')}
                             className="grid size-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {sonActif ? <Volume2 className="size-5" aria-hidden="true" /> : <VolumeX className="size-5" aria-hidden="true" />}
@@ -1488,13 +1499,13 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                         <div className={cn('mb-3 flex-wrap items-center gap-2 sm:mb-4', isReviewMode ? 'flex' : 'hidden sm:flex')}>
                             {isReviewMode && (
                                 <span className="rounded-full bg-amber-100 px-3 py-1 text-[0.8125rem] font-semibold text-amber-900 dark:bg-amber-950/60 dark:text-amber-100">
-                                    Révision de tes erreurs
+                                    {tr('Révision de tes erreurs')}
                                 </span>
                             )}
                             {(competence || activeTypeName) && (
                                 <span className="hidden items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[13px] font-semibold text-primary-texte sm:inline-flex">
                                     {competence && <competence.icone aria-hidden="true" className="h-3.5 w-3.5" />}
-                                    {[competence?.nom, activeTypeName].filter(Boolean).join(' · ')}
+                                    {[competence ? tr(competence.nom) : '', activeTypeName].filter(Boolean).join(' · ')}
                                 </span>
                             )}
                         </div>
@@ -1506,7 +1517,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                 a l'ecran ensemble. */}
                             {avecPassage && (
                                 <aside
-                                    aria-label="Texte de référence"
+                                    aria-label={tr('Texte de référence')}
                                     className="mb-3 lg:sticky lg:top-[var(--haut-passage)] lg:mb-0 lg:max-h-[var(--max-passage)] lg:overflow-y-auto"
                                     style={{
                                         '--haut-passage': `${(hauteurEntete || 60) + 12}px`,
@@ -1517,11 +1528,11 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                         texte ne repousse plus la question, les choix ni le bouton. */}
                                     <div className="overflow-hidden rounded-2xl border border-border bg-card">
                                         <div className="flex min-h-11 items-center gap-1 pl-4 pr-1">
-                                            <span className="flex-1 text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">Texte de référence</span>
+                                            <span className="flex-1 text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">{tr('Texte de référence')}</span>
                                             <button
                                                 type="button"
                                                 onClick={() => playTts(activePassage, 'passage')}
-                                                aria-label={enLecture ? 'Lecture du texte en cours' : 'Écouter le texte'}
+                                                aria-label={enLecture ? tr('Lecture du texte en cours') : tr('Écouter le texte')}
                                                 aria-pressed={enLecture}
                                                 className={cn(boutonRond, enLecture ? 'bg-primary/15 text-primary-texte' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}
                                             >
@@ -1534,7 +1545,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                                 onClick={() => setPassageOuvert((o) => !o)}
                                                 className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-[14px] font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
                                             >
-                                                {passageOuvert ? 'Réduire' : 'Revoir'}
+                                                {passageOuvert ? tr('Réduire') : tr('Revoir')}
                                                 <ChevronDown aria-hidden="true" className={cn('size-4 transition-transform', passageOuvert && 'rotate-180')} />
                                             </button>
                                         </div>
@@ -1577,8 +1588,8 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                                 <span className="block text-base font-semibold text-foreground">{libelleEcoute}</span>
                                                 <span className="mt-0.5 block text-[0.8125rem] text-muted-foreground">
                                                     {maxEcoutes === Infinity
-                                                        ? <>Écoutes illimitées · puis réponds à la question</>
-                                                        : <>Écoute {Math.min(listenCount, maxEcoutes)}/{maxEcoutes} · puis réponds à la question</>}
+                                                        ? <>{tr('Écoutes illimitées · puis réponds à la question')}</>
+                                                        : <>{tr('Écoute {n}/{max} · puis réponds à la question', { n: Math.min(listenCount, maxEcoutes), max: maxEcoutes })}</>}
                                                 </span>
                                             </span>
                                             <Headphones aria-hidden="true" className="hidden h-5 w-5 shrink-0 text-muted-foreground sm:block" />
@@ -1588,8 +1599,8 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                                 role="status"
                                                 className="rounded-2xl border-[1.5px] border-amber-300 bg-amber-50 p-4 text-left text-[0.9375rem] text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
                                             >
-                                                <p className="font-bold">L’audio est indisponible pour le moment.</p>
-                                                <p className="mt-1">Voici le texte de l’enregistrement, pour que tu puisses quand même répondre :</p>
+                                                <p className="font-bold">{tr('L’audio est indisponible pour le moment.')}</p>
+                                                <p className="mt-1">{tr('Voici le texte de l’enregistrement, pour que tu puisses quand même répondre :')}</p>
                                                 <p className="mt-2 italic">{listeningAudioText}</p>
                                             </div>
                                         )}
@@ -1609,7 +1620,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                         <button
                                             type="button"
                                             onClick={() => playTts(question.text || question.prompt || '', 'question')}
-                                            aria-label={playingTts === 'question' ? 'Lecture de la question en cours' : 'Écouter la question'}
+                                            aria-label={playingTts === 'question' ? tr('Lecture de la question en cours') : tr('Écouter la question')}
                                             aria-pressed={playingTts === 'question'}
                                             className={cn(boutonRond, playingTts === 'question' ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}
                                         >
@@ -1657,7 +1668,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                                 {t('exercise.heard', 'Ce que l’IA a entendu')}
                                             </p>
                                             <p className="text-[0.9375rem] font-medium italic text-foreground">
-                                                « {String(answers[`${question.id}_transcription`])} »
+                                                « {String(answers[`${question.id}_transcription`]) === '(aucun son détecté)' ? tr('(aucun son détecté)') : String(answers[`${question.id}_transcription`])} »
                                             </p>
                                         </div>
                                     )}
@@ -1667,7 +1678,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                         <div className="mt-3 grid gap-3 sm:grid-cols-2">
                                             {speakingPoints.covered.length > 0 && (
                                                 <div className="rounded-2xl border-[1.5px] border-emerald-300 bg-emerald-50 p-3 dark:border-emerald-800 dark:bg-emerald-950/40">
-                                                    <p className="mb-1.5 text-[0.8125rem] font-bold uppercase tracking-wide text-emerald-800 dark:text-emerald-200">Bien dit</p>
+                                                    <p className="mb-1.5 text-[0.8125rem] font-bold uppercase tracking-wide text-emerald-800 dark:text-emerald-200">{tr('Bien dit')}</p>
                                                     <ul className="space-y-1">
                                                         {collection<unknown>(speakingPoints.covered).map((p, i) => (
                                                             <li key={i} className="flex gap-1.5 text-[0.875rem] font-medium text-foreground">
@@ -1680,7 +1691,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                             )}
                                             {speakingPoints.missing.length > 0 && (
                                                 <div className="rounded-2xl border-[1.5px] border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/40">
-                                                    <p className="mb-1.5 text-[0.8125rem] font-bold uppercase tracking-wide text-amber-900 dark:text-amber-100">Pour aller plus loin</p>
+                                                    <p className="mb-1.5 text-[0.8125rem] font-bold uppercase tracking-wide text-amber-900 dark:text-amber-100">{tr('Pour aller plus loin')}</p>
                                                     <ul className="space-y-1">
                                                         {collection<unknown>(speakingPoints.missing).map((p, i) => (
                                                             <li key={i} className="flex gap-1.5 text-[0.875rem] font-medium text-foreground">
@@ -1752,7 +1763,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                             etat === 'passee' && 'text-amber-900 dark:text-amber-100',
                                         )}
                                     >
-                                        {skipped ? 'Question passée' : isCorrect ? t('exercise.correct') : t('exercise.incorrect')}
+                                        {skipped ? tr('Question passée') : isCorrect ? t('exercise.correct') : t('exercise.incorrect')}
                                     </p>
                                     {!isCorrect && !skipped && (
                                         <button
@@ -1761,14 +1772,14 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                             className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-red-300 bg-background/70 px-3 text-[14px] font-bold text-red-800 transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-red-700 dark:text-red-100"
                                         >
                                             <MessageSquare aria-hidden="true" className="size-4" />
-                                            Discuter
+                                            {tr('Discuter')}
                                         </button>
                                     )}
                                 </div>
 
                                 {skipped && (
                                     <p className="mt-1 text-[14px] leading-snug text-foreground">
-                                        Elle ne compte pas dans ton score : l’exercice ne s’est pas affiché correctement.
+                                        {tr('Elle ne compte pas dans ton score : l’exercice ne s’est pas affiché correctement.')}
                                     </p>
                                 )}
 
@@ -1783,23 +1794,23 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                         {expectedText && (
                                             <p className="flex gap-2 text-[15px] leading-snug text-foreground">
                                                 <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-700 dark:text-emerald-300" />
-                                                <span>Réponse attendue : <strong>{expectedText}</strong></span>
+                                                <span>{tr('Réponse attendue :')} <strong>{expectedText}</strong></span>
                                             </p>
                                         )}
                                         {givenText && (
                                             <p className="flex gap-2 text-[15px] leading-snug text-muted-foreground">
                                                 <X aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-red-700 dark:text-red-300" />
-                                                <span>Ta réponse : <span className="font-medium line-through decoration-red-500">{givenText}</span></span>
+                                                <span>{tr('Ta réponse :')} <span className="font-medium line-through decoration-red-500">{givenText}</span></span>
                                             </p>
                                         )}
                                         {fetchingExplanation ? (
                                             <p className="flex items-center gap-2 text-[14px] font-medium italic text-muted-foreground">
                                                 <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-                                                Analyse de ton erreur…
+                                                {tr('Analyse de ton erreur…')}
                                             </p>
                                         ) : explanation ? (
                                             <div className="border-t border-border/70 pt-1.5">
-                                                <p className="mb-0.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">Pourquoi</p>
+                                                <p className="mb-0.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">{tr('Pourquoi')}</p>
                                                 {typeof explanation === 'object' ? (
                                                     <div className="space-y-1">
                                                         <p className="text-[15px] font-semibold leading-snug text-foreground">
@@ -1837,8 +1848,8 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                             <button
                                 type="button"
                                 onClick={() => setIsDictionaryOpen(true)}
-                                aria-label="Dictionnaire"
-                                title="Dictionnaire"
+                                aria-label={tr('Dictionnaire')}
+                                title={tr('Dictionnaire')}
                                 className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 <Search aria-hidden="true" className="size-5" />
@@ -1846,8 +1857,8 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                         )}
                         {!isChecked && (
                             <span className="hidden items-center gap-1.5 text-[13px] text-muted-foreground select-none lg:inline-flex" aria-hidden="true">
-                                <kbd className="rounded border border-border px-1.5 font-mono text-[13px]">1–4</kbd> choisir
-                                <kbd className="ml-1 rounded border border-border px-1.5 font-mono text-[13px]">Entrée</kbd> {t('exercise.check', 'Check')}
+                                <kbd className="rounded border border-border px-1.5 font-mono text-[13px]">1–4</kbd> {tr('choisir')}
+                                <kbd className="ml-1 rounded border border-border px-1.5 font-mono text-[13px]">{tr('Entrée')}</kbd> {t('exercise.check', 'Check')}
                             </span>
                         )}
 
@@ -1871,11 +1882,11 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                             {enAttente ? (
                                 <>
                                     <Loader2 aria-hidden="true" className="size-5 animate-spin" />
-                                    {isVerifying ? 'Vérification…' : t('exercise.finish', 'Finish')}
+                                    {isVerifying ? tr('Vérification…') : t('exercise.finish', 'Finish')}
                                 </>
                             ) : isChecked ? (
                                 <>
-                                    {isCorrect || skipped ? (isLastQuestion ? t('exercise.finish', 'Finish') : t('exercise.next', 'Next')) : 'Continuer'}
+                                    {isCorrect || skipped ? (isLastQuestion ? t('exercise.finish', 'Finish') : t('exercise.next', 'Next')) : tr('Continuer')}
                                     <ChevronRight aria-hidden="true" className="size-5" />
                                 </>
                             ) : (
@@ -1933,11 +1944,11 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                     <span className="h-1 w-10 rounded-full bg-border" />
                                 </div>
                                 <div className="flex flex-shrink-0 items-center justify-between border-b border-border bg-muted/40 px-4 py-2">
-                                    <h2 id="titre-dictionnaire" className="font-bold">Dictionnaire rapide</h2>
+                                    <h2 id="titre-dictionnaire" className="font-bold">{tr('Dictionnaire rapide')}</h2>
                                     <button
                                         type="button"
                                         onClick={() => setIsDictionaryOpen(false)}
-                                        aria-label="Fermer le dictionnaire"
+                                        aria-label={tr('Fermer le dictionnaire')}
                                         className={cn(boutonRond, 'hover:bg-muted')}
                                     >
                                         <X aria-hidden="true" className="h-5 w-5" />
@@ -1948,8 +1959,8 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                         <input
                                             autoFocus
                                             type="text"
-                                            aria-label="Mot à rechercher"
-                                            placeholder="Rechercher un mot…"
+                                            aria-label={tr('Mot à rechercher')}
+                                            placeholder={tr('Rechercher un mot…')}
                                             className="h-12 w-full rounded-xl border-[1.5px] border-border bg-background px-4 text-base font-medium text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             value={searchTerm}
                                             onChange={(e) => setSearchTerm(e.target.value)}
@@ -1977,10 +1988,10 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                         {isSearching ? (
                                             <div className="flex flex-col items-center justify-center gap-3 py-6">
                                                 <Loader2 aria-hidden="true" className="h-6 w-6 animate-spin text-primary" />
-                                                <p className="text-[0.875rem] font-medium italic text-muted-foreground">Recherche en cours…</p>
+                                                <p className="text-[0.875rem] font-medium italic text-muted-foreground">{tr('Recherche en cours…')}</p>
                                             </div>
                                         ) : searchResult?.error ? (
-                                            <div className="py-6 text-center text-[0.9375rem] text-muted-foreground">Mot non trouvé. Essaie une autre orthographe.</div>
+                                            <div className="py-6 text-center text-[0.9375rem] text-muted-foreground">{tr('Mot non trouvé. Essaie une autre orthographe.')}</div>
                                         ) : searchResult ? (
                                             <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
                                                 <div className="rounded-xl border-[1.5px] border-primary/25 bg-primary/5 p-4">
@@ -1991,7 +2002,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                                         )}
                                                     </div>
                                                     <p className="mb-3 text-[0.9375rem] italic leading-relaxed text-foreground">« {searchResult.definition} »</p>
-                                                    <p className="text-[0.875rem] font-medium text-muted-foreground">Traduction : <span className="text-foreground">{searchResult.translation}</span></p>
+                                                    <p className="text-[0.875rem] font-medium text-muted-foreground">{tr('Traduction :')} <span className="text-foreground">{searchResult.translation}</span></p>
                                                 </div>
                                                 <button
                                                     type="button"
@@ -2021,7 +2032,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                                                 setIsVocabSaved(false);
                                                             }, 1500);
                                                         } catch {
-                                                            setVocabError("Le mot n'a pas pu être ajouté. Vérifie ta connexion, puis réessaie.");
+                                                            setVocabError(tr("Le mot n'a pas pu être ajouté. Vérifie ta connexion, puis réessaie."));
                                                         }
                                                     }}
                                                     className={cn(
@@ -2030,7 +2041,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                                     )}
                                                 >
                                                     {isVocabSaved ? <Check aria-hidden="true" className="h-4 w-4" /> : <Plus aria-hidden="true" className="h-4 w-4" />}
-                                                    {isVocabSaved ? 'Ajouté au lexique !' : 'Ajouter à mon lexique'}
+                                                    {isVocabSaved ? tr('Ajouté au lexique !') : tr('Ajouter à mon lexique')}
                                                 </button>
                                                 {vocabError && (
                                                     <p role="alert" className="text-[0.875rem] font-medium text-red-700 dark:text-red-300">{vocabError}</p>
@@ -2038,7 +2049,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                             </div>
                                         ) : (
                                             <div className="py-6 text-center text-[0.9375rem] italic text-muted-foreground">
-                                                Tape un mot pour voir sa définition et l’ajouter à ton lexique.
+                                                {tr('Tape un mot pour voir sa définition et l’ajouter à ton lexique.')}
                                             </div>
                                         )}
                                     </div>

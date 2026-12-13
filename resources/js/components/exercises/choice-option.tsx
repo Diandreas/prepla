@@ -1,5 +1,6 @@
 import { Check, Lock, X } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 import { cn } from '@/lib/utils';
 
 /**
@@ -64,6 +65,7 @@ interface ChoiceOptionProps {
  * d'ecran : la couleur seule ne dit rien a qui ne la voit pas.
  */
 export function ChoiceOption({ letter, children, selected, verdict = null, disabled = false, onSelect, index, align = 'gauche', className }: ChoiceOptionProps) {
+    const { t } = useT();
     const juste = verdict === 'juste';
     const faux = verdict === 'faux';
 
@@ -113,13 +115,13 @@ export function ChoiceOption({ letter, children, selected, verdict = null, disab
             {juste && (
                 <>
                     <Check aria-hidden="true" className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300" />
-                    <span className="sr-only"> — Bonne réponse</span>
+                    <span className="sr-only"> — {t('Bonne réponse')}</span>
                 </>
             )}
             {faux && (
                 <>
                     <X aria-hidden="true" className="h-5 w-5 shrink-0 text-red-700 dark:text-red-300" />
-                    <span className="sr-only"> — Réponse incorrecte</span>
+                    <span className="sr-only"> — {t('Réponse incorrecte')}</span>
                 </>
             )}
             {disabled && !verdict && selected && <Lock aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />}

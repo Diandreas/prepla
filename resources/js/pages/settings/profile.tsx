@@ -1,18 +1,15 @@
 import { ChoixDate } from '@/components/choix-date';
 import { ongletsPour } from '@/components/mobile-tab-bar';
 import { avecMarque, instanceCourante } from '@/lib/instance';
+import { NOMS_LANGUES } from '@/lib/i18n/langues';
 import { liensApprenant, liensPiedApprenant } from '@/lib/menu-apprenant';
 import { type BreadcrumbItem, type MenusDisponibles, type SharedData, type UserProfile } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import * as Flags from 'country-flag-icons/react/3x2';
 import { FormEventHandler, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useT } from '@/lib/i18n/traduire';
 
-/** Une langue d'interface que l'instance propose (MARQUE_LANGUES_INTERFACE ; vide = toutes). */
-const languesInterface = (code: string) => {
-    const l = instanceCourante().langues_interface;
-    return l.length === 0 || l.includes(code);
-};
 
 function flagEmojiToCode(flag: string): string {
     const points = [...flag].map((c) => c.codePointAt(0)! - 0x1f1e6);
@@ -136,12 +133,13 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
     // separate DB column nobody ever writes to and stays 'free' forever, even
     // for a paying subscriber. Using profile.plan here made this card show
     // "Passe au Premium" while /settings/subscription correctly showed "Actif".
-    const { auth, isPremium, onTrial, trialDaysLeft } = usePage<SharedData & { onTrial?: boolean; trialDaysLeft?: number }>().props;
+    const { auth, isPremium, onTrial, trialDaysLeft, languesInterface: languesDeLInterface } = usePage<SharedData & { onTrial?: boolean; trialDaysLeft?: number }>().props;
     const getInitials = useInitials();
     const [isEditingInfo, setIsEditingInfo] = useState(false);
     const [showExamChangeDialog, setShowExamChangeDialog] = useState(false);
     const pendingExamId = useRef<string | null>(null);
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
+    const { t: tr } = useT();
     const pageProps = usePage().props as {
         auth?: { role?: string; center?: { role?: string } | null };
         eleveDeCentre?: { contenu: 'libre' | 'centre' } | null;
@@ -179,7 +177,8 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
         target_score: scoreValide(profile?.target_score),
         exam_date: profile?.exam_date ? new Date(profile.exam_date).toISOString().split('T')[0] : '',
         current_level: profile?.current_level ?? 'A1',
-        interface_language: profile?.interface_language ?? 'fr',
+        // La langue affichee, parmi les deux de l'apprenant (maternelle, apprise).
+        interface_language: languesDeLInterface?.active ?? profile?.interface_language ?? 'fr',
     });
 
     const submitInfo: FormEventHandler = (e) => {
@@ -190,11 +189,9 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
     };
 
     const submitLearning = () => {
-        learningForm.patch(route('profile.update_learning'), {
-            onSuccess: () => {
-                i18n.changeLanguage(learningForm.data.interface_language);
-            },
-        });
+        // La langue s'applique au retour de la page (app.tsx suit `languesInterface`),
+        // une fois ses phrases telechargees.
+        learningForm.patch(route('profile.update_learning'));
     };
 
     const handleExamChange = (val: string) => {
@@ -236,7 +233,7 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
     const libelleChamp = 'text-foreground mb-1 block text-[15px] font-semibold';
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <AppLayout breadcrumbs={breadcrumbs.map((b) => ({ ...b, title: tr(b.title) }))}>
             <Head title={t('profile.title', 'Profil')} />
 
             <div className="mx-auto max-w-2xl space-y-5 px-4 pt-4 pb-6 md:py-8">
@@ -286,7 +283,7 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
                                 {/* Niveau en lecture seule, fixé par le test de placement : il mène à la fiche CECRL. */}
                                 <Link
                                     href={`${route('niveaux')}#${learningForm.data.current_level}`}
-                                    title="Ce que veut dire ce niveau"
+                                    title={tr('Ce que veut dire ce niveau')}
                                     className="border-border bg-muted/40 text-foreground hover:bg-muted flex h-12 items-center justify-between rounded-xl border px-3 text-base font-black"
                                 >
                                     {learningForm.data.current_level}
@@ -307,7 +304,7 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="aucun" className="min-h-11 text-base">
-                                            Pas d’objectif
+                                            {tr('Pas d’objectif')}
                                         </SelectItem>
                                         {scores.map((c) => (
                                             <SelectItem key={c.valeur} value={c.valeur} className="min-h-11 text-base">
@@ -344,21 +341,12 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {languesInterface('fr') && (
-                                            <SelectItem value="fr" className="min-h-11 text-base">
-                                                🇫🇷 Français
+                                        {/* Deux langues : la maternelle et celle de l'examen. */}
+                                        {(languesDeLInterface?.proposees ?? ['fr', 'en']).map((code) => (
+                                            <SelectItem key={code} value={code} lang={code} className="min-h-11 text-base">
+                                                {NOMS_LANGUES[code]}
                                             </SelectItem>
-                                        )}
-                                        {languesInterface('en') && (
-                                            <SelectItem value="en" className="min-h-11 text-base">
-                                                🇬🇧 English
-                                            </SelectItem>
-                                        )}
-                                        {languesInterface('de') && (
-                                            <SelectItem value="de" className="min-h-11 text-base">
-                                                🇩🇪 Deutsch
-                                            </SelectItem>
-                                        )}
+                                        ))}
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -386,17 +374,19 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
                 {/* 3. Compte : abonnement et nom, en lignes de liste. */}
                 <section aria-labelledby="titre-compte">
                     <h2 id="titre-compte" className={titreSection}>
-                        Compte
+                        {tr('Compte')}
                     </h2>
                     <div className={groupe}>
                         {!offrePrePlaMasquee && (
                             <Link href={route('subscription.index')} className={ligne}>
                                 <Star className="size-5 shrink-0 text-amber-500" aria-hidden="true" />
                                 <span className="min-w-0 flex-1">
-                                    <span className="text-foreground block text-[15px] font-medium">Abonnement</span>
+                                    <span className="text-foreground block text-[15px] font-medium">{tr('Abonnement')}</span>
                                     <span className="text-muted-foreground block truncate text-[13px]">
                                         {onTrial
-                                            ? `Essai gratuit · il te reste ${trialDaysLeft ?? 0} jour${(trialDaysLeft ?? 0) > 1 ? 's' : ''}`
+                                            ? (trialDaysLeft ?? 0) > 1
+                                                ? tr('Essai gratuit · il te reste {n} jours', { n: trialDaysLeft ?? 0 })
+                                                : tr('Essai gratuit · il te reste {n} jour', { n: trialDaysLeft ?? 0 })
                                             : isPremium
                                               ? avecMarque('PrePla Plus')
                                               : `${avecMarque('PrePla Standard')} · ${t('profile.go_premium', 'Passe au Premium')}`}
@@ -409,7 +399,7 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
                             <User className="text-foreground size-5 shrink-0" aria-hidden="true" />
                             <span className="min-w-0 flex-1">
                                 <span className="text-foreground block truncate text-[15px] font-medium">{auth.user.name}</span>
-                                <span className="text-muted-foreground block text-[13px]">{t('profile.full_name', 'Nom complet')} et e-mail</span>
+                                <span className="text-muted-foreground block text-[13px]">{tr('{nom} et e-mail', { nom: t('profile.full_name', 'Nom complet') })}</span>
                             </span>
                             <ChevronRight
                                 className={`text-muted-foreground size-4 shrink-0 transition-transform ${isEditingInfo ? 'rotate-90' : ''}`}
@@ -464,7 +454,7 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
                 {liensPlus.length > 0 && (
                     <section aria-labelledby="titre-plus" className="md:hidden">
                         <h2 id="titre-plus" className={titreSection}>
-                            Plus
+                            {tr('Plus')}
                         </h2>
                         <div className={groupe}>
                             {liensPlus.map((l) => {
@@ -508,7 +498,7 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
                         </Link>
                         <Link href={route('password.edit')} className={ligne}>
                             <LockKeyhole className="text-foreground size-5 shrink-0" aria-hidden="true" />
-                            <span className="text-foreground min-w-0 flex-1 text-[15px] font-medium">Mot de passe</span>
+                            <span className="text-foreground min-w-0 flex-1 text-[15px] font-medium">{tr('Mot de passe')}</span>
                             <ChevronRight className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
                         </Link>
                         <PushNotificationToggle ligne />
@@ -528,19 +518,19 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
             <AlertDialog open={showExamChangeDialog} onOpenChange={setShowExamChangeDialog}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle className="text-xl font-black">Changer d'examen ?</AlertDialogTitle>
+                        <AlertDialogTitle className="text-xl font-black">{tr("Changer d'examen ?")}</AlertDialogTitle>
                         <AlertDialogDescription className="space-y-3 text-sm leading-relaxed">
                             <span className="block">
-                                Changer d'examen va <strong>effacer toute ta progression actuelle</strong> (parcours, nœuds complétés, leçons
-                                générées) et créer un tout nouveau programme adapté au nouvel examen.
+                                {tr("Changer d'examen va")} <strong>{tr('effacer toute ta progression actuelle')}</strong>{' '}
+                                {tr('(parcours, nœuds complétés, leçons générées) et créer un tout nouveau programme adapté au nouvel examen.')}
                             </span>
-                            <span className="text-muted-foreground block">Tes XP, ta série et ton historique d'exercices seront conservés.</span>
+                            <span className="text-muted-foreground block">{tr("Tes XP, ta série et ton historique d'exercices seront conservés.")}</span>
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel onClick={cancelExamChange}>Annuler</AlertDialogCancel>
+                        <AlertDialogCancel onClick={cancelExamChange}>{tr('Annuler')}</AlertDialogCancel>
                         <AlertDialogAction onClick={confirmExamChange} className="bg-red-600 font-bold text-white hover:bg-red-700">
-                            Oui, changer et recommencer
+                            {tr('Oui, changer et recommencer')}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 
 interface ExerciseTimerProps {
     onTimeUpdate: (seconds: number) => void;
@@ -18,6 +19,7 @@ interface ExerciseTimerProps {
 }
 
 export function ExerciseTimer({ onTimeUpdate, onExpire, timeLimit, decalage = 0, masque = false, limite }: ExerciseTimerProps) {
+    const { t } = useT();
     const isCountdown = !!timeLimit;
     const [seconds, setSeconds] = useState(isCountdown ? timeLimit! : 0);
     const expiredRef = useRef(false);
@@ -85,7 +87,7 @@ export function ExerciseTimer({ onTimeUpdate, onExpire, timeLimit, decalage = 0,
     return (
         <div
             role="timer"
-            aria-label={avecLimite ? (restant > 0 ? 'Temps réglementaire restant' : 'Temps réglementaire dépassé') : isCountdown ? 'Temps restant' : 'Temps passé'}
+            aria-label={avecLimite ? (restant > 0 ? t('Temps réglementaire restant') : t('Temps réglementaire dépassé')) : isCountdown ? t('Temps restant') : t('Temps passé')}
             className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[0.8125rem] font-semibold tabular-nums transition-all duration-300 ${
                 isExpired
                     ? 'bg-red-100 text-red-600 dark:bg-red-900/30'
@@ -111,7 +113,7 @@ export function ExerciseTimer({ onTimeUpdate, onExpire, timeLimit, decalage = 0,
                 }}
             />
             <span>
-                {avecLimite && restant <= 0 && <span className="mr-1 text-xs">Temps écoulé +</span>}
+                {avecLimite && restant <= 0 && <span className="mr-1 text-xs">{t('Temps écoulé')} +</span>}
                 {(isCountdown || (avecLimite && restant > 0)) && <span className="mr-0.5 text-xs opacity-60">−</span>}
                 {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}
             </span>

@@ -3,6 +3,7 @@ import OnboardingLayout, { OnboardingCta } from '@/layouts/onboarding-layout';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { ExamWithLanguage } from '@/types';
 import { useTts } from '@/hooks/use-tts';
+import { useT } from '@/lib/i18n/traduire';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -50,6 +51,7 @@ function QuestionTimer({
 }) {
     const [remaining, setRemaining] = useState(total);
     const calledRef = useRef(false);
+    const { t } = useT();
 
     useEffect(() => {
         setRemaining(total);
@@ -81,7 +83,7 @@ function QuestionTimer({
     const dash = circ * ratio;
 
     return (
-        <div className="relative flex items-center justify-center" style={{ width: 36, height: 36 }} role="timer" aria-label={`${remaining} secondes restantes`}>
+        <div className="relative flex items-center justify-center" style={{ width: 36, height: 36 }} role="timer" aria-label={t('{n} secondes restantes', { n: remaining })}>
             <svg width="36" height="36" viewBox="0 0 36 36" style={{ transform: 'rotate(-90deg)' }} aria-hidden>
                 <circle cx="18" cy="18" r={r} fill="none" className="stroke-muted" strokeWidth="3" />
                 <circle
@@ -110,6 +112,7 @@ function EssayTimer({
 }) {
     const [remaining, setRemaining] = useState(totalSeconds);
     const calledRef = useRef(false);
+    const { t } = useT();
 
     useEffect(() => {
         const id = setInterval(() => {
@@ -134,7 +137,7 @@ function EssayTimer({
     const color = isCritical ? '#ef4444' : isWarning ? '#f59e0b' : SKY;
 
     return (
-        <span className="text-[15px] font-bold tabular-nums" style={{ color }} role="timer" aria-label="Temps restant">
+        <span className="text-[15px] font-bold tabular-nums" style={{ color }} role="timer" aria-label={t('Temps restant')}>
             {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}
         </span>
     );
@@ -143,6 +146,7 @@ function EssayTimer({
 // ─── Section transition flash ─────────────────────────────────────────────────
 
 function SectionTransition({ label, next, onDone }: { label: string; next: string; onDone: () => void }) {
+    const { t: tr } = useT();
     useEffect(() => {
         const t = setTimeout(onDone, 1400);
         return () => clearTimeout(t);
@@ -155,8 +159,8 @@ function SectionTransition({ label, next, onDone }: { label: string; next: strin
                     <path d="M5 12.5l4.5 4.5L19 7.5" />
                 </svg>
             </div>
-            <p className="text-xl font-bold text-foreground">{label} : c’est fait</p>
-            <p className="mt-1.5 text-[15px] text-muted-foreground">À suivre : {next}</p>
+            <p className="text-xl font-bold text-foreground">{tr('{partie} : c’est fait', { partie: label })}</p>
+            <p className="mt-1.5 text-[15px] text-muted-foreground">{tr('À suivre : {suite}', { suite: next })}</p>
         </div>
     );
 }
@@ -174,6 +178,7 @@ function MCQBlock({
     onAnswer: (qId: string, letter: string) => void;
     disabled: boolean;
 }) {
+    const { t } = useT();
     return (
         <div>
             <p className="text-[17px] leading-snug font-semibold text-foreground">{question.text}</p>
@@ -220,7 +225,7 @@ function MCQBlock({
                             : 'text-muted-foreground hover:bg-muted'
                     }`}
                 >
-                    Je ne sais pas
+                    {t('Je ne sais pas')}
                 </button>
             </div>
         </div>
@@ -253,6 +258,7 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
     const [visible, setVisible] = useState(true);
     const submittingRef = useRef(false);
     const { speak, stop, isSpeaking } = useTts();
+    const { t } = useT();
 
     // Current question depends on section
     const currentQuestions = section === 'A' || section === 'transition_B'
@@ -334,15 +340,15 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
         : section === 'B' ? sectionA.length + currentQ
         : section === 'transition_C' || section === 'C' ? sectionA.length + sectionB.questions.length
         : totalItems;
-    const layoutProps = { title: 'Test de niveau', step: 4, progress: doneItems / totalItems };
+    const layoutProps = { title: t('Test de niveau'), step: 4, progress: doneItems / totalItems };
 
     if (section === 'submitting') {
         return (
             <OnboardingLayout {...layoutProps} hideBack>
                 <div className="flex flex-1 flex-col items-center justify-center text-center">
                     <span className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" aria-hidden />
-                    <p className="text-xl font-bold text-foreground">Analyse de ton niveau…</p>
-                    <p className="mt-1.5 text-[15px] text-muted-foreground">On corrige tes réponses et ta rédaction.</p>
+                    <p className="text-xl font-bold text-foreground">{t('Analyse de ton niveau…')}</p>
+                    <p className="mt-1.5 text-[15px] text-muted-foreground">{t('On corrige tes réponses et ta rédaction.')}</p>
                 </div>
             </OnboardingLayout>
         );
@@ -351,7 +357,7 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
     if (section === 'transition_B') {
         return (
             <OnboardingLayout {...layoutProps} hideBack>
-                <SectionTransition label="Grammaire et vocabulaire" next="compréhension" onDone={() => { setSection('B'); setCurrentQ(0); setTimerKey((k) => k + 1); }} />
+                <SectionTransition label={t('Grammaire et vocabulaire')} next={t('compréhension')} onDone={() => { setSection('B'); setCurrentQ(0); setTimerKey((k) => k + 1); }} />
             </OnboardingLayout>
         );
     }
@@ -359,7 +365,7 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
     if (section === 'transition_C') {
         return (
             <OnboardingLayout {...layoutProps} hideBack>
-                <SectionTransition label="Compréhension" next="expression écrite" onDone={() => setSection('C')} />
+                <SectionTransition label={t('Compréhension')} next={t('expression écrite')} onDone={() => setSection('C')} />
             </OnboardingLayout>
         );
     }
@@ -374,18 +380,18 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
                 headerRight={<EssayTimer totalSeconds={300} onExpire={handleEssayExpire} onTick={setEssayRemaining} />}
                 footer={
                     <OnboardingCta onClick={handleEssaySubmit} disabled={submittingRef.current}>
-                        Envoyer mon test
+                        {t('Envoyer mon test')}
                     </OnboardingCta>
                 }
             >
-                <p className="text-[13px] font-semibold text-primary">Expression écrite · dernière partie</p>
+                <p className="text-[13px] font-semibold text-primary">{t('Expression écrite · dernière partie')}</p>
                 <p className="mt-1 text-[17px] leading-snug font-semibold text-foreground">{sectionC.prompt}</p>
 
                 <textarea
                     value={essayText}
                     onChange={(e) => setEssayText(e.target.value)}
-                    placeholder="Rédige ta réponse ici…"
-                    aria-label="Ta réponse"
+                    placeholder={t('Rédige ta réponse ici…')}
+                    aria-label={t('Ta réponse')}
                     className="mt-3 min-h-40 w-full flex-1 resize-none rounded-xl border-2 border-border bg-white p-3.5 text-base leading-relaxed outline-none transition-colors focus:border-primary dark:bg-card"
                 />
                 <p className="mt-2 text-[13px] text-muted-foreground">
@@ -395,7 +401,7 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
                     >
                         {wordCount}
                     </span>{' '}
-                    mot{wordCount !== 1 ? 's' : ''} · vise 150 mots ou plus
+                    {wordCount !== 1 ? t('mots · vise 150 mots ou plus') : t('mot · vise 150 mots ou plus')}
                 </p>
             </OnboardingLayout>
         );
@@ -407,10 +413,10 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
     // L'ecoute laisse le temps d'entendre le message deux fois
     const qTimer = isSectionA ? 20 : ecoute ? 75 : 45;
     const sectionLabel = isSectionA
-        ? 'Grammaire et vocabulaire'
+        ? t('Grammaire et vocabulaire')
         : ecoute
-        ? 'Compréhension orale'
-        : 'Compréhension écrite';
+        ? t('Compréhension orale')
+        : t('Compréhension écrite');
     const totalInSection = currentQuestions.length;
 
     const goPrevious = currentQ > 0
@@ -429,7 +435,7 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
             headerRight={<QuestionTimer key={timerKey} seconds={qTimer} onExpire={handleQExpire} expired={qExpired} />}
             footer={
                 <OnboardingCta disabled={!answers[question?.id] && !qExpired} onClick={() => advanceQuestion()}>
-                    {isLastQ ? 'Terminer cette partie' : 'Suivant'}
+                    {isLastQ ? t('Terminer cette partie') : t('Suivant')}
                 </OnboardingCta>
             }
         >
@@ -444,20 +450,20 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
 
             {ecoute && question?.audio_text && (
                 <div className="mb-4 flex items-center gap-3 rounded-xl bg-muted px-3.5 py-3">
-                    <p className="min-w-0 flex-1 text-[14px] leading-snug text-muted-foreground">Écoute le message, puis réponds. Tu peux le réécouter.</p>
+                    <p className="min-w-0 flex-1 text-[14px] leading-snug text-muted-foreground">{t('Écoute le message, puis réponds. Tu peux le réécouter.')}</p>
                     <button
                         type="button"
                         onClick={() => (isSpeaking ? stop() : speak(question.audio_text ?? '', exam?.language?.slug ?? 'en'))}
                         className="h-11 shrink-0 rounded-xl bg-primary px-4 text-[15px] font-semibold text-primary-foreground"
                     >
-                        {isSpeaking ? 'Arrêter' : 'Écouter'}
+                        {isSpeaking ? t('Arrêter') : t('Écouter')}
                     </button>
                 </div>
             )}
 
             {section === 'B' && !ecoute && (
                 /* Le texte defile dans son propre cadre : la question, les choix et le bouton restent visibles. */
-                <div className="mb-4 max-h-[24svh] overflow-y-auto overscroll-contain rounded-xl bg-muted px-3.5 py-3 text-[15px] leading-relaxed text-foreground" tabIndex={0} aria-label="Texte à lire">
+                <div className="mb-4 max-h-[24svh] overflow-y-auto overscroll-contain rounded-xl bg-muted px-3.5 py-3 text-[15px] leading-relaxed text-foreground" tabIndex={0} aria-label={t('Texte à lire')}>
                     {sectionB.passage}
                 </div>
             )}

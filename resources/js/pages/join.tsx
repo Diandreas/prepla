@@ -3,6 +3,7 @@ import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
 import type { Marque } from '@/types';
 import { Head, useForm, usePage } from '@inertiajs/react';
+import { useT } from '@/lib/i18n/traduire';
 
 export default function Join({
     alreadyInCenter,
@@ -20,6 +21,7 @@ export default function Join({
     // Venu par le lien d'un centre : la page porte sa marque (JoinCenterController::show).
     const marque = (usePage().props as { marque?: Marque }).marque;
     const vide = !form.data.code.trim();
+    const { t } = useT();
 
     function submit(e: React.FormEvent) {
         e.preventDefault();
@@ -28,7 +30,7 @@ export default function Join({
 
     return (
         <AppLayout>
-            <Head title="Rejoindre un centre" />
+            <Head title={t('Rejoindre un centre')} />
             <div className="mx-auto w-full max-w-md px-4 pt-4 pb-6 md:py-8">
                 {centreInvitant && marque && marque.centre_id != null && (
                     <div className="mb-4 flex items-center">
@@ -39,27 +41,27 @@ export default function Join({
                 <div className="flex items-center gap-3">
                     <div className="min-w-0 flex-1">
                         <h1 className="text-foreground text-xl leading-tight font-extrabold">
-                            {alreadyInCenter ? 'Rejoindre un centre' : centreInvitant ? `Rejoindre « ${centreInvitant.nom} »` : 'Rejoindre ton centre'}
+                            {alreadyInCenter ? t('Rejoindre un centre') : centreInvitant ? t('Rejoindre « {nom} »', { nom: centreInvitant.nom }) : t('Rejoindre ton centre')}
                         </h1>
                         <p className="text-muted-foreground mt-1 text-[15px] leading-snug">
                             {alreadyInCenter
-                                ? 'Ce code est réservé aux élèves.'
+                                ? t('Ce code est réservé aux élèves.')
                                 : centreInvitant
-                                  ? `Classe « ${centreInvitant.classe} » : vérifie le code, puis rejoins-la.`
+                                  ? t('Classe « {classe} » : vérifie le code, puis rejoins-la.', { classe: centreInvitant.classe })
                                   : currentCenter
-                                    ? `Tu es inscrit à « ${currentCenter} ». Saisis le code d'une autre classe de ton établissement.`
-                                    : 'Ton centre te donne un code de 8 caractères.'}
+                                    ? t("Tu es inscrit à « {centre} ». Saisis le code d'une autre classe de ton établissement.", { centre: currentCenter })
+                                    : t('Ton centre te donne un code de 8 caractères.')}
                         </p>
                     </div>
                     <Renard pose={alreadyInCenter ? 'reflechit' : 'welcome'} size={88} decoratif className="mx-0 h-22 w-22 shrink-0" />
                 </div>
 
                 {alreadyInCenter ? (
-                    <p className="text-muted-foreground mt-6 text-[15px]">Vous encadrez déjà un espace : vous n'avez pas besoin de code.</p>
+                    <p className="text-muted-foreground mt-6 text-[15px]">{t("Vous encadrez déjà un espace : vous n'avez pas besoin de code.")}</p>
                 ) : (
                     <form onSubmit={submit} className="mt-6">
                         <label htmlFor="code" className="text-foreground text-[14px] font-semibold">
-                            Code de la classe
+                            {t('Code de la classe')}
                         </label>
                         <input
                             id="code"
@@ -69,7 +71,7 @@ export default function Join({
                             autoCapitalize="characters"
                             spellCheck={false}
                             className="border-input bg-background text-foreground placeholder:text-muted-foreground/70 placeholder:font-normal placeholder:tracking-normal placeholder:normal-case focus-visible:border-primary focus-visible:ring-primary/30 mt-1.5 h-12 w-full rounded-xl border px-4 text-base font-bold tracking-[0.2em] uppercase focus-visible:ring-2 focus-visible:outline-none"
-                            placeholder="Ex. : ABC12345"
+                            placeholder={t('Ex. : ABC12345')}
                             value={form.data.code}
                             onChange={(e) => form.setData('code', e.target.value.toUpperCase())}
                             maxLength={12}
@@ -82,7 +84,7 @@ export default function Join({
                             </p>
                         ) : (
                             <p id="code-aide" className="text-muted-foreground mt-1.5 text-sm">
-                                Demande-le à ton professeur ou regarde le message d'invitation.
+                                {t("Demande-le à ton professeur ou regarde le message d'invitation.")}
                             </p>
                         )}
 
@@ -95,7 +97,7 @@ export default function Join({
                                 data-cta
                                 className="bg-primary text-primary-foreground focus-visible:ring-ring mx-auto flex h-12 w-full max-w-md items-center justify-center rounded-xl px-4 text-base font-bold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
                             >
-                                {form.processing ? 'Vérification…' : 'Rejoindre'}
+                                {form.processing ? t('Vérification…') : t('Rejoindre')}
                             </button>
                         </div>
                     </form>

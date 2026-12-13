@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
+import { useT } from '@/lib/i18n/traduire';
 
 /**
  * En-tête de page avec retour : une flèche de 44 px puis le titre (20 px).
@@ -10,7 +11,7 @@ export function EnTeteRetour({
     href,
     titre,
     sousTitre,
-    libelleRetour = 'Retour',
+    libelleRetour,
     flecheMobileSeule = false,
     fin,
 }: {
@@ -21,11 +22,12 @@ export function EnTeteRetour({
     flecheMobileSeule?: boolean;
     fin?: React.ReactNode;
 }) {
+    const { t } = useT();
     return (
         <div className="-ml-2 flex items-start gap-1">
             <Link
                 href={href}
-                aria-label={libelleRetour}
+                aria-label={libelleRetour ?? t('Retour')}
                 className={`text-foreground hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none ${flecheMobileSeule ? 'md:hidden' : ''}`}
             >
                 <ArrowLeft className="size-5" aria-hidden="true" />

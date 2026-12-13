@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 
 import { Renard } from '@/components/renard';
 import AuthLayout from '@/layouts/auth-layout';
+import { useT } from '@/lib/i18n/traduire';
 
 const PRINCIPAL =
     'bg-primary text-primary-foreground focus-visible:ring-ring inline-flex h-12 w-full items-center justify-center rounded-xl px-4 text-base font-semibold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none';
@@ -14,25 +15,29 @@ const SECONDAIRE =
  * montré au-delà de son nom.
  */
 export default function CentreAutreEtablissement({ centreIci, sesCentres }: { centreIci: string; sesCentres: { nom: string; url: string }[] }) {
+    const { t } = useT();
     return (
-        <AuthLayout title="Ce compte suit un autre établissement" description={`Tu es sur l'adresse de « ${centreIci} », mais ce compte n'en fait pas partie.`}>
-            <Head title="Autre établissement" />
+        <AuthLayout
+            title={t('Ce compte suit un autre établissement')}
+            description={t("Tu es sur l'adresse de « {centre} », mais ce compte n'en fait pas partie.", { centre: centreIci })}
+        >
+            <Head title={t('Autre établissement')} />
 
             <Renard pose="reflechit" size={112} decoratif className="-mt-2 h-28 w-28" />
 
             <div className="flex flex-col gap-3">
                 {sesCentres.map((c) => (
                     <a key={c.url} href={c.url} className={PRINCIPAL}>
-                        Aller chez « {c.nom} »
+                        {t('Aller chez « {nom} »', { nom: c.nom })}
                     </a>
                 ))}
 
-                <p className="text-muted-foreground pt-1 text-center text-[15px]">Tu as reçu un code de classe de « {centreIci} » ?</p>
+                <p className="text-muted-foreground pt-1 text-center text-[15px]">{t('Tu as reçu un code de classe de « {centre} » ?', { centre: centreIci })}</p>
                 <Link href={route('center.join')} className={sesCentres.length > 0 ? SECONDAIRE : PRINCIPAL} data-cta>
-                    J'ai un code de classe
+                    {t("J'ai un code de classe")}
                 </Link>
                 <Link href={route('logout')} method="post" as="button" className={SECONDAIRE}>
-                    Changer de compte
+                    {t('Changer de compte')}
                 </Link>
             </div>
         </AuthLayout>

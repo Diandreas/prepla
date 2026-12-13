@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
+import { useT } from '@/lib/i18n/traduire';
 import { instanceCourante } from '@/lib/instance';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
@@ -18,10 +19,10 @@ interface Plan {
     interval: 'month' | 'year';
 }
 
-function formatPrice(plan?: Plan): string {
+function formatPrice(plan: Plan | undefined, locale: string): string {
     if (!plan) return '';
     try {
-        return new Intl.NumberFormat('fr-FR', {
+        return new Intl.NumberFormat(locale, {
             style: 'currency',
             currency: (plan.currency || 'usd').toUpperCase(),
             maximumFractionDigits: 2,
@@ -67,6 +68,7 @@ export default function Subscription({
     premiumUntil,
     fapshiRetour,
 }: Props) {
+    const { t, locale } = useT();
     // Un apprenant renvoyé ici par la limite gratuite arrivait sur une page de
     // paiement sans la moindre explication : le message du serveur n'était pas lu.
     const flash = usePage().props.flash as { error?: string; success?: string } | undefined;
@@ -131,7 +133,7 @@ export default function Subscription({
     };
 
     const handleCancel = () => {
-        if (confirm("Ton accès Premium restera actif jusqu'à la fin de la période payée. Confirmer ?")) {
+        if (confirm(t("Ton accès Premium restera actif jusqu'à la fin de la période payée. Confirmer ?"))) {
             setProcessing(true);
             router.post(route('subscription.cancel'), {}, { onFinish: () => setProcessing(false) });
         }
@@ -142,7 +144,7 @@ export default function Subscription({
         router.post(route('subscription.resume'), {}, { onFinish: () => setProcessing(false) });
     };
 
-    const renewDate = renewsAt ? new Date(renewsAt * 1000).toLocaleDateString('fr-FR') : null;
+    const renewDate = renewsAt ? new Date(renewsAt * 1000).toLocaleDateString(locale) : null;
 
     const features = [
         'Accès illimité à tous les examens (IELTS, DELF, Goethe...)',
@@ -158,16 +160,16 @@ export default function Subscription({
             className={`relative border-2 shadow-sm transition-all ${hasAccess ? 'border-amber-400 ring-1 ring-amber-400' : 'border-border hover:border-amber-400/50'}`}
         >
             <div className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-br from-amber-500/5 to-transparent" />
-            {onTrial && <Badge className="absolute top-3 right-3 border border-amber-300 bg-amber-100 text-amber-800">ESSAI EN COURS</Badge>}
-            {isPremium && !onTrial && <Badge className="absolute top-3 right-3 bg-amber-400 font-bold text-amber-950">ACTIF</Badge>}
+            {onTrial && <Badge className="absolute top-3 right-3 border border-amber-300 bg-amber-100 text-amber-800">{t('ESSAI EN COURS')}</Badge>}
+            {isPremium && !onTrial && <Badge className="absolute top-3 right-3 bg-amber-400 font-bold text-amber-950">{t('ACTIF')}</Badge>}
 
             <CardHeader>
                 <div className="mb-1 flex items-center gap-1.5 text-xs font-bold tracking-wide text-amber-800 uppercase dark:text-amber-300">
                     <img src="/icons/star.png" alt="" width={12} height={12} style={{ objectFit: 'contain' }} />
-                    Recommandé
+                    {t('Recommandé')}
                 </div>
                 <CardTitle className="text-2xl font-black">{instanceCourante().nom} Plus</CardTitle>
-                <CardDescription>L'expérience complète sans limites</CardDescription>
+                <CardDescription>{t("L'expérience complète sans limites")}</CardDescription>
 
                 {!isPremium && (
                     <div className="mt-4 flex gap-2">
@@ -175,8 +177,8 @@ export default function Subscription({
                             onClick={() => setSelectedPlan('monthly')}
                             className={`flex-1 rounded-xl border-2 p-3 text-center transition-all ${selectedPlan === 'monthly' ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border'}`}
                         >
-                            <div className="text-2xl font-black text-amber-700 dark:text-amber-300">{formatPrice(plans?.monthly)}</div>
-                            <div className="text-muted-foreground text-xs">/ mois</div>
+                            <div className="text-2xl font-black text-amber-700 dark:text-amber-300">{formatPrice(plans?.monthly, locale)}</div>
+                            <div className="text-muted-foreground text-xs">{t('/ mois')}</div>
                         </button>
                         <button
                             onClick={() => setSelectedPlan('annual')}
@@ -187,8 +189,8 @@ export default function Subscription({
                                     −{economieCarte} %
                                 </div>
                             )}
-                            <div className="text-2xl font-black text-amber-700 dark:text-amber-300">{formatPrice(plans?.annual)}</div>
-                            <div className="text-muted-foreground text-xs">/ an</div>
+                            <div className="text-2xl font-black text-amber-700 dark:text-amber-300">{formatPrice(plans?.annual, locale)}</div>
+                            <div className="text-muted-foreground text-xs">{t('/ an')}</div>
                         </button>
                     </div>
                 )}
@@ -206,7 +208,7 @@ export default function Subscription({
                             style={{ objectFit: 'contain' }}
                             className="mt-0.5 shrink-0"
                         />
-                        <span>{f}</span>
+                        <span>{t(f)}</span>
                     </div>
                 ))}
             </CardContent>
@@ -215,16 +217,16 @@ export default function Subscription({
                 {isPremium ? (
                     <>
                         <div className="w-full rounded-xl border border-amber-100 bg-amber-50 p-3 text-center text-sm font-bold text-amber-700 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
-                            Abonnement Premium actif
+                            {t('Abonnement Premium actif')}
                         </div>
                         {renewDate && !cancelAtPeriodEnd && (
-                            <p className="text-muted-foreground text-center text-xs">Prochain renouvellement : {renewDate}</p>
+                            <p className="text-muted-foreground text-center text-xs">{t('Prochain renouvellement : {date}', { date: renewDate })}</p>
                         )}
                         {cancelAtPeriodEnd ? (
                             <>
-                                <p className="text-center text-xs font-medium text-orange-600">Annulé — accès jusqu'au {renewDate}</p>
+                                <p className="text-center text-xs font-medium text-orange-600">{t("Annulé — accès jusqu'au {date}", { date: renewDate })}</p>
                                 <Button variant="outline" className="w-full" onClick={handleResume} disabled={processing}>
-                                    {processing ? 'Chargement...' : "Réactiver l'abonnement"}
+                                    {processing ? t('Chargement...') : t("Réactiver l'abonnement")}
                                 </Button>
                             </>
                         ) : (
@@ -235,7 +237,7 @@ export default function Subscription({
                                 onClick={handleCancel}
                                 disabled={processing}
                             >
-                                {processing ? 'Chargement...' : "Annuler l'abonnement"}
+                                {processing ? t('Chargement...') : t("Annuler l'abonnement")}
                             </Button>
                         )}
                         <button
@@ -243,11 +245,11 @@ export default function Subscription({
                             onClick={loadInvoices}
                             className="text-muted-foreground hover:text-foreground min-h-11 text-center text-sm underline"
                         >
-                            {loadingInvoices ? 'Chargement des factures…' : 'Voir mes factures'}
+                            {loadingInvoices ? t('Chargement des factures…') : t('Voir mes factures')}
                         </button>
                         {invoices !== null &&
                             (invoices.length === 0 ? (
-                                <p className="text-muted-foreground text-center text-xs">Aucune facture pour le moment.</p>
+                                <p className="text-muted-foreground text-center text-xs">{t('Aucune facture pour le moment.')}</p>
                             ) : (
                                 <ul className="divide-border border-border divide-y rounded-xl border">
                                     {invoices.map((inv) => (
@@ -278,17 +280,19 @@ export default function Subscription({
                         disabled={processing || !stripeEnabled}
                     >
                         {processing
-                            ? 'Redirection...'
-                            : `S'abonner ${formatPrice(plans?.[selectedPlan])}${selectedPlan === 'monthly' ? '/mois' : '/an'}`}
+                            ? t('Redirection...')
+                            : selectedPlan === 'monthly'
+                              ? t("S'abonner {prix}/mois", { prix: formatPrice(plans?.[selectedPlan], locale) })
+                              : t("S'abonner {prix}/an", { prix: formatPrice(plans?.[selectedPlan], locale) })}
                     </Button>
                 )}
                 <p className="text-muted-foreground text-center text-xs">
                     {stripeEnabled
-                        ? 'Paiement sécurisé Stripe · Annulable à tout moment'
-                        : 'Les abonnements sont temporairement indisponibles. Réessaie plus tard.'}
+                        ? t('Paiement sécurisé Stripe · Annulable à tout moment')
+                        : t('Les abonnements sont temporairement indisponibles. Réessaie plus tard.')}
                 </p>
                 {!isPremium && stripeEnabled && (
-                    <p className="text-muted-foreground text-center text-xs">Le montant est converti dans ta devise au moment du paiement.</p>
+                    <p className="text-muted-foreground text-center text-xs">{t('Le montant est converti dans ta devise au moment du paiement.')}</p>
                 )}
             </CardFooter>
         </Card>
@@ -302,8 +306,8 @@ export default function Subscription({
         <section className="space-y-4">
             {!avecMobile && (
                 <div>
-                    <h2 className="text-lg font-bold">Payer par carte bancaire</h2>
-                    <p className="text-muted-foreground text-sm">Visa ou Mastercard · paiement sécurisé Stripe</p>
+                    <h2 className="text-lg font-bold">{t('Payer par carte bancaire')}</h2>
+                    <p className="text-muted-foreground text-sm">{t('Visa ou Mastercard · paiement sécurisé Stripe')}</p>
                 </div>
             )}
             <div className="flex gap-2">
@@ -313,8 +317,8 @@ export default function Subscription({
                     onClick={() => setSelectedPlan('monthly')}
                     className={choixCarte(selectedPlan === 'monthly')}
                 >
-                    <div className="text-lg font-black whitespace-nowrap text-amber-600 tabular-nums sm:text-xl">{formatPrice(plans?.monthly)}</div>
-                    <div className="text-muted-foreground text-[13px]">1 mois</div>
+                    <div className="text-lg font-black whitespace-nowrap text-amber-600 tabular-nums sm:text-xl">{formatPrice(plans?.monthly, locale)}</div>
+                    <div className="text-muted-foreground text-[13px]">{t('1 mois')}</div>
                 </button>
                 <button
                     type="button"
@@ -322,9 +326,9 @@ export default function Subscription({
                     onClick={() => setSelectedPlan('annual')}
                     className={choixCarte(selectedPlan === 'annual')}
                 >
-                    <div className="text-lg font-black whitespace-nowrap text-amber-600 tabular-nums sm:text-xl">{formatPrice(plans?.annual)}</div>
+                    <div className="text-lg font-black whitespace-nowrap text-amber-600 tabular-nums sm:text-xl">{formatPrice(plans?.annual, locale)}</div>
                     <div className="text-muted-foreground text-[13px]">
-                        1 an{economieCarte > 0 && <span className="ml-1 font-bold text-emerald-700 dark:text-emerald-400">· −{economieCarte} %</span>}
+                        {t('1 an')}{economieCarte > 0 && <span className="ml-1 font-bold text-emerald-700 dark:text-emerald-400">· −{economieCarte} %</span>}
                     </div>
                 </button>
             </div>
@@ -335,10 +339,10 @@ export default function Subscription({
                     disabled={processing}
                     className="bg-primary text-primary-foreground hover:bg-primary/90 flex h-12 w-full items-center justify-center rounded-2xl px-4 text-base font-black shadow-md transition disabled:opacity-60"
                 >
-                    {processing ? 'Redirection…' : `Payer ${formatPrice(plans?.[selectedPlan])}`}
+                    {processing ? t('Redirection…') : t('Payer {prix}', { prix: formatPrice(plans?.[selectedPlan], locale) })}
                 </button>
                 <p className="text-muted-foreground text-center text-[13px]">
-                    Paiement sécurisé Stripe, annulable à tout moment. Le montant est converti dans ta devise au moment du paiement.
+                    {t('Paiement sécurisé Stripe, annulable à tout moment. Le montant est converti dans ta devise au moment du paiement.')}
                 </p>
             </div>
         </section>
@@ -346,7 +350,7 @@ export default function Subscription({
 
     return (
         <AppLayout>
-            <Head title="Abonnement" />
+            <Head title={t('Abonnement')} />
 
             <div className="mx-auto max-w-2xl space-y-4 px-4 pt-3 pb-6 md:space-y-6 md:py-10">
                 <div className="md:hidden">
@@ -354,7 +358,7 @@ export default function Subscription({
                         href={route('profile.edit')}
                         className="text-muted-foreground hover:text-foreground -my-2 inline-flex min-h-11 items-center text-sm font-medium"
                     >
-                        ← Retour au profil
+                        ← {t('Retour au profil')}
                     </Link>
                 </div>
 
@@ -362,8 +366,8 @@ export default function Subscription({
                 <div className="flex items-center gap-3">
                     <Illustration src="/illustrations/abonnement/premium.webp" alt="" size={64} className="mx-0 h-16 w-16 shrink-0" />
                     <div className="min-w-0">
-                        <h1 className="text-2xl font-bold tracking-tight">Ton abonnement</h1>
-                        <p className="text-muted-foreground text-sm">Booste ta préparation et réussis ton examen</p>
+                        <h1 className="text-2xl font-bold tracking-tight">{t('Ton abonnement')}</h1>
+                        <p className="text-muted-foreground text-sm">{t('Booste ta préparation et réussis ton examen')}</p>
                     </div>
                 </div>
 
@@ -391,14 +395,16 @@ export default function Subscription({
                 {showSuccess && (
                     <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center">
                         <Renard pose="merci" size={120} decoratif className="mb-2 h-24 w-24" />
-                        <p className="text-sm font-bold text-emerald-800">✓ Paiement réussi — bienvenue dans {instanceCourante().nom} Plus !</p>
+                        <p className="text-sm font-bold text-emerald-800">{t('✓ Paiement réussi — bienvenue dans {marque} Plus !')}</p>
                     </div>
                 )}
 
                 {/* Bandeau essai : une ligne */}
                 {onTrial && (
                     <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-center text-sm font-semibold text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
-                        Essai gratuit : encore {trialDaysLeft} jour{trialDaysLeft > 1 ? 's' : ''}. Abonne-toi pour continuer ensuite.
+                        {trialDaysLeft > 1
+                            ? t('Essai gratuit : encore {n} jours. Abonne-toi pour continuer ensuite.', { n: trialDaysLeft })
+                            : t('Essai gratuit : encore {n} jour. Abonne-toi pour continuer ensuite.', { n: trialDaysLeft })}
                     </p>
                 )}
 
@@ -406,18 +412,19 @@ export default function Subscription({
                 {premiumUntil && (
                     <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center dark:border-emerald-900/50 dark:bg-emerald-950/30">
                         <p className="text-sm font-bold text-emerald-800 dark:text-emerald-200">
-                            ✓ {instanceCourante().nom} Plus actif jusqu'au{' '}
-                            {new Date(premiumUntil).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
+                            {t("✓ {marque} Plus actif jusqu'au {date}", {
+                                date: new Date(premiumUntil).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }),
+                            })}
                         </p>
                         <p className="mt-0.5 text-xs text-emerald-700 dark:text-emerald-300">
-                            Payé par Mobile Money. Pour prolonger, paie à nouveau ci-dessous : les jours restants sont conservés.
+                            {t('Payé par Mobile Money. Pour prolonger, paie à nouveau ci-dessous : les jours restants sont conservés.')}
                         </p>
                     </div>
                 )}
 
                 {/* Deux moyens de paiement : on choisit par onglet, Mobile Money d'abord. */}
                 {avecMobile && avecCarte && (
-                    <div role="tablist" aria-label="Moyen de paiement" className="bg-muted grid grid-cols-2 gap-1 rounded-xl p-1">
+                    <div role="tablist" aria-label={t('Moyen de paiement')} className="bg-muted grid grid-cols-2 gap-1 rounded-xl p-1">
                         {(
                             [
                                 ['mobile', 'Mobile Money'],
@@ -432,7 +439,7 @@ export default function Subscription({
                                 onClick={() => setMoyen(cle)}
                                 className={`h-11 rounded-lg text-[15px] font-bold transition ${moyen === cle ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
                             >
-                                {nom}
+                                {t(nom)}
                             </button>
                         ))}
                     </div>
@@ -445,7 +452,7 @@ export default function Subscription({
 
                 {!isPremium && !avecMobile && !avecCarte && (
                     <p className="text-muted-foreground rounded-xl border px-3 py-3 text-center text-sm">
-                        Les abonnements sont temporairement indisponibles. Réessaie plus tard.
+                        {t('Les abonnements sont temporairement indisponibles. Réessaie plus tard.')}
                     </p>
                 )}
 
@@ -453,13 +460,13 @@ export default function Subscription({
                 {!isPremium && (
                     <section className="border-t pt-4">
                         <h2 className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
-                            Ce que {instanceCourante().nom} Plus débloque
+                            {t('Ce que {marque} Plus débloque')}
                         </h2>
                         <ul className="mt-2 space-y-1.5">
                             {features.map((f) => (
                                 <li key={f} className="flex gap-2 text-sm">
                                     <img src="/icons/check-circle.png" alt="" width={16} height={16} className="mt-0.5 shrink-0 object-contain" />
-                                    <span>{f}</span>
+                                    <span>{t(f)}</span>
                                 </li>
                             ))}
                         </ul>

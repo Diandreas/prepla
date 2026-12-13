@@ -5,6 +5,7 @@ import OnboardingLayout, { choiceClass, OnboardingCta, OnboardingTitle } from '@
 import { useMemo, useState } from 'react';
 import * as Flags from 'country-flag-icons/react/3x2';
 import type { ExamWithLanguage, FicheCecrl, UserProfile } from '@/types';
+import { useT } from '@/lib/i18n/traduire';
 
 function flagEmojiToCode(flag: string): string {
     const points = [...flag].map(c => c.codePointAt(0)! - 0x1F1E6);
@@ -55,6 +56,7 @@ const TEINTES: Record<string, string> = {
 
 export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl }: Props) {
     const niveauCecrl = (code: string) => cecrl?.niveaux.find((n) => n.code === code);
+    const { t, locale } = useT();
     const [targetScore, setTargetScore] = useState<string>(
         profile?.target_score?.toString() ?? ''
     );
@@ -124,7 +126,7 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
 
     return (
         <OnboardingLayout
-            title="Définis ton objectif"
+            title={t('Définis ton objectif')}
             step={3}
             backHref={ecran === 'niveau' ? route('onboarding.exam') : undefined}
             onBack={ecran === 'objectif' ? () => setEcran('niveau') : undefined}
@@ -133,11 +135,11 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
             footer={
                 ecran === 'niveau' ? (
                     <OnboardingCta onClick={() => setEcran('objectif')} disabled={!currentLevel}>
-                        Continuer
+                        {t('Continuer')}
                     </OnboardingCta>
                 ) : (
                     <OnboardingCta onClick={handleSubmit} disabled={submitting} loading={submitting}>
-                        {targetScore || examDate ? 'Continuer' : 'Continuer sans objectif'}
+                        {targetScore || examDate ? t('Continuer') : t('Continuer sans objectif')}
                     </OnboardingCta>
                 )
             }
@@ -146,16 +148,16 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
                 <>
                     <OnboardingTitle
                         mascotte="/illustrations/prepla-guide/reflechit.webp"
-                        title="Quel est ton niveau actuel ?"
-                        hint={exam ? `Pour le ${exam.name}. Choisis ce qui te ressemble le plus.` : 'Choisis ce qui te ressemble le plus.'}
+                        title={t('Quel est ton niveau actuel ?')}
+                        hint={exam ? t('Pour le {examen}. Choisis ce qui te ressemble le plus.', { examen: exam.name }) : t('Choisis ce qui te ressemble le plus.')}
                     />
                     <div className="flex flex-col gap-2 [@media(max-height:760px)]:gap-1.5">
-                        {ligne('TEST', '?', 'bg-muted text-foreground', 'Je ne sais pas : fais-moi le test', 'Dix minutes pour situer ton niveau.')}
-                        {ligne('A0', '0', 'bg-muted text-foreground', "Je n'ai jamais étudié cette langue", 'On partira vraiment du début.')}
+                        {ligne('TEST', '?', 'bg-muted text-foreground', t('Je ne sais pas : fais-moi le test'), t('Dix minutes pour situer ton niveau.'))}
+                        {ligne('A0', '0', 'bg-muted text-foreground', t("Je n'ai jamais étudié cette langue"), t('On partira vraiment du début.'))}
                         {niveaux.map((n) => {
                             // Le nom officiel de la fiche CECRL (« Seuil », « Autonome »…).
                             const nom = niveauCecrl(n)?.nom;
-                            return ligne(n, n, TEINTES[n.charAt(0)] ?? 'bg-muted text-foreground', nom ? `${n} · ${nom}` : `Niveau ${n}`, SENS_DES_NIVEAUX[n] ?? '');
+                            return ligne(n, n, TEINTES[n.charAt(0)] ?? 'bg-muted text-foreground', nom ? `${n} · ${nom}` : t('Niveau {niveau}', { niveau: n }), SENS_DES_NIVEAUX[n] ? t(SENS_DES_NIVEAUX[n]) : '');
                         })}
                     </div>
 
@@ -167,16 +169,16 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
                         return (
                             <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-[14px] leading-snug" role="status">
                                 <p className="font-bold text-foreground">
-                                    {n.code} · {n.nom} — à ce niveau, on…
+                                    {n.code} · {n.nom} — {t('à ce niveau, on…')}
                                 </p>
                                 <ul className="mt-1.5 space-y-1 text-muted-foreground">
-                                    <li><strong className="text-foreground">Comprend :</strong> {n.comprendre}</li>
-                                    <li><strong className="text-foreground">Parle :</strong> {n.parler}</li>
-                                    <li><strong className="text-foreground">Écrit :</strong> {n.ecrire}</li>
+                                    <li><strong className="text-foreground">{t('Comprend :')}</strong> {n.comprendre}</li>
+                                    <li><strong className="text-foreground">{t('Parle :')}</strong> {n.parler}</li>
+                                    <li><strong className="text-foreground">{t('Écrit :')}</strong> {n.ecrire}</li>
                                 </ul>
                                 {/* Nouvel onglet : l'onboarding en cours n'est pas perdu. */}
                                 <a href={`${route('niveaux')}#${n.code}`} target="_blank" rel="noopener" className="mt-1.5 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-2">
-                                    Comparer les six niveaux
+                                    {t('Comparer les six niveaux')}
                                 </a>
                             </div>
                         );
@@ -190,12 +192,12 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
                             {exam.name}
                         </div>
                     )}
-                    <OnboardingTitle mascotte="/illustrations/onboarding/objectif.webp" title="Ton objectif" hint="Facultatif : on répartit ton travail jusqu’au jour J." />
+                    <OnboardingTitle mascotte="/illustrations/onboarding/objectif.webp" title={t('Ton objectif')} hint={t('Facultatif : on répartit ton travail jusqu’au jour J.')} />
                     <div className="space-y-5">
                         {exam?.max_score && (
                             <div className="space-y-2">
                                 <Label htmlFor="target-score" className="text-[15px]">
-                                    Score visé <span className="font-normal text-muted-foreground">(sur {exam.max_score})</span>
+                                    {t('Score visé')} <span className="font-normal text-muted-foreground">{t('(sur {max})', { max: exam.max_score })}</span>
                                 </Label>
                                 <Input
                                     id="target-score"
@@ -203,7 +205,7 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
                                     inputMode="numeric"
                                     min={0}
                                     max={exam.max_score}
-                                    placeholder={`ex. ${Math.round(exam.max_score * 0.7)}`}
+                                    placeholder={t('ex. {n}', { n: Math.round(exam.max_score * 0.7) })}
                                     value={targetScore}
                                     onChange={(e) => setTargetScore(e.target.value)}
                                     className="h-12 rounded-xl bg-white text-base md:text-base dark:bg-card"
@@ -220,12 +222,12 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
 
                         <div className="space-y-2">
                             <Label htmlFor="exam-date" className="text-[15px]">
-                                Date de l’examen
+                                {t('Date de l’examen')}
                             </Label>
                             <Input
                                 id="exam-date"
                                 type="date"
-                                lang="fr-FR"
+                                lang={locale}
                                 min={demain}
                                 aria-invalid={!!errors.exam_date}
                                 value={examDate}
@@ -235,12 +237,12 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
                             {errors.exam_date && <p className="text-[13px] font-medium text-destructive">{errors.exam_date}</p>}
                             <p className={`text-[13px] ${daysRemaining !== null ? 'font-medium text-primary' : 'text-muted-foreground'}`}>
                                 {daysRemaining === null
-                                    ? 'Pas encore de date ? Laisse vide.'
+                                    ? t('Pas encore de date ? Laisse vide.')
                                     : daysRemaining === 0
-                                      ? "C'est aujourd'hui !"
+                                      ? t("C'est aujourd'hui !")
                                       : daysRemaining === 1
-                                        ? '1 jour restant'
-                                        : `${daysRemaining} jours restants`}
+                                        ? t('1 jour restant')
+                                        : t('{n} jours restants', { n: daysRemaining })}
                             </p>
                         </div>
                     </div>

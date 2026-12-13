@@ -11,6 +11,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Headphones, Mic, P
 import type { ExerciseRecord } from '@/types';
 import { prefetchExercisesAudio } from '@/lib/tts-cache';
 import { useEmplacementOutilsDeLEntete, useProgressionDansLEntete } from '@/layouts/exercise-layout';
+import { useT } from '@/lib/i18n/traduire';
 import { cn } from '@/lib/utils';
 
 // Exercise Components
@@ -78,6 +79,7 @@ interface ExercisePlayerProps {
  * pas : c'est toujours `question.audio_url`.
  */
 function AudioPlayer({ src }: { src: string }) {
+    const { t } = useT();
     const audioRef = useRef<HTMLAudioElement>(null);
     const [playing, setPlaying] = useState(false);
     const [playCount, setPlayCount] = useState(0);
@@ -104,7 +106,7 @@ function AudioPlayer({ src }: { src: string }) {
         }
     };
 
-    const libelle = playing ? 'En cours…' : playCount === 0 ? 'Écouter l’enregistrement' : `Réécouter (${playCount}×)`;
+    const libelle = playing ? t('En cours…') : playCount === 0 ? t('Écouter l’enregistrement') : t('Réécouter ({n}×)', { n: playCount });
 
     return (
         <>
@@ -121,7 +123,7 @@ function AudioPlayer({ src }: { src: string }) {
             <button
                 type="button"
                 onClick={toggle}
-                aria-label={playing ? 'Mettre l’enregistrement en pause' : libelle}
+                aria-label={playing ? t('Mettre l’enregistrement en pause') : libelle}
                 className="flex min-h-16 w-full items-center gap-4 rounded-2xl border-[1.5px] border-primary/40 bg-primary/5 px-4 py-3 text-left transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
                 <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -166,6 +168,7 @@ const CHAMP_TEXTE = 'input[type="text"]:not(:disabled), textarea:not(:disabled)'
  * garde le focus (le bouton ne le prend pas).
  */
 function CaracteresSpeciaux({ langue, zone, cle }: { langue: string; zone: RefObject<HTMLElement | null>; cle: string }) {
+    const { t: tr } = useT();
     const jeu = CARACTERES[langue];
     const [visible, setVisible] = useState(false);
     const [majuscules, setMajuscules] = useState(false);
@@ -214,9 +217,9 @@ function CaracteresSpeciaux({ langue, zone, cle }: { langue: string; zone: RefOb
     const touche = 'inline-flex h-11 min-w-11 items-center justify-center rounded-xl border-[1.5px] border-border bg-card px-2 text-lg font-semibold text-foreground transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
     return (
-        <div role="group" aria-label="Caractères spéciaux" className="flex flex-wrap items-center gap-1.5">
+        <div role="group" aria-label={tr('Caractères spéciaux')} className="flex flex-wrap items-center gap-1.5">
             {(majuscules ? jeu.majuscules : jeu.minuscules).map((c) => (
-                <button key={c} type="button" onMouseDown={garderLeFocus} onClick={() => inserer(c)} aria-label={`Insérer ${c}`} className={touche}>
+                <button key={c} type="button" onMouseDown={garderLeFocus} onClick={() => inserer(c)} aria-label={tr('Insérer {caractere}', { caractere: c })} className={touche}>
                     {c}
                 </button>
             ))}
@@ -225,10 +228,10 @@ function CaracteresSpeciaux({ langue, zone, cle }: { langue: string; zone: RefOb
                 onMouseDown={garderLeFocus}
                 onClick={() => setMajuscules((m) => !m)}
                 aria-pressed={majuscules}
-                aria-label="Majuscules"
+                aria-label={tr('Majuscules')}
                 className={cn(touche, 'px-3 text-[0.9375rem]', majuscules && 'border-primary bg-primary/10')}
             >
-                Maj
+                {tr('Maj')}
             </button>
         </div>
     );
@@ -293,6 +296,7 @@ export function composantDuLecteur(componentKey: string): React.ComponentType<an
 }
 
 export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExercisePlayerProps) {
+    const { t } = useT();
     const [currentIndex, setCurrentIndex] = useState(0);
     const [answers, setAnswers] = useState<Record<string, FormDataConvertible>>({});
     const timeRef = useRef(0);
@@ -513,7 +517,7 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                 envoiTermine.current = true;
                 effacerReprise(stockageDuNavigateur(), cleReprise);
             },
-            onError: () => setSubmitError('L’envoi n’a pas abouti. Tes réponses sont conservées sur cette page ; tu peux réessayer.'),
+            onError: () => setSubmitError(t('L’envoi n’a pas abouti. Tes réponses sont conservées sur cette page ; tu peux réessayer.')),
             onFinish: () => {
                 submitPending.current = false;
                 setSubmitting(false);
@@ -522,13 +526,13 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
     }
 
     if (!question) {
-        return <p className="text-center text-muted-foreground">Aucune question dans cet exercice.</p>;
+        return <p className="text-center text-muted-foreground">{t('Aucune question dans cet exercice.')}</p>;
     }
 
     const avecPassage = skillType !== 'listening' && typeof passage === 'string' && passage.trim() !== '';
     const competence = COMPETENCES[skillType ?? ''];
     const instructions = typeof exercise.content?.instructions === 'string' ? exercise.content.instructions : '';
-    const description = typeof exercise.content?.description === 'string' ? exercise.content.description : 'Entraînement général, indépendant des sujets officiels d’examen.';
+    const description = typeof exercise.content?.description === 'string' ? exercise.content.description : t('Entraînement général, indépendant des sujets officiels d’examen.');
 
     // Precedent / Suivant, sur le modele de la seance de cours : Precedent en
     // icone de 48 px, l'action principale sur toute la largeur. Une fois en bas
@@ -539,8 +543,8 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                 type="button"
                 disabled={currentIndex === 0 || submitting}
                 onClick={() => setCurrentIndex((prev) => prev - 1)}
-                aria-label="Précédent"
-                title="Précédent"
+                aria-label={t('Précédent')}
+                title={t('Précédent')}
                 className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40"
             >
                 <ArrowLeft aria-hidden="true" className="size-5" />
@@ -559,7 +563,7 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                         : 'bg-primary text-primary-foreground hover:bg-primary/90',
                 )}
             >
-                <span className="truncate">{isLast ? (submitting ? 'Envoi…' : 'Terminer') : 'Suivant'}</span>
+                <span className="truncate">{isLast ? (submitting ? t('Envoi…') : t('Terminer')) : t('Suivant')}</span>
                 {isLast ? <Check aria-hidden="true" className="size-5" /> : <ArrowRight aria-hidden="true" className="size-5" />}
             </button>
         </div>
@@ -579,12 +583,12 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                 {competence && (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[13px] font-semibold text-primary-texte">
                         <competence.icone aria-hidden="true" className="h-3.5 w-3.5" />
-                        {competence.nom}
+                        {t(competence.nom)}
                     </span>
                 )}
                 {isStarter && (
                     <span className="hidden rounded-full bg-emerald-100 px-3 py-1 text-[0.8125rem] font-semibold text-emerald-900 sm:inline dark:bg-emerald-950/50 dark:text-emerald-100">
-                        Bibliothèque {nomDuSiteCourant()} · {exercise.difficulty} · sans IA
+                        {t('Bibliothèque {site} · {niveau} · sans IA', { site: nomDuSiteCourant(), niveau: exercise.difficulty })}
                     </span>
                 )}
                 {/* Le temps est toujours compte (reprise comprise) ; en essai, il
@@ -598,7 +602,7 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                 ne s'affiche que sur grand ecran, et seulement a la premiere question. */}
             {isStarter && currentIndex === 0 && (
                 <p className="hidden max-w-[70ch] text-[0.875rem] leading-relaxed text-muted-foreground sm:block">
-                    {description} Prends ton temps : tu retrouveras tes réponses et leurs explications à la fin.
+                    {description} {t('Prends ton temps : tu retrouveras tes réponses et leurs explications à la fin.')}
                 </p>
             )}
 
@@ -606,9 +610,9 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
 
             {repris && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed px-4 py-2 text-[0.875rem] text-muted-foreground">
-                    <span>Tu reprends là où tu t’étais arrêté.</span>
+                    <span>{t('Tu reprends là où tu t’étais arrêté.')}</span>
                     <Button variant="link" size="sm" className="h-11 p-0 text-[0.875rem]" disabled={submitting} onClick={recommencer}>
-                        Recommencer
+                        {t('Recommencer')}
                     </Button>
                 </div>
             )}
@@ -622,7 +626,7 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                     ensemble. `whitespace-pre-line` : les sauts de ligne comptent,
                     une partie qui donne DEUX documents ne doit pas les recoller. */}
                 {avecPassage && (
-                    <aside aria-label="Texte à lire" className="mb-4 lg:sticky lg:top-24 lg:mb-0 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto">
+                    <aside aria-label={t('Texte à lire')} className="mb-4 lg:sticky lg:top-24 lg:mb-0 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto">
                         {/* Un cadre borne avec son propre defilement : sur telephone, le
                             texte ne repousse plus les choix ni le bouton sous l'ecran. */}
                         <div className="overflow-hidden rounded-2xl border border-border bg-card">
@@ -633,9 +637,9 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                                 onClick={() => setPassageOuvert((o) => !o)}
                                 className="flex min-h-11 w-full items-center justify-between gap-2 px-4 text-left text-[13px] font-semibold uppercase tracking-wide text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:pointer-events-none"
                             >
-                                Texte à lire
+                                {t('Texte à lire')}
                                 <span className="inline-flex items-center gap-1 normal-case tracking-normal lg:hidden">
-                                    {passageOuvert ? 'Réduire' : 'Afficher'}
+                                    {passageOuvert ? t('Réduire') : t('Afficher')}
                                     <ChevronDown aria-hidden="true" className={cn('size-4 transition-transform', passageOuvert && 'rotate-180')} />
                                 </span>
                             </button>
@@ -656,7 +660,7 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                     </aside>
                 )}
 
-                <section ref={zoneQuestion} aria-label={`Question ${currentIndex + 1} sur ${questions.length}`} className="scroll-mt-20 space-y-4">
+                <section ref={zoneQuestion} aria-label={t('Question {n} sur {total}', { n: currentIndex + 1, total: questions.length })} className="scroll-mt-20 space-y-4">
                     {/* Ecoute : la piste pre-generee de la question. */}
                     {question.audio_url && componentKey !== 'dictation' && <AudioPlayer src={question.audio_url} />}
 
@@ -664,7 +668,7 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                         Évite un listening totalement muet ; lit le texte via Deepgram dans la bonne langue. */}
                     {!question.audio_url && skillType === 'listening' && texteAEcouter !== '' && (
                         <div className="flex min-h-16 items-center gap-3 rounded-2xl border-[1.5px] border-primary/40 bg-primary/5 px-4 py-3">
-                            <SpeakButton text={texteAEcouter} lang={lang} label="Écouter l'enregistrement" />
+                            <SpeakButton text={texteAEcouter} lang={lang} label={t("Écouter l'enregistrement")} />
                         </div>
                     )}
 
@@ -696,7 +700,7 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
             {/* Sur telephone, les actions restent collees en bas, a portee de pouce
                 (48 px de haut au moins). Sur ordinateur, elles suivent la question,
                 dans sa colonne (voir plus haut). */}
-            <nav aria-label="Actions de la question" className="fixed inset-x-0 bottom-0 z-30 border-t border-border/70 bg-background/95 backdrop-blur-xl lg:hidden">
+            <nav aria-label={t('Actions de la question')} className="fixed inset-x-0 bottom-0 z-30 border-t border-border/70 bg-background/95 backdrop-blur-xl lg:hidden">
                 <div className="mx-auto max-w-3xl px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">{actions}</div>
             </nav>
         </div>

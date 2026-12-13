@@ -1,4 +1,5 @@
 import { useTts } from '@/hooks/use-tts';
+import { useT } from '@/lib/i18n/traduire';
 
 interface SpeakButtonProps {
     /** Texte à lire à voix haute (TTS Deepgram + fallback navigateur). */
@@ -17,6 +18,7 @@ interface SpeakButtonProps {
  * automatique sur la synthèse vocale du navigateur, dans la bonne langue.
  */
 export function SpeakButton({ text, lang = 'en', label, className = '', compact = false }: SpeakButtonProps) {
+    const { t } = useT();
     const { speak, stop, isSpeaking } = useTts();
 
     if (!text || !text.trim()) return null;
@@ -40,7 +42,7 @@ export function SpeakButton({ text, lang = 'en', label, className = '', compact 
             <button
                 type="button"
                 onClick={handleClick}
-                title={isSpeaking ? 'Arrêter' : 'Écouter'}
+                title={isSpeaking ? t('Arrêter') : t('Écouter')}
                 className={`inline-flex size-11 items-center justify-center rounded-full text-primary-texte transition hover:bg-primary/10 ${isSpeaking ? 'bg-primary/15' : ''} ${className}`}
             >
                 {Icon}
@@ -55,7 +57,7 @@ export function SpeakButton({ text, lang = 'en', label, className = '', compact 
             className={`inline-flex min-h-11 items-center gap-2 rounded-xl border border-primary/40 bg-primary/5 px-4 text-[15px] font-semibold text-primary-texte transition hover:bg-primary/10 ${isSpeaking ? 'bg-primary/15' : ''} ${className}`}
         >
             {Icon}
-            <span>{label ?? (isSpeaking ? 'Arrêter' : 'Écouter')}</span>
+            <span>{label ?? (isSpeaking ? t('Arrêter') : t('Écouter'))}</span>
         </button>
     );
 }

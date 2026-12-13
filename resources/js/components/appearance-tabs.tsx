@@ -1,4 +1,5 @@
 import { Appearance, useAppearance } from '@/hooks/use-appearance';
+import { useT } from '@/lib/i18n/traduire';
 import { cn } from '@/lib/utils';
 import { Check } from 'lucide-react';
 
@@ -14,9 +15,10 @@ const CHOIX: { value: Appearance; icon: string; label: string }[] = [
  */
 export default function AppearanceToggleTab({ className = '' }: { className?: string }) {
     const { appearance, updateAppearance } = useAppearance();
+    const { t } = useT();
 
     return (
-        <div role="radiogroup" aria-label="Thème" className={cn('divide-border divide-y', className)}>
+        <div role="radiogroup" aria-label={t('Thème de l’affichage')} className={cn('divide-border divide-y', className)}>
             {CHOIX.map(({ value, icon, label }) => {
                 const actif = appearance === value;
                 return (
@@ -29,7 +31,7 @@ export default function AppearanceToggleTab({ className = '' }: { className?: st
                         className="hover:bg-muted/50 focus-visible:ring-ring flex min-h-14 w-full items-center gap-3 px-4 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
                     >
                         <img src={`/icons/${icon}.png`} alt="" width={22} height={22} className="h-[22px] w-[22px] shrink-0 object-contain" />
-                        <span className={cn('min-w-0 flex-1 text-[15px]', actif ? 'text-foreground font-bold' : 'text-foreground font-medium')}>{label}</span>
+                        <span className={cn('min-w-0 flex-1 text-[15px]', actif ? 'text-foreground font-bold' : 'text-foreground font-medium')}>{t(label)}</span>
                         <span
                             aria-hidden="true"
                             className={cn(

@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react';
+import { traduireMaintenant } from '@/lib/i18n/traduire';
 
 interface Props {
     children: ReactNode;
@@ -41,20 +42,20 @@ export class ExerciseErrorBoundary extends Component<Props, State> {
             return (
                 <div className="space-y-4 rounded-xl border-2 border-destructive/30 bg-destructive/5 p-6 text-center">
                     <p className="text-sm font-medium text-foreground">
-                        Un problème est survenu en affichant cette question.
+                        {traduireMaintenant('Un problème est survenu en affichant cette question.')}
                     </p>
                     <div className="flex justify-center gap-3">
                         <button
                             onClick={this.props.onSkip}
                             className="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground"
                         >
-                            Passer cette question
+                            {traduireMaintenant('Passer cette question')}
                         </button>
                         <button
                             onClick={() => window.location.reload()}
                             className="rounded-lg border border-border px-4 py-2 text-xs font-bold text-foreground"
                         >
-                            Recharger la page
+                            {traduireMaintenant('Recharger la page')}
                         </button>
                     </div>
                 </div>

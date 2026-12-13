@@ -8,6 +8,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import * as Flags from 'country-flag-icons/react/3x2';
 import { ArrowRight, CheckCircle2, ChevronDown, ChevronRight, Clock3, Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useT } from '@/lib/i18n/traduire';
 
 function FlagImg({ flag }: { flag: string }) {
     const points = [...flag].map((character) => character.codePointAt(0)! - 0x1f1e6);
@@ -90,6 +91,7 @@ export default function ExamDashboard({
     const isBeginner = ['A0', 'A1', 'A2'].includes(learnerLevel);
     const availableSections = exam.sections.filter(section => (section.exercise_types?.length ?? 0) > 0);
     const { t } = useTranslation();
+    const { t: tr } = useT();
     const { flash } = usePage<SharedData & { flash?: { error?: string; success?: string } }>().props;
     // La durée du niveau quand l'examen la publie : un examen peut annoncer un
     // temps COMMUN à deux modules — telc donne 90 minutes pour la lecture et les
@@ -166,9 +168,9 @@ export default function ExamDashboard({
                             <Renard pose="encourage" size={56} decoratif className="mx-0 h-14 w-14 shrink-0 drop-shadow-none" />
                             <div className="min-w-0 flex-1">
                                 <h2 id="practice-continuer" className="text-primary-texte text-xs font-bold tracking-wider uppercase">
-                                    On continue
+                                    {tr('On continue')}
                                 </h2>
-                                <p className="text-foreground mt-0.5 text-[15px] leading-snug font-bold">{prochain.pourquoi}</p>
+                                <p className="text-foreground mt-0.5 text-[15px] leading-snug font-bold">{tr(prochain.pourquoi)}</p>
                             </div>
                         </div>
                         <Link
@@ -176,7 +178,7 @@ export default function ExamDashboard({
                             data-action-principale
                             className="bg-primary text-primary-foreground focus-visible:ring-ring mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-base font-extrabold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none sm:w-auto"
                         >
-                            Commencer
+                            {tr('Commencer')}
                             <ArrowRight className="h-5 w-5" aria-hidden="true" />
                         </Link>
                     </section>
@@ -219,7 +221,7 @@ export default function ExamDashboard({
                                                 {t(`practice.skill_description_${section.skill_type}`, skill.description)}
                                                 {!isBeginner && section.time_limit != null && section.time_limit > 0 && (
                                                     <span className="ml-1 inline-flex items-center gap-1">
-                                                        · <Clock3 className="h-3 w-3" aria-hidden="true" /> {section.time_limit} min à l’examen
+                                                        · <Clock3 className="h-3 w-3" aria-hidden="true" /> {tr('{n} min à l’examen', { n: section.time_limit })}
                                                     </span>
                                                 )}
                                             </p>
@@ -241,7 +243,7 @@ export default function ExamDashboard({
                 {/* L'ÉPREUVE BLANCHE, en une ligne ; pour un débutant, le rappel du parcours. */}
                 <section aria-labelledby="practice-exam-title">
                     <h2 id="practice-exam-title" className={titreSection}>
-                        {levelIsOfficial ? 'Épreuve blanche' : 'Entraînement au format'}
+                        {levelIsOfficial ? tr('Épreuve blanche') : tr('Entraînement au format')}
                     </h2>
                     <div className="border-border bg-card overflow-hidden rounded-2xl border">
                         {canSimulate ? (
@@ -249,12 +251,12 @@ export default function ExamDashboard({
                                 <ArtIcon name="clock" size={36} tone="amber" />
                                 <div className="min-w-0 flex-1">
                                     <p className="text-foreground text-[15px] leading-tight font-bold">
-                                        {isBeginner ? `Entraînement préparé au niveau ${learnerLevel}` : t('practice.exam_mode_title')}
+                                        {isBeginner ? tr('Entraînement préparé au niveau {niveau}', { niveau: learnerLevel }) : t('practice.exam_mode_title')}
                                     </p>
                                     <p className="text-muted-foreground mt-0.5 line-clamp-2 text-xs">
                                         {isBeginner
-                                            ? 'Sujets publiés pour ton niveau, sans résultat officiel.'
-                                            : `Durée de référence : ${totalExamMinutes} min. Le contenu disponible peut ne pas couvrir une épreuve complète.`}
+                                            ? tr('Sujets publiés pour ton niveau, sans résultat officiel.')
+                                            : tr('Durée de référence : {n} min. Le contenu disponible peut ne pas couvrir une épreuve complète.', { n: totalExamMinutes })}
                                     </p>
                                 </div>
                                 <span className="text-primary-texte hidden shrink-0 text-sm font-bold min-[400px]:inline">{t('practice.exam_mode_start')}</span>
@@ -264,12 +266,12 @@ export default function ExamDashboard({
                             <Link href={route('dashboard')} className={`group ${ligne}`}>
                                 <ArtIcon name="clock" size={36} tone="amber" />
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-foreground text-[15px] leading-tight font-bold">D’abord les bases · niveau {learnerLevel}</p>
+                                    <p className="text-foreground text-[15px] leading-tight font-bold">{tr('D’abord les bases · niveau {niveau}', { niveau: learnerLevel })}</p>
                                     <p className="text-muted-foreground mt-0.5 line-clamp-2 text-xs">
-                                        L’examen complet n’est pas la prochaine étape : ton parcours alterne leçon, pratique et validation.
+                                        {tr('L’examen complet n’est pas la prochaine étape : ton parcours alterne leçon, pratique et validation.')}
                                     </p>
                                 </div>
-                                <span className="text-primary-texte hidden shrink-0 text-sm font-bold min-[400px]:inline">Mon parcours</span>
+                                <span className="text-primary-texte hidden shrink-0 text-sm font-bold min-[400px]:inline">{tr('Mon parcours')}</span>
                                 <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0 min-[400px]:hidden" aria-hidden="true" />
                             </Link>
                         )}
@@ -279,7 +281,7 @@ export default function ExamDashboard({
                 {partsBySection.length > 0 && (
                     <section aria-labelledby="practice-exam-parts-title">
                         <h2 id="practice-exam-parts-title" className={titreSection}>
-                            Partie par partie
+                            {tr('Partie par partie')}
                         </h2>
                         <div className="border-border bg-card divide-border divide-y overflow-hidden rounded-2xl border">
                             {partsBySection.map((group) => {
@@ -290,7 +292,7 @@ export default function ExamDashboard({
                                             <ArtIcon name={skill.icon} size={32} tone={skill.tone} />
                                             <span className="text-foreground min-w-0 flex-1 text-[15px] leading-tight font-bold">{group.name}</span>
                                             <span className="text-muted-foreground shrink-0 text-xs font-semibold">
-                                                {group.parts.length === 1 ? '1 partie' : group.parts.length + ' parties'}
+                                                {group.parts.length === 1 ? tr('1 partie') : tr('{n} parties', { n: group.parts.length })}
                                             </span>
                                             <ChevronDown
                                                 className="text-muted-foreground h-4 w-4 shrink-0 transition-transform group-open/module:rotate-180"
@@ -299,7 +301,7 @@ export default function ExamDashboard({
                                         </summary>
                                         <ul className="divide-border bg-muted/30 divide-y border-t">
                                             {group.parts.map((part, index) => {
-                                                const label = part.name ?? 'Partie ' + (part.part ?? index + 1);
+                                                const label = part.name ?? tr('Partie {n}', { n: part.part ?? index + 1 });
                                                 const corps = (
                                                     <>
                                                         <p className="text-foreground text-sm leading-tight font-bold">
@@ -310,24 +312,24 @@ export default function ExamDashboard({
                                                         <p className="text-muted-foreground mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-xs font-semibold">
                                                             {part.items != null && (
                                                                 <span>
-                                                                    {part.items === 1 ? '1 tâche' : part.items + ' questions'}
+                                                                    {part.items === 1 ? tr('1 tâche') : tr('{n} questions', { n: part.items })}
                                                                     {part.item_range ? ' · ' + part.item_range : ''}
                                                                 </span>
                                                             )}
-                                                            {part.points != null && <span>{part.points} points</span>}
+                                                            {part.points != null && <span>{tr('{n} points', { n: part.points })}</span>}
                                                             {/* Une ou deux écoutes change tout : s'entraîner en réécoutant
                                                                 à volonté, c'est se préparer à un autre examen. */}
                                                             {part.ecoutes != null && (
-                                                                <span>{part.ecoutes === 1 ? 'une seule écoute' : part.ecoutes + ' écoutes'}</span>
+                                                                <span>{part.ecoutes === 1 ? tr('une seule écoute') : tr('{n} écoutes', { n: part.ecoutes })}</span>
                                                             )}
                                                             {part.source === 'officiel' ? (
-                                                                <span className="text-emerald-700 dark:text-emerald-300">détail officiel</span>
+                                                                <span className="text-emerald-700 dark:text-emerald-300">{tr('détail officiel')}</span>
                                                             ) : part.source === 'architecture' ? (
-                                                                <span className="text-amber-700 dark:text-amber-300">partie reconstituée</span>
+                                                                <span className="text-amber-700 dark:text-amber-300">{tr('partie reconstituée')}</span>
                                                             ) : (
-                                                                <span className="text-sky-700 dark:text-sky-300">tâche reconstituée</span>
+                                                                <span className="text-sky-700 dark:text-sky-300">{tr('tâche reconstituée')}</span>
                                                             )}
-                                                            {!part.exercise_type_id && <span>{part.raison ?? 'entraînement pas encore disponible'}</span>}
+                                                            {!part.exercise_type_id && <span>{tr(part.raison ?? 'entraînement pas encore disponible')}</span>}
                                                         </p>
                                                     </>
                                                 );
@@ -358,21 +360,21 @@ export default function ExamDashboard({
                         <details className="text-muted-foreground mt-1 px-1 text-xs leading-snug">
                             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 font-semibold [&::-webkit-details-marker]:hidden">
                                 <Info className="h-3.5 w-3.5" aria-hidden="true" />
-                                {allPartsOfficial ? 'Détail officiel : d’où il vient' : 'D’où viennent ces parties ?'}
+                                {allPartsOfficial ? tr('Détail officiel : d’où il vient') : tr('D’où viennent ces parties ?')}
                             </summary>
                             <p>
                                 {allPartsOfficial
-                                    ? 'Chaque partie telle qu’elle tombe à l’examen, avec ses questions et ses points.'
-                                    : 'Chaque partie telle qu’elle tombe à l’examen. Là où l’examen ne publie pas le détail d’une tâche, nous l’avons reconstitué, sans annoncer ni questions ni points.'}
+                                    ? tr('Chaque partie telle qu’elle tombe à l’examen, avec ses questions et ses points.')
+                                    : tr('Chaque partie telle qu’elle tombe à l’examen. Là où l’examen ne publie pas le détail d’une tâche, nous l’avons reconstitué, sans annoncer ni questions ni points.')}
                             </p>
                             {attestation?.document && (
                                 <p className="mt-1 break-words">
-                                    Vérifié le {attestation.date} sur&nbsp;: {attestation.document}
+                                    {tr('Vérifié le {date} sur\u00a0: {document}', { date: attestation.date, document: attestation.document })}
                                 </p>
                             )}
                             {pedagogicalCount > 0 && (
                                 <p className="mt-1">
-                                    Les compétences ci-dessus proposent aussi {pedagogicalCount} formats d’entraînement qui ne reproduisent pas une partie de l’épreuve.
+                                    {tr('Les compétences ci-dessus proposent aussi {n} formats d’entraînement qui ne reproduisent pas une partie de l’épreuve.', { n: pedagogicalCount })}
                                 </p>
                             )}
                         </details>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 import { CHAMP_SAISIE } from './choice-option';
 
 interface Note {
@@ -28,6 +29,7 @@ function isBlankNote(n: Note): boolean {
 }
 
 export function NoteCompletion({ question, onAnswer, selectedAnswer, disabled }: NoteCompletionProps) {
+    const { t } = useT();
     const [values, setValues] = useState<Record<string, string>>(selectedAnswer ?? {});
     const notes = question.notes || [];
     const blankAbsIndices = notes.map((n, i) => (isBlankNote(n) ? String(i) : null)).filter(Boolean) as string[];
@@ -57,8 +59,8 @@ export function NoteCompletion({ question, onAnswer, selectedAnswer, disabled }:
 
             {blankAbsIndices.length === 0 ? (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
-                    Ces notes n'ont aucun champ à compléter.
-                    {!disabled && <button type="button" className="mt-2 block rounded-lg bg-primary px-3 py-2 text-primary-foreground" onClick={() => onAnswer(question.id, '__skipped__')}>Signaler et passer sans pénalité</button>}
+                    {t("Ces notes n'ont aucun champ à compléter.")}
+                    {!disabled && <button type="button" className="mt-2 block rounded-lg bg-primary px-3 py-2 text-primary-foreground" onClick={() => onAnswer(question.id, '__skipped__')}>{t('Signaler et passer sans pénalité')}</button>}
                 </div>
             ) : (
                 <div className="rounded-xl border bg-muted/30 p-4 space-y-2">
@@ -80,7 +82,7 @@ export function NoteCompletion({ question, onAnswer, selectedAnswer, disabled }:
                                     onChange={(e) => setValue(String(i), e.target.value)}
                                     className={CHAMP_SAISIE}
                                     disabled={disabled}
-                                    placeholder="À compléter…"
+                                    placeholder={t('À compléter…')}
                                 />
                             </div>
                         );

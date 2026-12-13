@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { setSoundMuted, playSound } from '@/hooks/use-sound';
+import { useT } from '@/lib/i18n/traduire';
 
 const STORAGE_KEY = 'prepla-sound-muted';
 
@@ -8,6 +9,7 @@ const STORAGE_KEY = 'prepla-sound-muted';
  * are unaffected. Persists in localStorage (read by use-sound).
  */
 export function SoundToggle({ className = '' }: { className?: string }) {
+    const { t } = useT();
     const [muted, setMuted] = useState(false);
 
     useEffect(() => {
@@ -42,8 +44,8 @@ export function SoundToggle({ className = '' }: { className?: string }) {
                 )}
             </span>
             <span className="min-w-0 flex-1">
-                <span className="text-foreground block text-[15px] font-medium">Effets sonores</span>
-                <span className="text-muted-foreground block text-[13px]">{muted ? 'Désactivés' : 'Sons de réussite, d’erreur et de navigation'}</span>
+                <span className="text-foreground block text-[15px] font-medium">{t('Effets sonores')}</span>
+                <span className="text-muted-foreground block text-[13px]">{muted ? t('Désactivés') : t('Sons de réussite, d’erreur et de navigation')}</span>
             </span>
             <span aria-hidden="true" className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${muted ? 'bg-muted-foreground/30' : 'bg-primary'}`}>
                 <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${muted ? 'translate-x-1' : 'translate-x-6'}`} />

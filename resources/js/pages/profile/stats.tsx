@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
+import { useT } from '@/lib/i18n/traduire';
 import AppLayout from '@/layouts/app-layout';
 import type { UserProfile } from '@/types';
 
@@ -17,6 +18,7 @@ interface Props {
 /** Six chiffres en grille 2x3 : tout tient dans le premier écran du téléphone. */
 export default function Stats({ profile, totalAttempts, totalTime, avgAccuracy }: Props) {
     const { t } = useTranslation();
+    const { t: tr } = useT();
     const hours = Math.floor((totalTime ?? 0) / 3600);
     const minutes = Math.floor(((totalTime ?? 0) % 3600) / 60);
     const tuiles = [
@@ -25,7 +27,7 @@ export default function Stats({ profile, totalAttempts, totalTime, avgAccuracy }
         { icone: 'target', valeur: profile?.current_level ?? '—', libelle: t('mes_stats.niveau') },
         { icone: 'trending-up', valeur: `${avgAccuracy} %`, libelle: t('mes_stats.reussite') },
         { icone: 'award', valeur: totalAttempts, libelle: t('mes_stats.exercices') },
-        { icone: 'clock', valeur: hours > 0 ? `${hours} h ${minutes} min` : `${minutes} min`, libelle: t('mes_stats.temps') },
+        { icone: 'clock', valeur: hours > 0 ? tr('{h} h {m} min', { h: hours, m: minutes }) : tr('{m} min', { m: minutes }), libelle: t('mes_stats.temps') },
     ];
 
     return (

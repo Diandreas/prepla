@@ -92,6 +92,8 @@ class HandleInertiaRequests extends Middleware
                 'centres' => $centres,         // vide sauf pour qui gere plusieurs centres
             ],
             'userProfile' => $request->user()?->profile,
+            // Les deux langues d'interface de l'apprenant (maternelle, apprise) et celle affichee.
+            'languesInterface' => fn () => \App\Support\LanguesInterface::pourFront($user),
             // Entrer par Google ne demande qu'un clic : personne n'a saisi de numero.
             // On le demande une fois, sans bloquer, pour pouvoir recueillir les retours.
             'needsPhone' => $user !== null && $user->phone === null && $user->phone_prompted_at === null,

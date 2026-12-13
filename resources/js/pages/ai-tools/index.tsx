@@ -3,6 +3,7 @@ import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
+import { useT } from '@/lib/i18n/traduire';
 
 type Outil = {
     nom: string;
@@ -27,19 +28,20 @@ const OUTILS: Outil[] = [
 ];
 
 export default function AiToolsIndex() {
+    const { t } = useT();
     return (
         <AppLayout>
-            <Head title="Outils IA" />
+            <Head title={t('Outils IA')} />
             <div className="mx-auto w-full max-w-2xl px-4 pt-4 pb-6 sm:py-8">
                 <div className="flex items-center gap-3">
                     <Renard pose="welcome" size={56} decoratif className="mx-0 h-14 w-14 shrink-0 drop-shadow-none" />
                     <div className="min-w-0">
-                        <h1 className="text-foreground text-xl leading-tight font-bold">Outils IA</h1>
-                        <p className="text-muted-foreground mt-0.5 text-sm leading-snug">Un coup de main quand tu en as besoin.</p>
+                        <h1 className="text-foreground text-xl leading-tight font-bold">{t('Outils IA')}</h1>
+                        <p className="text-muted-foreground mt-0.5 text-sm leading-snug">{t('Un coup de main quand tu en as besoin.')}</p>
                     </div>
                 </div>
 
-                <ul className="border-border divide-border bg-card mt-4 divide-y overflow-hidden rounded-2xl border" aria-label="Choisis un outil">
+                <ul className="border-border divide-border bg-card mt-4 divide-y overflow-hidden rounded-2xl border" aria-label={t('Choisis un outil')}>
                     {OUTILS.map((outil) => (
                         <li key={outil.href}>
                             <Link
@@ -48,8 +50,8 @@ export default function AiToolsIndex() {
                             >
                                 <ArtIcon name={outil.icone} size={40} tone={outil.ton} className="shrink-0" />
                                 <span className="min-w-0 flex-1">
-                                    <span className="text-foreground block truncate text-base leading-tight font-semibold">{outil.nom}</span>
-                                    <span className="text-muted-foreground mt-0.5 block truncate text-[13px] leading-snug">{outil.detail}</span>
+                                    <span className="text-foreground block truncate text-base leading-tight font-semibold">{t(outil.nom)}</span>
+                                    <span className="text-muted-foreground mt-0.5 block truncate text-[13px] leading-snug">{t(outil.detail)}</span>
                                 </span>
                                 <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
                             </Link>
@@ -58,7 +60,7 @@ export default function AiToolsIndex() {
                 </ul>
 
                 <p className="text-muted-foreground mt-4 px-1 text-[13px] leading-relaxed">
-                    L’IA peut se tromper : relis ses réponses et garde ce qui t’aide. Les notes proposées sont indicatives.
+                    {t('L’IA peut se tromper : relis ses réponses et garde ce qui t’aide. Les notes proposées sont indicatives.')}
                 </p>
             </div>
         </AppLayout>

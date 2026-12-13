@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { useT } from '@/lib/i18n/traduire';
 
 export type LearningSceneVariant = 'lesson' | 'practice' | 'reading' | 'listening' | 'writing' | 'speaking' | 'vocabulary';
 
@@ -63,6 +64,7 @@ interface LearningSceneProps {
 }
 
 export function LearningScene({ variant = 'lesson', title, subtitle, compact = false, className }: LearningSceneProps) {
+    const { t } = useT();
     const scene = scenes[variant];
 
     return (
@@ -78,10 +80,10 @@ export function LearningScene({ variant = 'lesson', title, subtitle, compact = f
             <div className="learning-scene__copy">
                 <span className="learning-scene__eyebrow">
                     <span className="learning-scene__pulse" />
-                    {scene.label}
+                    {t(scene.label)}
                 </span>
                 {title && <h2>{title}</h2>}
-                <p>{subtitle || scene.tip}</p>
+                <p>{subtitle || t(scene.tip)}</p>
             </div>
 
             <div className="learning-scene__art" aria-hidden="true">

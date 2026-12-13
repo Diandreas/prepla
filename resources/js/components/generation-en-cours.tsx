@@ -1,6 +1,7 @@
 import { Renard, type PoseRenard } from '@/components/renard';
 import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 
 /**
  * Attente d'une generation IA visible (lecon, correction d'ecrit ou d'oral).
@@ -80,19 +81,20 @@ type Props = {
 };
 
 export function GenerationEnCours({ etapes, actif = true, pleinEcran = false, titre, pose = 'reflechit' }: Props) {
+    const { t } = useT();
     const index = useEtapeQuiAvance(etapes.length, actif);
     if (!actif) return null;
 
     const carte = (
         <div className="w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-lg">
-            {titre && <p className="mb-3 text-[0.9375rem] font-bold text-foreground">{titre}</p>}
+            {titre && <p className="mb-3 text-[0.9375rem] font-bold text-foreground">{t(titre)}</p>}
             <Squelette />
             <div className="mt-4 flex items-center gap-3">
                 {/* Le renard est la, une seule entree (pas de boucle) : ce sont les messages qui avancent. */}
                 <Renard pose={pose} size={64} decoratif className="mx-0 shrink-0 drop-shadow-none" />
                 <div role="status" aria-live="polite" className="min-w-0 flex-1">
                     <p key={index} className="text-[0.9375rem] font-medium text-foreground motion-safe:animate-in motion-safe:fade-in">
-                        {etapes[index]}
+                        {t(etapes[index])}
                     </p>
                     <ol aria-hidden="true" className="mt-3 flex gap-1.5">
                         {etapes.map((_, i) => (

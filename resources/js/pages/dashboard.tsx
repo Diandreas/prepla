@@ -3,6 +3,7 @@ import { DailyMission, LigneAccueil, MissionExtras, type JourneyAction } from '@
 import BandeauLive from '@/components/live/bandeau-live';
 import { LoadingAnimation } from '@/components/loading-animation';
 import AppLayout from '@/layouts/app-layout';
+import { useT } from '@/lib/i18n/traduire';
 import type { SharedData, UserProfile } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Check, ChevronLeft, ChevronRight, ClipboardList } from 'lucide-react';
@@ -132,14 +133,16 @@ function StepCircleIcon({ icon, status, size = 48 }: { icon: string; status: Roa
 }
 
 /* ─── Step label → display name ─── */
-function stepLabel(node: RoadmapNode): string {
+type Traduire = ReturnType<typeof useT>['t'];
+
+function stepLabel(node: RoadmapNode, t: Traduire): string {
     // A node's place in the chapter doesn't determine its learning activity.
-    if (node.type === 'lesson') return 'Leçon & quiz';
-    if (node.type === 'practice') return 'Mise en pratique';
+    if (node.type === 'lesson') return t('Leçon & quiz');
+    if (node.type === 'practice') return t('Mise en pratique');
     return node.title;
 }
 
-function stepDescription(node: RoadmapNode, idx: number): string {
+function stepDescription(node: RoadmapNode, idx: number, t: Traduire): string {
     const descs = [
         'Comprends les bases essentielles.',
         'Mets en pratique ce que tu as appris.',
@@ -149,7 +152,7 @@ function stepDescription(node: RoadmapNode, idx: number): string {
         'Évalue ton niveau global.',
     ];
     if (node.description && node.description.length > 3) return node.description;
-    return descs[idx] ?? 'Continue ta progression.';
+    return t(descs[idx] ?? 'Continue ta progression.');
 }
 
 /* ─── Status badge ─── */
@@ -163,6 +166,7 @@ const PASTILLE = {
 } as const;
 
 function StatusBadge({ status }: { status: RoadmapNode['status'] }) {
+    const { t } = useT();
     const [ton, texte] =
         status === 'completed'
             ? (['vert', 'Terminé'] as const)
@@ -171,7 +175,7 @@ function StatusBadge({ status }: { status: RoadmapNode['status'] }) {
               : status === 'available' || status === 'in_progress'
                 ? (['bleu', 'À faire'] as const)
                 : (['gris', 'À venir'] as const);
-    return <span className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-bold ${PASTILLE[ton]}`}>{texte}</span>;
+    return <span className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-bold ${PASTILLE[ton]}`}>{t(texte)}</span>;
 }
 
 interface CenterAssignment {
@@ -189,19 +193,20 @@ interface CenterAssignment {
 
 /** Les autres devoirs, en lignes denses. Les devoirs finis tiennent en une ligne. */
 function CenterAssignmentsList({ assignments }: { assignments: CenterAssignment[] }) {
+    const { t, locale } = useT();
     const finis = assignments.filter((a) => a.total > 0 && a.done >= a.total);
     const enCours = assignments.filter((a) => !(a.total > 0 && a.done >= a.total));
     return (
         <section aria-labelledby="mes-devoirs" className="space-y-2">
             <div className="flex items-center justify-between px-1">
                 <h2 id="mes-devoirs" className="text-sm font-bold">
-                    Mes autres devoirs
+                    {t('Mes autres devoirs')}
                 </h2>
                 <Link
                     href={route('devoirs.index')}
                     className="text-primary-texte -my-2 -mr-2 inline-flex min-h-11 items-center px-2 text-[13px] font-bold hover:underline"
                 >
-                    Tout voir
+                    {t('Tout voir')}
                 </Link>
             </div>
             <ul className="divide-border/70 border-border/70 bg-card divide-y overflow-hidden rounded-2xl border">
@@ -214,11 +219,13 @@ function CenterAssignmentsList({ assignments }: { assignments: CenterAssignment[
                         titre={a.title}
                         detail={
                             <>
-                                {a.done}/{a.total} exercice{a.total > 1 ? 's' : ''}
+                                {a.total > 1
+                                    ? t('{fait}/{total} exercices', { fait: a.done, total: a.total })
+                                    : t('{fait}/{total} exercice', { fait: a.done, total: a.total })}
                                 {a.due_at && (
                                     <span className={a.overdue ? 'text-rose-700 dark:text-rose-300' : ''}>
                                         {' · '}
-                                        {a.echeance ?? `échéance ${new Date(a.due_at).toLocaleDateString()}`}
+                                        {a.echeance ?? t('échéance {date}', { date: new Date(a.due_at).toLocaleDateString(locale) })}
                                     </span>
                                 )}
                             </>
@@ -230,7 +237,7 @@ function CenterAssignmentsList({ assignments }: { assignments: CenterAssignment[
                         href={route('devoirs.index')}
                         teinte="bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
                         icone={<Check size={18} />}
-                        titre={finis.length === 1 ? '1 devoir terminé' : `${finis.length} devoirs terminés`}
+                        titre={finis.length === 1 ? t('1 devoir terminé') : t('{n} devoirs terminés', { n: finis.length })}
                         detail={finis.map((a) => a.title).join(' · ')}
                     />
                 )}
@@ -255,6 +262,7 @@ export default function Dashboard() {
         aujourdhui,
         bilanNiveau,
     } = usePage<SharedData & PageProps>().props;
+    const { t } = useT();
 
     const [loadingNode, setLoadingNode] = useState<{ id: string | number; title: string } | null>(null);
 
@@ -322,7 +330,7 @@ export default function Dashboard() {
 
     return (
         <AppLayout>
-            <Head title="Accueil" />
+            <Head title={t('Accueil')} />
 
             {/* Le salut, le niveau et LA prochaine action (devoir, étape ou leçon). */}
             {nextAction && (
@@ -345,7 +353,7 @@ export default function Dashboard() {
                 >
                     <LoadingAnimation size={140} />
                     <div className="text-center">
-                        <p className="text-foreground text-base font-bold">Préparation en cours</p>
+                        <p className="text-foreground text-base font-bold">{t('Préparation en cours')}</p>
                         <p className="text-muted-foreground mt-1 text-sm font-medium">{loadingNode.title}</p>
                     </div>
                 </div>
@@ -361,15 +369,17 @@ export default function Dashboard() {
                     {aujourdhui && (
                         <p className="text-muted-foreground px-1 text-[13px] font-semibold" aria-live="polite">
                             {aujourdhui.exercices === 0 ? (
-                                'Aujourd’hui : rien encore. Un exercice suffit pour commencer.'
+                                t('Aujourd’hui : rien encore. Un exercice suffit pour commencer.')
                             ) : (
                                 <>
-                                    Aujourd’hui :{' '}
+                                    {t('Aujourd’hui :')}{' '}
                                     <span className="text-foreground">
-                                        {aujourdhui.exercices} exercice{aujourdhui.exercices > 1 ? 's' : ''}
+                                        {aujourdhui.exercices > 1
+                                            ? t('{n} exercices', { n: aujourdhui.exercices })
+                                            : t('{n} exercice', { n: aujourdhui.exercices })}
                                     </span>
-                                    {aujourdhui.minutes > 0 && <> · {aujourdhui.minutes} min</>}
-                                    {aujourdhui.reussite !== null && <> · {aujourdhui.reussite} % de réussite</>}
+                                    {aujourdhui.minutes > 0 && <> · {t('{n} min', { n: aujourdhui.minutes })}</>}
+                                    {aujourdhui.reussite !== null && <> · {t('{n} % de réussite', { n: aujourdhui.reussite })}</>}
                                 </>
                             )}
                         </p>
@@ -388,23 +398,23 @@ export default function Dashboard() {
                                     onClick={() => setViewedChapterIdx((i) => Math.max(0, i - 1))}
                                     disabled={viewedChapterIdx === 0}
                                     className="text-foreground hover:bg-muted focus-visible:ring-ring flex size-11 shrink-0 items-center justify-center rounded-full transition focus-visible:ring-2 focus-visible:outline-none disabled:opacity-30"
-                                    aria-label="Chapitre précédent"
+                                    aria-label={t('Chapitre précédent')}
                                 >
                                     <ChevronLeft size={24} strokeWidth={2.5} aria-hidden="true" />
                                 </button>
                                 <div className="min-w-0 flex-1 py-1">
                                     <div className="flex items-center gap-2">
                                         <span className="text-muted-foreground truncate text-[13px] font-semibold">
-                                            Chapitre {viewedChapterIdx + 1}/{chapters.length}
+                                            {t('Chapitre {n}/{total}', { n: viewedChapterIdx + 1, total: chapters.length })}
                                         </span>
                                         {isViewingActive && (
-                                            <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.vert}`}>En cours</span>
+                                            <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.vert}`}>{t('En cours@@progression')}</span>
                                         )}
                                         {!isViewingActive && viewedChapterIdx < activeChapterIdx && (
-                                            <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.vert}`}>Terminé</span>
+                                            <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.vert}`}>{t('Terminé')}</span>
                                         )}
                                         {!isViewingActive && viewedChapterIdx > activeChapterIdx && (
-                                            <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.gris}`}>Verrouillé</span>
+                                            <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.gris}`}>{t('Verrouillé')}</span>
                                         )}
                                     </div>
                                     <h2 id="mon-parcours" className="text-foreground truncate text-[15px] font-bold">
@@ -418,15 +428,15 @@ export default function Dashboard() {
                                     </div>
                                     {/* La progression globale tient sur la même ligne : plus de carte à part. */}
                                     <p className="text-muted-foreground mt-1 text-xs font-semibold">
-                                        {completedInChapter}/{totalInChapter} étapes
-                                        {!contenuCentre && stats.total_nodes > 0 && <> · {stats.progress_percent} % du parcours</>}
+                                        {t('{fait}/{total} étapes', { fait: completedInChapter, total: totalInChapter })}
+                                        {!contenuCentre && stats.total_nodes > 0 && <> · {t('{n} % du parcours', { n: stats.progress_percent })}</>}
                                     </p>
                                 </div>
                                 <button
                                     onClick={() => setViewedChapterIdx((i) => Math.min(chapters.length - 1, i + 1))}
                                     disabled={viewedChapterIdx >= chapters.length - 1 || viewedChapterIdx >= activeChapterIdx}
                                     className="text-foreground hover:bg-muted focus-visible:ring-ring flex size-11 shrink-0 items-center justify-center rounded-full transition focus-visible:ring-2 focus-visible:outline-none disabled:opacity-30"
-                                    aria-label="Chapitre suivant"
+                                    aria-label={t('Chapitre suivant')}
                                 >
                                     <ChevronRight size={24} strokeWidth={2.5} aria-hidden="true" />
                                 </button>
@@ -438,7 +448,7 @@ export default function Dashboard() {
                                 className="group border-border/70 border-t"
                             >
                                 <summary className="text-primary-texte flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-[13px] font-semibold [&::-webkit-details-marker]:hidden">
-                                    <span>{etapesOuvertes ? 'Masquer les étapes' : `Voir les ${totalInChapter} étapes`}</span>
+                                    <span>{etapesOuvertes ? t('Masquer les étapes') : t('Voir les {n} étapes', { n: totalInChapter })}</span>
                                     <ChevronRight size={16} aria-hidden="true" className="transition group-open:rotate-90" />
                                 </summary>
                                 <ol className="divide-border/60 border-border/60 divide-y border-t">
@@ -465,10 +475,10 @@ export default function Dashboard() {
                                                             <span className={isActive ? 'text-primary-texte' : 'text-muted-foreground'}>
                                                                 {idx + 1}.
                                                             </span>{' '}
-                                                            {stepLabel(node)}
+                                                            {stepLabel(node, t)}
                                                         </span>
                                                         <span className="text-muted-foreground block truncate text-[13px]">
-                                                            {stepDescription(node, idx)}
+                                                            {stepDescription(node, idx, t)}
                                                         </span>
                                                     </span>
                                                     <StatusBadge status={isWaiting ? 'locked' : node.status} />
@@ -481,7 +491,7 @@ export default function Dashboard() {
                                     href="/lessons"
                                     className="border-border/60 text-muted-foreground hover:bg-accent flex min-h-11 items-center justify-center border-t text-[13px] font-semibold"
                                 >
-                                    Toutes mes leçons
+                                    {t('Toutes mes leçons')}
                                 </Link>
                             </details>
 
@@ -494,10 +504,10 @@ export default function Dashboard() {
                                     <Icon name="trophy" size={28} className="shrink-0" />
                                     <span className="min-w-0 flex-1">
                                         <span className="block text-[15px] font-bold text-amber-900 dark:text-amber-100">
-                                            Boss du chapitre : la synthèse
+                                            {t('Boss du chapitre : la synthèse')}
                                         </span>
                                         <span className="block text-[13px] text-amber-800 dark:text-amber-200">
-                                            Au moins 60 % pour valider le chapitre
+                                            {t('Au moins 60 % pour valider le chapitre')}
                                         </span>
                                     </span>
                                     <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-amber-800 dark:text-amber-200" />
@@ -514,10 +524,10 @@ export default function Dashboard() {
                         >
                             <span className="min-w-0 flex-1">
                                 <span className="block text-[15px] font-bold text-emerald-900 dark:text-emerald-100">
-                                    Bravo, ton parcours est terminé !
+                                    {t('Bravo, ton parcours est terminé !')}
                                 </span>
                                 <span className="block text-[13px] text-emerald-800 dark:text-emerald-200">
-                                    Continue en mode entretien : révise ton vocabulaire et tes erreurs.
+                                    {t('Continue en mode entretien : révise ton vocabulaire et tes erreurs.')}
                                 </span>
                             </span>
                             <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-emerald-800 dark:text-emerald-200" />

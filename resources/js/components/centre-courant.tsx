@@ -30,14 +30,14 @@ export function CentreCourant() {
             </p>
             {centres.length > 1 ? (
                 <select
-                    aria-label="Changer de centre"
+                    aria-label={t('Changer de centre')}
                     className="mt-1 w-full truncate rounded-md border bg-background px-2 py-1.5 text-sm font-medium focus:border-primary focus:outline-none"
                     value={centre.id}
                     onChange={(e) => router.post(route('center.switch'), { center_id: Number(e.target.value) })}
                 >
                     {centres.map((c) => (
                         <option key={c.id} value={c.id}>
-                            {c.name}{c.role === 'teacher' ? ' (enseignant)' : ''}
+                            {c.role === 'teacher' ? t('{centre} (enseignant)', { centre: c.name }) : c.name}
                         </option>
                     ))}
                 </select>

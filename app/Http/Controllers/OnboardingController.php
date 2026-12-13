@@ -51,10 +51,7 @@ class OnboardingController extends Controller
         // langue maternelle : personne ne la déduisait de ce choix. On ne touche pas
         // à un réglage que l'apprenant aurait déjà fixé lui-même.
         if (!$profile->interface_language) {
-            $profile->interface_language = str_contains(strtolower($validated['native_language']), 'english')
-                || str_contains(strtolower($validated['native_language']), 'anglais')
-                ? 'en'
-                : 'fr';
+            $profile->interface_language = \App\Support\LanguesInterface::maternelle($profile);
         }
 
         $profile->save();

@@ -5,6 +5,7 @@ import AppLayout from '@/layouts/app-layout';
 import { ArtIcon } from '@/components/art-icon';
 import { Illustration } from '@/components/illustration';
 import { instanceCourante } from '@/lib/instance';
+import { useT } from '@/lib/i18n/traduire';
 import type { UserProfile, ExerciseAttempt } from '@/types';
 import { libelleDuType } from '@/lib/createur-exercices';
 
@@ -33,6 +34,7 @@ const accuracy = (value: unknown) => {
 };
 
 export default function ResultsIndex({ profile, skillStats, recentAttempts }: Props) {
+    const { t, langue, locale } = useT();
     const totalAttempts = Object.values(skillStats).reduce((sum, stat) => sum + Number(stat.count), 0);
     const activeSkills = skills.filter(skill => Number(skillStats[skill.key]?.count) > 0);
     const nextSkill = activeSkills.length < skills.length
@@ -44,32 +46,32 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
 
     return (
         <AppLayout>
-            <Head title="Résultats" />
+            <Head title={t('Résultats')} />
             <div className="mx-auto max-w-3xl space-y-5 px-4 pt-3 pb-6 sm:space-y-6 sm:py-8">
-                <h1 className="sr-only">Ton carnet de progression</h1>
+                <h1 className="sr-only">{t('Ton carnet de progression')}</h1>
                 {totalAttempts > 0 ? (
-                    <section aria-label="En bref" className="border-border grid grid-cols-3 divide-x divide-border rounded-2xl border">
+                    <section aria-label={t('En bref')} className="border-border grid grid-cols-3 divide-x divide-border rounded-2xl border">
                         <div className="px-2 py-2.5 text-center">
                             <p className="text-foreground text-xl leading-tight font-black">{totalAttempts}</p>
-                            <p className="text-muted-foreground text-xs font-semibold">{totalAttempts === 1 ? 'exercice' : 'exercices'}</p>
+                            <p className="text-muted-foreground text-xs font-semibold">{totalAttempts === 1 ? t('exercice') : t('exercices')}</p>
                         </div>
                         <div className="px-2 py-2.5 text-center">
-                            <p className="text-foreground text-xl leading-tight font-black">{Number(profile?.xp_total ?? 0).toLocaleString('fr-FR')}</p>
-                            <p className="text-muted-foreground text-xs font-semibold">XP gagnés</p>
+                            <p className="text-foreground text-xl leading-tight font-black">{Number(profile?.xp_total ?? 0).toLocaleString(locale)}</p>
+                            <p className="text-muted-foreground text-xs font-semibold">{t('XP gagnés')}</p>
                         </div>
                         {profile?.current_level ? (
                             <Link
                                 href={`${route('niveaux')}#${profile.current_level}`}
                                 className="hover:bg-muted/50 focus-visible:ring-ring rounded-r-2xl px-2 py-2.5 text-center focus-visible:ring-2 focus-visible:outline-none"
-                                aria-label={`Ton niveau : ${profile.current_level} — ce qu’il veut dire (CECRL)`}
+                                aria-label={t('Ton niveau : {niveau} — ce qu’il veut dire (CECRL)', { niveau: profile.current_level })}
                             >
                                 <p className="text-primary-texte text-xl leading-tight font-black">{profile.current_level}</p>
-                                <p className="text-muted-foreground text-xs font-semibold underline-offset-2">niveau CECRL ›</p>
+                                <p className="text-muted-foreground text-xs font-semibold underline-offset-2">{t('niveau CECRL ›')}</p>
                             </Link>
                         ) : (
                             <div className="px-2 py-2.5 text-center">
                                 <p className="text-foreground text-xl leading-tight font-black">{activeSkills.length}<span className="text-muted-foreground text-sm"> / 4</span></p>
-                                <p className="text-muted-foreground text-xs font-semibold">compétences</p>
+                                <p className="text-muted-foreground text-xs font-semibold">{t('compétences')}</p>
                             </div>
                         )}
                     </section>
@@ -78,8 +80,8 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
                     <section className="flex items-center gap-3">
                         <Renard pose="encourage" size={72} decoratif className="mx-0 h-16 w-16 shrink-0 drop-shadow-none" />
                         <div className="min-w-0">
-                            <p className="text-foreground text-lg leading-tight font-black">Le premier pas compte.</p>
-                            <p className="text-muted-foreground mt-1 text-sm leading-snug">Termine un exercice pour découvrir tes points forts.</p>
+                            <p className="text-foreground text-lg leading-tight font-black">{t('Le premier pas compte.')}</p>
+                            <p className="text-muted-foreground mt-1 text-sm leading-snug">{t('Termine un exercice pour découvrir tes points forts.')}</p>
                         </div>
                     </section>
                 )}
@@ -89,23 +91,27 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
                     <div className="border-primary/25 bg-primary/5 flex items-center gap-3 rounded-2xl border p-3">
                         <Sparkles className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" aria-hidden="true" />
                         <p className="text-foreground min-w-0 flex-1 text-sm leading-snug">
-                            <span className="font-bold">{activeSkills.length < skills.length ? 'Découvre' : 'Renforce'} « {nextSkill.label} »</span>{' '}
-                            <span className="text-muted-foreground">avec une courte séance.</span>
+                            <span className="font-bold">
+                                {activeSkills.length < skills.length
+                                    ? t('Découvre « {competence} »', { competence: t(nextSkill.label) })
+                                    : t('Renforce « {competence} »', { competence: t(nextSkill.label) })}
+                            </span>{' '}
+                            <span className="text-muted-foreground">{t('avec une courte séance.')}</span>
                         </p>
                         <Link
                             href="/practice"
                             data-action-principale
                             className="bg-primary text-primary-foreground focus-visible:ring-ring inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl px-4 text-sm font-bold hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none"
                         >
-                            Pratiquer <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                            {t('Pratiquer')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                         </Link>
                     </div>
                 )}
 
                 <section aria-labelledby="skill-results-heading">
                     <div className="mb-2 flex items-baseline justify-between gap-2 px-1">
-                        <h2 id="skill-results-heading" className="text-muted-foreground text-xs font-bold tracking-wider uppercase">Tes quatre compétences</h2>
-                        <span className="text-muted-foreground text-xs">réussite moyenne</span>
+                        <h2 id="skill-results-heading" className="text-muted-foreground text-xs font-bold tracking-wider uppercase">{t('Tes quatre compétences')}</h2>
+                        <span className="text-muted-foreground text-xs">{t('réussite moyenne')}</span>
                     </div>
                     <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
                         {skills.map(skill => {
@@ -116,22 +122,26 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
                                 <div key={skill.key} className="border-border bg-card rounded-2xl border p-3">
                                     <div className="flex items-center gap-2">
                                         <ArtIcon name={skill.icon} tone={skill.tone} size={28} />
-                                        <h3 className="text-foreground min-w-0 flex-1 truncate text-sm font-bold">{skill.label}</h3>
+                                        <h3 className="text-foreground min-w-0 flex-1 truncate text-sm font-bold">{t(skill.label)}</h3>
                                         <p className="text-foreground text-base font-black">{hasAttempts ? `${percent.toFixed(0)} %` : '—'}</p>
                                     </div>
                                     <div
                                         role="progressbar"
-                                        aria-label={`Réussite en ${skill.label.toLowerCase()}`}
+                                        aria-label={t('Réussite en {competence}', { competence: langue === 'de' ? t(skill.label) : t(skill.label).toLowerCase() })}
                                         aria-valuemin={0}
                                         aria-valuemax={100}
                                         aria-valuenow={hasAttempts ? Math.round(percent) : 0}
-                                        aria-valuetext={hasAttempts ? `${percent.toFixed(0)} %` : 'Aucun exercice terminé'}
+                                        aria-valuetext={hasAttempts ? `${percent.toFixed(0)} %` : t('Aucun exercice terminé')}
                                         className="bg-muted mt-2 h-1.5 overflow-hidden rounded-full"
                                     >
                                         <div className={`h-full rounded-full ${skill.bar}`} style={{ width: `${hasAttempts ? percent : 0}%` }} />
                                     </div>
                                     <p className="text-muted-foreground mt-1.5 truncate text-xs">
-                                        {hasAttempts ? `${stat.count} ${Number(stat.count) === 1 ? 'exercice' : 'exercices'} · ${stat.total_xp} XP` : 'À découvrir'}
+                                        {hasAttempts
+                                            ? Number(stat.count) === 1
+                                                ? t('{n} exercice · {xp} XP', { n: stat.count, xp: stat.total_xp })
+                                                : t('{n} exercices · {xp} XP', { n: stat.count, xp: stat.total_xp })
+                                            : t('À découvrir')}
                                     </p>
                                 </div>
                             );
@@ -141,10 +151,10 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
 
                 <section aria-labelledby="recent-attempts-heading">
                     <div className="mb-1 flex items-center justify-between gap-2 px-1">
-                        <h2 id="recent-attempts-heading" className="text-muted-foreground text-xs font-bold tracking-wider uppercase">Tes dernières séances</h2>
+                        <h2 id="recent-attempts-heading" className="text-muted-foreground text-xs font-bold tracking-wider uppercase">{t('Tes dernières séances')}</h2>
                         {recentAttempts.length > 0 && (
                             <Link href="/results/attempts" className="text-primary-texte flex min-h-11 items-center gap-1.5 text-sm font-bold hover:underline">
-                                <History className="h-4 w-4" aria-hidden="true" /> Tout l’historique
+                                <History className="h-4 w-4" aria-hidden="true" /> {t('Tout l’historique')}
                             </Link>
                         )}
                     </div>
@@ -155,8 +165,8 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
                             ) : (
                                 <ArtIcon name="book" size={48} tone="blue" className="mb-3" />
                             )}
-                            <p className="text-foreground font-bold">Ton histoire commence ici.</p>
-                            <p className="text-muted-foreground mt-1 max-w-sm text-sm leading-relaxed">Après chaque exercice, retrouve ton score et les points gagnés dans cet espace.</p>
+                            <p className="text-foreground font-bold">{t('Ton histoire commence ici.')}</p>
+                            <p className="text-muted-foreground mt-1 max-w-sm text-sm leading-relaxed">{t('Après chaque exercice, retrouve ton score et les points gagnés dans cet espace.')}</p>
                         </div>
                     ) : (
                         <ul className="border-border divide-border divide-y overflow-hidden rounded-2xl border">
@@ -175,13 +185,14 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
 
 /** Une séance en une ligne dense : format, examen et date, score, XP. */
 export function AttemptRow({ attempt, flag, sansDate = false }: { attempt: ExerciseAttempt; flag?: React.ReactNode; sansDate?: boolean }) {
+    const { t, locale } = useT();
     const percent = accuracy(attempt.accuracy_percent);
     // Le type en français, court (« QCM », « Article ») ; le titre de l'exercice s'il en a un.
     const typeRecord = attempt.exercise?.exercise_type;
     const typeLong = typeRecord ? libelleDuType({ slug: typeRecord.slug, component_key: typeRecord.component_key, name: typeRecord.name }) : 'Exercice';
-    const type = typeLong === 'Questions à choix multiples' ? 'QCM' : typeLong;
+    const type = t(typeLong === 'Questions à choix multiples' ? 'QCM' : typeLong);
     const contenu = attempt.exercise?.content as { title?: unknown } | null | undefined;
-    const titre = typeof contenu?.title === 'string' && contenu.title.trim() ? contenu.title.trim() : typeLong;
+    const titre = typeof contenu?.title === 'string' && contenu.title.trim() ? contenu.title.trim() : t(typeLong);
     const isGraded = attempt.accuracy_percent !== null && attempt.accuracy_percent !== undefined;
     return (
         <Link
@@ -192,7 +203,7 @@ export function AttemptRow({ attempt, flag, sansDate = false }: { attempt: Exerc
                 <p className="text-foreground truncate text-[15px] leading-tight font-bold">{titre}</p>
                 <p className="text-muted-foreground mt-0.5 truncate text-xs">
                     {flag}
-                    {[titre !== type ? type : null, attempt.exercise?.exam?.name, sansDate ? null : new Date(attempt.created_at).toLocaleDateString('fr-FR')].filter(Boolean).join(' · ')}
+                    {[titre !== type ? type : null, attempt.exercise?.exam?.name, sansDate ? null : new Date(attempt.created_at).toLocaleDateString(locale)].filter(Boolean).join(' · ')}
                     {' · '}
                     <span className="font-semibold text-amber-700 dark:text-amber-300">+{attempt.xp_earned} XP</span>
                 </p>
@@ -200,7 +211,7 @@ export function AttemptRow({ attempt, flag, sansDate = false }: { attempt: Exerc
             <span
                 className={`shrink-0 rounded-lg px-2 py-1 text-xs font-black ${!isGraded ? 'bg-muted text-muted-foreground' : percent >= 80 ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200' : 'bg-sky-50 text-sky-800 dark:bg-sky-950/50 dark:text-sky-200'}`}
             >
-                {isGraded ? `${percent.toFixed(0)} %` : 'En attente'}
+                {isGraded ? `${percent.toFixed(0)} %` : t('En attente')}
             </span>
             <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden="true" />
         </Link>

@@ -4,6 +4,7 @@ import { useAudioRecorder } from '@/hooks/use-audio-recorder';
 import { useTts } from '@/hooks/use-tts';
 import { illustrationUrl } from '@/lib/illustration';
 import { nomFichierAudio } from '@/lib/format-audio';
+import { useT } from '@/lib/i18n/traduire';
 
 interface SpeakingRecorderProps {
     question: {
@@ -25,6 +26,7 @@ interface SpeakingRecorderProps {
 type Phase = 'prep' | 'recording' | 'done';
 
 export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled, lang = 'en' }: SpeakingRecorderProps) {
+    const { t } = useT();
     const prepTime = question.prep_time ?? 30;
     const speakTime = question.speak_time ?? 60;
 
@@ -141,7 +143,7 @@ export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled,
                 <button
                     onClick={() => isSpeaking ? stop() : speak(question.text, lang)}
                     className="absolute right-2 top-2 grid size-11 place-items-center rounded-full bg-background text-primary-texte shadow-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    title="Écouter avec Deepgram"
+                    title={t('Écouter avec Deepgram')}
                 >
                     <svg width="18" height="18" viewBox="0 0 24 24" fill={isSpeaking ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -158,7 +160,7 @@ export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled,
             {question.expected_points && question.expected_points.length > 0 && (
                 <div className="border-border rounded-xl border border-dashed p-4">
                     <p className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
-                        Pense à dire
+                        {t('Pense à dire')}
                     </p>
                     <ul className="mt-2 space-y-1">
                         {question.expected_points.map((point, i) => (
@@ -210,7 +212,7 @@ export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled,
                             {formatTime(countdown)}
                         </p>
                         <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                            {phase === 'prep' ? 'Préparation' : micStalled ? 'En attente' : phase === 'recording' ? 'Enregistrement' : 'Terminé'}
+                            {phase === 'prep' ? t('Préparation') : micStalled ? t('En attente@@micro') : phase === 'recording' ? t('Enregistrement') : t('Terminé')}
                         </p>
                     </div>
                 </div>
@@ -221,7 +223,7 @@ export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled,
                         {/* Le renard tend l'oreille pendant que l'eleve parle. */}
                         <Renard pose="ecoute" size={56} decoratif className="mx-0 h-14 w-14" />
                         <div className="h-3 w-3 animate-pulse rounded-full bg-red-500" />
-                        <span className="text-sm font-medium text-red-500">Enregistrement en cours</span>
+                        <span className="text-sm font-medium text-red-500">{t('Enregistrement en cours')}</span>
                     </div>
                 )}
 
@@ -232,7 +234,7 @@ export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled,
                         className="duo-press min-h-12 rounded-xl bg-primary px-6 text-[15px] font-bold text-primary-foreground"
                         style={{ boxShadow: '0 4px 0 0 rgba(0,0,0,0.25)' }}
                     >
-                        Commencer maintenant
+                        {t('Commencer maintenant')}
                     </button>
                 )}
 
@@ -245,10 +247,10 @@ export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled,
                             className="duo-press min-h-12 rounded-xl bg-primary px-6 text-[15px] font-bold text-primary-foreground"
                             style={{ boxShadow: '0 4px 0 0 rgba(0,0,0,0.25)' }}
                         >
-                            Commencer l'enregistrement
+                            {t("Commencer l'enregistrement")}
                         </button>
                         <p className="max-w-xs text-center text-[13px] text-muted-foreground">
-                            Le temps de parole ne démarre qu'une fois le micro actif : tu ne perds rien à attendre.
+                            {t("Le temps de parole ne démarre qu'une fois le micro actif : tu ne perds rien à attendre.")}
                         </p>
                     </div>
                 )}
@@ -259,7 +261,7 @@ export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled,
                         className="duo-press min-h-12 rounded-xl bg-red-700 px-6 text-[15px] font-bold text-white"
                         style={{ boxShadow: '0 4px 0 0 #b91c1c' }}
                     >
-                        Arrêter l'enregistrement
+                        {t("Arrêter l'enregistrement")}
                     </button>
                 )}
 
@@ -268,14 +270,14 @@ export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled,
                 {finishedEmpty && !disabled && (
                     <div className="flex flex-col items-center gap-2">
                         <p className="max-w-xs text-center text-sm font-medium text-muted-foreground">
-                            Rien n'a été enregistré. Reprends le temps de parole depuis le début.
+                            {t("Rien n'a été enregistré. Reprends le temps de parole depuis le début.")}
                         </p>
                         <button
                             onClick={handleRetry}
                             className="duo-press min-h-12 rounded-xl bg-primary px-6 text-[15px] font-bold text-primary-foreground"
                             style={{ boxShadow: '0 4px 0 0 rgba(0,0,0,0.25)' }}
                         >
-                            Réessayer
+                            {t('Réessayer')}
                         </button>
                     </div>
                 )}
@@ -309,7 +311,7 @@ export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled,
                                     }}
                                     className="inline-flex min-h-11 items-center text-[15px] font-bold text-muted-foreground underline hover:text-foreground"
                                 >
-                                    Refaire l'enregistrement
+                                    {t("Refaire l'enregistrement")}
                                 </button>
                             )}
                         </div>

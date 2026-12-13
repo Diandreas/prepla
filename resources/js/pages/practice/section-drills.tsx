@@ -7,6 +7,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Download, Info, LoaderCircle } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useT } from '@/lib/i18n/traduire';
 
 interface ExerciseTypeItem {
     id: number;
@@ -58,6 +59,7 @@ function csrfToken(): string {
 
 export default function SectionDrills({ exam, section, exerciseTypes = [], learnerLevel = 'A1' }: Props) {
     const { t } = useTranslation();
+    const { t: tr } = useT();
     const { flash } = usePage<SharedData & { flash?: { error?: string } }>().props;
     const [launching, setLaunching] = useState<number | null>(null);
     const launchPending = useRef(false);
@@ -87,7 +89,7 @@ export default function SectionDrills({ exam, section, exerciseTypes = [], learn
             await savePack(pack);
             setDownloaded((previous) => ({ ...previous, [typeId]: true }));
         } catch {
-            setDownloadError("Le téléchargement n'a pas abouti. Vérifie ta connexion, puis réessaie.");
+            setDownloadError(tr("Le téléchargement n'a pas abouti. Vérifie ta connexion, puis réessaie."));
         } finally {
             setDownloading(null);
         }
@@ -200,13 +202,13 @@ export default function SectionDrills({ exam, section, exerciseTypes = [], learn
                                                     {type.exam_part_name ? (
                                                         <span className="text-sky-800 dark:text-sky-200">
                                                             {type.exam_part_source === 'officiel'
-                                                                ? "Partie de l'épreuve"
+                                                                ? tr("Partie de l'épreuve")
                                                                 : type.exam_part_source === 'architecture'
-                                                                  ? "Partie de l'épreuve · reconstituée"
-                                                                  : "Partie de l'épreuve · tâche reconstituée"}
+                                                                  ? tr("Partie de l'épreuve · reconstituée")
+                                                                  : tr("Partie de l'épreuve · tâche reconstituée")}
                                                         </span>
                                                     ) : (
-                                                        <span className="text-muted-foreground">Exercice d'entraînement</span>
+                                                        <span className="text-muted-foreground">{tr("Exercice d'entraînement")}</span>
                                                     )}
                                                     {type.starter_available && (
                                                         <span className="inline-flex items-center gap-1 text-emerald-800 dark:text-emerald-200">

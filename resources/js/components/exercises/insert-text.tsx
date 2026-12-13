@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 import { coerceOption } from './normalize-options';
 
 interface InsertTextProps {
@@ -15,6 +16,7 @@ interface InsertTextProps {
 }
 
 export function InsertText({ question, onAnswer, selectedAnswer, disabled }: InsertTextProps) {
+    const { t } = useT();
     const [selected, setSelected] = useState<string | null>(selectedAnswer ?? null);
 
     // Le passage est LU : rendu en liste de paragraphes ou en objet, .match
@@ -34,7 +36,7 @@ export function InsertText({ question, onAnswer, selectedAnswer, disabled }: Ins
         <div className="space-y-4">
             {/* Sentence to insert */}
             <div className="rounded-xl border-2 border-primary/30 bg-primary/5 p-4">
-                <p className="mb-1 text-xs font-bold uppercase tracking-wider text-primary">Phrase à insérer</p>
+                <p className="mb-1 text-xs font-bold uppercase tracking-wider text-primary">{t('Phrase à insérer')}</p>
                 <p className="text-sm font-medium italic">{question.sentence ?? question.sentence_to_insert}</p>
             </div>
 
@@ -62,7 +64,7 @@ export function InsertText({ question, onAnswer, selectedAnswer, disabled }: Ins
 
             {selected && (
                 <p className="text-sm text-muted-foreground">
-                    Position sélectionnée : <span className="font-bold text-primary">[{selected}]</span>
+                    {t('Position sélectionnée :')} <span className="font-bold text-primary">[{selected}]</span>
                 </p>
             )}
         </div>

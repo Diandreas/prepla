@@ -20,6 +20,7 @@ import {
     type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 
 const actionIcons: Record<string, LucideIcon> = {
     'alert-circle': AlertCircle,
@@ -70,8 +71,8 @@ function nomCritere(cle: string): string {
     return lisible.charAt(0).toUpperCase() + lisible.slice(1);
 }
 
-function note(value: number): string {
-    return String(Math.round(Number(value) * 10) / 10).replace('.', ',');
+function note(value: number, locale = 'fr-FR'): string {
+    return (Math.round(Number(value) * 10) / 10).toLocaleString(locale);
 }
 
 function barColor(value: number): string {
@@ -141,6 +142,7 @@ function HighlightedText({ text, corrections }: { text: string; corrections: Cor
 }
 
 export default function WritingCorrector() {
+    const { t, locale } = useT();
     const { flash } = usePage().props as { flash?: { correction?: CorrectionResult } };
     const correction = flash?.correction as CorrectionResult | undefined;
 
@@ -175,7 +177,7 @@ export default function WritingCorrector() {
     function handleSubmit() {
         if (!text.trim() || submitting || extracting) return;
         if (text.trim().length < 10) {
-            setSubmitError('Ajoute un peu de contexte : ton texte doit contenir au moins 10 caractères.');
+            setSubmitError(t('Ajoute un peu de contexte : ton texte doit contenir au moins 10 caractères.'));
             return;
         }
         setSubmitError(null);
@@ -191,7 +193,7 @@ export default function WritingCorrector() {
                     setSubmitError(
                         errors.text ||
                             errors.task_description ||
-                            'La correction n’a pas pu être lancée. Ton texte est conservé, réessaie dans quelques instants.',
+                            t('La correction n’a pas pu être lancée. Ton texte est conservé, réessaie dans quelques instants.'),
                     ),
                 onFinish: () => setSubmitting(false),
             },
@@ -201,11 +203,11 @@ export default function WritingCorrector() {
     async function handleImage(file: File) {
         setOcrError(null);
         if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-            setOcrError('Choisis une image JPG, PNG ou WebP.');
+            setOcrError(t('Choisis une image JPG, PNG ou WebP.'));
             return;
         }
         if (file.size > 8 * 1024 * 1024) {
-            setOcrError('Cette image dépasse 8 Mo. Choisis une photo plus légère.');
+            setOcrError(t('Cette image dépasse 8 Mo. Choisis une photo plus légère.'));
             return;
         }
         setImagePreview(URL.createObjectURL(file));
@@ -220,7 +222,7 @@ export default function WritingCorrector() {
             });
             const extracted = (res.data?.text ?? '').trim();
             if (!extracted) {
-                setOcrError("Aucun texte n'a pu être lu sur l'image. Réessaie avec une photo plus nette.");
+                setOcrError(t("Aucun texte n'a pu être lu sur l'image. Réessaie avec une photo plus nette."));
             } else {
                 // Append to any existing text so multiple pages can be captured.
                 setText((prev) => (prev.trim() ? `${prev.trim()}\n\n${extracted}` : extracted));
@@ -228,7 +230,7 @@ export default function WritingCorrector() {
         } catch (err) {
             setOcrError(
                 (axios.isAxiosError<{ error?: string }>(err) ? err.response?.data?.error : undefined) ??
-                    "Impossible de lire l'image. Vérifie ta connexion et réessaie.",
+                    t("Impossible de lire l'image. Vérifie ta connexion et réessaie."),
             );
         } finally {
             setExtracting(false);
@@ -265,10 +267,10 @@ export default function WritingCorrector() {
         const titreSection = 'text-muted-foreground mb-2 px-1 text-[13px] font-bold tracking-wider uppercase';
         return (
             <AppLayout focusMode>
-                <Head title="Ta correction" />
+                <Head title={t('Ta correction')} />
                 {barreHaute(
-                    'Ta correction',
-                    <button type="button" onClick={() => setCorrectionFermee(correction)} aria-label="Fermer la correction" className={rond}>
+                    t('Ta correction'),
+                    <button type="button" onClick={() => setCorrectionFermee(correction)} aria-label={t('Fermer la correction')} className={rond}>
                         <X className="size-5" aria-hidden="true" />
                     </button>,
                 )}
@@ -289,15 +291,15 @@ export default function WritingCorrector() {
                         <div className="min-w-0">
                             {score !== null ? (
                                 <p className="text-3xl leading-none font-black tabular-nums">
-                                    <span className={scoreColor(score)}>{note(score)}</span>
+                                    <span className={scoreColor(score)}>{note(score, locale)}</span>
                                     <span className="text-muted-foreground text-lg font-bold"> / 9</span>
                                 </p>
                             ) : (
-                                <p className="text-xl font-bold">Ton texte est corrigé</p>
+                                <p className="text-xl font-bold">{t('Ton texte est corrigé')}</p>
                             )}
                             <p className="text-muted-foreground mt-1.5 text-sm leading-snug">
-                                Note indicative {nomDuSiteCourant()}, pas une note officielle
-                                {typeof correction.word_count === 'number' ? ` · ${correction.word_count} mots` : ''}
+                                {t('Note indicative {site}, pas une note officielle', { site: nomDuSiteCourant() })}
+                                {typeof correction.word_count === 'number' ? ` · ${correction.word_count > 1 ? t('{n} mots', { n: correction.word_count }) : t('{n} mot', { n: correction.word_count })}` : ''}
                             </p>
                         </div>
                     </section>
@@ -305,15 +307,15 @@ export default function WritingCorrector() {
                     {criteres.length > 0 && (
                         <section aria-labelledby="wc-criteres">
                             <h2 id="wc-criteres" className={titreSection}>
-                                Critères
+                                {t('Critères')}
                             </h2>
                             <ul className="border-border divide-border divide-y rounded-2xl border">
                                 {criteres.map(([cle, valeur]) => (
                                     <li key={cle} className="px-3 py-2.5">
                                         <div className="flex items-baseline justify-between gap-2">
-                                            <span className="text-[15px] font-semibold">{nomCritere(cle)}</span>
+                                            <span className="text-[15px] font-semibold">{t(nomCritere(cle))}</span>
                                             <span className={`shrink-0 text-[15px] font-bold tabular-nums ${scoreColor(valeur)}`}>
-                                                {note(valeur)} / 9
+                                                {note(valeur, locale)} / 9
                                             </span>
                                         </div>
                                         <div className="bg-muted mt-1.5 h-1.5 overflow-hidden rounded-full" aria-hidden="true">
@@ -331,7 +333,7 @@ export default function WritingCorrector() {
                     {correction.feedback && (
                         <section aria-labelledby="wc-commentaire">
                             <h2 id="wc-commentaire" className={titreSection}>
-                                Commentaire
+                                {t('Commentaire')}
                             </h2>
                             <p className="px-1 text-[15px] leading-relaxed">{correction.feedback}</p>
                         </section>
@@ -340,7 +342,7 @@ export default function WritingCorrector() {
                     {correction.submitted_text && corrections.length > 0 && (
                         <section aria-labelledby="wc-annote">
                             <h2 id="wc-annote" className={titreSection}>
-                                Ton texte annoté
+                                {t('Ton texte annoté')}
                             </h2>
                             <div className="border-border rounded-2xl border px-3 py-2.5">
                                 <HighlightedText text={correction.submitted_text} corrections={corrections} />
@@ -351,7 +353,7 @@ export default function WritingCorrector() {
                     {corrections.length > 0 && (
                         <section aria-labelledby="wc-corrections">
                             <h2 id="wc-corrections" className={titreSection}>
-                                {corrections.length} correction{corrections.length > 1 ? 's' : ''}
+                                {corrections.length > 1 ? t('{n} corrections', { n: corrections.length }) : t('{n} correction', { n: corrections.length })}
                             </h2>
                             <ul className="border-border divide-border divide-y rounded-2xl border">
                                 {corrections.map((c, i) => (
@@ -373,17 +375,17 @@ export default function WritingCorrector() {
                     )}
 
                     <p className="text-muted-foreground px-1 text-[13px] leading-relaxed">
-                        L’IA peut se tromper : relis chaque correction avant de la garder.
+                        {t('L’IA peut se tromper : relis chaque correction avant de la garder.')}
                     </p>
                 </main>
 
                 <nav
                     className="border-border/70 bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl"
-                    aria-label="Et maintenant ?"
+                    aria-label={t('Et maintenant ?')}
                 >
                     <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
                         <button type="button" onClick={() => setCorrectionFermee(correction)} className={`${secondaire} h-12 shrink-0 px-4`}>
-                            Modifier
+                            {t('Modifier')}
                         </button>
                         <button
                             type="button"
@@ -397,7 +399,7 @@ export default function WritingCorrector() {
                             }}
                             className={principal}
                         >
-                            Corriger un autre texte
+                            {t('Corriger un autre texte')}
                         </button>
                     </div>
                 </nav>
@@ -408,10 +410,10 @@ export default function WritingCorrector() {
     // ── Écran de saisie : tout tient sur un écran, le bouton reste en bas ──
     return (
         <AppLayout focusMode>
-            <Head title="Corriger ma rédaction" />
+            <Head title={t('Corriger ma rédaction')} />
             {barreHaute(
-                'Corriger ma rédaction',
-                <Link href="/ai-tools" aria-label="Retour aux outils IA" className={rond}>
+                t('Corriger ma rédaction'),
+                <Link href="/ai-tools" aria-label={t('Retour aux outils IA')} className={rond}>
                     <ArrowLeft className="size-5" aria-hidden="true" />
                 </Link>,
             )}
@@ -419,13 +421,13 @@ export default function WritingCorrector() {
             <main className="text-foreground mx-auto flex min-h-[100dvh] max-w-2xl flex-col gap-3 px-4 pt-[calc(3.75rem+env(safe-area-inset-top))] pb-[calc(5.25rem+env(safe-area-inset-bottom))]">
                 <div>
                     <label htmlFor="writing-task" className="sr-only">
-                        Sujet (facultatif)
+                        {t('Sujet (facultatif)')}
                     </label>
                     <input
                         id="writing-task"
                         disabled={submitting}
                         className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 h-12 w-full rounded-xl border px-4 text-base focus:ring-2 focus:outline-none"
-                        placeholder="Sujet (facultatif)"
+                        placeholder={t('Sujet (facultatif)')}
                         value={task}
                         onChange={(e) => setTask(e.target.value)}
                     />
@@ -433,20 +435,20 @@ export default function WritingCorrector() {
 
                 <div className="flex min-h-0 flex-1 flex-col">
                     <label htmlFor="writing-text" className="sr-only">
-                        Ton texte
+                        {t('Ton texte')}
                     </label>
                     <textarea
                         id="writing-text"
                         disabled={submitting}
                         aria-describedby="writing-word-count"
                         className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 min-h-[180px] w-full flex-1 resize-none rounded-xl border p-4 text-base leading-relaxed focus:ring-2 focus:outline-none"
-                        placeholder="Écris ou colle ton texte ici…"
+                        placeholder={t('Écris ou colle ton texte ici…')}
                         value={text}
                         onChange={(e) => setText(e.target.value)}
                     />
                     <div className="mt-1 flex min-h-11 items-center justify-between gap-2 px-1">
                         <p id="writing-word-count" className="text-muted-foreground text-[13px] tabular-nums">
-                            {wordCount} {wordCount > 1 ? 'mots' : 'mot'}
+                            {wordCount > 1 ? t('{n} mots', { n: wordCount }) : t('{n} mot', { n: wordCount })}
                         </p>
                         {text.trim() && (
                             <button
@@ -455,7 +457,7 @@ export default function WritingCorrector() {
                                 onClick={() => setText('')}
                                 className="text-muted-foreground hover:text-foreground min-h-11 px-2 text-[13px] font-semibold"
                             >
-                                Effacer
+                                {t('Effacer')}
                             </button>
                         )}
                     </div>
@@ -465,12 +467,12 @@ export default function WritingCorrector() {
                 <div className="grid grid-cols-2 gap-2">
                     <button type="button" onClick={() => cameraInputRef.current?.click()} disabled={extracting || submitting} className={secondaire}>
                         <Camera className="size-5 shrink-0" aria-hidden="true" />
-                        <span className="truncate min-[400px]:hidden">Photo</span>
-                        <span className="hidden truncate min-[400px]:inline">Prendre en photo</span>
+                        <span className="truncate min-[400px]:hidden">{t('Photo')}</span>
+                        <span className="hidden truncate min-[400px]:inline">{t('Prendre en photo')}</span>
                     </button>
                     <button type="button" onClick={() => fileInputRef.current?.click()} disabled={extracting || submitting} className={secondaire}>
                         <Icon name="download" size={20} className="shrink-0" />
-                        <span className="truncate">Importer</span>
+                        <span className="truncate">{t('Importer')}</span>
                     </button>
                 </div>
                 {/* Hidden inputs: one opens the camera, the other the gallery/files */}
@@ -487,12 +489,12 @@ export default function WritingCorrector() {
                 {(imagePreview || extracting || ocrError) && (
                     <div className="flex items-center gap-3 px-1 text-sm">
                         {imagePreview && (
-                            <img src={imagePreview} alt="Aperçu de la rédaction photographiée" className="size-11 shrink-0 rounded-lg object-cover" />
+                            <img src={imagePreview} alt={t('Aperçu de la rédaction photographiée')} className="size-11 shrink-0 rounded-lg object-cover" />
                         )}
                         {extracting && (
                             <p className="text-muted-foreground flex items-center gap-2">
                                 <Icon name="loader" size={16} className="animate-spin" />
-                                Lecture du texte en cours…
+                                {t('Lecture du texte en cours…')}
                             </p>
                         )}
                         {!extracting && ocrError && (
@@ -504,18 +506,18 @@ export default function WritingCorrector() {
                         {!extracting && !ocrError && imagePreview && (
                             <p role="status" className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300">
                                 <Icon name="check-circle" size={16} />
-                                Texte ajouté : relis-le avant l’analyse.
+                                {t('Texte ajouté : relis-le avant l’analyse.')}
                             </p>
                         )}
                     </div>
                 )}
 
                 <p className="text-muted-foreground px-1 text-[13px] leading-snug">
-                    Note indicative sur 9, adaptée à ton examen ; ce n’est pas une note officielle. L’IA peut se tromper.
+                    {t('Note indicative sur 9, adaptée à ton examen ; ce n’est pas une note officielle. L’IA peut se tromper.')}
                 </p>
             </main>
 
-            <nav className="border-border/70 bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl" aria-label="Analyser">
+            <nav className="border-border/70 bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl" aria-label={t('Analyser')}>
                 <div className="mx-auto max-w-2xl px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
                     {submitError && (
                         <p
@@ -536,12 +538,12 @@ export default function WritingCorrector() {
                             {submitting ? (
                                 <>
                                     <Icon name="loader" size={20} className="animate-spin" />
-                                    Analyse en cours…
+                                    {t('Analyse en cours…')}
                                 </>
                             ) : (
                                 <>
                                     <Icon name="sparkles" size={20} />
-                                    Analyser
+                                    {t('Analyser')}
                                 </>
                             )}
                         </button>

@@ -4,6 +4,7 @@ import { Head, router } from '@inertiajs/react';
 import axios from 'axios';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useT } from '@/lib/i18n/traduire';
 
 function Icon({ name, size = 20, className }: { name: string; size?: number; className?: string }) {
     return <img src={`/icons/${name}.png`} alt="" width={size} height={size} className={className} style={{ objectFit: 'contain' }} />;
@@ -32,6 +33,7 @@ interface Props {
 
 export default function Dictionary({ words, reviewableCount, language }: Props) {
     const { t } = useTranslation();
+    const { t: tr } = useT();
     const [searchTerm, setSearchTerm] = useState('');
     const [isDiscovering, setIsDiscovering] = useState(false);
     const [lookupTerm, setLookupTerm] = useState('');
@@ -63,16 +65,16 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
 
     return (
         <AppLayout>
-            <Head title="Mes mots" />
+            <Head title={tr('Mes mots')} />
 
             <div className="mx-auto max-w-5xl px-3 py-3 sm:px-4 sm:py-5">
                 {/* Telephone : le titre est deja dans la barre du haut ; l'en-tete a mascotte ne reste que sur grand ecran. */}
                 <header className="border-primary/15 bg-primary/5 mb-5 hidden items-center gap-4 rounded-2xl border p-4 sm:flex">
                     <img src="/illustrations/prepla-guide/welcome.png" alt="" width="80" height="80" className="h-20 w-20 shrink-0 object-contain" />
                     <div>
-                        <h1 className="text-2xl font-extrabold">Mes mots</h1>
+                        <h1 className="text-2xl font-extrabold">{tr('Mes mots')}</h1>
                         <p className="text-muted-foreground mt-1 text-sm">
-                            Des mots rencontrés dans tes séances, des exemples pour les réutiliser et de courtes révisions au bon moment.
+                            {tr('Des mots rencontrés dans tes séances, des exemples pour les réutiliser et de courtes révisions au bon moment.')}
                         </p>
                     </div>
                 </header>
@@ -90,25 +92,25 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                             );
                             setLookupWord(data);
                         } catch {
-                            setLookupMessage('La recherche est indisponible. Réessaie dans un instant.');
+                            setLookupMessage(tr('La recherche est indisponible. Réessaie dans un instant.'));
                         } finally {
                             setLookupBusy(false);
                         }
                     }}
                 >
                     <input
-                        aria-label="Chercher un nouveau mot"
+                        aria-label={tr('Chercher un nouveau mot')}
                         maxLength={100}
                         value={lookupTerm}
                         onChange={(e) => setLookupTerm(e.target.value)}
-                        placeholder="Que veut dire ce mot ?"
+                        placeholder={tr('Que veut dire ce mot ?')}
                         className="border-border bg-card h-11 min-w-0 flex-1 rounded-xl border px-4 text-base"
                     />
                     <button
                         disabled={lookupBusy || !lookupTerm.trim()}
                         className="border-border bg-card text-foreground h-11 rounded-xl border px-4 text-sm font-bold disabled:opacity-50"
                     >
-                        {lookupBusy ? '…' : 'Chercher'}
+                        {lookupBusy ? '…' : tr('Chercher')}
                     </button>
                 </form>
                 {lookupMessage && (
@@ -130,17 +132,17 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                                 setLookupBusy(true);
                                 try {
                                     await axios.post(route('dictionary.save'), { dictionary_word_id: lookupWord.id });
-                                    setLookupMessage('Mot gardé dans Mes mots.');
+                                    setLookupMessage(tr('Mot gardé dans Mes mots.'));
                                     setLookupWord(null);
                                     router.reload({ only: ['words', 'reviewableCount'] });
                                 } catch {
-                                    setLookupMessage('Le mot n’a pas été enregistré. Réessaie.');
+                                    setLookupMessage(tr('Le mot n’a pas été enregistré. Réessaie.'));
                                 } finally {
                                     setLookupBusy(false);
                                 }
                             }}
                         >
-                            + Garder ce mot
+                            {tr('+ Garder ce mot')}
                         </button>
                     </div>
                 )}
@@ -203,7 +205,7 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                         <div className="mb-2.5 flex items-center gap-2">
                             <Icon name="check-circle" size={16} />
                             <h2 className="text-xs font-bold tracking-wider text-green-700 uppercase dark:text-green-300">
-                                Retenus après révision ({masteredWords.length})
+                                {tr('Retenus après révision ({n})', { n: masteredWords.length })}
                             </h2>
                         </div>
                         <div className="border-border divide-border grid grid-cols-1 divide-y overflow-hidden rounded-2xl border">
@@ -218,14 +220,13 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                         // Ecran vide : la mascotte invite a commencer, au lieu d'une phrase grise seule.
                         <div className="flex flex-col items-center px-4 py-8 text-center">
                             <Renard pose="reflechit" size={112} decoratif className="h-24 w-24" />
-                            <p className="text-foreground mt-3 font-bold">Ton carnet de mots est vide</p>
+                            <p className="text-foreground mt-3 font-bold">{tr('Ton carnet de mots est vide')}</p>
                             <p className="text-muted-foreground mt-1 max-w-xs text-sm">
-                                Touche « Découvrir » : tu reçois quelques mots utiles pour ton niveau, avec un exemple. Les mots de tes séances
-                                s’ajoutent aussi ici.
+                                {tr('Touche « Découvrir » : tu reçois quelques mots utiles pour ton niveau, avec un exemple. Les mots de tes séances s’ajoutent aussi ici.')}
                             </p>
                         </div>
                     ) : (
-                        <p className="text-muted-foreground py-10 text-center text-sm">Aucun mot ne correspond à ta recherche.</p>
+                        <p className="text-muted-foreground py-10 text-center text-sm">{tr('Aucun mot ne correspond à ta recherche.')}</p>
                     ))}
             </div>
         </AppLayout>
@@ -243,12 +244,12 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                         </p>
                         <p className="text-muted-foreground truncate text-xs">
                             {item.dictionary_word.skill_level} ·{' '}
-                            {item.status === 'mastered' ? 'Retenu · à revoir plus tard' : item.status === 'learning' ? 'À consolider' : 'Découvert'}
+                            {item.status === 'mastered' ? tr('Retenu · à revoir plus tard') : item.status === 'learning' ? tr('À consolider') : tr('Découvert')}
                         </p>
                     </div>
                     <button
                         type="button"
-                        aria-label={`Écouter ${item.dictionary_word.word}`}
+                        aria-label={tr('Écouter {mot}', { mot: item.dictionary_word.word })}
                         onClick={(e) => {
                             e.preventDefault();
                             playAudio(item.dictionary_word_id);
@@ -261,7 +262,7 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                 <div className="px-3 pb-3 text-sm">
                     <p className="text-muted-foreground">{item.dictionary_word.definition}</p>
                     <p className="text-foreground mt-1.5 leading-relaxed italic">
-                        {item.dictionary_word.example || 'Pas encore d’exemple disponible.'}
+                        {item.dictionary_word.example || tr('Pas encore d’exemple disponible.')}
                     </p>
                 </div>
             </details>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { coerceOption, collection } from './normalize-options';
+import { useT } from '@/lib/i18n/traduire';
 
 interface SynthesisProps {
     question: {
@@ -16,6 +17,7 @@ interface SynthesisProps {
 }
 
 export function Synthesis({ question, onAnswer, selectedAnswer, disabled }: SynthesisProps) {
+    const { t } = useT();
     const [value, setValue] = useState(selectedAnswer ?? '');
     const [expandedDoc, setExpandedDoc] = useState<number | null>(0);
     const minWords = question.min_words ?? 220;
@@ -31,7 +33,7 @@ export function Synthesis({ question, onAnswer, selectedAnswer, disabled }: Synt
     return (
         <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-4">
-                <p className="text-muted-foreground text-xs font-bold tracking-wider uppercase">Documents sources</p>
+                <p className="text-muted-foreground text-xs font-bold tracking-wider uppercase">{t('Documents sources')}</p>
                 {collection<{ title?: unknown; content?: unknown } | null>(question.documents ?? question.sources).map((doc, i) => {
                     const title = coerceOption(doc?.title);
                     const content = coerceOption(doc?.content);
@@ -67,7 +69,7 @@ export function Synthesis({ question, onAnswer, selectedAnswer, disabled }: Synt
             {/* Textarea */}
             <textarea
                 className="border-border bg-background focus:border-primary focus:ring-primary min-h-[200px] w-full rounded-lg border p-4 text-base focus:ring-1 focus:outline-none disabled:opacity-50"
-                placeholder="Rédige ta synthèse ici..."
+                placeholder={t('Rédige ta synthèse ici...')}
                 value={value}
                 onChange={(e) => handleChange(e.target.value)}
                 disabled={disabled}
@@ -77,10 +79,10 @@ export function Synthesis({ question, onAnswer, selectedAnswer, disabled }: Synt
                 <span
                     className={inRange ? 'font-medium text-green-600' : wordCount > maxWords ? 'font-medium text-red-500' : 'text-muted-foreground'}
                 >
-                    {wordCount} mot{wordCount !== 1 ? 's' : ''}
+                    {wordCount !== 1 ? t('{n} mots', { n: wordCount }) : t('{n} mot', { n: wordCount })}
                 </span>
                 <span className="text-muted-foreground">
-                    {minWords}–{maxWords} mots
+                    {t('{min}–{max} mots', { min: minWords, max: maxWords })}
                 </span>
             </div>
         </div>

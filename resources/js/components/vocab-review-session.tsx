@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect } from 'react';
 import { vocabularyOptions, vocabularyMode } from '@/lib/vocabulary-review.js';
+import { useT } from '@/lib/i18n/traduire';
 
 /**
  * Mixed vocabulary review session. For each word, a random exercise type is
@@ -56,6 +57,7 @@ function pickType(word: DictWord, audioEnabled: boolean): ExType {
 }
 
 export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, audioEnabled = true }: Props) {
+    const { t } = useT();
     const [index, setIndex] = useState(0);
     const [results, setResults] = useState<ReviewResult[]>([]);
     const [withoutAudio, setWithoutAudio] = useState(false);
@@ -123,8 +125,8 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
     if (!matchingDone && matchPairs.length >= 2) {
         return (
             <div className="mx-auto max-w-lg px-4 py-8">
-                <p className="text-sm font-black uppercase tracking-wide mb-1" style={{ color: SKY }}>Associe les paires</p>
-                <p className="text-xs text-muted-foreground mb-6">Relie chaque mot à sa traduction</p>
+                <p className="text-sm font-black uppercase tracking-wide mb-1" style={{ color: SKY }}>{t('Associe les paires')}</p>
+                <p className="text-xs text-muted-foreground mb-6">{t('Relie chaque mot à sa traduction')}</p>
                 <div className="grid grid-cols-2 gap-3">
                     <div className="flex flex-col gap-2.5">
                         {leftCol.map((word) => {
@@ -174,7 +176,7 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
                     onClick={() => setMatchingDone(true)}
                     className="mt-6 w-full rounded-xl py-2.5 text-xs font-bold text-muted-foreground hover:text-foreground"
                 >
-                    Passer →
+                    {t('Passer →')}
                 </button>
             </div>
         );
@@ -218,18 +220,18 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
     const canCheck = isWrittenAnswer ? typed.trim().length > 0 : picked !== null;
 
     const prompt =
-        type === 'word2def' ? 'Quelle est la bonne définition ?'
-        : type === 'def2word' ? 'Quel mot correspond à cette définition ?'
-        : type === 'translation' ? 'Quelle est la bonne traduction ?'
-        : type === 'gapfill' ? 'Complète la phrase avec le bon mot'
-        : type === 'recall' ? 'Retrouve et écris le mot correspondant'
-        : ' Écoute et écris le mot';
+        type === 'word2def' ? t('Quelle est la bonne définition ?')
+        : type === 'def2word' ? t('Quel mot correspond à cette définition ?')
+        : type === 'translation' ? t('Quelle est la bonne traduction ?')
+        : type === 'gapfill' ? t('Complète la phrase avec le bon mot')
+        : type === 'recall' ? t('Retrouve et écris le mot correspondant')
+        : ' ' + t('Écoute et écris le mot');
 
     return (
         <div className="mx-auto max-w-lg px-4 py-8">
             {/* Progress */}
             <div className="mb-6 flex items-center justify-between">
-                <span className="text-xs font-bold" style={{ color: SKY }}>RÉVISION VOCABULAIRE</span>
+                <span className="text-xs font-bold" style={{ color: SKY }}>{t('RÉVISION VOCABULAIRE')}</span>
                 <span className="text-xs font-bold text-muted-foreground">{index + 1} / {words.length}</span>
             </div>
             <div className="mb-8 h-2 rounded-full bg-gray-100 overflow-hidden">
@@ -263,9 +265,9 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
                         className="duo-press inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-black text-white"
                         style={{ background: SKY, boxShadow: '0 4px 0 0 #2a6fc0' }}
                     >
-                         Réécouter
+                         {t('Réécouter')}
                     </button>
-                    <button type="button" onClick={() => setWithoutAudio(true)} className="block mx-auto mt-3 text-sm text-muted-foreground underline">Je ne peux pas écouter : continuer en texte</button>
+                    <button type="button" onClick={() => setWithoutAudio(true)} className="block mx-auto mt-3 text-sm text-muted-foreground underline">{t('Je ne peux pas écouter : continuer en texte')}</button>
                     </div>
                 )}
             </div>
@@ -278,8 +280,8 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
                     onChange={e => setTyped(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && canCheck && check()}
                     disabled={checked}
-                    placeholder="Ta réponse…"
-                    aria-label="Ta réponse"
+                    placeholder={t('Ta réponse…')}
+                    aria-label={t('Ta réponse')}
                     className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 font-semibold focus:border-blue-400 focus:outline-none"
                 />
             ) : (
@@ -310,7 +312,7 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
             {/* Feedback + check */}
             {checked ? (
                 <div className={`mt-5 rounded-xl p-3 text-center font-black ${isCorrect ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
-                    {isCorrect ? '✓ Correct !' : `La réponse était : ${correctValue}`}
+                    {isCorrect ? t('✓ Correct !') : t('La réponse était : {reponse}', { reponse: correctValue })}
                 </div>
             ) : (
                 <button
@@ -319,7 +321,7 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
                     className="duo-press mt-5 w-full rounded-xl py-3 text-sm font-black text-white disabled:opacity-40"
                     style={{ background: GREEN, boxShadow: '0 4px 0 0 #2d7d52' }}
                 >
-                    Vérifier
+                    {t('Vérifier')}
                 </button>
             )}
         </div>

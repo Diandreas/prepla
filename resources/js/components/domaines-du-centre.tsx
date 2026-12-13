@@ -3,6 +3,7 @@ import { router, useForm, usePage } from '@inertiajs/react';
 import { champ, erreur, Liste, MenuActions, type ActionMenu } from '@/components/admin/admin-ui';
 import { BadgeStatut } from '@/components/center/liste-centre';
 import { Button } from '@/components/ui/button';
+import { useT } from '@/lib/i18n/traduire';
 
 export interface DomaineDuCentre {
     id: number;
@@ -34,6 +35,7 @@ export default function DomainesDuCentre({
     domaines: DomaineDuCentre[];
     reglages: ReglagesDomaines;
 }) {
+    const { t } = useT();
     const { flash } = usePage().props as { flash?: { error?: string | null } };
     const form = useForm({ host: '' });
 
@@ -56,15 +58,14 @@ export default function DomainesDuCentre({
     }
 
     function retirer(d: DomaineDuCentre) {
-        if (!confirm(`Retirer « ${d.host} » ? Cette adresse ne mènera plus au centre.`)) return;
+        if (!confirm(t('Retirer « {adresse} » ? Cette adresse ne mènera plus au centre.', { adresse: d.host }))) return;
         router.delete(route('admin.centers.domaines.destroy', [centreId, d.id]), options);
     }
 
     return (
         <div className="space-y-3">
             <p className="text-muted-foreground text-sm">
-                Un mot seul crée un sous-domaine (« ecole » donne ecole.{reglages.racine}), actif tout de suite. Un domaine propre (prepa.ecole.cm)
-                n'est actif qu'après vérification DNS.
+                {t("Un mot seul crée un sous-domaine (« ecole » donne ecole.{racine}), actif tout de suite. Un domaine propre (prepa.ecole.cm) n'est actif qu'après vérification DNS.", { racine: reglages.racine })}
             </p>
 
             {flash?.error && (
@@ -77,40 +78,40 @@ export default function DomainesDuCentre({
             )}
 
             {domaines.length === 0 ? (
-                <p className="text-muted-foreground py-1 text-[15px]">Aucune adresse : le centre s'ouvre sur l'adresse principale.</p>
+                <p className="text-muted-foreground py-1 text-[15px]">{t("Aucune adresse : le centre s'ouvre sur l'adresse principale.")}</p>
             ) : (
-                <Liste label="Adresses du centre">
+                <Liste label={t('Adresses du centre')}>
                     {domaines.map((d) => {
                         const actions: ActionMenu[] = [];
-                        if (d.verifie && !d.principal) actions.push({ libelle: 'Rendre principale', onSelect: () => rendrePrincipal(d) });
-                        actions.push({ libelle: 'Retirer', onSelect: () => retirer(d), danger: true });
+                        if (d.verifie && !d.principal) actions.push({ libelle: t('Rendre principale'), onSelect: () => rendrePrincipal(d) });
+                        actions.push({ libelle: t('Retirer'), onSelect: () => retirer(d), danger: true });
                         return (
                             <li key={d.id} className="px-4 py-2.5">
                                 <div className="flex min-h-12 items-center gap-3">
                                     <div className="min-w-0 flex-1">
                                         <p className="text-base font-medium break-all">{d.host}</p>
                                         <p className="text-muted-foreground flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px]">
-                                            {d.type === 'subdomain' ? 'Sous-domaine' : 'Domaine propre'}
-                                            {d.principal && <> · principale</>}
+                                            {d.type === 'subdomain' ? t('Sous-domaine') : t('Domaine propre')}
+                                            {d.principal && <> · {t('principale')}</>}
                                         </p>
                                     </div>
-                                    <BadgeStatut libelle={d.verifie ? 'Vérifié' : 'À vérifier'} ton={d.verifie ? 'succes' : 'alerte'} />
-                                    <MenuActions libelle={`Actions pour ${d.host}`} actions={actions} />
+                                    <BadgeStatut libelle={d.verifie ? t('Vérifié') : t('À vérifier')} ton={d.verifie ? 'succes' : 'alerte'} />
+                                    <MenuActions libelle={t('Actions pour {adresse}', { adresse: d.host })} actions={actions} />
                                 </div>
 
                                 {!d.verifie && (
                                     <div className="mt-2 space-y-2">
                                         <div className="bg-muted space-y-1 rounded-lg p-3 text-sm">
-                                            <p>Demandez au centre de créer chez son hébergeur DNS l'un des deux enregistrements :</p>
+                                            <p>{t("Demandez au centre de créer chez son hébergeur DNS l'un des deux enregistrements :")}</p>
                                             <p>
                                                 TXT <code className="break-all">{d.txt_nom}</code> = <code className="break-all">{d.txt_valeur}</code>
                                             </p>
                                             <p>
-                                                ou CNAME <code className="break-all">{d.host}</code> → <code>{reglages.cible_cname}</code>
+                                                {t('ou')} CNAME <code className="break-all">{d.host}</code> → <code>{reglages.cible_cname}</code>
                                             </p>
                                         </div>
                                         <Button type="button" className="h-11 w-full sm:w-auto" onClick={() => verifier(d)}>
-                                            Vérifier
+                                            {t('Vérifier')}
                                         </Button>
                                     </div>
                                 )}
@@ -125,15 +126,15 @@ export default function DomainesDuCentre({
                     <input
                         className={champ}
                         value={form.data.host}
-                        placeholder="ecole ou prepa.ecole.cm"
-                        aria-label="Nouvelle adresse"
+                        placeholder={t('ecole ou prepa.ecole.cm')}
+                        aria-label={t('Nouvelle adresse')}
                         autoCapitalize="none"
                         onChange={(e) => form.setData('host', e.target.value)}
                     />
                     {form.errors.host && <span className={erreur}>{form.errors.host}</span>}
                 </div>
                 <Button type="submit" variant="outline" className="h-11 shrink-0" disabled={form.processing || form.data.host.trim() === ''}>
-                    {form.processing ? 'Ajout…' : 'Ajouter'}
+                    {form.processing ? t('Ajout…') : t('Ajouter')}
                 </Button>
             </form>
         </div>

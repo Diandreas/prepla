@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 
 interface TableCompletionProps {
     question: {
@@ -43,6 +44,7 @@ function normalizeRows(rows: unknown): Cell[][] {
 }
 
 export function TableCompletion({ question, onAnswer, selectedAnswer, disabled }: TableCompletionProps) {
+    const { t } = useT();
     const [values, setValues] = useState<Record<string, string>>(selectedAnswer ?? {});
     const rows = normalizeRows(question.rows);
 
@@ -75,7 +77,7 @@ export function TableCompletion({ question, onAnswer, selectedAnswer, disabled }
 
             {blankCells.length === 0 ? (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
-                    Ce tableau n'a aucune cellule à compléter.
+                    {t("Ce tableau n'a aucune cellule à compléter.")}
                 </div>
             ) : (
                 <div className="overflow-x-auto rounded-xl border">

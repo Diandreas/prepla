@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CHAMP_SAISIE, ChoiceOption, lettreDuChoix, verdictDuChoix } from './choice-option';
 import { normalizeOptions } from './normalize-options';
+import { useT } from '@/lib/i18n/traduire';
 
 interface SentenceCompletionProps {
     question: {
@@ -20,6 +21,7 @@ interface SentenceCompletionProps {
 }
 
 export function SentenceCompletion({ question, onAnswer, selectedAnswer, disabled, revealed = disabled }: SentenceCompletionProps) {
+    const { t } = useT();
     const [value, setValue] = useState(selectedAnswer ?? '');
     const parts = (question.text ?? '').split('___');
     const options = normalizeOptions(question.options);
@@ -81,9 +83,9 @@ export function SentenceCompletion({ question, onAnswer, selectedAnswer, disable
                     setValue(e.target.value);
                     onAnswer(question.id, e.target.value);
                 }}
-                aria-label="Ta réponse"
+                aria-label={t('Ta réponse')}
                 className={CHAMP_SAISIE}
-                placeholder="Écris ta réponse…"
+                placeholder={t('Écris ta réponse…')}
                 disabled={disabled}
             />
         </div>

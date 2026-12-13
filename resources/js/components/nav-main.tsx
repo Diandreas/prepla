@@ -3,8 +3,10 @@ import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, Sideba
 import { useIsMobile } from '@/hooks/use-mobile';
 import { type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
+import { useT } from '@/lib/i18n/traduire';
 
 export function NavMain({ items = [] }: { items: NavItem[] }) {
+    const { t } = useT();
     const page = usePage();
     // Sur telephone ce menu est un tiroir, ferme la plupart du temps, mais ses
     // liens restent montes : precharger huit pages a chaque navigation ferait
@@ -20,7 +22,7 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
     );
     return (
         <SidebarGroup className="px-2 py-0">
-            <SidebarGroupLabel className="mb-1 text-[0.65rem] font-bold tracking-widest uppercase opacity-50">Navigation</SidebarGroupLabel>
+            <SidebarGroupLabel className="mb-1 text-[0.65rem] font-bold tracking-widest uppercase opacity-50">{t('Navigation')}</SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => {
                     const isActive = item.url === actif;

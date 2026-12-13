@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 import { coerceOption } from './normalize-options';
 
 interface OrderingProps {
@@ -21,6 +22,7 @@ interface OrderingProps {
  * correction.
  */
 export function Ordering({ question, onAnswer, selectedAnswer, disabled }: OrderingProps) {
+    const { t } = useT();
     const [ordered, setOrdered] = useState<string[]>(selectedAnswer ?? []);
     // Le générateur IA renvoie parfois les items sous forme d'objets {id, text}
     // au lieu de strings. Rendre un objet comme enfant React provoque l'erreur #31
@@ -51,7 +53,7 @@ export function Ordering({ question, onAnswer, selectedAnswer, disabled }: Order
             <div className="border-border min-h-[60px] space-y-2 rounded-xl border-2 border-dashed p-3">
                 {ordered.length === 0 && (
                     <p className="text-muted-foreground py-2 text-center text-sm">
-                        Clique les éléments ci-dessous pour les mettre dans l'ordre.
+                        {t("Clique les éléments ci-dessous pour les mettre dans l'ordre.")}
                     </p>
                 )}
                 {ordered.map((item, i) => (
@@ -59,7 +61,7 @@ export function Ordering({ question, onAnswer, selectedAnswer, disabled }: Order
                         key={i}
                         onClick={() => removeItem(i)}
                         disabled={disabled}
-                        aria-label={`Retirer « ${item} » de la position ${i + 1}`}
+                        aria-label={t('Retirer « {element} » de la position {n}', { element: item, n: i + 1 })}
                         className="bg-primary/5 border-primary hover:bg-primary/10 flex w-full items-center gap-3 rounded-lg border p-3 text-left text-sm transition disabled:cursor-default"
                     >
                         <span className="bg-primary text-primary-foreground flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold">
@@ -72,7 +74,7 @@ export function Ordering({ question, onAnswer, selectedAnswer, disabled }: Order
 
             {ordered.length > 0 && !disabled && (
                 <p className="text-muted-foreground text-xs">
-                    Clique un élément déjà placé pour le retirer et le remettre ailleurs.
+                    {t('Clique un élément déjà placé pour le retirer et le remettre ailleurs.')}
                 </p>
             )}
 

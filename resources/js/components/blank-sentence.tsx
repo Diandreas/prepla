@@ -1,3 +1,5 @@
+import { useT } from '@/lib/i18n/traduire';
+
 /**
  * Une phrase à trou où l'on écrit DANS la phrase.
  *
@@ -19,6 +21,7 @@ interface BlankSentenceProps {
 }
 
 export function BlankSentence({ text, value, onChange, onSubmit, disabled, placeholder }: BlankSentenceProps) {
+    const { t } = useT();
     const parts = (text ?? '').split(/_{2,}/);
 
     // Pas de trou dans l'énoncé (question ouverte) : on garde la phrase puis un
@@ -48,7 +51,7 @@ export function BlankSentence({ text, value, onChange, onSubmit, disabled, place
                 onKeyDown={(event) => event.key === 'Enter' && onSubmit?.()}
                 disabled={disabled}
                 placeholder={placeholder}
-                aria-label="Mot manquant"
+                aria-label={t('Mot manquant')}
                 // La largeur suit ce qui est écrit : un champ figé casse la lecture.
                 size={Math.max(8, value.length + 2)}
                 className="mx-1 inline-block min-w-[6rem] border-0 border-b-2 border-indigo-400 bg-transparent px-1 text-center font-bold text-indigo-700 focus:outline-none focus:border-indigo-600 disabled:opacity-70 dark:text-indigo-300"

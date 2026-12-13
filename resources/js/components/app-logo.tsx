@@ -39,7 +39,7 @@ export function LogoDeCentre({
         <>
             <div className="flex aspect-square size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-black/5">
                 {logoUrl ? (
-                    <img src={logoUrl} alt={`Logo ${nom}`} className="h-8 w-8 object-contain" />
+                    <img src={logoUrl} alt={t('Logo {nom}', { nom })} className="h-8 w-8 object-contain" />
                 ) : (
                     <span
                         aria-hidden

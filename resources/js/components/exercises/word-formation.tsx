@@ -1,4 +1,5 @@
 import { CHAMP_DANS_LA_PHRASE } from './choice-option';
+import { useT } from '@/lib/i18n/traduire';
 
 interface WordFormationProps {
     question: { id: string; text: string; root_word: string };
@@ -15,6 +16,7 @@ interface WordFormationProps {
  * l'apprenant devait deviner une forme sans voir le contexte qui la détermine.
  */
 export function WordFormation({ question, onAnswer, selectedAnswer, disabled }: WordFormationProps) {
+    const { t } = useT();
     const value = selectedAnswer ?? '';
     const parts = (question.text ?? '').split('___');
 
@@ -29,7 +31,7 @@ export function WordFormation({ question, onAnswer, selectedAnswer, disabled }: 
                                 type="text"
                                 value={value}
                                 onChange={(e) => onAnswer(question.id, e.target.value)}
-                                aria-label="Forme dérivée à écrire"
+                                aria-label={t('Forme dérivée à écrire')}
                                 autoComplete="off"
                                 autoCapitalize="off"
                                 spellCheck={false}
@@ -42,7 +44,7 @@ export function WordFormation({ question, onAnswer, selectedAnswer, disabled }: 
             </div>
 
             <div className="flex items-center gap-2">
-                <span className="text-muted-foreground text-[0.9375rem]">Mot racine :</span>
+                <span className="text-muted-foreground text-[0.9375rem]">{t('Mot racine :')}</span>
                 <span className="bg-primary/10 text-primary rounded-lg px-3 py-1 font-mono text-base font-bold">
                     {question.root_word}
                 </span>

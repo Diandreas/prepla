@@ -1,7 +1,7 @@
 import { Renard } from '@/components/renard';
-import { instanceCourante } from '@/lib/instance';
 import { Link, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 
 export interface RetourFapshiInfo {
     etat: 'reussi' | 'attente' | 'verification' | 'echec' | 'expire';
@@ -37,6 +37,7 @@ function ecrireEssais(paiement: number, n: number) {
  * seul), reussi (le renard applaudit) ou echoue (bouton pour reessayer).
  */
 export default function RetourFapshi({ retour, message }: { retour: RetourFapshiInfo; message?: string }) {
+    const { t } = useT();
     const { etat, paiement, formule } = retour;
     const [essais] = useState(() => lireEssais(paiement));
     const [envoi, setEnvoi] = useState(false);
@@ -74,10 +75,10 @@ export default function RetourFapshi({ retour, message }: { retour: RetourFapshi
         return (
             <section aria-live="polite" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center dark:border-emerald-900/50 dark:bg-emerald-950/30">
                 <Renard pose="bravo" size={144} decoratif className="mx-auto mb-2 h-32 w-32" />
-                <h2 className="text-xl font-black text-emerald-900 dark:text-emerald-100">Bienvenue dans {instanceCourante().nom} Plus !</h2>
-                <p className="mt-1 text-sm text-emerald-800 dark:text-emerald-200">{message ?? `${instanceCourante().nom} Plus est ouvert.`}</p>
+                <h2 className="text-xl font-black text-emerald-900 dark:text-emerald-100">{t('Bienvenue dans {marque} Plus !')}</h2>
+                <p className="mt-1 text-sm text-emerald-800 dark:text-emerald-200">{message ?? t('{marque} Plus est ouvert.')}</p>
                 <Link href={route('dashboard')} className={`${boutonPrincipal} mt-4`}>
-                    Commencer à réviser
+                    {t('Commencer à réviser')}
                 </Link>
             </section>
         );
@@ -87,12 +88,12 @@ export default function RetourFapshi({ retour, message }: { retour: RetourFapshi
         return (
             <section aria-live="polite" className="rounded-2xl border border-red-200 bg-red-50 p-5 text-center dark:border-red-900/50 dark:bg-red-950/30">
                 <Renard pose="encourage" size={112} decoratif className="mx-auto mb-2 h-24 w-24" />
-                <h2 className="text-lg font-black text-red-900 dark:text-red-100">{etat === 'expire' ? 'Le lien a expiré' : "Le paiement n'a pas abouti"}</h2>
+                <h2 className="text-lg font-black text-red-900 dark:text-red-100">{etat === 'expire' ? t('Le lien a expiré') : t("Le paiement n'a pas abouti")}</h2>
                 <p className="mt-1 text-sm text-red-800 dark:text-red-200">
-                    {etat === 'expire' ? 'Pas de souci : relance le paiement, ça prend une minute.' : "Vérifie ton solde Mobile Money, puis réessaie."}
+                    {etat === 'expire' ? t('Pas de souci : relance le paiement, ça prend une minute.') : t('Vérifie ton solde Mobile Money, puis réessaie.')}
                 </p>
                 <button type="button" onClick={reessayer} disabled={envoi} className={`${boutonPrincipal} mt-4`}>
-                    {envoi ? 'Ouverture du paiement…' : 'Réessayer le paiement'}
+                    {envoi ? t('Ouverture du paiement…') : t('Réessayer le paiement')}
                 </button>
             </section>
         );
@@ -107,14 +108,14 @@ export default function RetourFapshi({ retour, message }: { retour: RetourFapshi
                 <Renard pose="reflechit" size={112} decoratif className="mx-auto mb-2 h-24 w-24" />
             )}
             <h2 className="text-lg font-black text-amber-900 dark:text-amber-100">
-                {etat === 'verification' ? 'Paiement reçu, on vérifie' : 'On vérifie ton paiement…'}
+                {etat === 'verification' ? t('Paiement reçu, on vérifie') : t('On vérifie ton paiement…')}
             </h2>
             <p className="mt-1 text-sm text-amber-900 dark:text-amber-200">
                 {etat === 'verification'
-                    ? (message ?? "Ton accès s'ouvre très vite. Si rien ne bouge, écris-nous sur WhatsApp.")
+                    ? (message ?? t("Ton accès s'ouvre très vite. Si rien ne bouge, écris-nous sur WhatsApp."))
                     : rafraichitSeul
-                      ? "Si tu as validé avec ton code secret, ne ferme pas cette page : elle se met à jour toute seule."
-                      : "Ça prend plus de temps que prévu. Dès que Fapshi confirme, ton accès s'ouvre tout seul."}
+                      ? t('Si tu as validé avec ton code secret, ne ferme pas cette page : elle se met à jour toute seule.')
+                      : t("Ça prend plus de temps que prévu. Dès que Fapshi confirme, ton accès s'ouvre tout seul.")}
             </p>
             {etat === 'attente' && (
                 <button
@@ -123,7 +124,7 @@ export default function RetourFapshi({ retour, message }: { retour: RetourFapshi
                     disabled={envoi}
                     className="mt-4 flex h-12 w-full items-center justify-center rounded-2xl border-2 border-amber-400 bg-background px-4 text-base font-bold text-amber-900 transition hover:bg-amber-100 disabled:opacity-60 dark:text-amber-100 dark:hover:bg-amber-900/40"
                 >
-                    {envoi ? 'Vérification…' : 'Vérifier maintenant'}
+                    {envoi ? t('Vérification…') : t('Vérifier maintenant')}
                 </button>
             )}
         </section>

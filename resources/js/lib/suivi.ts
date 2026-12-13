@@ -7,10 +7,11 @@
  */
 
 import i18n from '@/lib/i18n/i18n';
+import { langueUI, LOCALES } from '@/lib/i18n/langues';
+import { traduireMaintenant } from '@/lib/i18n/traduire';
 
-/** La langue de l'interface au moment de l'affichage : les ecrans suivent le bouton FR / EN. */
-const anglais = () => (i18n.language ?? '').toLowerCase().startsWith('en');
-const locale = () => (anglais() ? 'en-GB' : 'fr-FR');
+/** La langue de l'interface au moment de l'affichage : les ecrans suivent le choix de langue. */
+const locale = () => LOCALES[langueUI(i18n.language)];
 const OPTIONS_DATE_HEURE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
 
 /** « 12 oct. 2026, 18:42 » a l'heure locale. */
@@ -34,7 +35,7 @@ export function duree(secondes: number): string {
 
 /** « aujourd'hui », « hier », « il y a 5 jours », « il y a 3 mois ». */
 export function ilYA(iso: string | null): string {
-    if (!iso) return anglais() ? 'Never' : 'Jamais';
+    if (!iso) return traduireMaintenant('Jamais');
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return '—';
     const RELATIF = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' });

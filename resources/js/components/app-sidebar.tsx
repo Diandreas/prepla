@@ -50,12 +50,12 @@ export function AppSidebar() {
 
     if (role === 'super_admin') {
         mainNavItems = [
-            { title: 'Centres', url: '/admin/centers', icon: () => <SidebarIcon name="layout-grid" /> },
+            { title: tc('Centres'), url: '/admin/centers', icon: () => <SidebarIcon name="layout-grid" /> },
             // Comptes payes par Orange Money / MTN MoMo, a activer a la main.
-            { title: 'Activations', url: '/admin/activations', icon: () => <SidebarIcon name="sparkles" /> },
+            { title: tc('Activations'), url: '/admin/activations', icon: () => <SidebarIcon name="sparkles" /> },
             // Codes promo des delegues : inscrits, paiements, commissions a verser.
-            { title: 'Délégués', url: '/admin/delegues', icon: () => <SidebarIcon name="share" /> },
-            ...(menus?.releves ? [{ title: 'Relevés', url: '/admin/releves', icon: () => <SidebarIcon name="statistics" /> }] : []),
+            { title: tc('Délégués'), url: '/admin/delegues', icon: () => <SidebarIcon name="share" /> },
+            ...(menus?.releves ? [{ title: tc('Relevés'), url: '/admin/releves', icon: () => <SidebarIcon name="statistics" /> }] : []),
         ];
     } else if (centerRole === 'center_admin' || centerRole === 'teacher') {
         mainNavItems = [
@@ -166,7 +166,7 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href="/dashboard" aria-label={`${nomDuSite} — Accueil`} prefetch>
+                            <Link href="/dashboard" aria-label={tc('{site} — Accueil', { site: nomDuSite })} prefetch>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>

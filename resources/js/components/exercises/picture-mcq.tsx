@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ChoiceOption, lettreDuChoix, verdictDuChoix } from './choice-option';
 import { normalizeOptions } from './normalize-options';
 import { illustrationUrl } from '@/lib/illustration';
+import { useT } from '@/lib/i18n/traduire';
 
 interface PictureMcqProps {
     question: {
@@ -31,6 +32,7 @@ const liste = (v: unknown): string[] =>
     Array.isArray(v) ? v.filter((u): u is string => typeof u === 'string' && u.trim() !== '') : [];
 
 export function PictureMcq({ question, onAnswer, selectedAnswer, disabled, revealed = disabled }: PictureMcqProps) {
+    const { t } = useT();
     const labels = normalizeOptions(question.options);
 
     // UNE source, pas un melange. `prepla:fabriquer-medias` range les images sur
@@ -125,7 +127,7 @@ export function PictureMcq({ question, onAnswer, selectedAnswer, disabled, revea
                         >
                             <img
                                 src={url}
-                                alt={labels[i] ? `Option ${letter} : ${labels[i]}` : `Option ${letter}`}
+                                alt={labels[i] ? t('Option {lettre} : {libelle}', { lettre: letter, libelle: labels[i] }) : t('Option {lettre}', { lettre: letter })}
                                 loading="lazy"
                                 onError={() => setQuestionEnEchec(question.id)}
                                 className="aspect-[4/3] max-h-48 w-full bg-muted object-cover"
@@ -143,13 +145,13 @@ export function PictureMcq({ question, onAnswer, selectedAnswer, disabled, revea
                             {isCorrect && (
                                 <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-emerald-700 text-white shadow">
                                     <Check aria-hidden="true" className="h-4 w-4" />
-                                    <span className="sr-only">Bonne réponse</span>
+                                    <span className="sr-only">{t('Bonne réponse')}</span>
                                 </span>
                             )}
                             {isWrong && (
                                 <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-red-700 text-white shadow">
                                     <X aria-hidden="true" className="h-4 w-4" />
-                                    <span className="sr-only">Réponse incorrecte</span>
+                                    <span className="sr-only">{t('Réponse incorrecte')}</span>
                                 </span>
                             )}
                             {labels[i] && <span className="block px-2 py-1.5 text-center text-[0.8125rem] font-medium">{labels[i]}</span>}

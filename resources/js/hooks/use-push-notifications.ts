@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { traduireMaintenant } from '@/lib/i18n/traduire';
 
 type PermissionState = 'default' | 'granted' | 'denied' | 'unsupported';
 
@@ -25,7 +26,7 @@ export function usePushNotifications(vapidKey?: string) {
         navigator.serviceWorker.ready
             .then((reg) => reg.pushManager.getSubscription())
             .then((sub) => setIsSubscribed(!!sub))
-            .catch(() => setError('Impossible de vérifier les notifications sur cet appareil.'));
+            .catch(() => setError(traduireMaintenant('Impossible de vérifier les notifications sur cet appareil.')));
     }, [isSupported]);
 
     const subscribe = useCallback(async () => {
@@ -67,7 +68,7 @@ export function usePushNotifications(vapidKey?: string) {
             setIsSubscribed(true);
         } catch (err) {
             console.error('Push subscription failed', err);
-            setError('Activation impossible pour le moment. Réessaie plus tard.');
+            setError(traduireMaintenant('Activation impossible pour le moment. Réessaie plus tard.'));
         } finally {
             setIsLoading(false);
         }
@@ -99,7 +100,7 @@ export function usePushNotifications(vapidKey?: string) {
             setIsSubscribed(false);
         } catch (err) {
             console.error('Push unsubscribe failed', err);
-            setError('Désactivation impossible pour le moment. Réessaie plus tard.');
+            setError(traduireMaintenant('Désactivation impossible pour le moment. Réessaie plus tard.'));
         } finally {
             setIsLoading(false);
         }

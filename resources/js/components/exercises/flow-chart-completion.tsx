@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 import { coerceOption } from './normalize-options';
 
 interface FlowStep {
@@ -31,6 +32,7 @@ function isBlankStep(s: FlowStep): boolean {
 }
 
 export function FlowChartCompletion({ question, onAnswer, selectedAnswer, disabled }: FlowChartCompletionProps) {
+    const { t } = useT();
     const [values, setValues] = useState<Record<string, string>>(selectedAnswer ?? {});
 
     const steps = question.steps || [];
@@ -77,7 +79,7 @@ export function FlowChartCompletion({ question, onAnswer, selectedAnswer, disabl
                             {blank ? (
                                 <div className="w-full max-w-md rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 p-3">
                                     <div className="mb-1 text-center text-xs font-bold uppercase tracking-wider text-primary/60">
-                                        Étape {i + 1}
+                                        {t('Étape {n}', { n: i + 1 })}
                                     </div>
                                     <input
                                         type="text"
@@ -85,7 +87,7 @@ export function FlowChartCompletion({ question, onAnswer, selectedAnswer, disabl
                                         onChange={(e) => setBoth(String(i), e.target.value)}
                                         disabled={disabled}
                                         className="w-full rounded border border-border bg-background px-3 py-2 text-center text-base focus:border-primary focus:outline-none disabled:opacity-50"
-                                        placeholder="Complète cette étape..."
+                                        placeholder={t('Complète cette étape...')}
                                     />
                                 </div>
                             ) : (

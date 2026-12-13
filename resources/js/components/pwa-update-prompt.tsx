@@ -1,9 +1,11 @@
 import { RefreshCw, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 
 const UPDATE_REQUESTED_KEY = 'prepla-pwa-update-requested';
 
 export function PwaUpdatePrompt() {
+    const { t } = useT();
     const [registration, setRegistration] = useState<ServiceWorkerRegistration | null>(null);
     const [isApplying, setIsApplying] = useState(false);
 
@@ -44,16 +46,16 @@ export function PwaUpdatePrompt() {
                         <RefreshCw className={isApplying ? 'h-5 w-5 animate-spin' : 'h-5 w-5'} />
                     </span>
                     <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold">Mise à jour disponible</p>
+                        <p className="text-sm font-bold">{t('Mise à jour disponible')}</p>
                         <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                            Installe la nouvelle version quand tu as terminé ton exercice.
+                            {t('Installe la nouvelle version quand tu as terminé ton exercice.')}
                         </p>
                     </div>
                     <button
                         type="button"
                         onClick={() => setRegistration(null)}
                         className="rounded-lg p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                        aria-label="Plus tard"
+                        aria-label={t('Plus tard')}
                         disabled={isApplying}
                     >
                         <X className="h-4 w-4" />
@@ -65,7 +67,7 @@ export function PwaUpdatePrompt() {
                     disabled={isApplying}
                     className="w-full border-t border-border bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-blue-700 disabled:cursor-wait disabled:opacity-70"
                 >
-                    {isApplying ? 'Mise à jour…' : 'Mettre à jour maintenant'}
+                    {isApplying ? t('Mise à jour…') : t('Mettre à jour maintenant')}
                 </button>
             </div>
         </aside>

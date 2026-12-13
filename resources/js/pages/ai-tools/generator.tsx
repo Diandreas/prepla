@@ -5,6 +5,7 @@ import type { ExamRecord, ExamSection, ExerciseTypeRecord } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowLeft, Check, LoaderCircle } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 
 interface Props {
     exams: (ExamRecord & { sections: (ExamSection & { exercise_types: ExerciseTypeRecord[] })[] })[];
@@ -18,6 +19,7 @@ const ORDRE_COMPETENCES = ['reading', 'listening', 'writing', 'speaking', 'gramm
 type TypeAffiche = ExerciseTypeRecord & { section: string };
 
 export default function Generator({ exams, targetExamId, userLevel }: Props) {
+    const { t } = useT();
     const [examId, setExamId] = useState<number | null>(exams.some((e) => e.id === targetExamId) ? (targetExamId ?? null) : (exams[0]?.id ?? null));
     const [selectedTypeIds, setSelectedTypeIds] = useState<number[]>([]);
     const [difficulty, setDifficulty] = useState(userLevel && NIVEAUX.includes(userLevel) ? userLevel : 'B1');
@@ -73,18 +75,18 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
 
     return (
         <AppLayout focusMode>
-            <Head title="Créer des exercices" />
+            <Head title={t('Créer des exercices')} />
 
             <header className="border-border/70 bg-background/90 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
                 <div className="mx-auto flex h-12 max-w-2xl items-center gap-1 px-1">
                     <Link
                         href="/ai-tools"
-                        aria-label="Retour aux outils IA"
+                        aria-label={t('Retour aux outils IA')}
                         className="text-foreground hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
                     >
                         <ArrowLeft className="size-5" aria-hidden="true" />
                     </Link>
-                    <h1 className="min-w-0 flex-1 truncate text-[17px] font-semibold">Créer des exercices</h1>
+                    <h1 className="min-w-0 flex-1 truncate text-[17px] font-semibold">{t('Créer des exercices')}</h1>
                     <span className="size-11 shrink-0" aria-hidden="true" />
                 </div>
             </header>
@@ -94,7 +96,7 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
                 aria-busy={generating}
             >
                 {exams.length === 0 ? (
-                    <p className="text-muted-foreground px-1 text-[15px]">Aucun examen n’est disponible pour le moment.</p>
+                    <p className="text-muted-foreground px-1 text-[15px]">{t('Aucun examen n’est disponible pour le moment.')}</p>
                 ) : (
                     <>
                         {/* 1. Examen et niveau */}
@@ -102,7 +104,7 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
                             {exams.length > 1 && (
                                 <div>
                                     <p id="gen-examen-titre" className={titreSection}>
-                                        Examen
+                                        {t('Examen')}
                                     </p>
                                     <select
                                         id="gen-examen"
@@ -122,7 +124,7 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
                             )}
                             <div>
                                 <p id="gen-niveau" className={titreSection}>
-                                    Niveau
+                                    {t('Niveau')}
                                 </p>
                                 <div role="radiogroup" aria-labelledby="gen-niveau" className="bg-muted grid grid-cols-6 gap-1 rounded-xl p-1">
                                     {NIVEAUX.map((d) => (
@@ -149,7 +151,7 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
                         {/* 2. Compétence */}
                         <section>
                             <p id="gen-competence" className={titreSection}>
-                                Compétence
+                                {t('Compétence')}
                             </p>
                             <div role="tablist" aria-labelledby="gen-competence" className="flex flex-wrap gap-2">
                                 {parCompetence.map(([s, g]) => {
@@ -169,7 +171,7 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
                                                     : 'border-border bg-background text-foreground hover:bg-muted'
                                             }`}
                                         >
-                                            {competence(s)}
+                                            {t(competence(s) ?? s)}
                                             {choisis > 0 && (
                                                 <span
                                                     className={`grid min-w-5 place-items-center rounded-full px-1 text-xs font-bold tabular-nums ${actif ? 'bg-primary-foreground text-primary' : 'bg-primary text-primary-foreground'}`}
@@ -185,8 +187,8 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
 
                         {/* 3. Types de la compétence choisie */}
                         {groupe && (
-                            <section id="gen-types" role="tabpanel" aria-label={`Types d’exercice : ${competence(skillActive)}`}>
-                                <p className={titreSection}>Types d’exercice</p>
+                            <section id="gen-types" role="tabpanel" aria-label={t('Types d’exercice : {competence}', { competence: t(competence(skillActive) ?? '') })}>
+                                <p className={titreSection}>{t('Types d’exercice')}</p>
                                 <ul className="border-border divide-border bg-card divide-y overflow-hidden rounded-2xl border">
                                     {groupe.types.map((type) => {
                                         const coche = selectedTypeIds.includes(type.id);
@@ -207,7 +209,7 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
                                                         {coche && <Check className="size-4" strokeWidth={3} />}
                                                     </span>
                                                     <span className="min-w-0 flex-1">
-                                                        <span className="block text-[15px] leading-snug font-medium">{nomDuType(type)}</span>
+                                                        <span className="block text-[15px] leading-snug font-medium">{t(nomDuType(type))}</span>
                                                         {groupe.sections.size > 1 && (
                                                             <span className="text-muted-foreground block truncate text-[13px]">{type.section}</span>
                                                         )}
@@ -224,7 +226,7 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
             </main>
 
             {/* Le bouton principal, collé en bas, toujours visible. */}
-            <nav className="border-border/70 bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl" aria-label="Créer">
+            <nav className="border-border/70 bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl" aria-label={t('Créer')}>
                 <div className="mx-auto max-w-2xl px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
                     <button
                         type="button"
@@ -236,12 +238,12 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
                         {generating ? (
                             <>
                                 <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
-                                Création en cours…
+                                {t('Création en cours…')}
                             </>
                         ) : n === 0 ? (
-                            'Choisis au moins un type'
+                            t('Choisis au moins un type')
                         ) : (
-                            `Générer ${n} exercice${n > 1 ? 's' : ''}`
+                            n > 1 ? t('Générer {n} exercices', { n }) : t('Générer {n} exercice', { n })
                         )}
                     </button>
                 </div>

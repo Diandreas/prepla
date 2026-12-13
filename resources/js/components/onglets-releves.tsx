@@ -1,5 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
+import { useT } from '@/lib/i18n/traduire';
 
 /**
  * Les onglets des relevés du super administrateur. Chaque lot livre son onglet
@@ -13,10 +14,11 @@ const ONGLETS: { cle: string; titre: string; route: string }[] = [
 
 /** Onglets soulignés de 44 px, qui défilent de côté s'ils ne tiennent pas. */
 export default function OngletsReleves({ actif }: { actif: string }) {
+    const { t } = useT();
     const disponibles = ONGLETS.filter((o) => route().has(o.route));
 
     return (
-        <nav className="border-border -mx-4 flex gap-1 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0" aria-label="Relevés">
+        <nav className="border-border -mx-4 flex gap-1 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0" aria-label={t('Relevés')}>
             {disponibles.map((o) => (
                 <Link
                     key={o.cle}
@@ -27,7 +29,7 @@ export default function OngletsReleves({ actif }: { actif: string }) {
                         (o.cle === actif ? 'border-primary text-foreground' : 'text-muted-foreground hover:text-foreground border-transparent')
                     }
                 >
-                    {o.titre}
+                    {t(o.titre)}
                 </Link>
             ))}
         </nav>
@@ -55,13 +57,14 @@ export function MiseEnPageReleves({
     filtres?: React.ReactNode;
     children: React.ReactNode;
 }) {
+    const { t } = useT();
     return (
         <AppLayout>
-            <Head title={`Relevés — ${titreOnglet}`} />
+            <Head title={t('Relevés — {onglet}', { onglet: titreOnglet })} />
             <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pt-3 pb-4 md:p-6">
                 <div>
-                    <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Relevés</h1>
-                    <p className="text-muted-foreground text-sm">Ce que chaque centre doit à PrePla, mois par mois.</p>
+                    <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t('Relevés')}</h1>
+                    <p className="text-muted-foreground text-sm">{t('Ce que chaque centre doit à PrePla, mois par mois.')}</p>
                 </div>
                 <OngletsReleves actif={actif} />
                 {explication && <div className="text-muted-foreground text-sm">{explication}</div>}

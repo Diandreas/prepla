@@ -2,6 +2,7 @@ import { ConfettiBurst } from '@/components/confetti-burst';
 import { Renard } from '@/components/renard';
 import { VocabReviewSession, type ReviewResult } from '@/components/vocab-review-session';
 import AppLayout from '@/layouts/app-layout';
+import { useT } from '@/lib/i18n/traduire';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { X } from 'lucide-react';
 import { useEffect, useState, type ComponentProps } from 'react';
@@ -9,6 +10,7 @@ import { useEffect, useState, type ComponentProps } from 'react';
 type SessionProps = ComponentProps<typeof VocabReviewSession>;
 
 export default function VocabReviewPage() {
+    const { t } = useT();
     const preferences = usePage().props.learningPreferences as { audio_enabled?: boolean } | undefined;
     const [saveError, setSaveError] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -88,18 +90,18 @@ export default function VocabReviewPage() {
 
     return (
         <AppLayout focusMode>
-            <Head title="Révision du vocabulaire" />
+            <Head title={t('Révision du vocabulaire')} />
             <div className="flex min-h-[100dvh] flex-col">
                 {/* Barre fine de tâche, comme la séance : fermer + titre */}
                 <div className="mx-auto flex h-12 w-full max-w-2xl items-center gap-1 px-1 pt-[env(safe-area-inset-top)]">
                     <Link
                         href="/dictionary"
-                        aria-label="Quitter la révision"
+                        aria-label={t('Quitter la révision')}
                         className="text-foreground hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
                     >
                         <X className="size-5" aria-hidden="true" />
                     </Link>
-                    <h1 className="min-w-0 flex-1 truncate text-[15px] font-semibold">Révision du vocabulaire</h1>
+                    <h1 className="min-w-0 flex-1 truncate text-[15px] font-semibold">{t('Révision du vocabulaire')}</h1>
                 </div>
 
                 <div className="flex flex-1 items-center justify-center">
@@ -118,23 +120,23 @@ export default function VocabReviewPage() {
                     {empty && (
                         <div className="space-y-3 px-6 py-10 text-center">
                             <Renard pose="reflechit" size={112} decoratif className="h-28 w-28" />
-                            <h2 className="text-foreground text-2xl font-black">Rien à réviser</h2>
+                            <h2 className="text-foreground text-2xl font-black">{t('Rien à réviser')}</h2>
                             <p className="text-muted-foreground text-[15px]">
-                                Découvre de nouveaux mots dans le dictionnaire pour les réviser ensuite.
+                                {t('Découvre de nouveaux mots dans le dictionnaire pour les réviser ensuite.')}
                             </p>
                             <Link
                                 href="/dictionary"
                                 className="bg-primary text-primary-foreground inline-flex h-12 items-center rounded-xl px-6 text-base font-bold"
                             >
-                                Retour au dictionnaire
+                                {t('Retour au dictionnaire')}
                             </Link>
                         </div>
                     )}
                     {loadError && (
                         <div role="alert" className="p-6 text-center">
-                            <p>La révision ne peut pas être chargée pour le moment. Tes mots sont conservés.</p>
+                            <p>{t('La révision ne peut pas être chargée pour le moment. Tes mots sont conservés.')}</p>
                             <Link href="/dictionary" className="text-primary-texte mt-3 inline-flex min-h-11 items-center font-bold">
-                                Retour à Mes mots
+                                {t('Retour à Mes mots')}
                             </Link>
                         </div>
                     )}
@@ -143,7 +145,7 @@ export default function VocabReviewPage() {
                     {finished && (
                         <div className="space-y-4 px-6 py-10 text-center">
                             <Renard pose="bravo" size={128} className="h-32 w-32" />
-                            <h2 className="text-foreground text-2xl font-black">Session terminée !</h2>
+                            <h2 className="text-foreground text-2xl font-black">{t('Session terminée !')}</h2>
                             <p className="text-lg font-bold text-amber-700 dark:text-amber-300">+{earnedXp} XP</p>
                             <div className="flex flex-wrap justify-center gap-2">
                                 {results.map((r, i) => (
@@ -154,21 +156,21 @@ export default function VocabReviewPage() {
                                 href="/dictionary"
                                 className="bg-primary text-primary-foreground inline-flex h-12 items-center rounded-xl px-6 text-base font-bold"
                             >
-                                Retour au dictionnaire
+                                {t('Retour au dictionnaire')}
                             </Link>
                         </div>
                     )}
 
                     {saving && (
                         <p role="status" className="p-6">
-                            Enregistrement de ta révision…
+                            {t('Enregistrement de ta révision…')}
                         </p>
                     )}
                     {saveError && (
                         <div role="alert" className="p-6 text-center">
-                            <p>La révision n’a pas pu être enregistrée. Tes réponses sont conservées ici.</p>
+                            <p>{t('La révision n’a pas pu être enregistrée. Tes réponses sont conservées ici.')}</p>
                             <button onClick={() => onFinish(results)} className="bg-primary text-primary-foreground mt-3 rounded-xl px-5 py-3">
-                                Réessayer
+                                {t('Réessayer')}
                             </button>
                         </div>
                     )}

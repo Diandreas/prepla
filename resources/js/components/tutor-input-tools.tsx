@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { ImagePlus, Mic, Square } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 
 /**
  * Dicter ou lire une photo, pour le coach. Le hook rend deux morceaux : les
@@ -16,6 +17,7 @@ export function useTutorInputTools({
     onText: (text: string) => void;
     onBusy: (busy: boolean) => void;
 }) {
+    const { t } = useT();
     const [phase, setPhase] = useState<'idle' | 'permission' | 'recording' | 'transcribing' | 'image'>('idle');
     const [error, setError] = useState('');
     const recorder = useRef<MediaRecorder | null>(null);
@@ -52,16 +54,16 @@ export function useTutorInputTools({
                 signal: abort.current.signal,
             });
             const text = typeof response.data.text === 'string' ? response.data.text.trim() : '';
-            if (!text) throw new Error('Aucun texte reconnu. Réessaie avec un enregistrement audible ou une photo plus nette.');
-            if (alive.current) onText(kind === 'image' ? `Texte extrait de mon image :\n${text}` : text);
+            if (!text) throw new Error(t('Aucun texte reconnu. Réessaie avec un enregistrement audible ou une photo plus nette.'));
+            if (alive.current) onText(kind === 'image' ? t('Texte extrait de mon image :\n{texte}', { texte: text }) : text);
         } catch (e) {
             if (alive.current)
                 setError(
                     axios.isAxiosError(e)
-                        ? (e.response?.data?.error ?? 'Lecture impossible. Vérifie le fichier et ta connexion, puis réessaie.')
+                        ? (e.response?.data?.error ?? t('Lecture impossible. Vérifie le fichier et ta connexion, puis réessaie.'))
                         : e instanceof Error
                           ? e.message
-                          : 'Lecture impossible.',
+                          : t('Lecture impossible.'),
                 );
         } finally {
             if (alive.current) setPhase('idle');
@@ -80,7 +82,7 @@ export function useTutorInputTools({
         if (phase !== 'idle' || disabled) return;
         setError('');
         if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-            setError('Le micro n’est pas disponible dans ce navigateur. Tu peux écrire ta question ou joindre une photo.');
+            setError(t('Le micro n’est pas disponible dans ce navigateur. Tu peux écrire ta question ou joindre une photo.'));
             return;
         }
         setPhase('permission');
@@ -105,7 +107,7 @@ export function useTutorInputTools({
                 const type = recording.mimeType || 'audio/webm';
                 const blob = new Blob(chunks, { type });
                 if (blob.size > 10 * 1024 * 1024) {
-                    setError('Enregistrement trop volumineux. Fais une prise plus courte.');
+                    setError(t('Enregistrement trop volumineux. Fais une prise plus courte.'));
                     setPhase('idle');
                     return;
                 }
@@ -113,7 +115,7 @@ export function useTutorInputTools({
             };
             recording.onerror = () => {
                 stop(true);
-                setError('Enregistrement interrompu. Réessaie.');
+                setError(t('Enregistrement interrompu. Réessaie.'));
             };
             recording.start(250);
             setPhase('recording');
@@ -122,20 +124,20 @@ export function useTutorInputTools({
             stream.current?.getTracks().forEach((track) => track.stop());
             if (alive.current) {
                 setPhase('idle');
-                setError('Accès au micro refusé ou indisponible. Vérifie les autorisations du navigateur.');
+                setError(t('Accès au micro refusé ou indisponible. Vérifie les autorisations du navigateur.'));
             }
         }
     }
 
     const enregistre = phase === 'recording';
     const message = enregistre
-        ? 'Le micro enregistre… 90 secondes maximum.'
+        ? t('Le micro enregistre… 90 secondes maximum.')
         : phase === 'permission'
-          ? 'Autorise le micro dans ton navigateur.'
+          ? t('Autorise le micro dans ton navigateur.')
           : phase === 'transcribing'
-            ? 'Transcription en cours…'
+            ? t('Transcription en cours…')
             : phase === 'image'
-              ? 'Lecture du texte de la photo…'
+              ? t('Lecture du texte de la photo…')
               : '';
     const icone =
         'grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40';
@@ -146,9 +148,9 @@ export function useTutorInputTools({
                 type="button"
                 disabled={disabled || (phase !== 'idle' && !enregistre)}
                 onClick={() => (enregistre ? stop() : void start())}
-                aria-label={enregistre ? 'Arrêter et transcrire' : 'Dicter ma question'}
+                aria-label={enregistre ? t('Arrêter et transcrire') : t('Dicter ma question')}
                 aria-pressed={enregistre}
-                title={enregistre ? 'Arrêter et transcrire' : 'Dicter ma question'}
+                title={enregistre ? t('Arrêter et transcrire') : t('Dicter ma question')}
                 className={`${icone} ${enregistre ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300' : ''}`}
             >
                 {enregistre ? <Square className="size-5" aria-hidden="true" /> : <Mic className="size-5" aria-hidden="true" />}
@@ -157,8 +159,8 @@ export function useTutorInputTools({
                 type="button"
                 disabled={disabled || phase !== 'idle'}
                 onClick={() => fileInput.current?.click()}
-                aria-label="Lire une photo"
-                title="Lire une photo"
+                aria-label={t('Lire une photo')}
+                title={t('Lire une photo')}
                 className={icone}
             >
                 <ImagePlus className="size-5" aria-hidden="true" />
@@ -168,13 +170,13 @@ export function useTutorInputTools({
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 className="hidden"
-                aria-label="Photo du texte ou de l’exercice"
+                aria-label={t('Photo du texte ou de l’exercice')}
                 onChange={(event) => {
                     const file = event.target.files?.[0];
                     event.target.value = '';
                     if (!file) return;
                     if (file.size > 8 * 1024 * 1024) {
-                        setError('Choisis une image de moins de 8 Mo.');
+                        setError(t('Choisis une image de moins de 8 Mo.'));
                         return;
                     }
                     void convert(file, 'image', file.name);
@@ -197,7 +199,7 @@ export function useTutorInputTools({
                                 onClick={() => stop(true)}
                                 className="text-foreground min-h-11 shrink-0 px-2 text-[13px] font-semibold underline"
                             >
-                                Annuler
+                                {t('Annuler')}
                             </button>
                         )}
                     </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { normalizeOptions } from './normalize-options';
+import { useT } from '@/lib/i18n/traduire';
 
 // Matches the actual shape returned by DictionaryController::lookup() /
 // the DictionaryWord model — singular definition/example fields, no
@@ -26,6 +27,7 @@ interface VocabularyCardProps {
 }
 
 export function VocabularyCard({ question, onAnswer, selectedAnswer }: VocabularyCardProps) {
+    const { t } = useT();
     const vocabOptions = normalizeOptions(question.options);
     const [wordData, setWordData] = useState<WordData | null>(null);
     const [loading, setLoading] = useState(false);
@@ -42,7 +44,7 @@ export function VocabularyCard({ question, onAnswer, selectedAnswer }: Vocabular
             const data: WordData = await res.json();
             setWordData(data);
         } catch {
-            setError('Definition unavailable');
+            setError(t('Définition indisponible'));
         } finally {
             setLoading(false);
         }
@@ -66,7 +68,7 @@ export function VocabularyCard({ question, onAnswer, selectedAnswer }: Vocabular
                 {revealed && (
                     <div className="mt-3 flex items-center justify-center gap-2">
                         {loading && (
-                            <span className="text-sm text-muted-foreground">Loading…</span>
+                            <span className="text-sm text-muted-foreground">{t('Chargement…')}</span>
                         )}
                         {!loading && error && (
                             <span className="text-xs text-muted-foreground">{error}</span>
@@ -88,7 +90,7 @@ export function VocabularyCard({ question, onAnswer, selectedAnswer }: Vocabular
                         <p className="text-xs italic text-muted-foreground">"{wordData.example}"</p>
                     )}
                     {wordData.translation && (
-                        <p className="text-xs text-muted-foreground">Traduction : {wordData.translation}</p>
+                        <p className="text-xs text-muted-foreground">{t('Traduction : {traduction}', { traduction: wordData.translation })}</p>
                     )}
                 </div>
             )}
@@ -99,7 +101,7 @@ export function VocabularyCard({ question, onAnswer, selectedAnswer }: Vocabular
                     onClick={handleReveal}
                     className="w-full rounded-lg border-2 border-dashed border-border py-3 text-sm text-muted-foreground transition hover:border-primary hover:text-primary"
                 >
-                    Show definition
+                    {t('Afficher la définition')}
                 </button>
             )}
 

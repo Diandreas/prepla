@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 import { illustrationUrl } from '@/lib/illustration';
 
 interface ChartDataset {
@@ -37,10 +38,11 @@ function SimpleChart({ data }: { data: ChartData }) {
 }
 
 function BarLineChart({ data }: { data: ChartData }) {
+    const { t } = useT();
     const labels = Array.isArray(data.labels) ? data.labels : [];
     const datasets = Array.isArray(data.datasets) ? data.datasets : [];
     if (labels.length === 0 || datasets.length === 0) {
-        return <p className="py-8 text-center text-sm text-muted-foreground">Graphique indisponible</p>;
+        return <p className="py-8 text-center text-sm text-muted-foreground">{t('Graphique indisponible')}</p>;
     }
 
     const allValues = datasets.flatMap((d) => (Array.isArray(d.data) ? d.data : []));
@@ -144,6 +146,7 @@ function PieChart({ data }: { data: ChartData }) {
 }
 
 export function GraphDescription({ question, onAnswer, selectedAnswer, disabled }: GraphDescriptionProps) {
+    const { t } = useT();
     const [value, setValue] = useState(selectedAnswer ?? '');
     const minWords = question.min_words ?? 150;
     const maxWords = question.max_words ?? 250;
@@ -164,21 +167,21 @@ export function GraphDescription({ question, onAnswer, selectedAnswer, disabled 
                 {question.chart_data ? (
                     <SimpleChart data={question.chart_data} />
                 ) : question.image_url ? (
-                    <img src={question.image_url} alt="Chart" className="mx-auto max-h-64 rounded-lg object-contain" />
+                    <img src={question.image_url} alt={t('Graphique')} className="mx-auto max-h-64 rounded-lg object-contain" />
                 ) : question.image_prompt ? (
                     /* Ni donnees ni image preparee : l'illustration est fabriquee a
                        partir de la description de la scene, plutot que de laisser un
                        cadre vide sous « decrivez le graphique ». */
                     <img src={illustrationUrl(question.image_prompt)} alt="" className="mx-auto max-h-64 rounded-lg object-contain" />
                 ) : (
-                    <p className="py-8 text-center text-sm text-muted-foreground">Aucun graphique disponible</p>
+                    <p className="py-8 text-center text-sm text-muted-foreground">{t('Aucun graphique disponible')}</p>
                 )}
             </div>
 
             {/* Writing area */}
             <textarea
                 className="min-h-[180px] w-full rounded-lg border border-border bg-background p-4 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
-                placeholder="Décris le graphique..."
+                placeholder={t('Décris le graphique...')}
                 value={value}
                 onChange={(e) => handleChange(e.target.value)}
                 disabled={disabled}
@@ -186,9 +189,9 @@ export function GraphDescription({ question, onAnswer, selectedAnswer, disabled 
 
             <div className="flex justify-between text-sm">
                 <span className={inRange ? 'font-medium text-green-600' : wordCount > maxWords ? 'font-medium text-red-500' : 'text-muted-foreground'}>
-                    {wordCount} mot{wordCount !== 1 ? 's' : ''}
+                    {wordCount !== 1 ? t('{n} mots', { n: wordCount }) : t('{n} mot', { n: wordCount })}
                 </span>
-                <span className="text-muted-foreground">{minWords}–{maxWords} mots</span>
+                <span className="text-muted-foreground">{t('{min}–{max} mots', { min: minWords, max: maxWords })}</span>
             </div>
         </div>
     );

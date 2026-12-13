@@ -5,6 +5,7 @@ import { Renard } from '@/components/renard';
 import { X } from 'lucide-react';
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useT } from '@/lib/i18n/traduire';
 import type { ExamRecord, ExamSection } from '@/types';
 
 // Icons & Components
@@ -177,6 +178,7 @@ function ExamGlobalBanner({ totalMinutes, started, onExpire }: { totalMinutes: n
 
 export default function ExamSimulator({ exam, exercises, totalExamsTime, submitUrl }: Props) {
     const { t } = useTranslation();
+    const { t: tr } = useT();
     const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [answers, setAnswers] = useState<Record<string, FormDataConvertible>>({});
@@ -234,10 +236,10 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
             forceFormData: true,
             onError: () => {
                 setSubmitting(false);
-                setSubmitError('Aucune réponse n’a pu être envoyée. Réponds à au moins une question, puis réessaie.');
+                setSubmitError(tr('Aucune réponse n’a pu être envoyée. Réponds à au moins une question, puis réessaie.'));
             },
         });
-    }, [answers, exam.id, timeSpent, submitUrl]);
+    }, [answers, exam.id, timeSpent, submitUrl, tr]);
 
     const handleExamExpire = useCallback(() => {
         setExamExpired(true);
@@ -269,7 +271,7 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
         return (
             <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-900 text-white">
                 <Icon name="alert-circle" size={48} />
-                <p className="mt-4 text-xl font-medium">Session non disponible</p>
+                <p className="mt-4 text-xl font-medium">{tr('Session non disponible')}</p>
             </div>
         );
     }
@@ -280,7 +282,7 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
 
     return (
         <div className="fixed inset-0 z-[100] flex flex-col bg-slate-50 dark:bg-slate-950">
-            <Head title={`Examen — ${exam.name}`} />
+            <Head title={tr('Examen — {nom}', { nom: exam.name })} />
             <ExamGlobalBanner totalMinutes={totalExamsTime} started={examStarted} onExpire={handleExamExpire} />
 
             {/* Immersive top bar — exam-only chrome, no app navigation */}
@@ -290,7 +292,7 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
                         <div className="min-w-0">
                             <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.2em] text-indigo-600">
                                 <Icon name="file-edit" size={12} style={{ }} />
-                                Mode examen
+                                {tr('Mode examen')}
                             </p>
                             <p className="text-sm font-bold truncate" style={{ color: OXFORD }}>{exam.name}</p>
                         </div>
@@ -494,7 +496,7 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
                                 <Icon name="book" size={18} style={{ opacity: 0.8, }} />
                             </div>
                             <div>
-                                <div style={{ fontWeight: 700, fontSize: '0.9375rem', lineHeight: 1.2 }}>Examen: {exam.name}</div>
+                                <div style={{ fontWeight: 700, fontSize: '0.9375rem', lineHeight: 1.2 }}>{tr('Examen : {nom}', { nom: exam.name })}</div>
                                 <div style={{ fontSize: '0.75rem', opacity: 0.5, marginTop: 2 }}>
                                     {exercise?.exercise_type?.name}
                                 </div>

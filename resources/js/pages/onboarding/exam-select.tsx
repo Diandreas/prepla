@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import OnboardingLayout, { choiceClass, OnboardingCta, OnboardingTitle } from '@/layouts/onboarding-layout';
 import { useState } from 'react';
 import type { ExamRecord, LanguageWithExams } from '@/types';
+import { useT } from '@/lib/i18n/traduire';
 
 import * as Flags from 'country-flag-icons/react/3x2';
 
@@ -47,6 +48,16 @@ function avecArticle(langue: LanguageWithExams): string {
     const n = nomFr(langue);
     return /^[aeiouyàâéèêëîïôöûüh]/i.test(n) ? `l’${n}` : `le ${n}`;
 }
+
+/** Les questions entieres par langue, pour qu'elles se traduisent (l'article change avec la langue). */
+const QUEL_EXAMEN: Record<string, string> = {
+    english: 'Quel examen d’anglais ?', french: 'Quel examen de français ?', german: 'Quel examen d’allemand ?',
+    spanish: 'Quel examen d’espagnol ?', italian: 'Quel examen d’italien ?', chinese: 'Quel examen de chinois ?',
+};
+const POURQUOI_LANGUE: Record<string, string> = {
+    english: 'Pourquoi apprends-tu l’anglais ?', french: 'Pourquoi apprends-tu le français ?', german: 'Pourquoi apprends-tu l’allemand ?',
+    spanish: 'Pourquoi apprends-tu l’espagnol ?', italian: 'Pourquoi apprends-tu l’italien ?', chinese: 'Pourquoi apprends-tu le chinois ?',
+};
 
 /*
  * « JE NE SAIS PAS QUEL EXAMEN PASSER »
@@ -114,6 +125,7 @@ export default function ExamSelect({ languages }: Props) {
     const [raison, setRaison] = useState<Raison | null>(null);
     const [ecran, setEcran] = useState<Ecran>('langue');
     const [submitting, setSubmitting] = useState(false);
+    const { t } = useT();
 
     const conseil = selectedLanguage && raison ? examenConseille(selectedLanguage, raison) : null;
     const examId = indecis ? conseil?.id ?? null : selectedExamId;
@@ -158,21 +170,21 @@ export default function ExamSelect({ languages }: Props) {
     const footer =
         ecran === 'langue' ? (
             <OnboardingCta onClick={() => setEcran('examen')} disabled={!selectedLanguage}>
-                Continuer
+                {t('Continuer')}
             </OnboardingCta>
         ) : ecran === 'examen' ? (
             <OnboardingCta onClick={handleSubmit} disabled={!selectedExamId || submitting} loading={submitting}>
-                Continuer
+                {t('Continuer')}
             </OnboardingCta>
         ) : (
             <OnboardingCta onClick={handleSubmit} disabled={!conseil || submitting} loading={submitting}>
-                {conseil ? `Continuer avec le ${conseil.name}` : 'Continuer'}
+                {conseil ? t('Continuer avec le {examen}', { examen: conseil.name }) : t('Continuer')}
             </OnboardingCta>
         );
 
     return (
         <OnboardingLayout
-            title="Choisis ton examen"
+            title={t('Choisis ton examen')}
             step={2}
             backHref={ecran === 'langue' ? route('onboarding.native-language') : undefined}
             onBack={retour}
@@ -182,7 +194,7 @@ export default function ExamSelect({ languages }: Props) {
         >
             {ecran === 'langue' && (
                 <>
-                    <OnboardingTitle mascotte="/illustrations/onboarding/bonjour.webp" title="Quelle langue veux-tu préparer ?" hint="Tu pourras en ajouter une autre plus tard." />
+                    <OnboardingTitle mascotte="/illustrations/onboarding/bonjour.webp" title={t('Quelle langue veux-tu préparer ?')} hint={t('Tu pourras en ajouter une autre plus tard.')} />
                     <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-3">
                         {languages.map((lang) => {
                             const isSelected = selectedLanguage?.id === lang.id;
@@ -195,7 +207,7 @@ export default function ExamSelect({ languages }: Props) {
                                     className={choiceClass(isSelected, 'flex min-h-[84px] flex-col items-center justify-center gap-2 px-1 py-3 text-center')}
                                 >
                                     <FlagImage flag={lang.flag} />
-                                    <span className="text-[14px] leading-tight font-semibold">{nomFrMajuscule(lang)}</span>
+                                    <span className="text-[14px] leading-tight font-semibold">{t(nomFrMajuscule(lang))}</span>
                                 </button>
                             );
                         })}
@@ -207,8 +219,8 @@ export default function ExamSelect({ languages }: Props) {
                 <>
                     <OnboardingTitle
                         mascotte="/illustrations/onboarding/objectif.webp"
-                        title={`Quel examen ${article(langueMin)}${langueMin} ?`}
-                        hint="Ton parcours se construit sur ses épreuves."
+                        title={t(QUEL_EXAMEN[selectedLanguage.slug] ?? `Quel examen ${article(langueMin)}${langueMin} ?`)}
+                        hint={t('Ton parcours se construit sur ses épreuves.')}
                     />
                     <div className="grid grid-cols-2 gap-2.5">
                         {selectedLanguage.exams.map((exam) => {
@@ -247,8 +259,8 @@ export default function ExamSelect({ languages }: Props) {
                         >
                             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-lg font-bold text-muted-foreground">?</span>
                             <span className="min-w-0 flex-1">
-                                <span className="block text-[15px] font-semibold">Je ne sais pas quel examen passer</span>
-                                <span className="block text-[13px] text-muted-foreground">On te conseille selon ton projet</span>
+                                <span className="block text-[15px] font-semibold">{t('Je ne sais pas quel examen passer')}</span>
+                                <span className="block text-[13px] text-muted-foreground">{t('On te conseille selon ton projet')}</span>
                             </span>
                         </button>
                     </div>
@@ -257,7 +269,7 @@ export default function ExamSelect({ languages }: Props) {
 
             {ecran === 'raison' && selectedLanguage && (
                 <>
-                    <OnboardingTitle mascotte="/illustrations/prepla-guide/reflechit.webp" title={`Pourquoi apprends-tu ${avecArticle(selectedLanguage)} ?`} hint="On te conseille l’examen qui y répond." />
+                    <OnboardingTitle mascotte="/illustrations/prepla-guide/reflechit.webp" title={t(POURQUOI_LANGUE[selectedLanguage.slug] ?? `Pourquoi apprends-tu ${avecArticle(selectedLanguage)} ?`)} hint={t('On te conseille l’examen qui y répond.')} />
                     <div className="grid grid-cols-2 gap-2.5">
                         {RAISONS.map((r) => (
                             <button
@@ -267,16 +279,16 @@ export default function ExamSelect({ languages }: Props) {
                                 onClick={() => setRaison(r.cle)}
                                 className={choiceClass(raison === r.cle, 'min-h-[72px] px-3 py-2.5')}
                             >
-                                <span className="block text-[15px] font-semibold">{r.titre}</span>
-                                <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{r.detail}</span>
+                                <span className="block text-[15px] font-semibold">{t(r.titre)}</span>
+                                <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{t(r.detail)}</span>
                             </button>
                         ))}
                     </div>
 
                     {conseil && (
                         <p className="mt-4 rounded-xl bg-primary/8 px-3.5 py-3 text-[15px] leading-snug" role="status">
-                            Notre conseil : le <strong>{conseil.name}</strong>
-                            {POURQUOI[conseil.slug] ? ` — ${POURQUOI[conseil.slug]}.` : '.'} Tu pourras changer d’examen à tout moment.
+                            {t('Notre conseil : le')} <strong>{conseil.name}</strong>
+                            {POURQUOI[conseil.slug] ? ` — ${t(POURQUOI[conseil.slug])}.` : '.'} {t('Tu pourras changer d’examen à tout moment.')}
                         </p>
                     )}
                 </>

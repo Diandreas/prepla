@@ -6,6 +6,7 @@ import { nomDuType } from '@/lib/types-exercice';
 import type { ExerciseAttempt, UserProfile } from '@/types';
 import { Head, Link } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
+import { useT } from '@/lib/i18n/traduire';
 
 interface Props {
     profile: UserProfile | null;
@@ -37,6 +38,7 @@ const ligne =
     'hover:bg-muted/50 focus-visible:ring-ring flex items-center gap-3 px-3 py-2 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset';
 
 export default function Recommendations({ profile, recentAttempts }: Props) {
+    const { t } = useT();
     const notees = recentAttempts.map((a) => ({ a, p: pourcentage(a) })).filter((x): x is { a: ExerciseAttempt; p: number } => x.p !== null);
     // Pas de « NaN % » : sans tentative notée, on affiche un tiret.
     const moyenne = notees.length > 0 ? notees.reduce((s, x) => s + x.p, 0) / notees.length : null;
@@ -61,48 +63,48 @@ export default function Recommendations({ profile, recentAttempts }: Props) {
 
     return (
         <AppLayout>
-            <Head title="Mes conseils" />
+            <Head title={t('Mes conseils')} />
             <div className="mx-auto w-full max-w-2xl space-y-5 px-4 pt-4 pb-6 sm:py-8">
                 <div>
-                    <h1 className="text-foreground text-xl leading-tight font-bold">Mes conseils</h1>
-                    <p className="text-muted-foreground mt-0.5 text-sm">D’après tes derniers exercices.</p>
+                    <h1 className="text-foreground text-xl leading-tight font-bold">{t('Mes conseils')}</h1>
+                    <p className="text-muted-foreground mt-0.5 text-sm">{t('D’après tes derniers exercices.')}</p>
                 </div>
 
                 {/* Les chiffres en une bande, comme sur la page Résultats. */}
-                <section aria-label="En bref" className="border-border divide-border grid grid-cols-3 divide-x rounded-2xl border">
+                <section aria-label={t('En bref')} className="border-border divide-border grid grid-cols-3 divide-x rounded-2xl border">
                     <div className="px-2 py-2.5 text-center">
                         <p className="text-primary-texte text-xl leading-tight font-black">{profile?.current_level ?? '—'}</p>
-                        <p className="text-muted-foreground text-xs font-semibold">niveau</p>
+                        <p className="text-muted-foreground text-xs font-semibold">{t('niveau')}</p>
                     </div>
                     <div className="px-2 py-2.5 text-center">
-                        <p className="text-foreground text-xl leading-tight font-black">{moyenne === null ? '—' : `${Math.round(moyenne)} %`}</p>
-                        <p className="text-muted-foreground text-xs font-semibold">réussite</p>
+                        <p className="text-foreground text-xl leading-tight font-black">{moyenne === null ? '—' : t('{n} %', { n: Math.round(moyenne) })}</p>
+                        <p className="text-muted-foreground text-xs font-semibold">{t('réussite')}</p>
                     </div>
                     <div className="px-2 py-2.5 text-center">
                         <p className="text-foreground text-xl leading-tight font-black">{recentAttempts.length}</p>
                         <p className="text-muted-foreground text-xs font-semibold">
-                            {recentAttempts.length > 1 ? 'exercices récents' : 'exercice récent'}
+                            {recentAttempts.length > 1 ? t('exercices récents') : t('exercice récent')}
                         </p>
                     </div>
                 </section>
 
                 <section aria-labelledby="conseils-titre">
                     <h2 id="conseils-titre" className="text-muted-foreground mb-2 px-1 text-[13px] font-bold tracking-wider uppercase">
-                        Ce que je te conseille
+                        {t('Ce que je te conseille')}
                     </h2>
                     {recentAttempts.length === 0 ? (
                         <div className="flex items-center gap-3">
                             <Renard pose="encourage" size={64} decoratif className="mx-0 h-16 w-16 shrink-0 drop-shadow-none" />
                             <div className="min-w-0">
-                                <p className="text-foreground text-[15px] leading-snug font-semibold">Fais quelques exercices d’abord.</p>
+                                <p className="text-foreground text-[15px] leading-snug font-semibold">{t('Fais quelques exercices d’abord.')}</p>
                                 <p className="text-muted-foreground mt-0.5 text-sm leading-snug">
-                                    Je verrai ce qui te réussit et ce qu’il faut retravailler.
+                                    {t('Je verrai ce qui te réussit et ce qu’il faut retravailler.')}
                                 </p>
                                 <Link
                                     href="/practice"
                                     className="text-primary-texte mt-1 inline-flex min-h-11 items-center gap-1 text-[15px] font-bold hover:underline"
                                 >
-                                    Pratiquer <ChevronRight className="size-4" aria-hidden="true" />
+                                    {t('Pratiquer')} <ChevronRight className="size-4" aria-hidden="true" />
                                 </Link>
                             </div>
                         </div>
@@ -121,10 +123,10 @@ export default function Recommendations({ profile, recentAttempts }: Props) {
                                                 <ArtIcon name={icone.icone} size={40} tone={icone.ton} className="shrink-0" />
                                                 <span className="min-w-0 flex-1">
                                                     <span className="text-foreground block truncate text-[15px] leading-tight font-semibold">
-                                                        {nomDuType(attempt.exercise?.exercise_type)}
+                                                        {t(nomDuType(attempt.exercise?.exercise_type))}
                                                     </span>
                                                     <span className="text-muted-foreground mt-0.5 block truncate text-[13px]">
-                                                        {[competence(skill), `${Math.round(m)} % de réussite sur ${nb} essai${nb > 1 ? 's' : ''}`]
+                                                        {[competence(skill) ? t(competence(skill)!) : null, nb > 1 ? t('{n} % de réussite sur {nb} essais', { n: Math.round(m), nb }) : t('{n} % de réussite sur {nb} essai', { n: Math.round(m), nb })]
                                                             .filter(Boolean)
                                                             .join(' · ')}
                                                     </span>
@@ -140,10 +142,10 @@ export default function Recommendations({ profile, recentAttempts }: Props) {
                                         <ArtIcon name="star" size={40} tone="amber" className="shrink-0" />
                                         <span className="min-w-0 flex-1">
                                             <span className="text-foreground block truncate text-[15px] leading-tight font-semibold">
-                                                Continue ton parcours
+                                                {t('Continue ton parcours')}
                                             </span>
                                             <span className="text-muted-foreground mt-0.5 block truncate text-[13px]">
-                                                {notees.length > 0 ? 'Tes derniers exercices sont bien réussis' : 'Tes exercices attendent leur note'}
+                                                {notees.length > 0 ? t('Tes derniers exercices sont bien réussis') : t('Tes exercices attendent leur note')}
                                             </span>
                                         </span>
                                         <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
@@ -158,10 +160,10 @@ export default function Recommendations({ profile, recentAttempts }: Props) {
                     <section aria-labelledby="dernieres-titre">
                         <div className="mb-1 flex items-center justify-between gap-2 px-1">
                             <h2 id="dernieres-titre" className="text-muted-foreground text-[13px] font-bold tracking-wider uppercase">
-                                Dernières tentatives
+                                {t('Dernières tentatives')}
                             </h2>
                             <Link href="/results" className="text-primary-texte flex min-h-11 items-center text-sm font-bold hover:underline">
-                                Tout voir
+                                {t('Tout voir')}
                             </Link>
                         </div>
                         <ul className="border-border divide-border bg-card divide-y overflow-hidden rounded-2xl border">
@@ -172,14 +174,14 @@ export default function Recommendations({ profile, recentAttempts }: Props) {
                                         <Link href={route('results.attempt', attempt.id)} className={`${ligne} min-h-14`}>
                                             <span className="min-w-0 flex-1">
                                                 <span className="text-foreground block truncate text-[15px] leading-tight font-semibold">
-                                                    {nomDuType(attempt.exercise?.exercise_type)}
+                                                    {t(nomDuType(attempt.exercise?.exercise_type))}
                                                 </span>
                                                 <span className="text-muted-foreground mt-0.5 block truncate text-[13px] first-letter:uppercase">
                                                     {ilYA(attempt.created_at)}
                                                 </span>
                                             </span>
                                             <span className={`shrink-0 rounded-lg px-2 py-1 text-[13px] font-bold tabular-nums ${couleurScore(p)}`}>
-                                                {p === null ? 'En attente' : `${Math.round(p)} %`}
+                                                {p === null ? t('En attente') : t('{n} %', { n: Math.round(p) })}
                                             </span>
                                             <ChevronRight className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
                                         </Link>

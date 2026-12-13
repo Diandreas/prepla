@@ -1,4 +1,5 @@
 import { Lightbulb } from 'lucide-react';
+import { useT } from '@/lib/i18n/traduire';
 
 /**
  * Ce qu'il faut retenir d'une question ratée.
@@ -51,6 +52,7 @@ function Evidence({ valeur }: { valeur: string }) {
 }
 
 export function CeQuilFautRetenir({ explication, reponseType }: { explication: unknown; reponseType?: string | null }) {
+    const { t } = useT();
     const modele = texte(reponseType);
 
     if (!explication && !modele) return null;
@@ -79,7 +81,7 @@ export function CeQuilFautRetenir({ explication, reponseType }: { explication: u
 
             {forme && (
                 <p className="text-muted-foreground">
-                    <span className="opacity-70">La bonne forme : </span>
+                    <span className="opacity-70">{t('La bonne forme :')} </span>
                     <Evidence valeur={forme} />
                 </p>
             )}
@@ -88,7 +90,7 @@ export function CeQuilFautRetenir({ explication, reponseType }: { explication: u
                 <p className="text-foreground flex items-start gap-2">
                     <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
                     <span>
-                        <span className="font-semibold">Pour le retenir : </span>
+                        <span className="font-semibold">{t('Pour le retenir :')} </span>
                         {astuce}
                     </span>
                 </p>
@@ -108,11 +110,12 @@ export function CeQuilFautRetenir({ explication, reponseType }: { explication: u
  * haute.
  */
 function ReponseType({ valeur }: { valeur: string }) {
+    const { t } = useT();
     if (!valeur) return null;
 
     return (
         <div className="border-border/60 mt-1 rounded-lg border border-dashed p-3">
-            <p className="text-muted-foreground text-xs font-bold tracking-wide uppercase">Une réponse possible</p>
+            <p className="text-muted-foreground text-xs font-bold tracking-wide uppercase">{t('Une réponse possible')}</p>
             <p className="text-foreground mt-1 leading-relaxed">{valeur}</p>
         </div>
     );

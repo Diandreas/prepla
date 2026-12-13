@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 
 interface CompleteTheWordsProps {
     question: {
@@ -21,6 +22,7 @@ interface CompleteTheWordsProps {
  * inline dans le texte. Découpe sur des tokens contenant au moins 2 underscores.
  */
 export function CompleteTheWords({ question, onAnswer, selectedAnswer, disabled }: CompleteTheWordsProps) {
+    const { t } = useT();
     const [values, setValues] = useState<Record<string, string>>(selectedAnswer ?? {});
     const text = question.text ?? '';
 
@@ -46,7 +48,7 @@ export function CompleteTheWords({ question, onAnswer, selectedAnswer, disabled 
 
     return (
         <div className="space-y-3">
-            <p className="text-sm font-bold text-muted-foreground">Complète les mots dont il manque des lettres.</p>
+            <p className="text-sm font-bold text-muted-foreground">{t('Complète les mots dont il manque des lettres.')}</p>
             <div className="rounded-xl border bg-muted/30 p-5 leading-relaxed text-base">
                 {tokens.map((tok, i) => {
                     if (!/_{2,}/.test(tok)) return <span key={i}>{tok}</span>;

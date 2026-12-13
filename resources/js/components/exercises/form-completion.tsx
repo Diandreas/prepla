@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 import { CHAMP_SAISIE } from './choice-option';
 import { coerceOption } from './normalize-options';
 import { optionList } from '@/lib/scoring';
@@ -34,6 +35,7 @@ function isBlankField(f: FormField): boolean {
 }
 
 export function FormCompletion({ question, onAnswer, selectedAnswer, disabled }: FormCompletionProps) {
+    const { t } = useT();
     const [values, setValues] = useState<Record<string, string>>(selectedAnswer ?? {});
     const fields = question.fields || [];
 
@@ -47,7 +49,7 @@ export function FormCompletion({ question, onAnswer, selectedAnswer, disabled }:
 
             {blankCount === 0 ? (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
-                    Ce formulaire n'a aucun champ à compléter.
+                    {t("Ce formulaire n'a aucun champ à compléter.")}
                 </div>
             ) : (
                 <div className="overflow-hidden rounded-2xl border-[1.5px]">
@@ -112,7 +114,7 @@ export function FormCompletion({ question, onAnswer, selectedAnswer, disabled }:
                                             disabled={disabled}
                                             id={`champ-${question.id}-${i}`}
                                             className={`${CHAMP_SAISIE} sm:flex-1`}
-                                            placeholder={field.type === 'date' ? 'JJ/MM/AAAA…' : 'À compléter…'}
+                                            placeholder={field.type === 'date' ? t('JJ/MM/AAAA…') : t('À compléter…')}
                                         />
                                     )
                                 ) : (

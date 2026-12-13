@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 import { CHAMP_DANS_LA_PHRASE } from './choice-option';
 
 interface OpenClozeProps {
@@ -16,6 +17,7 @@ interface OpenClozeProps {
 }
 
 export function OpenCloze({ question, onAnswer, selectedAnswer, disabled }: OpenClozeProps) {
+    const { t } = useT();
     // Support both numbered gaps "(1)___" and plain "___".
     const text = question.text ?? '';
     const parts = text.split(/\(\d+\)___|___/);
@@ -51,7 +53,7 @@ export function OpenCloze({ question, onAnswer, selectedAnswer, disabled }: Open
                                 type="text"
                                 value={values[String(i + 1)] ?? ''}
                                 onChange={(e) => handleChange(i, e.target.value)}
-                                aria-label={`Blanc ${i + 1} sur ${gapCount}`}
+                                aria-label={t('Blanc {n} sur {total}', { n: i + 1, total: gapCount })}
                                 autoComplete="off"
                                 autoCapitalize="off"
                                 spellCheck={false}

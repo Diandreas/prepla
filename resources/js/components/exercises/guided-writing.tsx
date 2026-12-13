@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 
 interface GuidedWritingProps {
     question: {
@@ -22,6 +23,7 @@ interface GuidedWritingProps {
  * Corrigé par l'IA (type AI-évalué côté scoring).
  */
 export function GuidedWriting({ question, onAnswer, selectedAnswer, disabled }: GuidedWritingProps) {
+    const { t } = useT();
     const [value, setValue] = useState(selectedAnswer ?? '');
     const min = question.min_words ?? 0;
     const wordCount = value.trim() ? value.trim().split(/\s+/).length : 0;
@@ -37,7 +39,7 @@ export function GuidedWriting({ question, onAnswer, selectedAnswer, disabled }: 
         <div className="space-y-3">
             {question.source_text && (
                 <div className="rounded-xl border bg-muted/30 p-4 text-sm leading-relaxed">
-                    <p className="mb-1 text-xs font-black uppercase tracking-widest text-indigo-400">Texte source</p>
+                    <p className="mb-1 text-xs font-black uppercase tracking-widest text-indigo-400">{t('Texte source')}</p>
                     {question.source_text}
                 </div>
             )}
@@ -46,7 +48,7 @@ export function GuidedWriting({ question, onAnswer, selectedAnswer, disabled }: 
 
             {Array.isArray(question.must_use) && question.must_use.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold text-muted-foreground">À utiliser :</span>
+                    <span className="text-xs font-bold text-muted-foreground">{t('À utiliser :')}</span>
                     {question.must_use.map((w, i) => {
                         const used = value.toLowerCase().includes(w.toLowerCase());
                         return (
@@ -63,12 +65,12 @@ export function GuidedWriting({ question, onAnswer, selectedAnswer, disabled }: 
                 onChange={(e) => update(e.target.value)}
                 disabled={disabled}
                 rows={8}
-                placeholder="Rédige ta réponse ici…"
+                placeholder={t('Rédige ta réponse ici…')}
                 className="w-full rounded-xl border border-border bg-background px-4 py-3 text-base leading-relaxed focus:border-primary focus:outline-none disabled:opacity-60"
             />
             <div className="flex items-center justify-between text-xs font-bold text-muted-foreground">
-                <span>{wordCount} mot{wordCount > 1 ? 's' : ''}{min ? ` / ${min} min` : ''}</span>
-                {min > 0 && wordCount >= min && <span className="text-emerald-600">✓ longueur atteinte</span>}
+                <span>{wordCount > 1 ? t('{n} mots', { n: wordCount }) : t('{n} mot', { n: wordCount })}{min ? ` ${t('/ {min} min', { min })}` : ''}</span>
+                {min > 0 && wordCount >= min && <span className="text-emerald-600">✓ {t('longueur atteinte')}</span>}
             </div>
         </div>
     );
