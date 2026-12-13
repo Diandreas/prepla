@@ -69,7 +69,11 @@ class LanguesInterface
             return array_values(array_unique([$maternelle, 'fr', 'en', ...$site]));
         }
 
-        return array_values(array_unique([$maternelle, $apprise]));
+        $deux = array_values(array_unique([$maternelle, $apprise]));
+
+        // Qui apprend sa propre langue (souvent une langue maternelle non
+        // renseignee, donc le francais par defaut) garde le francais et l'anglais.
+        return count($deux) > 1 ? $deux : array_values(array_unique([...$deux, 'fr', 'en']));
     }
 
     /** La langue affichee : le choix enregistre s'il est encore propose, sinon la maternelle. */

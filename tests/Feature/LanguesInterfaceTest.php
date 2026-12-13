@@ -53,7 +53,8 @@ test('qui apprend sa propre langue ou n a pas d examen garde le francais et l an
     UserProfile::create(['user_id' => $sansExamen->id, 'native_language' => 'English']);
 
     expect(LanguesInterface::proposees($sansExamen->fresh()->profile))->toBe(['en', 'fr'])
-        ->and(LanguesInterface::proposees(apprenantQuiApprend('english', 'English')->profile))->toBe(['en']);
+        ->and(LanguesInterface::proposees(apprenantQuiApprend('english', 'English')->profile))->toBe(['en', 'fr'])
+        ->and(LanguesInterface::proposees(apprenantQuiApprend('french', 'Français')->profile))->toBe(['fr', 'en']);
 });
 
 test('le choix de l en-tete accepte la langue apprise et refuse une troisieme langue', function () {
