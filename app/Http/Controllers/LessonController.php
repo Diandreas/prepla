@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Support\Traduction;
 
 class LessonController extends Controller
 {
@@ -71,7 +72,7 @@ class LessonController extends Controller
 
             return $pending
                 ? redirect()->route('level.exam', $pending['level'])
-                : redirect()->route('dashboard')->with('error', 'Termine la pratique avant cet examen.');
+                : redirect()->route('dashboard')->with('error', Traduction::t('Termine la pratique avant cet examen.'));
         }
         $lesson = $this->lessonGenerator->generate($user);
 
@@ -79,8 +80,8 @@ class LessonController extends Controller
             // Un parcours termine n'est pas une panne : le dire franchement plutot que
             // d'annoncer un echec technique a quelqu'un qui a tout fait.
             $message = $skeleton?->isComplete()
-                ? "Tu as terminé tout ton parcours. La suite s'écrit — réessaie dans un moment."
-                : 'Impossible de générer la prochaine leçon.';
+                ? Traduction::t('Tu as terminé tout ton parcours. La suite s\'écrit — réessaie dans un moment.')
+                : Traduction::t('Impossible de générer la prochaine leçon.');
 
             return redirect()->route('lessons.index')->with('error', $message);
         }
@@ -137,7 +138,7 @@ class LessonController extends Controller
 
         $quality = app(\App\Services\Content\LessonQuizQuality::class);
         $quiz = $lesson->comprehension_quiz ?? [];
-        abort_if($quiz && ! $quality->valid($quiz), 422, 'Ce quiz doit être corrigé avant de pouvoir être évalué. Ta progression reste inchangée.');
+        abort_if($quiz && ! $quality->valid($quiz), 422, Traduction::t('Ce quiz doit être corrigé avant de pouvoir être évalué. Ta progression reste inchangée.'));
         $lesson->comprehension_quiz = $quality->normalize($quiz);
         $passed = $lesson->isComprehensionPassed($validated['answers']);
 
@@ -236,13 +237,13 @@ class LessonController extends Controller
             'results' => $results,
             'outcome' => $outcome,
             'message' => match ($outcome) {
-                'advance' => 'Bravo ! La leçon est validée, place à la pratique.',
-                'skip_ahead' => 'Excellent ! Tu progresses vite, on saute directement au concept suivant.',
-                'consolidation' => 'Ne t\'inquiète pas — la prochaine leçon reprendra ce concept différemment.',
-                'retry_concept' => 'Bon effort ! On va approfondir ce point théorique.',
-                'unblocked_after_struggle' => 'Ce concept est difficile — on passe au suivant, tu y reviendras plus tard pour le retravailler.',
-                'not_assessed' => 'Cette leçon n\'avait pas de questions : rien n\'a été noté. Passe à la pratique pour la mettre à l\'épreuve.',
-                default => 'Continue comme ça !',
+                'advance' => Traduction::t('Bravo ! La leçon est validée, place à la pratique.'),
+                'skip_ahead' => Traduction::t('Excellent ! Tu progresses vite, on saute directement au concept suivant.'),
+                'consolidation' => Traduction::t('Ne t\'inquiète pas — la prochaine leçon reprendra ce concept différemment.'),
+                'retry_concept' => Traduction::t('Bon effort ! On va approfondir ce point théorique.'),
+                'unblocked_after_struggle' => Traduction::t('Ce concept est difficile — on passe au suivant, tu y reviendras plus tard pour le retravailler.'),
+                'not_assessed' => Traduction::t('Cette leçon n\'avait pas de questions : rien n\'a été noté. Passe à la pratique pour la mettre à l\'épreuve.'),
+                default => Traduction::t('Continue comme ça !'),
             },
         ]);
     }

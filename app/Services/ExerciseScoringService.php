@@ -245,7 +245,7 @@ class ExerciseScoringService
                         ->values()
                         ->all();
 
-                    $aiResult = $this->writingCorrector->correct($textToEvaluate, $question['prompt'] ?? $question['text'] ?? "Write an essay", $exercise->exam?->name ?? 'IELTS', 'Français', $cefrLevel, $criteres);
+                    $aiResult = $this->writingCorrector->correct($textToEvaluate, $question['prompt'] ?? $question['text'] ?? "Write an essay", $exercise->exam?->name ?? 'IELTS', (app()->bound('auth') ? auth()->user()?->profile?->native_language : null) ?: 'Français', $cefrLevel, $criteres);
                     
                     // Une panne de l'IA n'est pas une copie ratee : la redaction
                     // valait zero et laissait une faiblesse que personne n'avait

@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use App\Support\Traduction;
 
 class DictionaryController extends Controller
 {
@@ -144,7 +145,7 @@ class DictionaryController extends Controller
         }
 
         if ($newWords->isEmpty()) {
-            return back()->with('error', 'Aucun nouveau mot trouvé. Réessayez plus tard.');
+            return back()->with('error', Traduction::t('Aucun nouveau mot trouvé. Réessaie plus tard.'));
         }
 
         foreach ($newWords as $word) {
@@ -155,7 +156,9 @@ class DictionaryController extends Controller
             ]);
         }
 
-        return back()->with('success', "{$newWords->count()} nouveaux mots ajoutés à votre dictionnaire !");
+        return back()->with('success', $newWords->count() === 1
+            ? Traduction::t('{n} nouveau mot ajouté à ton dictionnaire !', ['n' => 1])
+            : Traduction::t('{n} nouveaux mots ajoutés à ton dictionnaire !', ['n' => $newWords->count()]));
     }
 
     /**
@@ -227,7 +230,7 @@ class DictionaryController extends Controller
             ->get();
 
         if ($wordsToReview->isEmpty()) {
-            return response()->json(['message' => 'Aucun mot à réviser ! Tout est maîtrisé.'], 404);
+            return response()->json(['message' => Traduction::t('Aucun mot à réviser ! Tout est maîtrisé.')], 404);
         }
 
         // Provide a small pool of distractors (other words' translations/definitions)
@@ -299,7 +302,7 @@ class DictionaryController extends Controller
             return response()->json([
                 'success' => true,
                 'xp_earned' => $xpTotal,
-                'message' => "Session terminée ! +{$xpTotal} XP",
+                'message' => Traduction::t('Session terminée ! +{xp} XP', ['xp' => $xpTotal]),
             ]);
         });
     }

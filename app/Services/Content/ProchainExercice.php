@@ -8,6 +8,7 @@ use App\Models\ExerciseType;
 use App\Models\User;
 use App\Models\UserError;
 use App\Models\UserExerciseAttempt;
+use App\Support\Traduction;
 
 /**
  * Ce que l'apprenant a de mieux à faire maintenant, et POURQUOI.
@@ -47,7 +48,7 @@ class ProchainExercice
         $types = $this->typesOuvrables($exam, $niveau);
 
         if ($types->isEmpty()) {
-            return $this->rien('Aucun format n’est encore disponible pour ton niveau.');
+            return $this->rien(Traduction::t('Aucun format n’est encore disponible pour ton niveau.'));
         }
 
         return $this->surUneErreurARevoir($user, $exam, $niveau, $types)
@@ -78,9 +79,11 @@ class ProchainExercice
 
         $quand = $erreur->created_at?->diffForHumans();
 
-        return $this->avec($type, $user, $exam, $niveau, $erreur->error_category,
-            'On reprend '.$this->enClair($erreur->error_category)
-            .($quand ? ' — tu as buté dessus '.$quand.'.' : '.'));
+        $quoi = $this->enClair($erreur->error_category);
+
+        return $this->avec($type, $user, $exam, $niveau, $erreur->error_category, $quand
+            ? Traduction::t('On reprend {quoi} — tu as buté dessus {quand}.', ['quoi' => $quoi, 'quand' => $quand])
+            : Traduction::t('On reprend {quoi}.', ['quoi' => $quoi]));
     }
 
     /** 2. La compétence où la réussite est la plus basse. */
@@ -106,8 +109,10 @@ class ProchainExercice
         }
 
         return $this->avec($type, $user, $exam, $niveau, null,
-            'On travaille '.$this->enClair($faible->competence)
-            .' — c’est là que tu réussis le moins ('.(int) round((float) $faible->moyenne).' %).');
+            Traduction::t('On travaille {competence} — c’est là que tu réussis le moins ({taux} %).', [
+                'competence' => $this->enClair($faible->competence),
+                'taux' => (int) round((float) $faible->moyenne),
+            ]));
     }
 
     /** 3. Un format jamais tenté : on ne laisse pas de trou avant l'examen. */
@@ -123,14 +128,14 @@ class ProchainExercice
         }
 
         return $this->avec($type, $user, $exam, $niveau, null,
-            'Tu n’as jamais fait ce format, et il tombe à l’examen.');
+            Traduction::t('Tu n’as jamais fait ce format, et il tombe à l’examen.'));
     }
 
     /** 4. Rien ne se distingue : on avance, simplement. */
     private function auHasard(User $user, Exam $exam, string $niveau, $types): array
     {
         return $this->avec($types->random(), $user, $exam, $niveau, null,
-            'Rien ne résiste en ce moment : on continue d’avancer.');
+            Traduction::t('Rien ne résiste en ce moment : on continue d’avancer.'));
     }
 
     /**
@@ -206,15 +211,15 @@ class ProchainExercice
     private function enClair(string $quoi): string
     {
         return match (explode('.', $quoi)[0]) {
-            'grammar' => 'la grammaire',
-            'vocabulary' => 'le vocabulaire',
-            'spelling' => 'l’orthographe',
-            'punctuation' => 'la ponctuation',
-            'coherence' => 'l’enchaînement des idées',
-            'writing' => 'l’expression écrite',
-            'reading' => 'la compréhension écrite',
-            'listening' => 'la compréhension orale',
-            'speaking' => 'l’expression orale',
+            'grammar' => Traduction::t('la grammaire'),
+            'vocabulary' => Traduction::t('le vocabulaire'),
+            'spelling' => Traduction::t('l’orthographe'),
+            'punctuation' => Traduction::t('la ponctuation'),
+            'coherence' => Traduction::t('l’enchaînement des idées'),
+            'writing' => Traduction::t('l’expression écrite'),
+            'reading' => Traduction::t('la compréhension écrite'),
+            'listening' => Traduction::t('la compréhension orale'),
+            'speaking' => Traduction::t('l’expression orale'),
             default => $quoi,
         };
     }

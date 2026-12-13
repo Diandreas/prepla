@@ -9,6 +9,7 @@ use App\Models\LiveParticipant;
 use App\Models\LiveSession;
 use App\Models\User;
 use App\Models\UserExerciseAttempt;
+use App\Support\Traduction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -142,8 +143,11 @@ class ParcoursDeClasse
             && trim((string) $live->recording_url) !== '';
     }
 
-    /** Ce qu'on affiche d'une etape, cote centre comme cote eleve. */
-    public function decrire(ClassroomPathStep $etape, int $numero, int $total): array
+    /**
+     * Ce qu'on affiche d'une etape, cote centre comme cote eleve. Cote eleve
+     * ($pourLEleve), les libelles fixes suivent la langue de son interface.
+     */
+    public function decrire(ClassroomPathStep $etape, int $numero, int $total, bool $pourLEleve = false): array
     {
         if ($etape->estUnReplay()) {
             return [
@@ -154,10 +158,10 @@ class ParcoursDeClasse
                 'exercise_id' => null,
                 'live_session_id' => $etape->live_session_id,
                 'url' => route('live.replay', $etape->live_session_id),
-                'titre' => $this->titre($etape),
+                'titre' => $this->titre($etape, $pourLEleve),
                 'consigne' => $etape->consigne,
                 'seuil_reussite' => null,
-                'type' => 'Replay de live',
+                'type' => $pourLEleve ? Traduction::t('Replay de live') : 'Replay de live',
                 'competence' => null,
                 'niveau' => null,
                 'source' => 'centre',
@@ -175,28 +179,33 @@ class ParcoursDeClasse
             'exercise_id' => $etape->exercise_id,
             'live_session_id' => null,
             'url' => route('exercise.show', $etape->exercise_id),
-            'titre' => $this->titre($etape),
+            'titre' => $this->titre($etape, $pourLEleve),
             'consigne' => $etape->consigne,
             'seuil_reussite' => $etape->seuil_reussite,
-            'type' => $exercice?->exerciseType?->name ?? 'Exercice',
-            'competence' => self::COMPETENCES[$competence] ?? null,
+            'type' => $exercice?->exerciseType?->name ?? ($pourLEleve ? Traduction::t('Exercice') : 'Exercice'),
+            'competence' => isset(self::COMPETENCES[$competence])
+                ? ($pourLEleve ? Traduction::t(self::COMPETENCES[$competence]) : self::COMPETENCES[$competence])
+                : null,
             'niveau' => $exercice?->difficulty,
             'source' => $exercice?->center_id ? 'centre' : 'prepla',
         ];
     }
 
-    public function titre(ClassroomPathStep $etape): string
+    public function titre(ClassroomPathStep $etape, bool $pourLEleve = false): string
     {
         if ($etape->estUnReplay()) {
-            return trim((string) $etape->titre) !== ''
-                ? $etape->titre
-                : 'Replay : '.($etape->liveSession?->title ?? 'live');
+            if (trim((string) $etape->titre) !== '') {
+                return $etape->titre;
+            }
+            $live = $etape->liveSession?->title ?? 'live';
+
+            return $pourLEleve ? Traduction::t('Replay : {titre}', ['titre' => $live]) : 'Replay : '.$live;
         }
         $exercice = $etape->exercise;
 
         return trim((string) $etape->titre) !== ''
             ? $etape->titre
-            : (string) (($exercice?->content['title'] ?? null) ?: ($exercice?->exerciseType?->name ?? 'Exercice'));
+            : (string) (($exercice?->content['title'] ?? null) ?: ($exercice?->exerciseType?->name ?? ($pourLEleve ? Traduction::t('Exercice') : 'Exercice')));
     }
 
     /**
@@ -261,8 +270,8 @@ class ParcoursDeClasse
             'total' => $total,
             'faites' => $faites->count(),
             'termine' => $total > 0 && $actuelle === null,
-            'actuelle' => $actuelle ? $this->decrire($actuelle, $etapes->search($actuelle) + 1, $total) : null,
-            'etapes' => $etapes->values()->map(fn ($e, $i) => $this->decrire($e, $i + 1, $total) + [
+            'actuelle' => $actuelle ? $this->decrire($actuelle, $etapes->search($actuelle) + 1, $total, true) : null,
+            'etapes' => $etapes->values()->map(fn ($e, $i) => $this->decrire($e, $i + 1, $total, true) + [
                 'statut' => $faites->contains($e->id) ? 'fait' : ($actuelle?->id === $e->id ? 'en_cours' : 'a_venir'),
             ])->all(),
         ];

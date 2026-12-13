@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Traduction;
 use Illuminate\Http\Request;
 
 class LearningPreferencesController extends Controller
@@ -14,6 +15,6 @@ class LearningPreferencesController extends Controller
         abort_unless($profile, 422);
         $profile->update(['learning_preferences' => array_merge($profile->learning_preferences ?? [], $preferences)]);
 
-        return back()->with('success', 'Préférences de séance enregistrées.');
+        return back()->with('success', Traduction::t('Préférences de séance enregistrées.'));
     }
 }

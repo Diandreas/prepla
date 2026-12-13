@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CenterUser;
 use App\Models\Classroom;
 use App\Models\CurriculumSkeleton;
+use App\Support\Traduction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -69,7 +70,7 @@ class JoinCenterController extends Controller
 
         if (! $classroom || ! $classroom->center || ! $classroom->center->is_active) {
             throw ValidationException::withMessages([
-                'code' => "Code invalide ou centre indisponible.",
+                'code' => Traduction::t('Code invalide ou centre indisponible.'),
             ]);
         }
 
@@ -80,7 +81,7 @@ class JoinCenterController extends Controller
         $centreDeLHote = \App\Http\Middleware\ResolveCenterFromHost::centre($request);
         if ($centreDeLHote !== null && $centreDeLHote->id !== $center->id) {
             throw ValidationException::withMessages([
-                'code' => "Ce code ne correspond à aucune classe de cet établissement.",
+                'code' => Traduction::t('Ce code ne correspond à aucune classe de cet établissement.'),
             ]);
         }
 
@@ -90,20 +91,20 @@ class JoinCenterController extends Controller
         // etablissement a un autre reste un geste administratif.
         if ($centreActuel && $centreActuel->id !== $center->id) {
             throw ValidationException::withMessages([
-                'code' => "Ce code appartient à un autre établissement. Demandez à « {$centreActuel->name} » de vous détacher d'abord.",
+                'code' => Traduction::t('Ce code appartient à un autre établissement. Demande à « {centre} » de te détacher d\'abord.', ['centre' => $centreActuel->name]),
             ]);
         }
 
         if ($classroom->members()->where('users.id', $user->id)->exists()) {
             throw ValidationException::withMessages([
-                'code' => "Vous êtes déjà dans la classe « {$classroom->name} ».",
+                'code' => Traduction::t('Tu es déjà dans la classe « {classe} ».', ['classe' => $classroom->name]),
             ]);
         }
 
         // Seat check : une place est deja prise par un eleve qui change de classe.
         if (! $centreActuel && $center->seatsAvailable() < 1) {
             throw ValidationException::withMessages([
-                'code' => "Ce centre a atteint sa limite de licences. Contactez votre établissement.",
+                'code' => Traduction::t('Ce centre a atteint sa limite de licences. Contacte ton établissement.'),
             ]);
         }
 
@@ -134,9 +135,9 @@ class JoinCenterController extends Controller
                 && (int) $user->profile?->target_exam_id !== (int) $examId;
         });
 
-        $message = "Vous avez rejoint « {$center->name} » — classe « {$classroom->name} ».";
+        $message = Traduction::t('Tu as rejoint « {centre} » — classe « {classe} ».', ['centre' => $center->name, 'classe' => $classroom->name]);
         if ($parcoursConserve) {
-            $message .= " Votre parcours en cours est conservé : les devoirs de la classe s'ajoutent à vos séances.";
+            $message .= ' '.Traduction::t('Ton parcours en cours est conservé : les devoirs de la classe s\'ajoutent à tes séances.');
         }
 
         return redirect()->route('dashboard')->with('success', $message);

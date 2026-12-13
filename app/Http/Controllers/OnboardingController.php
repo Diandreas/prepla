@@ -10,6 +10,7 @@ use App\Models\UserProfile;
 use App\Services\AI\PlacementTestService;
 use App\Services\AI\RoadmapGeneratorService;
 use App\Services\Curriculum\CurriculumPlannerService;
+use App\Support\Traduction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
@@ -210,7 +211,7 @@ class OnboardingController extends Controller
         if (! $this->placementTest->estServable($language->name)) {
             return redirect()->route('onboarding.goal')->with(
                 'error',
-                "Le test de niveau n'est pas encore disponible en {$language->name}. Choisis ton niveau toi-même : tu pourras le corriger plus tard."
+                Traduction::t('Le test de niveau n\'est pas encore disponible en {langue}. Choisis ton niveau toi-même : tu pourras le corriger plus tard.', ['langue' => $language->name])
             );
         }
 

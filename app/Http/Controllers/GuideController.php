@@ -26,7 +26,7 @@ class GuideController extends Controller
         return Inertia::render('guide', [
             // Le portrait sert ici à deux choses : saluer l'apprenant par son
             // prénom, et terminer sur ce qu'il a vraiment à faire maintenant.
-            'portrait' => $user ? $progression->portrait($user) : null,
+            'portrait' => $user ? $progression->portraitPourLEcran($user) : null,
         ]);
     }
 }

@@ -6,6 +6,7 @@ use App\Models\CommissionDelegue;
 use App\Models\Delegue;
 use App\Models\User;
 use App\Services\Billing\Delegues;
+use App\Support\Traduction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -47,20 +48,20 @@ class DelegueController extends Controller
         $delegue = Delegue::parCode($request->input('code'));
 
         if (! $delegue) {
-            return back()->withErrors(['code' => "Ce code n'existe pas ou n'est plus actif. Vérifie-le auprès de ton délégué."]);
+            return back()->withErrors(['code' => Traduction::t('Ce code n\'existe pas ou n\'est plus actif. Vérifie-le auprès de ton délégué.')]);
         }
         if ($user->delegue_id && $user->delegue_id !== $delegue->id) {
-            return back()->withErrors(['code' => 'Ton compte est déjà rattaché à un autre code.']);
+            return back()->withErrors(['code' => Traduction::t('Ton compte est déjà rattaché à un autre code.')]);
         }
         if ($delegue->user_id === $user->id) {
-            return back()->withErrors(['code' => "C'est ton propre code : partage-le à tes camarades."]);
+            return back()->withErrors(['code' => Traduction::t('C\'est ton propre code : partage-le à tes camarades.')]);
         }
 
         Delegues::rattacher($user, $delegue);
 
         return back()->with('success', $delegue->reduction > 0
-            ? "Code {$delegue->code} appliqué : {$delegue->reduction} % de réduction sur ton abonnement."
-            : "Code {$delegue->code} enregistré.");
+            ? Traduction::t('Code {code} appliqué : {reduction} % de réduction sur ton abonnement.', ['code' => $delegue->code, 'reduction' => $delegue->reduction])
+            : Traduction::t('Code {code} enregistré.', ['code' => $delegue->code]));
     }
 
     public function monCode(Request $request): Response

@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\CenterUser;
 use App\Models\User;
 use App\Models\UserExerciseAttempt;
+use App\Support\Traduction;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -44,7 +45,7 @@ class EnsureExerciseQuota
         if (!$lock->block(5)) {
             return redirect()
                 ->route('subscription.index')
-                ->with('error', 'Une autre soumission est en cours, réessaie dans quelques secondes.');
+                ->with('error', Traduction::t('Une autre soumission est en cours, réessaie dans quelques secondes.'));
         }
 
         try {
@@ -55,7 +56,7 @@ class EnsureExerciseQuota
             if ($completedToday >= self::DAILY_FREE_LIMIT) {
                 return redirect()
                     ->route('subscription.index')
-                    ->with('error', "Tu as atteint ta limite de " . self::DAILY_FREE_LIMIT . " exercices gratuits aujourd'hui. Reviens demain, ou passe au Premium pour continuer sans limite.");
+                    ->with('error', Traduction::t('Tu as atteint ta limite de {limite} exercices gratuits aujourd\'hui. Reviens demain, ou passe au Premium pour continuer sans limite.', ['limite' => self::DAILY_FREE_LIMIT]));
             }
 
             return $next($request);

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\MockExam;
 use App\Services\Center\ExamensBlancsCentre;
 use App\Services\Center\ParcoursEleveDeCentre;
+use App\Support\Traduction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -56,7 +57,7 @@ class ExamenBlancEleveController extends Controller
 
         // Un double envoi ne doit pas enregistrer deux copies.
         if (! Cache::pull($this->cle($request, $mockExam))) {
-            return redirect()->route('devoirs.index')->with('error', 'Cet examen blanc a déjà été rendu ou a expiré.');
+            return redirect()->route('devoirs.index')->with('error', Traduction::t('Cet examen blanc a déjà été rendu ou a expiré.'));
         }
 
         $passage = $this->examens->corriger($mockExam, $request->user(), $donnees['answers_by_exercise'] ?? [], (int) $donnees['time_spent'], $devoir);
@@ -68,7 +69,7 @@ class ExamenBlancEleveController extends Controller
             app(\App\Services\LevelAdvancementService::class)->promouvoirGrandDebutant($request->user()->id, (int) $examId);
         }
 
-        return redirect()->route('devoirs.index')->with('success', "Examen blanc rendu. Score : {$passage->score} %.");
+        return redirect()->route('devoirs.index')->with('success', Traduction::t('Examen blanc rendu. Score : {score} %.', ['score' => $passage->score]));
     }
 
     private function devoir(Request $request, MockExam $mockExam): \App\Models\Assignment

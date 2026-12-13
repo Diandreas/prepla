@@ -11,6 +11,7 @@ use App\Services\AI\ExerciseGeneratorService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use App\Support\Traduction;
 
 /**
  * Examen de fin de palier.
@@ -36,7 +37,7 @@ class LevelExamController extends Controller
         $exam = $profile?->targetExam;
 
         if (!$exam) {
-            return redirect()->route('dashboard')->with('error', "Choisis d'abord l'examen que tu prépares.");
+            return redirect()->route('dashboard')->with('error', Traduction::t('Choisis d\'abord l\'examen que tu prépares.'));
         }
 
         $level = strtoupper($level);
@@ -51,7 +52,7 @@ class LevelExamController extends Controller
         // un travail pas encore fait.
         if (!$pending || ($pending['level'] ?? null) !== $level) {
             return redirect()->route('dashboard')
-                ->with('error', "Termine d'abord les objectifs de ce niveau — l'examen vient après.");
+                ->with('error', Traduction::t('Termine d\'abord les objectifs de ce niveau — l\'examen vient après.'));
         }
 
         $node = LearningPathNode::firstOrCreate(
@@ -74,7 +75,7 @@ class LevelExamController extends Controller
 
         if (Exercise::where('node_id', $node->id)->whereHas('exerciseType', fn ($q) => $q->where('skill_type', 'grammar'))->count() < count(self::TYPES)) {
             return redirect()->route('dashboard')
-                ->with('error', "L'examen de niveau n'a pas pu être écrit. Réessaie dans quelques minutes.");
+                ->with('error', Traduction::t('L\'examen de niveau n\'a pas pu être écrit. Réessaie dans quelques minutes.'));
         }
 
         return redirect()->route('node.start', $node);

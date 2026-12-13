@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\Center\ParcoursEleveDeCentre;
+use App\Support\Traduction;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -54,10 +55,16 @@ class ContenuProposeAuxEleves
         'onboarding.complete',
     ];
 
-    public const MESSAGE = 'Ton centre te fait travailler avec ses devoirs : les voici.';
+    private static function message(): string
+    {
+        return Traduction::t('Ton centre te fait travailler avec ses devoirs : les voici.');
+    }
 
     /** La pratique libre renvoie vers le parcours que le centre a construit. */
-    public const MESSAGE_PARCOURS = 'Ton centre a préparé ton parcours : le voici.';
+    private static function messageParcours(): string
+    {
+        return Traduction::t('Ton centre a préparé ton parcours : le voici.');
+    }
 
     public function __construct(private ParcoursEleveDeCentre $parcours) {}
 
@@ -98,14 +105,14 @@ class ContenuProposeAuxEleves
 
         // Un appel de donnees (fetch) recoit un refus lisible, pas une page.
         if ($request->expectsJson() && ! $request->header('X-Inertia')) {
-            return response()->json(['message' => self::MESSAGE], 403);
+            return response()->json(['message' => self::message()], 403);
         }
 
         // « Pratiquer » mene a son parcours : c'est la qu'est son entrainement.
         if (Str::is('practice.*', $nom)) {
-            return redirect()->route('parcours.index')->with('success', self::MESSAGE_PARCOURS);
+            return redirect()->route('parcours.index')->with('success', self::messageParcours());
         }
 
-        return redirect()->route('devoirs.index')->with('success', self::MESSAGE);
+        return redirect()->route('devoirs.index')->with('success', self::message());
     }
 }

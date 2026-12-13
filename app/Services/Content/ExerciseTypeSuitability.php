@@ -3,6 +3,7 @@
 namespace App\Services\Content;
 
 use App\Models\ExerciseType;
+use App\Support\Traduction;
 
 /**
  * Quels formats d'exercice ont du sens pour cet apprenant.
@@ -75,11 +76,11 @@ class ExerciseTypeSuitability
             ?? null;
 
         if ($minimum !== null && ! $this->atteint($niveau, $minimum)) {
-            return "Cet exercice se prépare à partir du niveau {$minimum}. Continue ton parcours : il s'ouvrira tout seul.";
+            return Traduction::t('Cet exercice se prépare à partir du niveau {niveau}. Continue ton parcours : il s\'ouvrira tout seul.', ['niveau' => $minimum]);
         }
 
         if ($this->exigeUneImage($type) && ! $this->images->peutIllustrer($type)) {
-            return "Cet exercice a besoin d'une image que nous n'avons pas encore préparée pour cet examen.";
+            return Traduction::t('Cet exercice a besoin d\'une image que nous n\'avons pas encore préparée pour cet examen.');
         }
 
         return null;

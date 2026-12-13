@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\UserError;
 use App\Services\AI\MistralService;
 use App\Services\Content\ErreursDeRedaction;
+use App\Support\Traduction;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -128,22 +129,30 @@ class RevisionDEcrit
             && preg_match('/^(redaction|oral)-/', (string) $error->question_id) === 1;
     }
 
-    public static function libelle(?string $code): ?string
+    /**
+     * Le libellé dans la langue de l'interface de l'apprenant ; en français
+     * ($traduit = false) pour ce qui part à l'IA.
+     */
+    public static function libelle(?string $code, bool $traduit = true): ?string
     {
-        return $code ? (self::LIBELLES[$code] ?? null) : null;
+        if (! $code || ! isset(self::LIBELLES[$code])) {
+            return null;
+        }
+
+        return $traduit ? Traduction::t(self::LIBELLES[$code]) : self::LIBELLES[$code];
     }
 
     /** La difficulté la plus précise connue, en clair. */
-    public static function libelleDe(UserError $error): ?string
+    public static function libelleDe(UserError $error, bool $traduit = true): ?string
     {
-        return self::libelle($error->subcategory) ?? self::libelle($error->error_category);
+        return self::libelle($error->subcategory, $traduit) ?? self::libelle($error->error_category, $traduit);
     }
 
     public static function regleDe(UserError $error): ?string
     {
         foreach ([$error->subcategory, $error->error_category] as $code) {
             if ($code && isset(self::REGLES[$code])) {
-                return self::REGLES[$code];
+                return Traduction::t(self::REGLES[$code]);
             }
         }
 
@@ -306,15 +315,15 @@ class RevisionDEcrit
         }
         foreach ($pose['variantes'] ?? [] as $variante) {
             if ($donne === self::comparable((string) $variante)) {
-                return ['verdict' => 'juste', 'source' => 'attendue', 'pourquoi' => 'Tu as même corrigé les autres fautes de la phrase.'];
+                return ['verdict' => 'juste', 'source' => 'attendue', 'pourquoi' => Traduction::t('Tu as même corrigé les autres fautes de la phrase.')];
             }
         }
         if ($donne === $fautive) {
-            return ['verdict' => 'faux', 'source' => 'inchangee', 'pourquoi' => 'Tu n’as rien changé à la phrase.'];
+            return ['verdict' => 'faux', 'source' => 'inchangee', 'pourquoi' => Traduction::t('Tu n’as rien changé à la phrase.')];
         }
         // La partie fautive est toujours là, telle quelle : la faute n'est pas corrigée.
         if ($fragment !== '' && self::contientMot($donne, $fragment) && ! self::contientMot($attendue, $fragment)) {
-            return ['verdict' => 'faux', 'source' => 'faute-restante', 'pourquoi' => 'La partie soulignée n’a pas été corrigée.'];
+            return ['verdict' => 'faux', 'source' => 'faute-restante', 'pourquoi' => Traduction::t('La partie soulignée n’a pas été corrigée.')];
         }
 
         // Une autre formulation : peut-être juste. L'IA tranche si elle est là.
@@ -379,7 +388,7 @@ TXT;
             'phrase_de_l_apprenant' => $pose['phrase'],
             'partie_fautive' => $pose['fragment'],
             'correction_proposee' => $pose['attendue'],
-            'difficulte' => self::libelleDe($error),
+            'difficulte' => self::libelleDe($error, false),
             'explication' => $error->explanation,
             'version_corrigee_par_l_apprenant' => mb_substr($reponse, 0, 1000),
         ], JSON_UNESCAPED_UNICODE);

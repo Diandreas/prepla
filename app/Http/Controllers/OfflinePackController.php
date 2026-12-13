@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Content\StarterPracticeLibrary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Support\Traduction;
 
 /**
  * Packs the learner downloads to practise without a connection. Corrections travel
@@ -70,7 +71,7 @@ class OfflinePackController extends Controller
 
         if (!$exercise) {
             return response()->json([
-                'message' => "Aucun pack n'est disponible pour ce format à ton niveau.",
+                'message' => Traduction::t('Aucun pack n\'est disponible pour ce format à ton niveau.'),
             ], 404);
         }
 

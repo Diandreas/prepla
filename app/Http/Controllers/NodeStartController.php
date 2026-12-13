@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Support\Traduction;
 
 class NodeStartController extends Controller
 {
@@ -38,14 +39,14 @@ class NodeStartController extends Controller
         $isRemedial = $ownLesson && ($ownSkeleton?->objectives[$ownLesson->skeleton_objective_index]['is_remedial'] ?? false);
         abort_if(! $ownLesson && Lesson::where('node_id', $node->id)->exists(), 403);
         if ($isRemedial && ($ownSkeleton->objectives[$ownLesson->skeleton_objective_index]['status'] ?? '') !== 'current_practice') {
-            return redirect()->route('lessons.show', $ownLesson)->with('error', 'Valide le quiz de reprise avant de pratiquer.');
+            return redirect()->route('lessons.show', $ownLesson)->with('error', Traduction::t('Valide le quiz de reprise avant de pratiquer.'));
         }
         if ($node->node_type === 'level_exam') {
             $skeleton = CurriculumSkeleton::where('user_id', $user->id)->where('exam_id', $node->exam_id)->first();
             $pending = $skeleton?->pendingLevelExam();
             if (! $pending || ($pending['level'] ?? null) !== $node->level
                 || $user->profile?->target_exam_id !== $node->exam_id) {
-                return redirect()->route('dashboard')->with('error', 'Termine tes reprises avant de repasser cet examen.');
+                return redirect()->route('dashboard')->with('error', Traduction::t('Termine tes reprises avant de repasser cet examen.'));
             }
         }
 
@@ -319,7 +320,7 @@ class NodeStartController extends Controller
         // réel), ne PAS afficher le player avec du contenu bidon → retour propre.
         if ($exercises->isEmpty()) {
             return redirect()->route('dashboard')
-                ->with('error', 'La génération des exercices a échoué. Réessaie dans un instant.');
+                ->with('error', Traduction::t('La génération des exercices a échoué. Réessaie dans un instant.'));
         }
 
         // 5. Mettre à jour le statut du nœud
@@ -347,7 +348,7 @@ class NodeStartController extends Controller
 
         if ($exercises->isEmpty()) {
             return redirect()->route('dashboard')
-                ->with('error', "Les exercices de cette etape etaient inutilisables. Reessaie dans un instant.");
+                ->with('error', Traduction::t('Les exercices de cette etape etaient inutilisables. Reessaie dans un instant.'));
         }
 
         // Le chrono de chaque exercice, tire du temps officiel de l'epreuve.

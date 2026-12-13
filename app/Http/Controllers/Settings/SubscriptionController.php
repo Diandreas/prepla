@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Services\Center\Marque;
+use App\Support\Traduction;
 use Illuminate\Http\RedirectResponse;
 use App\Services\Billing\TarifsAffiches;
 use Illuminate\Http\Request;
@@ -138,7 +139,7 @@ class SubscriptionController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return back()->with('error', "Le paiement n'a pas pu démarrer. Réessaie dans un instant — si cela se reproduit, préviens-nous, l'erreur est de notre côté.");
+            return back()->with('error', Traduction::t('Le paiement n\'a pas pu démarrer. Réessaie dans un instant — si cela se reproduit, préviens-nous, l\'erreur est de notre côté.'));
         }
     }
 

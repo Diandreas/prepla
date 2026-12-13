@@ -12,6 +12,7 @@ use App\Services\AI\WritingCorrectorService;
 use App\Services\Center\ParcoursEleveDeCentre;
 use App\Services\Cours\BlocsDeCours;
 use App\Services\Cours\ProgressionDeCours;
+use App\Support\Traduction;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -62,7 +63,7 @@ class MesCoursController extends Controller
         $parcours = $this->autoriserSeance($user, $seance);
         if ($parcours === null) {
             return redirect()->route('cours.show', $seance->module->course_path_id)
-                ->with('error', 'Cette séance n’est pas encore ouverte.');
+                ->with('error', Traduction::t('Cette séance n’est pas encore ouverte.'));
         }
 
         $etats = $this->progression->etatsDesBlocs($seance->blocks, collect([$user->id]))[$user->id] ?? [];
@@ -113,13 +114,13 @@ class MesCoursController extends Controller
         $user = $request->user();
         $seance = $bloc->session;
         $parcours = $this->autoriserSeance($user, $seance);
-        abort_if($parcours === null, 403, 'Cette séance n’est pas encore ouverte.');
+        abort_if($parcours === null, 403, Traduction::t('Cette séance n’est pas encore ouverte.'));
 
         // Ordre impose : les blocs obligatoires precedents d'abord.
         if ($seance->blocs_ordre_impose) {
             $avant = $seance->blocks->filter(fn ($b) => $b->obligatoire && ($b->position < $bloc->position || ($b->position === $bloc->position && $b->id < $bloc->id)));
             $etats = $this->progression->etatsDesBlocs($avant, collect([$user->id]))[$user->id] ?? [];
-            abort_unless($avant->every(fn ($b) => $etats[$b->id]['fait'] ?? false), 403, 'Terminez d’abord les étapes précédentes.');
+            abort_unless($avant->every(fn ($b) => $etats[$b->id]['fait'] ?? false), 403, Traduction::t('Terminez d’abord les étapes précédentes.'));
         }
 
         $action = (string) $request->input('action', 'terminer');
@@ -131,7 +132,7 @@ class MesCoursController extends Controller
             case 'audio:ecoute':
                 $max = $c['ecoutes_max'] ?? null;
                 if ($max !== null && $p->ecoutes >= $max) {
-                    throw ValidationException::withMessages(['ecoutes' => 'Nombre d’écoutes atteint.']);
+                    throw ValidationException::withMessages(['ecoutes' => Traduction::t('Nombre d’écoutes atteint.')]);
                 }
                 $p->ecoutes = $p->ecoutes + 1;
                 break;
@@ -158,10 +159,10 @@ class MesCoursController extends Controller
                 $texte = trim((string) $request->validate(['texte' => ['required', 'string', 'max:20000']])['texte']);
                 $mots = count(preg_split('/\s+/u', $texte, -1, PREG_SPLIT_NO_EMPTY));
                 if (($c['mots_min'] ?? null) && $mots < $c['mots_min']) {
-                    throw ValidationException::withMessages(['texte' => "Au moins {$c['mots_min']} mots ({$mots} pour le moment)."]);
+                    throw ValidationException::withMessages(['texte' => Traduction::t('Au moins {min} mots ({mots} pour le moment).', ['min' => $c['mots_min'], 'mots' => $mots])]);
                 }
                 if (($c['mots_max'] ?? null) && $mots > $c['mots_max']) {
-                    throw ValidationException::withMessages(['texte' => "Au plus {$c['mots_max']} mots ({$mots} pour le moment)."]);
+                    throw ValidationException::withMessages(['texte' => Traduction::t('Au plus {max} mots ({mots} pour le moment).', ['max' => $c['mots_max'], 'mots' => $mots])]);
                 }
                 $p->reponse = ['texte' => $texte, 'mots' => $mots];
                 $p->termine_at = now();
@@ -191,7 +192,7 @@ class MesCoursController extends Controller
             default:
                 if ($action !== 'terminer' || in_array($bloc->type, ['quiz', 'ecrit', 'oral', 'exercice'], true)
                     || ($bloc->type === 'video' && (int) ($c['seuil_visionnage'] ?? 0) > 0 && ($c['source'] ?? '') === 'media')) {
-                    abort(422, 'Action impossible pour ce bloc.');
+                    abort(422, Traduction::t('Action impossible pour ce bloc.'));
                 }
                 $p->termine_at ??= now();
         }

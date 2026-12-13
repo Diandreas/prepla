@@ -7,6 +7,7 @@ use App\Models\LearningPathNode;
 use App\Models\Lesson;
 use App\Models\User;
 use App\Services\Center\ParcoursEleveDeCentre;
+use App\Support\Traduction;
 
 class LearningJourneyService
 {
@@ -23,11 +24,11 @@ class LearningJourneyService
         }
 
         if (! $path) {
-            return ['kind' => 'onboarding', 'title' => 'Choisir mon objectif', 'description' => 'Commençons par la langue et l’examen que tu prépares.', 'url' => route('onboarding.exam')];
+            return ['kind' => 'onboarding', 'title' => Traduction::t('Choisir mon objectif'), 'description' => Traduction::t('Commençons par la langue et l’examen que tu prépares.'), 'url' => route('onboarding.exam')];
         }
         if ($exam = $path->pendingLevelExam()) {
-            return ['kind' => 'exam', 'title' => 'Valider mon palier '.$exam['level'],
-                'description' => 'Retrouve ce que tu as appris. Les notions à consolider seront reprises ensuite.',
+            return ['kind' => 'exam', 'title' => Traduction::t('Valider mon palier {niveau}', ['niveau' => $exam['level']]),
+                'description' => Traduction::t('Retrouve ce que tu as appris. Les notions à consolider seront reprises ensuite.'),
                 'url' => route('level.exam', $exam['level'])];
         }
         $objectives = $path->objectives ?? [];
@@ -40,21 +41,21 @@ class LearningJourneyService
                 ->where('title', $objective['title'])->first();
 
             return ['kind' => 'practice', 'title' => $lesson?->title ?? $objective['title'],
-                'description' => 'Tu as terminé la leçon. Entraîne-toi à réutiliser ces notions dans des phrases.',
+                'description' => Traduction::t('Tu as terminé la leçon. Entraîne-toi à réutiliser ces notions dans des phrases.'),
                 'url' => $node ? route('node.start', $node) : ($lesson ? route('lessons.show', $lesson) : route('lessons.next'))];
         }
         $objective = $path->currentObjective();
         if ($path->isComplete()) {
-            return ['kind' => 'continue', 'title' => 'La suite de mon parcours',
-                'description' => 'Ton étape est terminée. Préparons la suivante au niveau que tu as validé.',
+            return ['kind' => 'continue', 'title' => Traduction::t('La suite de mon parcours'),
+                'description' => Traduction::t('Ton étape est terminée. Préparons la suivante au niveau que tu as validé.'),
                 'url' => route('lessons.next')];
         }
 
         return ['kind' => ($objective['is_remedial'] ?? false) ? 'remedial' : 'lesson',
-            'title' => $objective['title'] ?? 'Ma prochaine mission',
+            'title' => $objective['title'] ?? Traduction::t('Ma prochaine mission'),
             'description' => ($objective['is_remedial'] ?? false)
-                ? 'Une explication ciblée et une courte pratique sur ce qui t’a posé problème.'
-                : 'Quelques mots utiles, une explication et des exercices pour les utiliser.',
+                ? Traduction::t('Une explication ciblée et une courte pratique sur ce qui t’a posé problème.')
+                : Traduction::t('Quelques mots utiles, une explication et des exercices pour les utiliser.'),
             'url' => route('lessons.next')];
     }
 }

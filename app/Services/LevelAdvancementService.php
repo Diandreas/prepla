@@ -7,6 +7,7 @@ use App\Models\Exam;
 use App\Models\LevelAssessment;
 use App\Models\UserExerciseAttempt;
 use App\Models\UserProfile;
+use App\Support\Traduction;
 
 class LevelAdvancementService
 {
@@ -220,20 +221,32 @@ class LevelAdvancementService
         ];
 
         $manques = [];
-        $parties = [[$reception, 'exercices de compréhension']];
+        $parties = [[$reception, 'reception']];
         if (!$grandDebutant) {
-            $parties[] = [$ecrit, 'productions écrites'];
-            $parties[] = [$oral, 'productions orales'];
+            $parties[] = [$ecrit, 'ecrit'];
+            $parties[] = [$oral, 'oral'];
         }
-        foreach ($parties as [$partie, $nom]) {
+        foreach ($parties as [$partie, $famille]) {
             if ($partie['ok']) {
                 continue;
             }
+            $vars = ['n' => $partie['minimum'] - $partie['seances'], 'niveau' => $niveauExercices,
+                'minimum' => $partie['minimum'], 'moyenne' => $partie['moyenne'], 'seuil' => $partie['seuil']];
             if ($partie['seances'] < $partie['minimum']) {
-                $reste = $partie['minimum'] - $partie['seances'];
-                $manques[] = "Encore {$reste} {$nom} au niveau {$niveauExercices} (minimum {$partie['minimum']}).";
+                $manques[] = match ([$famille, $vars['n'] === 1]) {
+                    ['reception', true] => Traduction::t('Encore 1 exercice de compréhension au niveau {niveau} (minimum {minimum}).', $vars),
+                    ['reception', false] => Traduction::t('Encore {n} exercices de compréhension au niveau {niveau} (minimum {minimum}).', $vars),
+                    ['ecrit', true] => Traduction::t('Encore 1 production écrite au niveau {niveau} (minimum {minimum}).', $vars),
+                    ['ecrit', false] => Traduction::t('Encore {n} productions écrites au niveau {niveau} (minimum {minimum}).', $vars),
+                    ['oral', true] => Traduction::t('Encore 1 production orale au niveau {niveau} (minimum {minimum}).', $vars),
+                    ['oral', false] => Traduction::t('Encore {n} productions orales au niveau {niveau} (minimum {minimum}).', $vars),
+                };
             } else {
-                $manques[] = "Tes {$nom} au niveau {$niveauExercices} sont à {$partie['moyenne']} % en moyenne : il faut {$partie['seuil']} %.";
+                $manques[] = match ($famille) {
+                    'reception' => Traduction::t('Tes exercices de compréhension au niveau {niveau} sont à {moyenne} % en moyenne : il faut {seuil} %.', $vars),
+                    'ecrit' => Traduction::t('Tes productions écrites au niveau {niveau} sont à {moyenne} % en moyenne : il faut {seuil} %.', $vars),
+                    'oral' => Traduction::t('Tes productions orales au niveau {niveau} sont à {moyenne} % en moyenne : il faut {seuil} %.', $vars),
+                };
             }
         }
 

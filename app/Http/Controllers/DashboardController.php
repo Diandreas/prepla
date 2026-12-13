@@ -12,6 +12,7 @@ use App\Services\Center\ParcoursEleveDeCentre;
 use App\Services\LearningJourneyService;
 use App\Services\LevelAdvancementService;
 use App\Services\PersonalLexiconService;
+use App\Support\Traduction;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -139,8 +140,8 @@ class DashboardController extends Controller
 
                         $nodes[] = [
                             'id' => 'x_'.$globalIndex,
-                            'title' => "Examen {$examLevel}",
-                            'description' => "Consolide tout le niveau {$examLevel}",
+                            'title' => Traduction::t('Examen {niveau}', ['niveau' => $examLevel]),
+                            'description' => Traduction::t('Consolide tout le niveau {niveau}', ['niveau' => $examLevel]),
                             'icon' => 'trophy',
                             'skill_type' => 'exam',
                             'level' => $examLevel,
@@ -181,7 +182,7 @@ class DashboardController extends Controller
                     // Nœud Théorique (Leçon)
                     $nodes[] = [
                         'id' => 'l_'.$globalIndex,
-                        'title' => 'Théorie',
+                        'title' => Traduction::t('Théorie'),
                         'description' => $objective['title'],
                         'icon' => 'book',
                         'skill_type' => 'theory',
@@ -202,8 +203,8 @@ class DashboardController extends Controller
                     // Nœud Pratique (Exercice)
                     $nodes[] = [
                         'id' => 'p_'.$globalIndex,
-                        'title' => 'Pratique',
-                        'description' => 'Exercices: '.$objective['title'],
+                        'title' => Traduction::t('Pratique'),
+                        'description' => Traduction::t('Exercices: {titre}', ['titre' => $objective['title']]),
                         'icon' => 'target',
                         'skill_type' => 'practice',
                         'level' => $objectiveLevel,
@@ -215,7 +216,7 @@ class DashboardController extends Controller
                 }
 
                 $chapters[] = [
-                    'name' => 'Module '.$chapterIndex,
+                    'name' => Traduction::t('Module {n}', ['n' => $chapterIndex]),
                     'order' => $chapterIndex,
                     'nodes' => $nodes,
                 ];
@@ -240,7 +241,7 @@ class DashboardController extends Controller
 
             // 2. Grouper par chapitre
             $chapters = $userProgress->groupBy(function ($p) {
-                return $p->node->chapter_name ?? 'Introduction';
+                return $p->node->chapter_name ?? Traduction::t('Introduction');
             })->map(function ($items, $name) {
                 return [
                     'name' => $name,

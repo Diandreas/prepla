@@ -255,6 +255,6 @@ test('une partie laissee vide compte dans le bilan de l examen blanc', function 
 
     $summary = session('success');
     expect($summary)->toContain('50%')          // 100 % sur une partie, 0 sur l'autre
-        ->and($summary)->toContain('restées vides')
+        ->and($summary)->toContain('1 partie sur 2 est restée vide')
         ->and($summary)->toContain('100%');     // la moyenne des parties traitées reste lisible
 });

@@ -218,7 +218,7 @@ test('sans ecrit ni oral au niveau, pas de promotion, et le bilan dit ce qui man
         ->and($bilan['ecrit']['seances'])->toBe(1)
         ->and($bilan['oral']['seances'])->toBe(0)
         ->and($bilan['manques'])->toHaveCount(2)
-        ->and($bilan['manques'][0])->toContain('productions écrites')
+        ->and($bilan['manques'][0])->toContain('Encore 1 production écrite')
         ->and($bilan['manques'][1])->toContain('productions orales');
 });
 

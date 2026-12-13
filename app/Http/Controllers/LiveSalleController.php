@@ -13,6 +13,7 @@ use App\Models\LiveQuestionVote;
 use App\Models\LiveSession;
 use App\Models\User;
 use App\Services\Live\DailyCo;
+use App\Support\Traduction;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -57,7 +58,7 @@ class LiveSalleController extends Controller
 
     private function ouvert(LiveSession $live): void
     {
-        abort_if($live->cancelled_at || $live->ended_at, 422, 'Ce live est terminé.');
+        abort_if($live->cancelled_at || $live->ended_at, 422, Traduction::t('Ce live est terminé.'));
     }
 
     private function participant(LiveSession $live, User $user): LiveParticipant
@@ -206,7 +207,7 @@ class LiveSalleController extends Controller
     private function entrer(LiveSession $live, User $user, string $role): void
     {
         if ($role === 'eleve') {
-            abort_unless($live->statut(now()->addMinutes(10)) === 'en_cours', 422, 'Le live n’a pas encore commencé.');
+            abort_unless($live->statut(now()->addMinutes(10)) === 'en_cours', 422, Traduction::t('Le live n’a pas encore commencé.'));
             $p = $this->participant($live, $user);
             $p->forceFill(['joined_at' => $p->joined_at ?? now(), 'last_seen_at' => now()])->save();
         } else {
@@ -225,7 +226,7 @@ class LiveSalleController extends Controller
                 now()->max($live->finPrevue())->addMinutes(30),
             );
         } catch (\RuntimeException $e) {
-            abort(503, 'La salle vidéo est momentanément indisponible.');
+            abort(503, Traduction::t('La salle vidéo est momentanément indisponible.'));
         }
     }
 
@@ -303,7 +304,7 @@ class LiveSalleController extends Controller
     {
         abort_unless($this->role($request, $live) === 'eleve', 403);
         abort_unless($sondage->live_session_id === $live->id, 404);
-        abort_if($sondage->closed_at !== null, 422, 'Sondage fermé.');
+        abort_if($sondage->closed_at !== null, 422, Traduction::t('Sondage fermé.'));
         $data = $request->validate(['option' => ['required', 'integer', 'min:0', 'max:'.(count($sondage->options) - 1)]]);
         LivePollAnswer::updateOrCreate(['live_poll_id' => $sondage->id, 'user_id' => $request->user()->id], ['option' => $data['option']]);
 

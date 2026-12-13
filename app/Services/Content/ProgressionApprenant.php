@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\UserError;
 use App\Models\UserExerciseAttempt;
 use App\Models\UserLearningProgress;
+use App\Support\Traduction;
 use Illuminate\Support\Carbon;
 
 /**
@@ -31,8 +32,30 @@ class ProgressionApprenant
     /** Une réussite sous ce seuil désigne une compétence à retravailler. */
     private const SEUIL_FRAGILE = 60;
 
-    /** @return array<string, mixed> */
+    /**
+     * Le portrait en francais : il part aussi au tuteur IA (ExplainerService),
+     * dont les donnees ne se traduisent pas.
+     *
+     * @return array<string, mixed>
+     */
     public function portrait(User $user): array
+    {
+        return $this->decrire($user, 'fr');
+    }
+
+    /**
+     * Le portrait tel que l'apprenant le lit (page Guide) : la prochaine etape
+     * dans la langue de son interface.
+     *
+     * @return array<string, mixed>
+     */
+    public function portraitPourLEcran(User $user): array
+    {
+        return $this->decrire($user, Traduction::langue());
+    }
+
+    /** @return array<string, mixed> */
+    private function decrire(User $user, string $langue): array
     {
         $profil = $user->profile?->loadMissing('targetExam.language');
 
@@ -47,7 +70,7 @@ class ProgressionApprenant
             'activite' => $this->activite($user),
             'competences' => $this->competences($user),
             'erreurs_qui_resistent' => $this->erreursQuiResistent($user),
-            'prochaine_etape' => $this->prochaineEtape($user, $profil),
+            'prochaine_etape' => $this->prochaineEtape($user, $profil, $langue),
         ];
     }
 
@@ -160,43 +183,43 @@ class ProgressionApprenant
      *
      * @return array{quoi: string, pourquoi: string, ou: ?string}
      */
-    private function prochaineEtape(User $user, $profil): array
+    private function prochaineEtape(User $user, $profil, string $langue = 'fr'): array
     {
         $enCours = UserLearningProgress::where('user_id', $user->id)
             ->where('status', 'in_progress')->latest('updated_at')->first();
 
         if ($enCours) {
             return [
-                'quoi' => 'finir l’étape commencée dans ton parcours',
-                'pourquoi' => 'une étape laissée à mi-chemin ne compte pas, et celle-ci est déjà à moitié faite',
-                'ou' => 'Mon parcours',
+                'quoi' => Traduction::dans($langue, 'finir l’étape commencée dans ton parcours'),
+                'pourquoi' => Traduction::dans($langue, 'une étape laissée à mi-chemin ne compte pas, et celle-ci est déjà à moitié faite'),
+                'ou' => Traduction::dans($langue, 'Mon parcours'),
             ];
         }
 
         $erreurs = UserError::where('user_id', $user->id)->where('mastered', false)->count();
         if ($erreurs >= 5) {
             return [
-                'quoi' => 'reprendre tes erreurs',
-                'pourquoi' => $erreurs.' erreurs ne sont pas encore maîtrisées : les revoir rapporte plus que de nouveaux exercices',
-                'ou' => 'Rebondir après une erreur',
+                'quoi' => Traduction::dans($langue, 'reprendre tes erreurs'),
+                'pourquoi' => Traduction::dans($langue, '{n} erreurs ne sont pas encore maîtrisées : les revoir rapporte plus que de nouveaux exercices', ['n' => $erreurs]),
+                'ou' => Traduction::dans($langue, 'Rebondir après une erreur'),
             ];
         }
 
         $fragiles = $this->competences($user)['a_retravailler'];
         if ($fragiles !== []) {
             return [
-                'quoi' => 'travailler '.$this->enFrancais($fragiles[0]),
-                'pourquoi' => 'c’est la compétence où ta réussite est la plus basse',
-                'ou' => 'Pratiquer',
+                'quoi' => Traduction::dans($langue, 'travailler {competence}', ['competence' => $this->enFrancais($fragiles[0], $langue)]),
+                'pourquoi' => Traduction::dans($langue, 'c’est la compétence où ta réussite est la plus basse'),
+                'ou' => Traduction::dans($langue, 'Pratiquer'),
             ];
         }
 
         $jamais = $this->competences($user)['jamais_travaillees'];
         if ($jamais !== []) {
             return [
-                'quoi' => 'essayer '.$this->enFrancais($jamais[0]),
-                'pourquoi' => 'tu n’y as jamais touché, et elle compte à l’examen',
-                'ou' => 'Pratiquer',
+                'quoi' => Traduction::dans($langue, 'essayer {competence}', ['competence' => $this->enFrancais($jamais[0], $langue)]),
+                'pourquoi' => Traduction::dans($langue, 'tu n’y as jamais touché, et elle compte à l’examen'),
+                'ou' => Traduction::dans($langue, 'Pratiquer'),
             ];
         }
 
@@ -206,27 +229,27 @@ class ProgressionApprenant
 
         if ($epreuve) {
             return [
-                'quoi' => 'passer une épreuve blanche complète',
-                'pourquoi' => 'tes compétences tiennent : il reste à tenir la durée et le format',
-                'ou' => 'Pratiquer, épreuve blanche complète',
+                'quoi' => Traduction::dans($langue, 'passer une épreuve blanche complète'),
+                'pourquoi' => Traduction::dans($langue, 'tes compétences tiennent : il reste à tenir la durée et le format'),
+                'ou' => Traduction::dans($langue, 'Pratiquer, épreuve blanche complète'),
             ];
         }
 
         return [
-            'quoi' => 'faire un exercice au format de l’examen',
-            'pourquoi' => 'rien ne résiste pour l’instant : autant avancer sur le format',
-            'ou' => 'Pratiquer',
+            'quoi' => Traduction::dans($langue, 'faire un exercice au format de l’examen'),
+            'pourquoi' => Traduction::dans($langue, 'rien ne résiste pour l’instant : autant avancer sur le format'),
+            'ou' => Traduction::dans($langue, 'Pratiquer'),
         ];
     }
 
-    private function enFrancais(string $competence): string
+    private function enFrancais(string $competence, string $langue = 'fr'): string
     {
         return match ($competence) {
-            'reading' => 'la compréhension écrite',
-            'listening' => 'la compréhension orale',
-            'writing' => 'l’expression écrite',
-            'speaking' => 'l’expression orale',
-            'grammar' => 'les structures de la langue',
+            'reading' => Traduction::dans($langue, 'la compréhension écrite'),
+            'listening' => Traduction::dans($langue, 'la compréhension orale'),
+            'writing' => Traduction::dans($langue, 'l’expression écrite'),
+            'speaking' => Traduction::dans($langue, 'l’expression orale'),
+            'grammar' => Traduction::dans($langue, 'les structures de la langue'),
             default => $competence,
         };
     }

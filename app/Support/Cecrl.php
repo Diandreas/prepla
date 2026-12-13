@@ -73,8 +73,18 @@ class Cecrl
         return $texte.' Match the task, text length and expected answers to this descriptor — neither easier nor harder.';
     }
 
-    /** La fiche complete, pour les ecrans. */
+    /**
+     * La fiche complete, pour les ecrans, dans la langue de l'interface de
+     * l'apprenant (Traduction ; un visiteur la lit en francais). Les consignes
+     * a l'IA (consigneIa) restent en francais.
+     */
     public static function fiche(): array
+    {
+        return Traduction::recursif(self::ficheEnFrancais(), ['code', 'groupe', 'couleur', 'lien_officiel']);
+    }
+
+    /** La fiche telle que config/cecrl.php l'ecrit. */
+    public static function ficheEnFrancais(): array
     {
         return [
             'source' => config('cecrl.source'),

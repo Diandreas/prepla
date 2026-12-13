@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Response;
+use App\Support\Traduction;
 
 /**
  * Boss-level chapter synthesis.
@@ -35,7 +36,7 @@ class ChapterSynthesisController extends Controller
         $user = auth()->user();
         $profile = $user->profile?->load('targetExam.language');
         if (!$profile?->targetExam) {
-            return redirect()->route('dashboard')->with('error', "Choisis d'abord l'examen que tu prépares.");
+            return redirect()->route('dashboard')->with('error', Traduction::t('Choisis d\'abord l\'examen que tu prépares.'));
         }
 
         $exam = $profile->targetExam;
@@ -47,7 +48,7 @@ class ChapterSynthesisController extends Controller
             ->get();
 
         if ($chapterNodes->isEmpty()) {
-            return redirect()->route('dashboard')->with('error', 'Ce chapitre n’existe pas encore dans ton parcours.');
+            return redirect()->route('dashboard')->with('error', Traduction::t('Ce chapitre n’existe pas encore dans ton parcours.'));
         }
 
         // 2. Collect concepts from the lessons within this chapter
@@ -65,7 +66,7 @@ class ChapterSynthesisController extends Controller
         // chapitre » renvoyait une erreur serveur a chaque clic.
         $exerciseType = ExerciseType::where('component_key', $synthesisExerciseTypeSlug)->first();
         if (!$exerciseType) {
-            return redirect()->route('dashboard')->with('error', "Aucun type d'exercice n'est disponible pour cette synthèse.");
+            return redirect()->route('dashboard')->with('error', Traduction::t('Aucun type d\'exercice n\'est disponible pour cette synthèse.'));
         }
 
         $cacheKey = "synthesis_chapter_{$exam->id}_{$chapterOrder}_{$profile->current_level}";
@@ -93,7 +94,7 @@ class ChapterSynthesisController extends Controller
                 $synthesisExercise->save();
             } catch (\Throwable $e) {
                 Log::error('Chapter synthesis generation failed', ['error' => $e->getMessage()]);
-                return redirect()->route('dashboard')->with('error', "La synthèse n'a pas pu être écrite. Réessaie dans quelques minutes.");
+                return redirect()->route('dashboard')->with('error', Traduction::t('La synthèse n\'a pas pu être écrite. Réessaie dans quelques minutes.'));
             }
         }
 
@@ -106,7 +107,7 @@ class ChapterSynthesisController extends Controller
         $jouables = $synthesisExercise->answerableQuestions();
         if ($jouables === []) {
             return redirect()->route('dashboard')
-                ->with('error', "La synthese de ce chapitre etait inutilisable. Reessaie dans un instant.");
+                ->with('error', Traduction::t('La synthese de ce chapitre etait inutilisable. Reessaie dans un instant.'));
         }
         $synthesisExercise->questions = $jouables;
         $synthesisExercise->syncOriginalAttribute('questions');

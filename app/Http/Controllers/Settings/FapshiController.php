@@ -7,6 +7,7 @@ use App\Models\FapshiPaiement;
 use App\Services\Billing\Fapshi\FapshiClient;
 use App\Services\Billing\Fapshi\PaiementsFapshi;
 use App\Services\Center\Marque;
+use App\Support\Traduction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -18,7 +19,10 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class FapshiController extends Controller
 {
-    private const ERREUR_DEMARRAGE = "Le paiement n'a pas pu démarrer. Réessaie dans un instant, ou paie par WhatsApp juste en dessous.";
+    private static function erreurDemarrage(): string
+    {
+        return Traduction::t('Le paiement n\'a pas pu démarrer. Réessaie dans un instant, ou paie par WhatsApp juste en dessous.');
+    }
 
     public function demarrer(Request $request, PaiementsFapshi $paiements): Response
     {
@@ -30,7 +34,7 @@ class FapshiController extends Controller
             return redirect()->route('dashboard');
         }
         if (! FapshiClient::estConfigure()) {
-            return back()->with('error', self::ERREUR_DEMARRAGE);
+            return back()->with('error', self::erreurDemarrage());
         }
 
         try {
@@ -38,11 +42,11 @@ class FapshiController extends Controller
         } catch (\Throwable $e) {
             Log::error('Fapshi : demarrage du paiement impossible', ['user_id' => $user->id, 'message' => $e->getMessage()]);
 
-            return back()->with('error', self::ERREUR_DEMARRAGE);
+            return back()->with('error', self::erreurDemarrage());
         }
 
         if (blank($paiement->lien)) {
-            return back()->with('error', self::ERREUR_DEMARRAGE);
+            return back()->with('error', self::erreurDemarrage());
         }
 
         // Redirection vers un autre site depuis une requete Inertia.
@@ -75,16 +79,16 @@ class FapshiController extends Controller
         $redirection->with('fapshi_retour', ['etat' => $etat, 'paiement' => $paiement->id, 'formule' => $paiement->formule]);
 
         if ($etat === 'reussi') {
-            $fin = $request->user()->fresh()->premium_until?->locale('fr')->translatedFormat('d F Y');
+            $fin = $request->user()->fresh()->premium_until?->translatedFormat('d F Y');
 
-            return $redirection->with('success', "C'est payé ! PrePla Plus est ouvert jusqu'au {$fin}.");
+            return $redirection->with('success', Traduction::t('C\'est payé ! PrePla Plus est ouvert jusqu\'au {fin}.', ['fin' => $fin]));
         }
 
         return match ($etat) {
-            'verification' => $redirection->with('error', "Ton paiement est bien reçu. On le vérifie à la main : ton accès s'ouvre très vite. Si rien ne bouge, écris-nous sur WhatsApp."),
-            'echec' => $redirection->with('error', "Le paiement n'a pas abouti. Vérifie ton solde puis réessaie."),
-            'expire' => $redirection->with('error', 'Ce lien a expiré, relance le paiement.'),
-            default => $redirection->with('error', 'Ton paiement est en cours de confirmation. Recharge la page dans une minute.'),
+            'verification' => $redirection->with('error', Traduction::t('Ton paiement est bien reçu. On le vérifie à la main : ton accès s\'ouvre très vite. Si rien ne bouge, écris-nous sur WhatsApp.')),
+            'echec' => $redirection->with('error', Traduction::t('Le paiement n\'a pas abouti. Vérifie ton solde puis réessaie.')),
+            'expire' => $redirection->with('error', Traduction::t('Ce lien a expiré, relance le paiement.')),
+            default => $redirection->with('error', Traduction::t('Ton paiement est en cours de confirmation. Recharge la page dans une minute.')),
         };
     }
 }

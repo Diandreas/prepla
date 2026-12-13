@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Assignment;
 use App\Models\Exercise;
 use App\Services\Center\ParcoursEleveDeCentre;
+use App\Support\Traduction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -70,7 +71,7 @@ class MesDevoirsController extends Controller
                 'id' => (int) $id,
                 // Le nom technique anglais (« Multiple Choice ») ; la page pose le
                 // nom francais depuis le slug (libelleDuType).
-                'type' => $exercices->get($id)?->exerciseType?->name ?? 'Exercice',
+                'type' => $exercices->get($id)?->exerciseType?->name ?? Traduction::t('Exercice'),
                 'type_slug' => $exercices->get($id)?->exerciseType?->slug,
                 'component_key' => $exercices->get($id)?->exerciseType?->component_key,
                 // Le vrai titre de l'exercice (« Lecture A1 — Le message de Julie »), s'il en a un.

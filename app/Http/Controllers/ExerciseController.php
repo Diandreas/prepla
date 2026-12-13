@@ -25,6 +25,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Support\Traduction;
 
 class ExerciseController extends Controller
 {
@@ -52,7 +53,7 @@ class ExerciseController extends Controller
     {
         $lock = Cache::lock('session-submit:'.auth()->id(), 180);
         if (! $lock->get()) {
-            return back()->with('error', 'La séance précédente est encore en cours de correction.');
+            return back()->with('error', Traduction::t('La séance précédente est encore en cours de correction.'));
         }
 
         try {
@@ -68,7 +69,7 @@ class ExerciseController extends Controller
 
                 if (Cache::pull($cle) === null) {
                     return redirect()->route('node.session_result', $node->id)
-                        ->with('error', 'Cette séance a déjà été corrigée.');
+                        ->with('error', Traduction::t('Cette séance a déjà été corrigée.'));
                 }
             }
 
@@ -98,7 +99,7 @@ class ExerciseController extends Controller
             $pending = $skeleton?->pendingLevelExam();
             abort_unless($pending && ($pending['level'] ?? null) === $node->level
                 && $user->profile?->target_exam_id === $node->exam_id, 403,
-                'Termine les reprises avant de repasser cet examen.');
+                Traduction::t('Termine les reprises avant de repasser cet examen.'));
         }
         $validated = $request->validate([
             // New payload: answers grouped by exercise id, so exercises that reuse the
@@ -137,12 +138,12 @@ class ExerciseController extends Controller
                 ->orderBy('order_in_node')->get();
             abort_unless($exercises->count() === 3
                 && $exercises->pluck('order_in_node')->sort()->values()->all() === [1, 2, 3],
-                422, 'Cet examen doit contenir ses trois parties avant de pouvoir être évalué.');
+                422, Traduction::t('Cet examen doit contenir ses trois parties avant de pouvoir être évalué.'));
             if (! empty($validated['exercise_ids'])) {
                 $expectedIds = $exercises->pluck('id')->map(fn ($id) => (int) $id)->sort()->values()->all();
                 // Multipart form fields are strings even after Laravel's integer validation.
                 $givenIds = collect($validated['exercise_ids'])->map(fn ($id) => (int) $id)->unique()->sort()->values()->all();
-                abort_unless($expectedIds === $givenIds, 422, 'Toutes les parties de cet examen sont nécessaires.');
+                abort_unless($expectedIds === $givenIds, 422, Traduction::t('Toutes les parties de cet examen sont nécessaires.'));
             }
         } elseif (! empty($validated['exercise_ids'])) {
             // Client-supplied ids must never score private or unrelated content.
@@ -436,16 +437,19 @@ class ExerciseController extends Controller
     {
         $byId = collect($questions)->keyBy(fn ($question) => (string) ($question['id'] ?? ''));
 
-        return array_map(function (array $item) use ($byId, $answers) {
+        return Traduction::retours(array_map(function (array $item) use ($byId, $answers) {
             $question = $byId->get((string) ($item['question_id'] ?? ''), []);
             $given = $answers[$item['question_id'] ?? ''] ?? null;
 
             return array_merge($item, [
                 'question_text' => $item['question_text'] ?? $this->questionPrompt($question),
-                'given_answer' => $this->lisibleDonne($question, $this->readableAnswer($given)),
+                'given_answer' => $this->lisibleDonne($question, $given instanceof UploadedFile
+                    // Affiche seulement : readableAnswer() reste en francais, car il sert aussi a enregistrer l'erreur.
+                    ? Traduction::t('Réponse orale')
+                    : $this->readableAnswer($given)),
                 'expected_answer' => $this->scoringService->expectedAnswerText($question),
             ]);
-        }, $feedback);
+        }, $feedback));
     }
 
     /**
@@ -562,7 +566,7 @@ class ExerciseController extends Controller
         return response()->json([
             'correct' => $questionFeedback['correct'] ?? false,
             'accuracy' => $questionFeedback['accuracy'] ?? 0,
-            'explanation' => $questionFeedback['explanation'] ?? '',
+            'explanation' => Traduction::t($questionFeedback['explanation'] ?? ''),
             'transcription' => $questionFeedback['transcription'] ?? null,
             'covered_points' => $questionFeedback['covered_points'] ?? [],
             'missing_points' => $questionFeedback['missing_points'] ?? [],
@@ -601,7 +605,7 @@ class ExerciseController extends Controller
                 'accuracy' => 0,
                 'transcription' => '',
                 'explanation' => [
-                    'concept' => "On n'a pas réussi à t'entendre. Parle plus fort et un peu plus longtemps, puis réessaie.",
+                    'concept' => Traduction::t('On n\'a pas réussi à t\'entendre. Parle plus fort et un peu plus longtemps, puis réessaie.'),
                     'hint' => '', 'evidence' => '',
                 ],
                 'covered_points' => [],
@@ -634,7 +638,7 @@ class ExerciseController extends Controller
         $jouables = $exercise->answerableQuestions();
         if ($questions !== [] && $jouables === []) {
             return redirect()->route('practice.index')
-                ->with('error', "Cet exercice est inutilisable pour le moment. Choisis-en un autre.");
+                ->with('error', Traduction::t('Cet exercice est inutilisable pour le moment. Choisis-en un autre.'));
         }
         if ($jouables !== $questions) {
             // On ne modifie que ce qui part a l'ecran : rien n'est enregistre.
@@ -664,7 +668,7 @@ class ExerciseController extends Controller
         // then reuse the attempt it recorded.
         $lock = Cache::lock("exercise-submit:{$user->id}:{$exercise->id}", 120);
         if (! $lock->block(20)) {
-            return back()->with('error', 'Ton envoi précédent est encore en cours de correction. Consulte tes résultats dans un instant.');
+            return back()->with('error', Traduction::t('Ton envoi précédent est encore en cours de correction. Consulte tes résultats dans un instant.'));
         }
 
         try {
@@ -980,6 +984,9 @@ class ExerciseController extends Controller
                 ];
             }
         }
+
+        // Les commentaires fixes de la correction, dans la langue de l'interface (sans rien enregistrer).
+        $attempt->setAttribute('feedback', Traduction::retours((array) ($attempt->feedback ?? [])));
 
         return Inertia::render('exercise/result', [
             'attempt' => $attempt,

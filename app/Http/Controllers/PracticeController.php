@@ -11,6 +11,7 @@ use App\Models\MockExam;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Support\Traduction;
 
 class PracticeController extends Controller
 {
@@ -114,7 +115,7 @@ class PracticeController extends Controller
             ->whereHas('exerciseTypes')->first();
         return $section
             ? redirect()->route('practice.section', [$examId, $section])
-            : redirect()->route('practice.index')->with('error', 'Cette compétence n’est pas encore disponible pour ton objectif.');
+            : redirect()->route('practice.index')->with('error', Traduction::t('Cette compétence n’est pas encore disponible pour ton objectif.'));
     }
 
     public function index()
@@ -345,7 +346,7 @@ class PracticeController extends Controller
 
         if (! $exercice) {
             return redirect()->route('practice.exam', $exam->id)
-                ->with('error', "Impossible de préparer un exercice pour le moment. Réessaie dans un instant.");
+                ->with('error', Traduction::t('Impossible de préparer un exercice pour le moment. Réessaie dans un instant.'));
         }
 
         return redirect()->route('exercise.show', $exercice->id)->with('pourquoi', $propose['pourquoi']);
@@ -487,7 +488,7 @@ class PracticeController extends Controller
 
         if (!$exercise) {
             return redirect()->route('practice.exam', $exam->id)
-                ->with('error', "Impossible de préparer un exercice de ce type pour le moment. Réessaie.");
+                ->with('error', Traduction::t('Impossible de préparer un exercice de ce type pour le moment. Réessaie.'));
         }
 
         return redirect()->route('exercise.show', $exercise->id);
@@ -535,7 +536,7 @@ class PracticeController extends Controller
             ->unique('id')
             ->map(fn ($t) => [
                 'id' => $t->id,
-                'name' => $beginner ? (['mcq' => 'Choisir la bonne réponse', 'gap-fill' => 'Compléter les mots', 'sentence-completion' => 'Compléter une phrase', 'speaking-recorder' => 'Répondre à voix haute', 'listen-repeat' => 'Écouter et répéter', 'matching' => 'Associer les mots', 'short-answer' => 'Répondre en quelques mots', 'dictation' => 'Écrire ce que tu entends', 'build-a-sentence' => 'Construire une phrase'][$t->component_key] ?? $t->name) : $t->name,
+                'name' => $beginner ? (['mcq' => Traduction::t('Choisir la bonne réponse'), 'gap-fill' => Traduction::t('Compléter les mots'), 'sentence-completion' => Traduction::t('Compléter une phrase'), 'speaking-recorder' => Traduction::t('Répondre à voix haute'), 'listen-repeat' => Traduction::t('Écouter et répéter'), 'matching' => Traduction::t('Associer les mots'), 'short-answer' => Traduction::t('Répondre en quelques mots'), 'dictation' => Traduction::t('Écrire ce que tu entends'), 'build-a-sentence' => Traduction::t('Construire une phrase')][$t->component_key] ?? $t->name) : $t->name,
                 'skill_type' => $t->skill_type,
                 'component_key' => $t->component_key,
                 'starter_available' => $library->template($exam, $t, $this->niveauPratique(auth()->user()) ?? 'B1') !== null,
@@ -578,7 +579,7 @@ class PracticeController extends Controller
 
             if (! $composee) {
                 return redirect()->route('practice.exam', $exam)
-                    ->with('error', "À ton niveau {$level}, commence par une compétence ou une séance de ton parcours. L’examen complet viendra plus tard.");
+                    ->with('error', Traduction::t('À ton niveau {niveau}, commence par une compétence ou une séance de ton parcours. L’examen complet viendra plus tard.', ['niveau' => $level]));
             }
         }
         $exam->load(['language', 'sections' => fn ($q) => $q->where('slug', '!=', 'level-assessment')->with('exerciseTypes')]);
@@ -594,7 +595,7 @@ class PracticeController extends Controller
             ->first();
 
         if ($isBeginner && ! $mockExam) {
-            return redirect()->route('practice.exam', $exam)->with('error', 'Choisis une épreuve préparée à ton niveau, ou continue ton parcours.');
+            return redirect()->route('practice.exam', $exam)->with('error', Traduction::t('Choisis une épreuve préparée à ton niveau, ou continue ton parcours.'));
         }
 
         $totalTime = $mockExam?->blueprint?->total_duration_minutes
@@ -664,7 +665,7 @@ class PracticeController extends Controller
         $lock = \Illuminate\Support\Facades\Cache::lock("{$key}:submit", 120);
         if (!$lock->block(20)) {
             return redirect()->route('dashboard')
-                ->with('error', 'Ton examen blanc est encore en cours de correction. Consulte tes résultats dans un instant.');
+                ->with('error', Traduction::t('Ton examen blanc est encore en cours de correction. Consulte tes résultats dans un instant.'));
         }
 
         try {
@@ -676,7 +677,7 @@ class PracticeController extends Controller
                 }
 
                 return redirect()->route('practice.simulate', $exam)
-                    ->with('error', 'Cette simulation a expiré. Lance un nouvel examen blanc.');
+                    ->with('error', Traduction::t('Cette simulation a expiré. Lance un nouvel examen blanc.'));
             }
 
             $answersByExercise = $validated['answers_by_exercise'] ?? null;
@@ -733,7 +734,7 @@ class PracticeController extends Controller
 
             if ($exerciseCount === 0) {
                 return redirect()->route('practice.simulate', $exam)
-                    ->with('error', 'Aucune réponse de cet examen blanc n’a pu être associée aux questions servies. Lance un nouvel essai.');
+                    ->with('error', Traduction::t('Aucune réponse de cet examen blanc n’a pu être associée aux questions servies. Lance un nouvel essai.'));
             }
 
             if ($user->profile) {
@@ -747,16 +748,17 @@ class PracticeController extends Controller
             }
 
             $avgAccuracy = round($totalAccuracy / $exerciseCount);
-            $summary = "Examen blanc terminé ! Précision moyenne : {$avgAccuracy}% (+{$totalXp} XP)";
+            $summary = Traduction::t('Examen blanc terminé ! Précision moyenne : {precision}% (+{xp} XP)', ['precision' => $avgAccuracy, 'xp' => $totalXp]);
 
             if ($untouchedCount > 0) {
                 // Le chiffre qui compte pour une épreuve : les parties non traitées
                 // valent zéro, comme le jour de l'examen.
                 $servedCount = $exerciseCount + $untouchedCount;
                 $examAccuracy = round($totalAccuracy / $servedCount);
-                $summary = "Examen blanc terminé. Sur l'ensemble de l'épreuve : {$examAccuracy}%"
-                    . " — {$untouchedCount} partie(s) sur {$servedCount} sont restées vides."
-                    . " Sur les parties traitées seules : {$avgAccuracy}% (+{$totalXp} XP)";
+                $variables = ['precision' => $examAccuracy, 'vides' => $untouchedCount, 'servies' => $servedCount, 'traitees' => $avgAccuracy, 'xp' => $totalXp];
+                $summary = $untouchedCount === 1
+                    ? Traduction::t('Examen blanc terminé. Sur l\'ensemble de l\'épreuve : {precision}% — {vides} partie sur {servies} est restée vide. Sur les parties traitées seules : {traitees}% (+{xp} XP)', $variables)
+                    : Traduction::t('Examen blanc terminé. Sur l\'ensemble de l\'épreuve : {precision}% — {vides} parties sur {servies} sont restées vides. Sur les parties traitées seules : {traitees}% (+{xp} XP)', $variables);
             }
             \Illuminate\Support\Facades\Cache::put("{$key}:result", $summary, now()->addMinutes(10));
 

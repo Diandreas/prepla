@@ -4,6 +4,7 @@ namespace App\Services\Content;
 
 use App\Models\User;
 use App\Models\UserExerciseAttempt;
+use App\Support\Traduction;
 
 /**
  * La difficulte A L'INTERIEUR d'un niveau.
@@ -78,9 +79,9 @@ class PalierDeDifficulte
     public static function libelle(int $palier): string
     {
         return match ($palier) {
-            self::VERS_LE_SUIVANT => 'Vers le niveau suivant',
-            self::CONSOLIDATION => 'Consolidation',
-            default => 'Découverte',
+            self::VERS_LE_SUIVANT => Traduction::t('Vers le niveau suivant'),
+            self::CONSOLIDATION => Traduction::t('Consolidation'),
+            default => Traduction::t('Découverte'),
         };
     }
 

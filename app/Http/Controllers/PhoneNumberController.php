@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Traduction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -28,7 +29,7 @@ class PhoneNumberController extends Controller
             'phone_prompted_at' => now(),
         ]);
 
-        return back()->with('success', 'Merci, ton numéro est enregistré.');
+        return back()->with('success', Traduction::t('Merci, ton numéro est enregistré.'));
     }
 
     public function dismiss(Request $request): RedirectResponse

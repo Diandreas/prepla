@@ -3,6 +3,7 @@
 namespace App\Rules;
 
 use App\Models\LanguageCenter;
+use App\Support\Traduction;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
@@ -29,13 +30,13 @@ class ExamenDuCentre implements ValidationRule
 
         if (($slugs = \App\Support\MarqueInstance::examens()) !== []
             && ! \App\Models\Exam::whereKey(is_scalar($value) ? $value : null)->whereIn('slug', $slugs)->exists()) {
-            $fail("Cet examen n'est pas proposé ici.");
+            $fail(Traduction::t('Cet examen n\'est pas proposé ici.'));
 
             return;
         }
 
         if ($this->centre !== null &&! $this->centre->proposeExamen(is_scalar($value) ? (string) $value : null)) {
-            $fail("Cet examen n'est pas proposé par votre centre.");
+            $fail(Traduction::t('Cet examen n\'est pas proposé par votre centre.'));
         }
     }
 }

@@ -14,6 +14,7 @@ use App\Models\MockExam;
 use App\Models\MockExamPassage;
 use App\Models\User;
 use App\Models\UserExerciseAttempt;
+use App\Support\Traduction;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
@@ -279,27 +280,27 @@ class ParcoursEleveDeCentre
         $aujourdhui = now()->startOfDay();
 
         if ($termine) {
-            return 'à rendre le '.$echeance->copy()->locale('fr')->isoFormat('dddd D MMMM');
+            return Traduction::t('à rendre le {date}', ['date' => self::jour($echeance)]);
         }
 
         if (Assignment::depassee($echeance)) {
             $jours = (int) $jour->diffInDays($aujourdhui);
 
             return match (true) {
-                $jours <= 0 => 'en retard depuis aujourd’hui',
-                $jours === 1 => 'en retard d’un jour',
-                default => "en retard de {$jours} jours",
+                $jours <= 0 => Traduction::t('en retard depuis aujourd’hui'),
+                $jours === 1 => Traduction::t('en retard d’un jour'),
+                default => Traduction::t('en retard de {n} jours', ['n' => $jours]),
             };
         }
 
         if ($jour->equalTo($aujourdhui)) {
-            return 'pour aujourd’hui';
+            return Traduction::t('pour aujourd’hui');
         }
         if ($jour->equalTo($aujourdhui->copy()->addDay())) {
-            return 'pour demain';
+            return Traduction::t('pour demain');
         }
 
-        return 'pour '.$echeance->copy()->locale('fr')->isoFormat('dddd D MMMM');
+        return Traduction::t('pour {date}', ['date' => self::jour($echeance)]);
     }
 
     /**
@@ -357,7 +358,7 @@ class ParcoursEleveDeCentre
             return [
                 'kind' => 'devoir',
                 'title' => $devoir['title'],
-                'description' => $devoir['instructions'] ?: 'Le travail donné par ton enseignant.',
+                'description' => $devoir['instructions'] ?: Traduction::t('Le travail donné par ton enseignant.'),
                 'url' => route('devoirs.show', $devoir['id']),
                 'devoir' => [
                     'classe' => $devoir['classe'],
@@ -374,8 +375,8 @@ class ParcoursEleveDeCentre
         if (! $classe) {
             return [
                 'kind' => 'sans_classe',
-                'title' => 'Rejoins ta classe',
-                'description' => 'Ton enseignant te donnera le code de ta classe. Avec lui, tu recevras tes devoirs ici.',
+                'title' => Traduction::t('Rejoins ta classe'),
+                'description' => Traduction::t('Ton enseignant te donnera le code de ta classe. Avec lui, tu recevras tes devoirs ici.'),
                 'url' => route('center.join'),
             ];
         }
@@ -399,18 +400,17 @@ class ParcoursEleveDeCentre
         $examen = $this->examenDEntrainement($user, $centre, $classe);
         $niveau = $this->niveauDEntrainement($classe) ?? $user->profile?->current_level;
 
-        $precisions = array_filter([
-            $niveau ? "niveau {$niveau}" : null,
-            "comme ta classe « {$classe->name} »",
-        ]);
+        $vars = ['niveau' => $niveau, 'classe' => $classe->name];
 
         return [
             'kind' => 'entrainement',
-            'title' => $examen ? "M’entraîner pour le {$examen->name}" : 'M’entraîner',
-            'description' => ($aDejaEuDesDevoirs
-                ? 'Tu as fait tous tes devoirs. En attendant les prochains, entraîne-toi'
-                : 'Ton enseignant ne t’a pas encore donné de devoir. En attendant, entraîne-toi')
-                .($precisions ? ', '.implode(', ', $precisions) : '').'.',
+            'title' => $examen ? Traduction::t('M’entraîner pour le {examen}', ['examen' => $examen->name]) : Traduction::t('M’entraîner'),
+            'description' => match (true) {
+                $aDejaEuDesDevoirs && $niveau => Traduction::t('Tu as fait tous tes devoirs. En attendant les prochains, entraîne-toi, niveau {niveau}, comme ta classe « {classe} ».', $vars),
+                $aDejaEuDesDevoirs => Traduction::t('Tu as fait tous tes devoirs. En attendant les prochains, entraîne-toi, comme ta classe « {classe} ».', $vars),
+                (bool) $niveau => Traduction::t('Ton enseignant ne t’a pas encore donné de devoir. En attendant, entraîne-toi, niveau {niveau}, comme ta classe « {classe} ».', $vars),
+                default => Traduction::t('Ton enseignant ne t’a pas encore donné de devoir. En attendant, entraîne-toi, comme ta classe « {classe} ».', $vars),
+            },
             'url' => $examen ? route('practice.exam', $examen->id) : route('practice.index'),
         ];
     }
@@ -429,8 +429,8 @@ class ParcoursEleveDeCentre
         if (! $parcours || $parcours['total'] === 0) {
             return [
                 'kind' => 'devoirs_finis',
-                'title' => $aDejaEuDesDevoirs ? 'Tu as fait tous tes devoirs.' : 'Pas encore de devoir.',
-                'description' => 'Ton centre n’a pas encore préparé le parcours de ta classe. Ton enseignant te donnera bientôt du travail.',
+                'title' => $aDejaEuDesDevoirs ? Traduction::t('Tu as fait tous tes devoirs.') : Traduction::t('Pas encore de devoir.'),
+                'description' => Traduction::t('Ton centre n’a pas encore préparé le parcours de ta classe. Ton enseignant te donnera bientôt du travail.'),
                 'url' => route('results.index'),
             ];
         }
@@ -438,8 +438,8 @@ class ParcoursEleveDeCentre
         if ($parcours['termine']) {
             return [
                 'kind' => 'parcours_fini',
-                'title' => 'Tu as terminé ton parcours.',
-                'description' => 'Bravo ! Tu as fait toutes les étapes préparées par ton centre. Ton enseignant t’en préparera la suite.',
+                'title' => Traduction::t('Tu as terminé ton parcours.'),
+                'description' => Traduction::t('Bravo ! Tu as fait toutes les étapes préparées par ton centre. Ton enseignant t’en préparera la suite.'),
                 'url' => route('parcours.index'),
             ];
         }
@@ -449,7 +449,7 @@ class ParcoursEleveDeCentre
         return [
             'kind' => 'etape',
             'title' => $etape['titre'],
-            'description' => $etape['consigne'] ?: 'La prochaine étape du parcours préparé par ton centre.',
+            'description' => $etape['consigne'] ?: Traduction::t('La prochaine étape du parcours préparé par ton centre.'),
             'url' => $etape['url'],
             'etape' => [
                 'classe' => $classe->name,
@@ -457,8 +457,22 @@ class ParcoursEleveDeCentre
                 'total' => $etape['total'],
                 'competence' => $etape['competence'],
                 // « Étape 3 sur 8 · Compréhension orale »
-                'libelle' => "Étape {$etape['numero']} sur {$etape['total']}".($etape['competence'] ? " · {$etape['competence']}" : ''),
+                'libelle' => $etape['competence']
+                    ? Traduction::t('Étape {numero} sur {total} · {competence}', ['numero' => $etape['numero'], 'total' => $etape['total'], 'competence' => $etape['competence']])
+                    : Traduction::t('Étape {numero} sur {total}', ['numero' => $etape['numero'], 'total' => $etape['total']]),
             ],
         ];
+    }
+    /** « lundi 15 décembre », dans l'ordre et la ponctuation de la langue de l'interface. */
+    private static function jour(\Carbon\CarbonInterface $date): string
+    {
+        $format = match (Traduction::langue()) {
+            'de' => 'dddd, D. MMMM',
+            'en' => 'dddd D MMMM',
+            'zh' => 'M月D日dddd',
+            default => 'dddd D MMMM',
+        };
+
+        return $date->copy()->locale(Traduction::langue())->isoFormat($format);
     }
 }

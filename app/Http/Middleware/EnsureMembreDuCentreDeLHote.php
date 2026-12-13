@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\CenterUser;
+use App\Support\Traduction;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -71,8 +72,8 @@ class EnsureMembreDuCentreDeLHote
         if ($request->expectsJson() && ! $request->header('X-Inertia')) {
             return response()->json([
                 'message' => $ailleurs
-                    ? "Ce compte suit un autre établissement."
-                    : "Rejoignez d'abord une classe de cet établissement.",
+                    ? Traduction::t('Ce compte suit un autre établissement.')
+                    : Traduction::t('Rejoignez d\'abord une classe de cet établissement.'),
             ], 403);
         }
 

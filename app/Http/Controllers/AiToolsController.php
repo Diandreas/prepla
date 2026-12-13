@@ -8,6 +8,7 @@ use App\Services\AI\ExerciseGeneratorService;
 use App\Services\AI\WritingCorrectorService;
 use App\Services\AI\ExplainerService;
 use App\Services\AI\MistralService;
+use App\Support\Traduction;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -114,7 +115,7 @@ class AiToolsController extends Controller
 
         if ($text === null) {
             return response()->json([
-                'error' => "Impossible de lire le texte sur l'image. Réessayez avec une photo plus nette et bien cadrée.",
+                'error' => Traduction::t('Impossible de lire le texte sur l\'image. Réessayez avec une photo plus nette et bien cadrée.'),
             ], 422);
         }
 
@@ -148,7 +149,7 @@ class AiToolsController extends Controller
 
         if ($response === null) {
             return response()->json([
-                'error' => 'Le tuteur est temporairement indisponible. Réessaie dans quelques instants.',
+                'error' => Traduction::t('Le tuteur est temporairement indisponible. Réessaie dans quelques instants.'),
             ], 503);
         }
 
@@ -160,8 +161,8 @@ class AiToolsController extends Controller
         $request->validate(['audio' => 'required|file|mimes:mp3,wav,webm,ogg,m4a,mp4,mpga|max:10240']);
         // The learner may explain a problem in their native OR target language.
         $text = $stt->transcribe($request->file('audio'), null);
-        if ($text === null) return response()->json(['error' => 'La transcription est indisponible. Réessaie ou écris ta question.'], 503);
-        if (trim($text) === '') return response()->json(['error' => 'Aucune parole reconnue. Rapproche-toi du micro et réessaie.'], 422);
+        if ($text === null) return response()->json(['error' => Traduction::t('La transcription est indisponible. Réessaie ou écris ta question.')], 503);
+        if (trim($text) === '') return response()->json(['error' => Traduction::t('Aucune parole reconnue. Rapproche-toi du micro et réessaie.')], 422);
         return response()->json(['text' => $text]);
     }
 

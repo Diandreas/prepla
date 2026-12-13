@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use App\Support\Traduction;
 
 class ErrorReviewController extends Controller
 {
@@ -212,7 +213,7 @@ class ErrorReviewController extends Controller
         $exam = $profile?->targetExam;
 
         if (!$exam) {
-            return response()->json(['message' => "Choisis d'abord l'examen que tu prépares."], 422);
+            return response()->json(['message' => Traduction::t('Choisis d\'abord l\'examen que tu prépares.')], 422);
         }
 
         // Même type d'exercice que l'erreur d'origine ; à défaut, un texte à trou, qui
@@ -222,7 +223,7 @@ class ErrorReviewController extends Controller
             ?? ExerciseType::where('component_key', 'mcq')->first();
 
         if (!$type) {
-            return response()->json(['message' => "Aucun type d'exercice n'est disponible."], 422);
+            return response()->json(['message' => Traduction::t('Aucun type d\'exercice n\'est disponible.')], 422);
         }
 
         $concept = $error->error_category ?: ($error->skill_type ?: 'grammar');
@@ -272,7 +273,7 @@ class ErrorReviewController extends Controller
             Cache::forget($cacheKey); // un échec ne doit pas être resservi une heure durant
 
             return response()->json([
-                'message' => "Aucun exercice n'a pu être écrit pour l'instant. Réessaie dans quelques minutes.",
+                'message' => Traduction::t('Aucun exercice n\'a pu être écrit pour l\'instant. Réessaie dans quelques minutes.'),
             ], 503);
         }
 
@@ -298,7 +299,7 @@ class ErrorReviewController extends Controller
 
         $pose = $items->consommerSimilaire($error);
         if ($pose === null) {
-            return response()->json(['message' => 'Cet exercice a deja ete corrige. Demande-en un autre.'], 409);
+            return response()->json(['message' => Traduction::t('Cet exercice a deja ete corrige. Demande-en un autre.')], 409);
         }
 
         return response()->json([
@@ -332,7 +333,7 @@ class ErrorReviewController extends Controller
         // quelconque renvoyait la solution, et la seconde, juste, comptait.
         $pose = $items->consommer($error);
         if ($pose === null) {
-            return response()->json(['message' => 'Cette question a deja ete corrigee. Recharge la question pour la refaire.'], 409);
+            return response()->json(['message' => Traduction::t('Cette question a deja ete corrigee. Recharge la question pour la refaire.')], 409);
         }
 
         if (($pose['mode'] ?? null) === 'phrase') {
@@ -341,7 +342,7 @@ class ErrorReviewController extends Controller
 
         $attendu = $items->attendu($error, $pose);
         if (trim($attendu['expected']) === '') {
-            return response()->json(['message' => "Cette erreur n'a pas de reponse a retrouver."], 422);
+            return response()->json(['message' => Traduction::t('Cette erreur n\'a pas de reponse a retrouver.')], 422);
         }
 
         $juste = ! $abandon && ErrorReviewItems::estJuste($reponse, $attendu['expected']);
@@ -423,7 +424,7 @@ class ErrorReviewController extends Controller
         $validated = $request->validate(['knew' => 'required|boolean']);
 
         if (! $items->consommerAutoEvaluation($error)) {
-            return response()->json(['message' => 'Rien a evaluer pour cette erreur. Recharge la question pour la refaire.'], 409);
+            return response()->json(['message' => Traduction::t('Rien a evaluer pour cette erreur. Recharge la question pour la refaire.')], 409);
         }
 
         $this->sm2->schedule($error, (bool) $validated['knew']);

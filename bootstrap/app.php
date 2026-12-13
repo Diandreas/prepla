@@ -31,6 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(prepend: [
             ResolveCenterFromHost::class,
         ], append: [
+            // La langue de l'interface de l'apprenant, avant tout message.
+            \App\Http\Middleware\LangueDeLInterface::class,
             EnsureMembreDuCentreDeLHote::class,
             // L'eleve d'un centre en « devoirs seulement » ne voit pas
             // l'entrainement libre : ses adresses menent a ses devoirs.
