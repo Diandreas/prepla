@@ -2,61 +2,39 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
-use NotificationChannels\WebPush\WebPushChannel;
-use NotificationChannels\WebPush\WebPushMessage;
+use App\Notifications\Push\NotificationPush;
 
-class PracticeReminderNotification extends Notification implements ShouldQueue
+/**
+ * Rappel du soir (reminders:send) : garder sa serie ou faire sa seance du jour.
+ *
+ * Push seulement, et seulement a ceux qui ont active les notifications. Avant,
+ * le rappel partait aussi par e-mail a tous les autres, mais il etait mis en
+ * file (ShouldQueue) et la production n'a pas de queue:work : rien ne partait.
+ */
+class PracticeReminderNotification extends NotificationPush
 {
-    use Queueable;
-
     public function __construct(
         public readonly int $streakDays = 0
     ) {}
 
-    public function via(object $notifiable): array
+    public function titre(): string
     {
-        $channels = [WebPushChannel::class];
+        return $this->streakDays > 0 ? 'Ta série t’attend' : 'Ta séance du jour t’attend';
+    }
 
-        // Also send by email if user has no push subscription
-        if (!$notifiable->pushSubscriptions()->exists()) {
-            $channels[] = 'mail';
+    public function texte(): string
+    {
+        if ($this->streakDays > 0) {
+            $jours = $this->streakDays.' jour'.($this->streakDays > 1 ? 's' : '');
+
+            return "Garde ta série de {$jours} : une courte séance suffit aujourd’hui.";
         }
 
-        return $channels;
+        return 'Quelques minutes suffisent pour avancer. On s’y met ?';
     }
 
-    public function toWebPush(object $notifiable, $notification): WebPushMessage
+    public function url(): string
     {
-        $body = $this->streakDays > 0
-            ? "Continue ta série de {$this->streakDays} jour" . ($this->streakDays > 1 ? 's' : '') . ' ! Une courte session suffit.'
-            : 'Une courte session suffit pour progresser. À vous !';
-
-        return (new WebPushMessage)
-            ->title(\App\Support\MarqueInstance::texte('PrePla — Temps de pratiquer'))
-            ->body($body)
-            ->icon(config('marque.icone_192'))
-            ->badge(config('marque.icone_192'))
-            ->action('Pratiquer maintenant', route('dashboard'))
-            ->data(['url' => route('dashboard')]);
-    }
-
-    public function toMail(object $notifiable): MailMessage
-    {
-        $subject = $this->streakDays > 0
-            ? "Continue ta série de {$this->streakDays} jour" . ($this->streakDays > 1 ? 's' : '') . ' !'
-            : \App\Support\MarqueInstance::texte('PrePla — Temps de pratiquer aujourd\'hui');
-
-        return (new MailMessage)
-            ->subject($subject)
-            ->greeting("Bonjour {$notifiable->name} !")
-            ->line($this->streakDays > 0
-                ? "Belle série de **{$this->streakDays} jour" . ($this->streakDays > 1 ? 's' : '') . "** ! Une courte session aujourd'hui suffit pour la continuer."
-                : 'Une courte session de 15 minutes suffit pour progresser.')
-            ->action('Continuer ma préparation', route('dashboard'))
-            ->salutation(\App\Support\MarqueInstance::texte('L\'équipe PrePla'));
+        return route('dashboard');
     }
 }

@@ -6,6 +6,7 @@ use App\Models\Delegue;
 use App\Models\FapshiPaiement;
 use App\Models\User;
 use App\Models\UserProfile;
+use App\Notifications\Push\AccesPlusActiveNotification;
 use App\Services\Billing\ActivationMobileMoney;
 use App\Services\Billing\Delegues;
 use App\Services\Billing\Fapshi\PaiementsFapshi;
@@ -13,6 +14,7 @@ use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /**
@@ -673,4 +675,30 @@ test('une activation qui plante laisse le paiement SUCCESSFUL, et le passage sui
     expect($p->fresh()->statut)->toBe('SUCCESSFUL')
         ->and(ActivationManuelle::count())->toBe(1)
         ->and($p->fresh()->activation_manuelle_id)->toBe(ActivationManuelle::sole()->id);
+});
+
+test('un paiement Fapshi reussi previent le telephone une seule fois, meme rejoue', function () {
+    Notification::fake();
+    $awa = fpApprenant();
+    $awa->updatePushSubscription('https://fcm.googleapis.com/fcm/send/awa', 'p', 'a');
+    $p = fpPaiement($awa, ['trans_id' => 'push1']);
+    Http::fake(['sandbox.fapshi.com/payment-status/push1' => Http::response(fpTransaction($p))]);
+
+    $this->postJson(route('fapshi.webhook'), ['transId' => 'push1'], ['x-wh-secret' => 'secret-test'])->assertOk();
+    Cache::flush();
+    $this->actingAs($awa)->get(route('subscription.fapshi.retour', $p))->assertSessionHas('success');
+
+    Notification::assertSentToTimes($awa, AccesPlusActiveNotification::class, 1);
+});
+
+test('un paiement Fapshi non conforme ne previent pas le telephone', function () {
+    Notification::fake();
+    $awa = fpApprenant();
+    $awa->updatePushSubscription('https://fcm.googleapis.com/fcm/send/awa', 'p', 'a');
+    $p = fpPaiement($awa, ['trans_id' => 'push2']);
+    Http::fake(['sandbox.fapshi.com/payment-status/push2' => Http::response(fpTransaction($p, ['amount' => 100]))]);
+
+    $this->actingAs($awa)->get(route('subscription.fapshi.retour', $p));
+
+    Notification::assertNothingSent();
 });

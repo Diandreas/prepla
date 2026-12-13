@@ -11,6 +11,7 @@ use App\Models\LanguageCenter;
 use App\Models\User;
 use App\Models\UserExerciseAttempt;
 use App\Models\UserProfile;
+use App\Notifications\Push\CorrectionPreteNotification;
 use App\Services\Center\CorrectionHumaine;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -245,4 +246,19 @@ it('garde separees les corrections de deux centres pour un eleve inscrit dans le
         ->assertInertia(fn (Assert $p) => $p->where('production.correction.commentaire', 'Commentaire du centre B.'));
     $this->actingAs($c['prof1'])->get(route('center.corrections.index', ['vue' => 'revues']))
         ->assertInertia(fn (Assert $p) => $p->where('productions.0.note_enseignant', '25 / 25'));
+});
+
+it('previent l eleve par notification push a la premiere correction, pas a chaque retouche', function () {
+    Illuminate\Support\Facades\Notification::fake();
+    $c = correctionCentre();
+    $c['awa']->updatePushSubscription('https://fcm.googleapis.com/fcm/send/awa', 'p', 'a');
+    $t = ($c['tentative'])($c['awa'], $c['ecrit']);
+    $notes = ['sous_notes' => ['task_achievement' => 7, 'coherence_cohesion' => 7, 'lexical_resource' => 7, 'grammar_accuracy' => 7]];
+
+    $this->actingAs($c['prof1'])->post(route('center.corrections.store', $t), $notes)->assertRedirect();
+    $this->actingAs($c['prof1'])->post(route('center.corrections.store', $t), $notes + ['commentaire' => 'Retouche'])->assertRedirect();
+
+    Illuminate\Support\Facades\Notification::assertSentToTimes($c['awa'], CorrectionPreteNotification::class, 1);
+    Illuminate\Support\Facades\Notification::assertSentTo($c['awa'], CorrectionPreteNotification::class,
+        fn ($n) => $n->url() === route('exercise.result', $t) && $n->enseignant === $c['prof1']->name);
 });

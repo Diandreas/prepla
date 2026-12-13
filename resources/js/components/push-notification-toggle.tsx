@@ -36,7 +36,7 @@ export default function PushNotificationToggle({ compact = false }: { compact?: 
                 </div>
                 <div>
                     <p className="font-semibold text-sm">{t('profile.reminders_title', 'Rappels de pratique')}</p>
-                    <p className="text-xs text-muted-foreground">{t('profile.reminders_desc', 'Reçois une notification quotidienne pour maintenir ton rythme')}</p>
+                    <p className="text-xs text-muted-foreground">{t('profile.reminders_desc', 'Rappel du soir, correction prête, accès Plus activé : quelques notifications utiles, pas plus')}</p>
                 </div>
             </div>
             <Button

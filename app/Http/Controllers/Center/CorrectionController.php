@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Center;
 use App\Http\Controllers\Controller;
 use App\Models\LanguageCenter;
 use App\Models\UserExerciseAttempt;
+use App\Notifications\Push\CorrectionPreteNotification;
 use App\Services\Center\CorrectionHumaine;
+use App\Services\NotificationsPush;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -55,7 +57,14 @@ class CorrectionController extends Controller
         }
         $donnees = $request->validate($regles);
 
-        $this->corrections->noter($centre, $request->user(), $attempt, $donnees['sous_notes'], $donnees['commentaire'] ?? null);
+        $correction = $this->corrections->noter($centre, $request->user(), $attempt, $donnees['sous_notes'], $donnees['commentaire'] ?? null);
+
+        // L'eleve est prevenu a la premiere correction, pas a chaque retouche.
+        if ($correction->wasRecentlyCreated) {
+            NotificationsPush::envoyer($attempt->user, new CorrectionPreteNotification(
+                route('exercise.result', $attempt), $request->user()->name,
+            ));
+        }
 
         return redirect()->route('center.corrections.index')->with('success', 'Correction enregistrée.');
     }
