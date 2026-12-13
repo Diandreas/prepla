@@ -72,6 +72,11 @@ export default function Subscription({
     const flash = usePage().props.flash as { error?: string; success?: string } | undefined;
     const [processing, setProcessing] = useState(false);
     const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'annual'>('monthly');
+    // Deux moyens de payer, au choix de l'apprenant : Mobile Money (FCFA) ou
+    // carte bancaire (Stripe). Ils s'empilaient en deux blocs complets, chacun
+    // avec son choix mois/an : la carte arrivait apres deux ecrans de defilement.
+    const carteDispo = stripeEnabled;
+    const [moyen, setMoyen] = useState<'mobile' | 'carte'>(mobileMoney ? 'mobile' : 'carte');
     const [showSuccess, setShowSuccess] = useState(false);
     const [invoices, setInvoices] = useState<InvoiceItem[] | null>(null);
     const [loadingInvoices, setLoadingInvoices] = useState(false);
@@ -225,50 +230,15 @@ export default function Subscription({
                     </div>
                 )}
 
-                {/* Paiement le plus simple au Cameroun : Orange Money ou MTN MoMo */}
-                {mobileMoney && !isPremium && <PaiementMobileMoney mobileMoney={mobileMoney} />}
-
-                {/* Plan Premium — toujours affiché en premier */}
-                <Card
-                    className={`relative border-2 shadow-sm transition-all ${hasAccess ? 'border-amber-400 ring-1 ring-amber-400' : 'border-border hover:border-amber-400/50'}`}
-                >
-                    <div className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-br from-amber-500/5 to-transparent" />
+                {/* Ce que comprend l'offre : une fois, court, quel que soit le moyen de payer. */}
+                <Card className={`relative border-2 shadow-sm ${hasAccess ? 'border-amber-400 ring-1 ring-amber-400' : 'border-border'}`}>
                     {onTrial && <Badge className="absolute top-3 right-3 border border-amber-300 bg-amber-100 text-amber-800">ESSAI EN COURS</Badge>}
                     {isPremium && !onTrial && <Badge className="absolute top-3 right-3 bg-amber-400 font-bold text-amber-950">ACTIF</Badge>}
-
-                    <CardHeader>
-                        <div className="mb-1 flex items-center gap-1.5 text-xs font-bold tracking-wide text-amber-800 uppercase dark:text-amber-300">
-                            <img src="/icons/star.png" alt="" width={12} height={12} style={{ objectFit: 'contain' }} />
-                            Recommandé
-                        </div>
-                        <CardTitle className="text-2xl font-black">{instanceCourante().nom} Plus</CardTitle>
-                        <CardDescription>L'expérience complète sans limites</CardDescription>
-
-                        {!isPremium && (
-                            <div className="mt-4 flex gap-2">
-                                <button
-                                    onClick={() => setSelectedPlan('monthly')}
-                                    className={`flex-1 rounded-xl border-2 p-3 text-center transition-all ${selectedPlan === 'monthly' ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border'}`}
-                                >
-                                    <div className="text-2xl font-black text-amber-700 dark:text-amber-300">{formatPrice(plans?.monthly)}</div>
-                                    <div className="text-muted-foreground text-xs">/ mois</div>
-                                </button>
-                                <button
-                                    onClick={() => setSelectedPlan('annual')}
-                                    className={`relative flex-1 rounded-xl border-2 p-3 text-center transition-all ${selectedPlan === 'annual' ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border'}`}
-                                >
-                                    <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-emerald-700 px-2 text-xs font-bold text-white">
-                                        -33%
-                                    </div>
-                                    <div className="text-2xl font-black text-amber-700 dark:text-amber-300">{formatPrice(plans?.annual)}</div>
-                                    <div className="text-muted-foreground text-xs">/ an</div>
-                                </button>
-                            </div>
-                        )}
+                    <CardHeader className="pb-2">
+                        <CardTitle className="text-xl font-black">{instanceCourante().nom} Plus</CardTitle>
+                        <CardDescription>L'expérience complète, sans limites</CardDescription>
                     </CardHeader>
-
                     <CardContent className="space-y-1.5">
-                        <div className="bg-border mb-2 h-px" />
                         {features.map((f, i) => (
                             <div key={i} className="flex gap-2 text-sm font-medium">
                                 <img
@@ -283,9 +253,8 @@ export default function Subscription({
                             </div>
                         ))}
                     </CardContent>
-
-                    <CardFooter className="flex-col gap-3">
-                        {isPremium ? (
+                    {isPremium && (
+                        <CardFooter className="flex-col gap-3">
                             <>
                                 <div className="w-full rounded-xl border border-amber-100 bg-amber-50 p-3 text-center text-sm font-bold text-amber-700 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
                                     Abonnement Premium actif
@@ -344,27 +313,117 @@ export default function Subscription({
                                         </ul>
                                     ))}
                             </>
-                        ) : (
-                            <Button
-                                className="h-12 w-full rounded-xl bg-amber-400 text-base font-bold text-amber-950 hover:bg-amber-500 disabled:opacity-50"
-                                onClick={handleCheckout}
-                                disabled={processing || !stripeEnabled}
-                            >
-                                {processing
-                                    ? 'Redirection...'
-                                    : `S'abonner ${formatPrice(plans?.[selectedPlan])}${selectedPlan === 'monthly' ? '/mois' : '/an'}`}
-                            </Button>
-                        )}
-                        <p className="text-muted-foreground text-center text-xs">
-                            {stripeEnabled
-                                ? 'Paiement sécurisé Stripe · Annulable à tout moment'
-                                : 'Les abonnements sont temporairement indisponibles. Réessaie plus tard.'}
-                        </p>
-                        {!isPremium && stripeEnabled && (
-                            <p className="text-muted-foreground text-center text-xs">Le montant est converti dans ta devise au moment du paiement.</p>
-                        )}
-                    </CardFooter>
+                        </CardFooter>
+                    )}
                 </Card>
+
+                {!isPremium && (mobileMoney || carteDispo) && (
+                    <section aria-labelledby="titre-moyen" className="space-y-3">
+                        {mobileMoney && carteDispo && (
+                            <>
+                                <h2 id="titre-moyen" className="text-base font-bold">
+                                    Comment veux-tu payer ?
+                                </h2>
+                                <div role="radiogroup" aria-labelledby="titre-moyen" className="grid grid-cols-2 gap-2">
+                                    {(
+                                        [
+                                            {
+                                                cle: 'mobile',
+                                                titre: 'Mobile Money',
+                                                detail: 'Orange Money · MTN MoMo',
+                                                prix: `${mobileMoney.prix.mensuel.toLocaleString('fr-FR')} FCFA`,
+                                            },
+                                            {
+                                                cle: 'carte',
+                                                titre: 'Carte bancaire',
+                                                detail: 'Visa · Mastercard',
+                                                prix: formatPrice(plans?.monthly),
+                                            },
+                                        ] as const
+                                    ).map((option) => (
+                                        <button
+                                            key={option.cle}
+                                            type="button"
+                                            role="radio"
+                                            aria-checked={moyen === option.cle}
+                                            onClick={() => setMoyen(option.cle)}
+                                            className={`min-h-11 rounded-2xl border-2 p-3 text-left transition-all ${
+                                                moyen === option.cle
+                                                    ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30'
+                                                    : 'border-border hover:border-amber-300'
+                                            }`}
+                                        >
+                                            <span className="flex items-center justify-between gap-2">
+                                                <span className="text-sm font-black">{option.titre}</span>
+                                                <span
+                                                    aria-hidden
+                                                    className={`h-4 w-4 shrink-0 rounded-full border-2 ${moyen === option.cle ? 'border-amber-500 bg-amber-400' : 'border-border'}`}
+                                                />
+                                            </span>
+                                            <span className="text-muted-foreground mt-0.5 block text-xs">{option.detail}</span>
+                                            <span className="mt-1 block text-xs font-bold">dès {option.prix}/mois</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </>
+                        )}
+
+                        {mobileMoney && (moyen === 'mobile' || !carteDispo) && <PaiementMobileMoney mobileMoney={mobileMoney} />}
+
+                        {carteDispo && (moyen === 'carte' || !mobileMoney) && (
+                            <Card className="border-2 border-amber-400/70 shadow-lg">
+                                <CardHeader>
+                                    <CardTitle className="text-xl font-black">Payer par carte bancaire</CardTitle>
+                                    <CardDescription>Visa ou Mastercard · paiement sécurisé Stripe · annulable à tout moment</CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-4">
+                                    <div className="flex gap-2">
+                                        <button
+                                            type="button"
+                                            aria-pressed={selectedPlan === 'monthly'}
+                                            onClick={() => setSelectedPlan('monthly')}
+                                            className={`flex-1 rounded-xl border-2 p-3 text-center transition-all ${selectedPlan === 'monthly' ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border'}`}
+                                        >
+                                            <div className="text-xl font-black text-amber-700 dark:text-amber-300">{formatPrice(plans?.monthly)}</div>
+                                            <div className="text-muted-foreground text-xs">1 mois</div>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            aria-pressed={selectedPlan === 'annual'}
+                                            onClick={() => setSelectedPlan('annual')}
+                                            className={`relative flex-1 rounded-xl border-2 p-3 text-center transition-all ${selectedPlan === 'annual' ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border'}`}
+                                        >
+                                            <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-emerald-700 px-2 text-xs font-bold text-white">
+                                                -33%
+                                            </div>
+                                            <div className="text-xl font-black text-amber-700 dark:text-amber-300">{formatPrice(plans?.annual)}</div>
+                                            <div className="text-muted-foreground text-xs">1 an</div>
+                                        </button>
+                                    </div>
+                                    <Button
+                                        className="h-12 w-full rounded-2xl bg-amber-400 text-base font-black text-amber-950 hover:bg-amber-500 disabled:opacity-50"
+                                        onClick={handleCheckout}
+                                        disabled={processing}
+                                    >
+                                        {processing
+                                            ? 'Redirection...'
+                                            : `Payer ${formatPrice(plans?.[selectedPlan])}${selectedPlan === 'monthly' ? '/mois' : '/an'} par carte`}
+                                    </Button>
+                                    <p className="text-muted-foreground text-center text-xs">
+                                        Le montant est converti dans ta devise au moment du paiement. Le renouvellement est automatique, annulable ici
+                                        à tout moment.
+                                    </p>
+                                </CardContent>
+                            </Card>
+                        )}
+                    </section>
+                )}
+
+                {!isPremium && !mobileMoney && !carteDispo && (
+                    <p className="text-muted-foreground text-center text-sm">
+                        Les abonnements sont temporairement indisponibles. Réessaie plus tard.
+                    </p>
+                )}
             </div>
         </AppLayout>
     );
