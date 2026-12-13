@@ -1,7 +1,5 @@
 import { router } from '@inertiajs/react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import OnboardingLayout from '@/layouts/onboarding-layout';
+import OnboardingLayout, { choiceClass, OnboardingCta, OnboardingTitle } from '@/layouts/onboarding-layout';
 import { useState } from 'react';
 import type { ExamRecord, LanguageWithExams } from '@/types';
 
@@ -19,7 +17,7 @@ function FlagImage({ flag }: { flag: string }) {
     const code = flagEmojiToCode(flag);
     const FlagComponent = code ? (Flags as Record<string, React.ComponentType<{ style?: React.CSSProperties }>>)[code] : null;
     if (FlagComponent) {
-        return <FlagComponent style={{ width: 36, borderRadius: 3 }} />;
+        return <FlagComponent style={{ width: 36, borderRadius: 4, boxShadow: '0 0 0 1px rgba(0,0,0,0.06)' }} />;
     }
     return <span style={{ fontSize: '1.6rem' }}>{flag}</span>;
 }
@@ -31,6 +29,23 @@ interface Props {
 /** « de » ou « d’ » selon l'initiale : « examen d’allemand », pas « de Allemand ». */
 function article(langue: string): string {
     return /^[aeiouyàâéèêëîïôöûü]/i.test(langue.trim()) ? 'd’' : 'de ';
+}
+
+/** Le nom de la langue en francais, quelle que soit la graphie en base (« English »). */
+const NOMS_FR: Record<string, string> = {
+    english: 'anglais', french: 'français', german: 'allemand', spanish: 'espagnol', italian: 'italien', chinese: 'chinois',
+};
+function nomFr(langue: LanguageWithExams): string {
+    return NOMS_FR[langue.slug] ?? langue.name.toLocaleLowerCase('fr');
+}
+function nomFrMajuscule(langue: LanguageWithExams): string {
+    const n = nomFr(langue);
+    return n.charAt(0).toLocaleUpperCase('fr') + n.slice(1);
+}
+/** « l’anglais », « le chinois ». */
+function avecArticle(langue: LanguageWithExams): string {
+    const n = nomFr(langue);
+    return /^[aeiouyàâéèêëîïôöûüh]/i.test(n) ? `l’${n}` : `le ${n}`;
 }
 
 /*
@@ -90,155 +105,182 @@ function examenConseille(langue: LanguageWithExams, raison: Raison): ExamRecord 
     return langue.exams[0] ?? null;
 }
 
+type Ecran = 'langue' | 'examen' | 'raison';
+
 export default function ExamSelect({ languages }: Props) {
     const [selectedLanguage, setSelectedLanguage] = useState<LanguageWithExams | null>(null);
     const [selectedExamId, setSelectedExamId] = useState<number | null>(null);
     const [indecis, setIndecis] = useState(false);
     const [raison, setRaison] = useState<Raison | null>(null);
+    const [ecran, setEcran] = useState<Ecran>('langue');
+    const [submitting, setSubmitting] = useState(false);
 
     const conseil = selectedLanguage && raison ? examenConseille(selectedLanguage, raison) : null;
     const examId = indecis ? conseil?.id ?? null : selectedExamId;
 
     function choisirLangue(lang: LanguageWithExams) {
+        if (selectedLanguage?.id !== lang.id) {
+            setSelectedExamId(null);
+            setIndecis(false);
+            setRaison(null);
+        }
         setSelectedLanguage(lang);
-        setSelectedExamId(null);
-        setIndecis(false);
-        setRaison(null);
+        // Un seul choix possible : on passe directement a la question suivante.
+        window.setTimeout(() => setEcran('examen'), 120);
     }
 
     function handleSubmit() {
-        if (!examId) return;
-        router.post(route('onboarding.exam.store'), {
-            exam_id: examId,
-            ...(indecis && raison ? { raison } : {}),
-        });
+        if (!examId || submitting) return;
+        setSubmitting(true);
+        router.post(
+            route('onboarding.exam.store'),
+            {
+                exam_id: examId,
+                ...(indecis && raison ? { raison } : {}),
+            },
+            { onFinish: () => setSubmitting(false) },
+        );
     }
 
+    const retour =
+        ecran === 'raison'
+            ? () => {
+                  setIndecis(false);
+                  setRaison(null);
+                  setEcran('examen');
+              }
+            : ecran === 'examen'
+              ? () => setEcran('langue')
+              : undefined;
+
+    const langueMin = selectedLanguage ? nomFr(selectedLanguage) : '';
+
+    const footer =
+        ecran === 'langue' ? (
+            <OnboardingCta onClick={() => setEcran('examen')} disabled={!selectedLanguage}>
+                Continuer
+            </OnboardingCta>
+        ) : ecran === 'examen' ? (
+            <OnboardingCta onClick={handleSubmit} disabled={!selectedExamId || submitting} loading={submitting}>
+                Continuer
+            </OnboardingCta>
+        ) : (
+            <OnboardingCta onClick={handleSubmit} disabled={!conseil || submitting} loading={submitting}>
+                {conseil ? `Continuer avec le ${conseil.name}` : 'Continuer'}
+            </OnboardingCta>
+        );
+
     return (
-        <OnboardingLayout title="Choisis ton examen" step={2}>
-            <div className="space-y-5 sm:space-y-8">
-                <div className="text-center">
-                    <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Choisis ta langue</h1>
-                    <p className="mt-1 text-sm text-muted-foreground sm:mt-2 sm:text-base">
-                        La langue que tu veux préparer
-                    </p>
-                </div>
-
-                {/* Langues : trois par ligne sur telephone, pour tout voir sans defiler. */}
-                <div className="grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-6">
-                    {languages.map(lang => {
-                        const isSelected = selectedLanguage?.id === lang.id;
-                        return (
-                            <button
-                                key={lang.id}
-                                type="button"
-                                aria-pressed={isSelected}
-                                onClick={() => choisirLangue(lang)}
-                                className={`relative flex flex-col items-center rounded-xl border px-1 py-2.5 text-center transition-colors hover:border-primary/50 sm:p-4 ${
-                                    isSelected ? 'border-primary bg-primary/5 ring-2 ring-primary' : 'border-border'
-                                }`}
-                            >
-                                <FlagImage flag={lang.flag} />
-                                <p className="mt-1.5 text-xs font-medium sm:text-sm">{lang.name}</p>
-                            </button>
-                        );
-                    })}
-                </div>
-
-                {selectedLanguage && (
-                    <div className="space-y-3">
-                        <h2 className="text-lg font-semibold sm:text-xl">
-                            Ton examen {article(selectedLanguage.name)}{selectedLanguage.name.toLocaleLowerCase('fr')}
-                        </h2>
-
-                        <div className="grid gap-2 sm:grid-cols-2 sm:gap-3">
-                            {selectedLanguage.exams.map(exam => {
-                                const isSelected = !indecis && selectedExamId === exam.id;
-                                return (
-                                    <button
-                                        key={exam.id}
-                                        type="button"
-                                        aria-pressed={isSelected}
-                                        onClick={() => {
-                                            setIndecis(false);
-                                            setSelectedExamId(exam.id);
-                                        }}
-                                        className={`rounded-xl border px-3 py-2.5 text-left transition-colors hover:border-primary/50 sm:p-4 ${
-                                            isSelected ? 'border-primary bg-primary/5 ring-2 ring-primary' : 'border-border'
-                                        }`}
-                                    >
-                                        <div className="flex items-center justify-between gap-2">
-                                            <p className="font-semibold">{exam.name}</p>
-                                            {exam.levels && exam.levels.length > 0 && (
-                                                <Badge variant="outline" className="shrink-0 text-[11px] tabular-nums">
-                                                    {exam.levels[0]}
-                                                    {exam.levels.length > 1 ? ` → ${exam.levels[exam.levels.length - 1]}` : ''}
-                                                </Badge>
-                                            )}
-                                        </div>
-                                    </button>
-                                );
-                            })}
-
-                            <button
-                                type="button"
-                                aria-pressed={indecis}
-                                onClick={() => {
-                                    setIndecis(true);
-                                    setSelectedExamId(null);
-                                }}
-                                className={`rounded-xl border border-dashed px-3 py-2.5 text-left transition-colors hover:border-primary/50 sm:p-4 ${
-                                    indecis ? 'border-primary bg-primary/5 ring-2 ring-primary' : 'border-border'
-                                }`}
-                            >
-                                <p className="font-semibold">Je ne sais pas quel examen passer</p>
-                                <p className="mt-0.5 text-xs text-muted-foreground">On te conseille selon ton projet</p>
-                            </button>
-                        </div>
-
-                        {indecis && (
-                            <div className="space-y-3 rounded-xl border border-border bg-muted/30 p-3 sm:p-4">
-                                <p className="text-sm font-semibold">Pourquoi apprends-tu {selectedLanguage.name.toLocaleLowerCase('fr')} ?</p>
-                                <div className="grid grid-cols-2 gap-2">
-                                    {RAISONS.map(r => (
-                                        <button
-                                            key={r.cle}
-                                            type="button"
-                                            aria-pressed={raison === r.cle}
-                                            onClick={() => setRaison(r.cle)}
-                                            className={`rounded-lg border px-2.5 py-2 text-left transition-colors ${
-                                                raison === r.cle ? 'border-primary bg-primary/10' : 'border-border bg-background'
-                                            }`}
-                                        >
-                                            <p className="text-sm font-medium">{r.titre}</p>
-                                            <p className="text-[11px] leading-tight text-muted-foreground">{r.detail}</p>
-                                        </button>
-                                    ))}
-                                </div>
-
-                                {conseil && (
-                                    <p className="rounded-lg bg-primary/10 px-3 py-2 text-sm" role="status">
-                                        Notre conseil : le <strong>{conseil.name}</strong>
-                                        {POURQUOI[conseil.slug] ? ` — ${POURQUOI[conseil.slug]}.` : '.'} Ton parcours
-                                        commence par un court test de niveau, et tu pourras changer d’examen à tout moment.
-                                    </p>
-                                )}
-                            </div>
-                        )}
+        <OnboardingLayout
+            title="Choisis ton examen"
+            step={2}
+            backHref={ecran === 'langue' ? route('onboarding.native-language') : undefined}
+            onBack={retour}
+            progress={ecran === 'langue' ? 0.2 : ecran === 'examen' ? 0.55 : 0.8}
+            footer={footer}
+            screenKey={ecran}
+        >
+            {ecran === 'langue' && (
+                <>
+                    <OnboardingTitle mascotte="/illustrations/onboarding/bonjour.webp" title="Quelle langue veux-tu préparer ?" hint="Tu pourras en ajouter une autre plus tard." />
+                    <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-3">
+                        {languages.map((lang) => {
+                            const isSelected = selectedLanguage?.id === lang.id;
+                            return (
+                                <button
+                                    key={lang.id}
+                                    type="button"
+                                    aria-pressed={isSelected}
+                                    onClick={() => choisirLangue(lang)}
+                                    className={choiceClass(isSelected, 'flex min-h-[84px] flex-col items-center justify-center gap-2 px-1 py-3 text-center')}
+                                >
+                                    <FlagImage flag={lang.flag} />
+                                    <span className="text-[14px] leading-tight font-semibold">{nomFrMajuscule(lang)}</span>
+                                </button>
+                            );
+                        })}
                     </div>
-                )}
+                </>
+            )}
 
-                <div className="sticky bottom-0 -mx-4 flex justify-end bg-gradient-to-t from-background via-background to-transparent px-4 pt-4 pb-3 sm:static sm:mx-0 sm:bg-none sm:p-0">
-                    <Button
-                        size="lg"
-                        disabled={!examId}
-                        onClick={handleSubmit}
-                        className="w-full font-semibold shadow-md disabled:opacity-50 sm:w-auto"
-                    >
-                        {indecis && conseil ? `Continuer avec le ${conseil.name} →` : 'Continuer →'}
-                    </Button>
-                </div>
-            </div>
+            {ecran === 'examen' && selectedLanguage && (
+                <>
+                    <OnboardingTitle
+                        mascotte="/illustrations/onboarding/objectif.webp"
+                        title={`Quel examen ${article(langueMin)}${langueMin} ?`}
+                        hint="Ton parcours se construit sur ses épreuves."
+                    />
+                    <div className="grid grid-cols-2 gap-2.5">
+                        {selectedLanguage.exams.map((exam) => {
+                            const isSelected = !indecis && selectedExamId === exam.id;
+                            return (
+                                <button
+                                    key={exam.id}
+                                    type="button"
+                                    aria-pressed={isSelected}
+                                    onClick={() => {
+                                        setIndecis(false);
+                                        setSelectedExamId(exam.id);
+                                    }}
+                                    className={choiceClass(isSelected, 'flex min-h-16 flex-col justify-center px-3 py-2.5')}
+                                >
+                                    <span className="block text-[15px] leading-tight font-semibold">{exam.name}</span>
+                                    {exam.levels && exam.levels.length > 0 && (
+                                        <span className="mt-1 block text-[12px] leading-snug text-muted-foreground tabular-nums">
+                                            {exam.levels[0]}
+                                            {exam.levels.length > 1 ? ` → ${exam.levels[exam.levels.length - 1]}` : ''}
+                                        </span>
+                                    )}
+                                </button>
+                            );
+                        })}
+
+                        <button
+                            type="button"
+                            aria-pressed={indecis}
+                            onClick={() => {
+                                setIndecis(true);
+                                setSelectedExamId(null);
+                                setEcran('raison');
+                            }}
+                            className={choiceClass(indecis, 'col-span-2 flex min-h-14 items-center gap-3 border-dashed px-3.5 py-2.5')}
+                        >
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-lg font-bold text-muted-foreground">?</span>
+                            <span className="min-w-0 flex-1">
+                                <span className="block text-[15px] font-semibold">Je ne sais pas quel examen passer</span>
+                                <span className="block text-[13px] text-muted-foreground">On te conseille selon ton projet</span>
+                            </span>
+                        </button>
+                    </div>
+                </>
+            )}
+
+            {ecran === 'raison' && selectedLanguage && (
+                <>
+                    <OnboardingTitle mascotte="/illustrations/prepla-guide/reflechit.webp" title={`Pourquoi apprends-tu ${avecArticle(selectedLanguage)} ?`} hint="On te conseille l’examen qui y répond." />
+                    <div className="grid grid-cols-2 gap-2.5">
+                        {RAISONS.map((r) => (
+                            <button
+                                key={r.cle}
+                                type="button"
+                                aria-pressed={raison === r.cle}
+                                onClick={() => setRaison(r.cle)}
+                                className={choiceClass(raison === r.cle, 'min-h-[72px] px-3 py-2.5')}
+                            >
+                                <span className="block text-[15px] font-semibold">{r.titre}</span>
+                                <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{r.detail}</span>
+                            </button>
+                        ))}
+                    </div>
+
+                    {conseil && (
+                        <p className="mt-4 rounded-xl bg-primary/8 px-3.5 py-3 text-[15px] leading-snug" role="status">
+                            Notre conseil : le <strong>{conseil.name}</strong>
+                            {POURQUOI[conseil.slug] ? ` — ${POURQUOI[conseil.slug]}.` : '.'} Tu pourras changer d’examen à tout moment.
+                        </p>
+                    )}
+                </>
+            )}
         </OnboardingLayout>
     );
 }

@@ -284,6 +284,34 @@ it('debloque la seance suivante apres completion, puis apres reussite du quiz, p
     $this->actingAs($eleve)->get("/mes-cours/seances/{$s4->id}")->assertOk();
 });
 
+it('donne a l’ecran de fin l’adresse de la seance suivante seulement quand elle est ouverte', function () {
+    $m = cdpMonde();
+    [$p, [$s1, $s2, $s3]] = cdpParcours($m, [
+        ['blocs' => [['type' => 'texte', 'contenu' => ['html' => '<p>Bonjour</p>']]]],
+        ['deblocage' => 'completion', 'blocs' => [['type' => 'consigne', 'contenu' => ['texte' => 'x']]]],
+        ['blocs' => [['type' => 'consigne', 'contenu' => ['texte' => 'y']]]],
+    ]);
+    // Un second module : la suivante de la derniere seance du module 1 est la premiere du module 2.
+    $module2 = $p->modules()->create(['position' => 2, 'titre' => 'Module 2']);
+    $s4 = $module2->sessions()->create(['position' => 1, 'titre' => 'Séance 4', 'statut' => 'publie']);
+    $module2->sessions()->create(['position' => 2, 'titre' => 'Brouillon', 'statut' => 'brouillon']);
+    $eleve = $m['eleve'];
+
+    // S2 attend la fin de S1 : pas encore de « Séance suivante ».
+    $this->actingAs($eleve)->get("/mes-cours/seances/{$s1->id}")->assertInertia(fn (Assert $page) => $page->where('suivanteUrl', null));
+    $this->actingAs($eleve)->postJson('/mes-cours/blocs/'.$s1->blocks()->first()->id, ['action' => 'terminer'])->assertOk();
+    // L'ecran de fin recharge la prop : S2 vient de s'ouvrir.
+    $this->actingAs($eleve)->get("/mes-cours/seances/{$s1->id}")->assertInertia(fn (Assert $page) => $page
+        ->reloadOnly('suivanteUrl', fn (Assert $reload) => $reload->where('suivanteUrl', route('cours.seance', $s2))));
+
+    $this->actingAs($eleve)->get("/mes-cours/seances/{$s3->id}")->assertInertia(fn (Assert $page) => $page->where('suivanteUrl', route('cours.seance', $s4)));
+    // Derniere seance publiee (la suivante est un brouillon) : rien.
+    $this->actingAs($eleve)->get("/mes-cours/seances/{$s4->id}")->assertInertia(fn (Assert $page) => $page->where('suivanteUrl', null));
+
+    // L'apercu enseignant n'en propose pas.
+    $this->actingAs($m['prof'])->get("/center/cours/seances/{$s1->id}/apercu")->assertInertia(fn (Assert $page) => $page->where('suivanteUrl', null));
+});
+
 it('met en avant la prochaine etape avec ses types et sa duree, et respecte la date de debut', function () {
     $m = cdpMonde();
     [$p, [$s1, $s2]] = cdpParcours($m, [

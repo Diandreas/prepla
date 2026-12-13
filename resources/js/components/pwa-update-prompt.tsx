@@ -34,7 +34,7 @@ export function PwaUpdatePrompt() {
 
     return (
         <aside
-            className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-4 right-4 z-[70] md:bottom-6 md:left-auto md:right-6 md:w-[22rem]"
+            className="fixed bottom-[calc(var(--app-tabbar-total)+0.75rem)] left-4 right-4 z-[70] md:bottom-6 md:left-auto md:right-6 md:w-[22rem]"
             role="status"
             aria-live="polite"
         >

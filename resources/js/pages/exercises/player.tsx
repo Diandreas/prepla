@@ -1409,6 +1409,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                 actif={isVerifying && (activeSkillType === 'writing' || activeSkillType === 'speaking')}
                 etapes={activeSkillType === 'speaking' ? ETAPES_ORAL : ETAPES_ECRIT}
                 titre='Correction en cours'
+                pose={activeSkillType === 'speaking' ? 'ecoute' : 'reflechit'}
                 pleinEcran
             />
             <GenerationEnCours actif={submitting} etapes={ETAPES_SESSION} titre='Bilan de ta séance' pleinEcran />

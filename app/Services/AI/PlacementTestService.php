@@ -110,9 +110,11 @@ PROMPT;
         $daysUntilExam = $examDate ? max(7, now()->diffInDays($examDate, true)) : 90;
         $weeksUntilExam = max(1, (int)round($daysUntilExam / 7));
         $scoreInfo = $targetScore ? "Score cible : {$targetScore}" : '';
+        $langueFr = self::nomEnFrancais($language);
 
         $prompt = <<<PROMPT
 Tu es un expert en préparation aux examens de langue. Crée un programme d'étude personnalisé.
+Écris tous les textes en français, en tutoyant l'apprenant (tu, ton, ta), sur un ton chaleureux. La langue cible s'écrit « {$langueFr} ».
 
 Profil de l'étudiant :
 - Prénom : {$userName}
@@ -125,7 +127,7 @@ Profil de l'étudiant :
 Génère un programme de préparation réaliste et motivant.
 Retourne un objet JSON avec cette structure exacte :
 {
-  "summary": "Message personnalisé d'encouragement pour {$userName} (3-4 phrases, en français, mentionne son niveau {$estimatedLevel} et l'examen {$examName})",
+  "summary": "Message personnalisé d'encouragement pour {$userName} (2-3 phrases courtes, en français, en le tutoyant, mentionne son niveau {$estimatedLevel} et l'examen {$examName})",
   "strengths": ["point fort 1", "point fort 2", "point fort 3"],
   "focus_areas": [
     {"skill": "reading", "priority": "haute", "description": "conseil spécifique"},
@@ -165,6 +167,20 @@ PROMPT;
         return $this->getFallbackProgram($language, $examName, $estimatedLevel, $userName);
     }
 
+    /** Le nom de la langue en francais (« English » s'affichait tel quel dans un texte francais). */
+    public static function nomEnFrancais(string $language): string
+    {
+        return match (mb_strtolower(trim($language))) {
+            'english', 'anglais' => 'anglais',
+            'deutsch', 'german', 'allemand' => 'allemand',
+            'français', 'francais', 'french' => 'français',
+            'español', 'espanol', 'spanish', 'espagnol' => 'espagnol',
+            'italiano', 'italian', 'italien' => 'italien',
+            '中文', 'chinese', 'chinois', 'mandarin' => 'chinois',
+            default => $language,
+        };
+    }
+
     private function getFallbackQuestions(string $language): array
     {
         // Generic grammar questions that work across languages
@@ -185,13 +201,13 @@ PROMPT;
     private function getFallbackProgram(string $language, string $examName, string $level, string $userName): array
     {
         return [
-            'summary' => "Félicitations {$userName} ! Votre niveau estimé est {$level} en {$language}. Sur la base de votre test, nous avons préparé un programme personnalisé pour vous aider à réussir le {$examName}. Chaque jour de pratique vous rapproche de votre objectif !",
+            'summary' => "Bravo {$userName} ! Ton niveau estimé est {$level} en ".self::nomEnFrancais($language).". On a préparé un programme rien que pour toi, pour réussir le {$examName}. Chaque jour de pratique te rapproche de ton objectif !",
             'strengths' => ['Bonne compréhension des structures de base', 'Motivation élevée', 'Capacité d\'apprentissage'],
             'focus_areas' => [
-                ['skill' => 'reading', 'priority' => 'haute', 'description' => 'Lisez des textes authentiques chaque jour'],
-                ['skill' => 'listening', 'priority' => 'haute', 'description' => 'Écoutez des podcasts et vidéos en ' . $language],
-                ['skill' => 'writing', 'priority' => 'moyenne', 'description' => 'Pratiquez l\'écriture de courts paragraphes'],
-                ['skill' => 'speaking', 'priority' => 'moyenne', 'description' => 'Entraînez-vous à la prononciation quotidiennement'],
+                ['skill' => 'reading', 'priority' => 'haute', 'description' => 'Lis un court texte chaque jour'],
+                ['skill' => 'listening', 'priority' => 'haute', 'description' => 'Écoute des podcasts et des vidéos en ' . self::nomEnFrancais($language)],
+                ['skill' => 'writing', 'priority' => 'moyenne', 'description' => 'Écris de courts paragraphes'],
+                ['skill' => 'speaking', 'priority' => 'moyenne', 'description' => 'Entraîne ta prononciation chaque jour'],
             ],
             'weekly_plan' => ['reading' => 3, 'listening' => 3, 'writing' => 2, 'speaking' => 2],
             'milestones' => [

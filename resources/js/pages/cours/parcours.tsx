@@ -1,6 +1,10 @@
+import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowRight, CheckCircle2, Circle, Clock, Lock } from 'lucide-react';
+import {
+    ArrowLeft, BookA, CheckCircle2, ChevronRight, Circle, CircleDot, Clock, File, FileText, Headphones, Link2, ListChecks, Lock, Mic, PenLine, Play, PlayCircle, StickyNote, Target, Video,
+    type LucideIcon,
+} from 'lucide-react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { LIBELLES } from './seance';
@@ -32,10 +36,26 @@ export interface ParcoursEleve {
     modules: { id: number; titre: string; description: string | null; finies: number; total: number; seances: SeanceDuParcours[] }[];
 }
 
-/** « audio + texte, 12 min » */
-export function resume(s: SeanceDuParcours, t: TFunction): string {
-    const types = s.types.map((ty) => (ty === 'audio_texte' ? t('courses.type.audio_text', 'audio + texte') : t(`courses.type.${ty}`, LIBELLES[ty] ?? ty).toLowerCase()));
-    return [types.join(' + '), s.duree_minutes ? t('courses.minutes', '{{n}} min', { n: s.duree_minutes }) : null].filter(Boolean).join(', ');
+/** Une icone par type de bloc, pour resumer une seance sans phrase. */
+export const ICONES: Record<string, LucideIcon> = {
+    consigne: StickyNote, texte: FileText, vocabulaire: BookA, video: PlayCircle, audio: Headphones, audio_texte: Headphones, document: File,
+    exercice: Target, quiz: ListChecks, ecrit: PenLine, oral: Mic, lien: Link2, live: Video,
+};
+
+/** 3 ou 4 icones de types, puis « +N ». */
+export function IconesTypes({ types, max = 4 }: { types: string[]; max?: number }) {
+    const { t } = useTranslation();
+    const montres = types.length > max ? types.slice(0, max - 1) : types;
+    const reste = types.length - montres.length;
+    return (
+        <span className="inline-flex shrink-0 items-center gap-1" title={types.map((ty) => (ty === 'audio_texte' ? t('courses.type.audio_text', 'audio + texte') : t(`courses.type.${ty}`, LIBELLES[ty] ?? ty))).join(', ')}>
+            {montres.map((ty, i) => {
+                const Icone = ICONES[ty] ?? Circle;
+                return <Icone key={i} className="size-3.5" aria-hidden="true" />;
+            })}
+            {reste > 0 && <span className="text-[11px] font-medium">+{reste}</span>}
+        </span>
+    );
 }
 
 export function raisonCadenas(s: SeanceDuParcours, t: TFunction): string | null {
@@ -57,14 +77,79 @@ export function ProchainCours({ parcours }: { parcours: ParcoursEleve }) {
     const p = parcours.prochaine;
     if (!p) return null;
     return (
-        <Link href={`/mes-cours/seances/${p.id}`} className="block rounded-xl border-2 border-primary/40 bg-primary/5 p-4 transition hover:border-primary">
-            <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t('courses.next_lesson', 'Prochain cours')}</p>
-            <p className="mt-1 text-lg font-semibold">{p.titre}</p>
-            <p className="text-sm text-muted-foreground">{resume(p, t)}</p>
-            <span className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary">
-                {p.blocs_faits > 0 ? t('courses.resume', 'Reprendre') : t('courses.start', 'Commencer')} <ArrowRight className="size-4" />
+        <Link
+            href={`/mes-cours/seances/${p.id}`}
+            className="flex min-h-16 items-center gap-3 rounded-2xl bg-primary px-3 py-2.5 text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/20" aria-hidden="true">
+                <Play className="size-5" fill="currentColor" />
+            </span>
+            <span className="min-w-0 flex-1">
+                <span className="block text-xs opacity-85">
+                    {t('courses.next_lesson', 'Prochain cours')}
+                    {p.duree_minutes ? ` · ${t('courses.minutes', '{{n}} min', { n: p.duree_minutes })}` : ''}
+                </span>
+                <span className="block truncate text-[15px] font-semibold">{p.titre}</span>
+            </span>
+            <span className="shrink-0 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-primary">
+                {p.blocs_faits > 0 ? t('courses.resume', 'Reprendre') : t('courses.start', 'Commencer')}
             </span>
         </Link>
+    );
+}
+
+/** Une seance sur une ligne : statut, titre, icones de types, duree, chevron. */
+function LigneSeance({ s }: { s: SeanceDuParcours }) {
+    const { t } = useTranslation();
+    const cadenas = !s.ouverte ? raisonCadenas(s, t) : null;
+    const contenu = (
+        <>
+            {s.finie ? (
+                <CheckCircle2 className="size-5 shrink-0 text-emerald-600" aria-label={t('courses.done', 'Fait')} />
+            ) : s.ouverte && s.blocs_faits > 0 ? (
+                // Seance commencee : un point au centre distingue « en cours » de « pas commencee ».
+                <CircleDot className="size-5 shrink-0 text-primary" aria-label={t('courses.in_progress', 'En cours')} />
+            ) : s.ouverte ? (
+                <Circle className="size-5 shrink-0 text-primary" aria-hidden="true" />
+            ) : (
+                <Lock className="size-5 shrink-0 text-muted-foreground" aria-label={t('courses.locked', 'Verrouillée')} />
+            )}
+            <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1.5">
+                    <span className="truncate text-[15px] font-medium">{s.titre}</span>
+                    {!s.obligatoire && <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">{t('courses.optional', 'Facultatif')}</span>}
+                </span>
+                <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    {cadenas ? (
+                        <span className="truncate">{cadenas}</span>
+                    ) : (
+                        <>
+                            <IconesTypes types={s.types} />
+                            {s.duree_minutes ? <span className="shrink-0">· {t('courses.minutes', '{{n}} min', { n: s.duree_minutes })}</span> : null}
+                            {s.score !== null && <span className="shrink-0">· {s.score} %</span>}
+                            {s.limite_at && !s.finie && (
+                                <span className={`inline-flex min-w-0 items-center gap-1 ${s.en_retard ? 'text-destructive' : ''}`}>
+                                    · <Clock className="size-3 shrink-0" aria-hidden="true" />
+                                    <span className="truncate">{t('courses.deadline', 'À faire avant le {{date}}', { date: new Date(s.limite_at).toLocaleDateString() })}</span>
+                                </span>
+                            )}
+                        </>
+                    )}
+                </span>
+            </span>
+            {s.ouverte && <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />}
+        </>
+    );
+    return (
+        <li>
+            {s.ouverte ? (
+                <Link href={`/mes-cours/seances/${s.id}`} className="flex min-h-14 items-center gap-3 px-3 py-2 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none">
+                    {contenu}
+                </Link>
+            ) : (
+                <div className="flex min-h-14 items-center gap-3 px-3 py-2 opacity-75">{contenu}</div>
+            )}
+        </li>
     );
 }
 
@@ -76,62 +161,59 @@ export default function Parcours({ parcours }: { parcours: ParcoursEleve }) {
     return (
         <AppLayout>
             <Head title={parcours.titre} />
-            <div className="mx-auto w-full max-w-3xl space-y-6 p-4 md:p-6">
-                <div>
-                    <Link href="/mes-cours" className="text-sm text-muted-foreground hover:text-foreground">← {t('courses.my_courses', 'Mes cours')}</Link>
-                    <h1 className="mt-2 text-2xl font-bold tracking-tight">{parcours.titre}</h1>
-                    {parcours.description && <p className="mt-1 text-sm text-muted-foreground">{parcours.description}</p>}
-                    <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-                        <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
+            <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pb-4 pt-2 md:p-6">
+                <header>
+                    <div className="flex items-center gap-1">
+                        <Link
+                            href="/mes-cours"
+                            aria-label={t('courses.my_courses', 'Mes cours')}
+                            title={t('courses.my_courses', 'Mes cours')}
+                            className="-ml-3 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                        >
+                            <ArrowLeft className="size-5" />
+                        </Link>
+                        <h1 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight">{parcours.titre}</h1>
                     </div>
-                    <p className="mt-1 text-xs text-muted-foreground">{t('courses.sessions_done', '{{done}} / {{total}} séances terminées', { done: parcours.finies, total: parcours.total })}</p>
-                </div>
+                    {parcours.description && <p className="line-clamp-2 text-sm text-muted-foreground">{parcours.description}</p>}
+                    <div className="mt-2 flex items-center gap-3">
+                        <div
+                            className="h-1.5 flex-1 overflow-hidden rounded-full bg-primary/15 dark:bg-foreground/20"
+                            role="progressbar"
+                            aria-valuenow={pct}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-label={t('courses.sessions_done', '{{done}} / {{total}} séances terminées', { done: parcours.finies, total: parcours.total })}
+                        >
+                            <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+                        </div>
+                        <span className="shrink-0 text-xs font-medium tabular-nums text-muted-foreground">{parcours.finies}/{parcours.total}</span>
+                    </div>
+                </header>
 
-                {flash?.error && <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">{flash.error}</div>}
+                {flash?.error && <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200" role="alert">{flash.error}</div>}
 
                 {parcours.termine ? (
-                    <p className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-medium text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">{t('courses.path_done', 'Parcours terminé, bravo !')}</p>
+                    // A la place du « Prochain cours » : le renard fete le parcours fini.
+                    <div className="flex min-h-16 items-center gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 py-1.5 pl-1.5 pr-3 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300" role="status">
+                        <Renard pose="bravo" size={64} decoratif className="mx-0 shrink-0 drop-shadow-none" />
+                        <div className="min-w-0 flex-1 py-1.5">
+                            <p className="text-[15px] font-semibold">{t('courses.path_done_title', 'Bravo, parcours terminé !')}</p>
+                            <p className="text-xs opacity-85">{t('courses.path_done_text', 'Tu as fait toutes les séances. Tu peux les revoir quand tu veux.')}</p>
+                        </div>
+                    </div>
                 ) : (
                     <ProchainCours parcours={parcours} />
                 )}
 
                 {parcours.modules.map((m) => (
-                    <section key={m.id} className="space-y-2">
-                        <div className="flex items-baseline justify-between gap-2">
-                            <h2 className="text-lg font-semibold">{m.titre}</h2>
-                            <span className="text-xs text-muted-foreground">{m.finies} / {m.total}</span>
+                    <section key={m.id} aria-labelledby={`module-${m.id}`}>
+                        <div className="mb-1.5 flex items-baseline justify-between gap-2 px-1">
+                            <h2 id={`module-${m.id}`} className="min-w-0 truncate text-base font-semibold">{m.titre}</h2>
+                            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{m.finies}/{m.total}</span>
                         </div>
-                        {m.description && <p className="text-sm text-muted-foreground">{m.description}</p>}
-                        <ul className="space-y-2">
-                            {m.seances.map((s) => {
-                                const contenu = (
-                                    <div className="flex items-start gap-3">
-                                        {s.finie ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-600" /> : s.ouverte ? <Circle className="mt-0.5 size-5 shrink-0 text-primary" /> : <Lock className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-label={t('courses.locked', 'Verrouillée')} />}
-                                        <div className="min-w-0 flex-1">
-                                            <p className="font-medium">
-                                                {s.titre}
-                                                {!s.obligatoire && <span className="ml-2 text-xs font-normal text-muted-foreground">{t('courses.optional', 'Facultatif')}</span>}
-                                            </p>
-                                            <p className="text-xs text-muted-foreground">{resume(s, t)}{s.score !== null ? ` · ${s.score} %` : ''}</p>
-                                            {!s.ouverte && <p className="mt-1 text-xs text-muted-foreground">{raisonCadenas(s, t)}</p>}
-                                            {s.limite_at && !s.finie && (
-                                                <p className={`mt-1 inline-flex items-center gap-1 text-xs ${s.en_retard ? 'text-destructive' : 'text-muted-foreground'}`}>
-                                                    <Clock className="size-3" /> {t('courses.deadline', 'À faire avant le {{date}}', { date: new Date(s.limite_at).toLocaleDateString() })}
-                                                </p>
-                                            )}
-                                        </div>
-                                    </div>
-                                );
-                                return (
-                                    <li key={s.id}>
-                                        {s.ouverte ? (
-                                            <Link href={`/mes-cours/seances/${s.id}`} className="block rounded-lg border bg-card p-3 transition hover:border-primary/40">{contenu}</Link>
-                                        ) : (
-                                            <div className="rounded-lg border bg-muted/40 p-3 opacity-80">{contenu}</div>
-                                        )}
-                                    </li>
-                                );
-                            })}
+                        {m.description && <p className="mb-1.5 line-clamp-2 px-1 text-sm text-muted-foreground">{m.description}</p>}
+                        <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+                            {m.seances.map((s) => <LigneSeance key={s.id} s={s} />)}
                         </ul>
                     </section>
                 ))}

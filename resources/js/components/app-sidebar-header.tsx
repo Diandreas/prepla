@@ -170,7 +170,7 @@ export function AppSidebarHeader() {
 
     return (
         <header
-            className="app-topbar sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between border-b border-border/60 bg-background/80 px-4 backdrop-blur-xl md:static md:h-14"
+            className="app-topbar sticky top-0 z-40 flex h-12 shrink-0 items-center justify-between border-b border-border/60 bg-background/80 px-4 backdrop-blur-md md:static md:h-14"
         >
             {/* Left: sidebar toggle + page title */}
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">

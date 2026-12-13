@@ -336,6 +336,7 @@ class CoursCentreController extends Controller
             'seance' => $this->progression->decrireSeance($seance) + ['blocs_ordre_impose' => $seance->blocs_ordre_impose],
             'blocs' => $seance->blocks->map(fn ($b) => $this->blocs->pourEleve($b, $medias) + ['etat' => null])->values(),
             'retourUrl' => route('center.cours.edit', $parcours),
+            'suivanteUrl' => null,
         ]);
     }
 

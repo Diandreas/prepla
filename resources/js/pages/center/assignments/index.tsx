@@ -274,6 +274,7 @@ export default function AssignmentsIndex({ assignments, classrooms = [] }: { ass
                 {assignments.length === 0 ? (
                     <EtatVide
                         icone={ClipboardList}
+                        illustration="/illustrations/etats/carnet-vide.webp"
                         titre={t("Aucun devoir pour l'instant")}
                         texte={
                             classrooms.length

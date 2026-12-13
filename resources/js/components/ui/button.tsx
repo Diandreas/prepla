@@ -21,6 +21,10 @@ const buttonVariants = cva(
                 sm: 'h-9 rounded-md px-3',
                 lg: 'h-11 rounded-md px-8',
                 icon: 'h-10 w-10',
+                // Cibles tactiles : 44 px (touch) et 48 px (xl) pour les actions
+                // principales sur telephone. La taille par defaut ne change pas.
+                touch: 'h-11 rounded-lg px-4',
+                xl: 'h-12 rounded-xl px-6 text-base',
             },
         },
         defaultVariants: {

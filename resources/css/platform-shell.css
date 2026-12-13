@@ -50,49 +50,10 @@
     isolation: isolate;
     position: relative;
     min-height: 100svh;
-    background:
-        radial-gradient(circle at 10% 8%, rgba(74, 144, 226, 0.12), transparent 27rem),
-        radial-gradient(circle at 92% 14%, rgba(245, 166, 35, 0.09), transparent 23rem),
-        linear-gradient(145deg, rgba(255, 255, 255, 0.48), transparent 45%), var(--background);
-}
-
-.app-shell-canvas::before {
-    position: fixed;
-    z-index: -1;
-    inset: 0;
-    pointer-events: none;
-    content: '';
-    opacity: 0.28;
-    background-image: radial-gradient(rgba(26, 43, 72, 0.16) 0.7px, transparent 0.7px);
-    background-size: 22px 22px;
-    mask-image: linear-gradient(to bottom, black, transparent 72%);
-}
-
-.app-ambient-orb {
-    position: fixed;
-    z-index: -1;
-    width: 18rem;
-    height: 18rem;
-    pointer-events: none;
-    border-radius: 999px;
-    filter: blur(4px);
-    opacity: 0.5;
-}
-
-.app-ambient-orb--blue {
-    top: 12%;
-    right: -11rem;
-    background: radial-gradient(circle, rgba(74, 144, 226, 0.2), transparent 68%);
-    animation: ambient-drift 11s ease-in-out infinite;
-}
-
-.app-ambient-orb--gold {
-    bottom: 5%;
-    left: 12%;
-    width: 13rem;
-    height: 13rem;
-    background: radial-gradient(circle, rgba(245, 166, 35, 0.13), transparent 68%);
-    animation: ambient-drift 13s ease-in-out -4s infinite reverse;
+    /* Fond uni : les halos animes en continu et la trame de points ont ete
+       retires (mouvement permanent dans le champ de vision, couts de rendu sur
+       telephone d'entree de gamme). */
+    background: var(--background);
 }
 
 .app-main-surface {
@@ -110,7 +71,7 @@
     border-radius: 1rem;
     background: rgba(255, 255, 255, 0.72) !important;
     box-shadow:
-        0 10px 30px rgba(26, 43, 72, 0.07),
+        0 2px 10px rgba(26, 43, 72, 0.05),
         inset 0 1px rgba(255, 255, 255, 0.8);
 }
 
@@ -177,25 +138,45 @@
 }
 
 .app-mobile-nav {
-    bottom: 0.55rem !important;
-    right: 0.65rem !important;
-    left: 0.65rem !important;
-    overflow: visible;
-    border: 1px solid rgba(255, 255, 255, 0.72) !important;
-    border-radius: 1.25rem;
-    background: rgba(255, 255, 255, 0.84) !important;
-    box-shadow:
-        0 16px 40px rgba(26, 43, 72, 0.18),
-        inset 0 1px rgba(255, 255, 255, 0.86);
+    /* Collee en bas, pleine largeur, plate : un filet en haut suffit a la
+       detacher du contenu. Sa hauteur vient de --app-tabbar-total, que le
+       contenu reserve en bas pour ne jamais passer dessous. */
+    height: var(--app-tabbar-total);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--border) !important;
+    /* Fond opaque, sans flou : le texte qui defile ne transparait plus sous
+       les libelles, et pas de backdrop-filter a recalculer a chaque image. */
+    background: var(--background) !important;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+/* L'onglet actif : une pastille douce derriere l'icone, en couleur principale. */
+.app-mobile-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    transition: background-color 150ms ease;
+}
+
+.app-mobile-link[aria-current='page'] .app-mobile-icon {
+    background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+.app-mobile-link[aria-current='page'] .app-mobile-label {
+    color: var(--primary);
 }
 
 .surface-card {
-    border-color: rgba(26, 43, 72, 0.09);
+    border-color: rgba(26, 43, 72, 0.12);
     border-radius: 1.15rem;
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.72)), var(--card);
-    box-shadow:
-        0 9px 28px rgba(26, 43, 72, 0.07),
-        inset 0 1px rgba(255, 255, 255, 0.9);
+    /* Fond plein et ombre legere : le degrade et l'ombre de 28 px chargeaient
+       les ecrans qui empilent beaucoup de cartes. */
+    background: var(--card);
+    box-shadow: 0 1px 3px rgba(26, 43, 72, 0.06);
     transition:
         transform 220ms ease,
         box-shadow 220ms ease,
@@ -204,32 +185,34 @@
 
 @media (hover: hover) {
     .surface-card:hover {
-        transform: translateY(-2px);
-        border-color: rgba(74, 144, 226, 0.18);
-        box-shadow:
-            0 15px 38px rgba(26, 43, 72, 0.11),
-            inset 0 1px rgba(255, 255, 255, 0.92);
+        transform: translateY(-1px);
+        border-color: rgba(31, 95, 184, 0.2);
+        box-shadow: 0 6px 18px rgba(26, 43, 72, 0.08);
     }
 }
 
-.dark .app-shell-canvas {
-    background:
-        radial-gradient(circle at 10% 8%, rgba(74, 144, 226, 0.13), transparent 27rem),
-        radial-gradient(circle at 92% 14%, rgba(245, 166, 35, 0.07), transparent 23rem), var(--background);
-}
-
-.dark .app-shell-canvas::before {
-    opacity: 0.13;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.2) 0.7px, transparent 0.7px);
-}
-
-.dark .app-topbar,
-.dark .app-mobile-nav {
+.dark .app-topbar {
     border-color: rgba(255, 255, 255, 0.08) !important;
     background: rgba(17, 29, 50, 0.82) !important;
     box-shadow:
         0 12px 34px rgba(0, 0, 0, 0.3),
         inset 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.dark .app-mobile-nav {
+    border-top-color: var(--border) !important;
+    background: var(--background) !important;
+}
+
+.dark .app-mobile-link[aria-current='page'] .app-mobile-icon {
+    background: color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+/* En sombre, le bleu d'action est trop fonce pour un libelle sur le fond :
+   l'onglet actif s'ecrit en --primary-texte (eclairci, 6:1 environ), qui suit
+   aussi la couleur d'un centre en marque blanche. */
+.dark .app-mobile-link[aria-current='page'] .app-mobile-label {
+    color: var(--primary-texte);
 }
 
 .dark .app-sidebar [data-sidebar='sidebar'] {
@@ -247,40 +230,35 @@
 
 .dark .surface-card {
     border-color: rgba(255, 255, 255, 0.07);
-    background: linear-gradient(145deg, rgba(28, 43, 69, 0.88), rgba(18, 31, 53, 0.94));
-    box-shadow:
-        0 12px 32px rgba(0, 0, 0, 0.22),
-        inset 0 1px rgba(255, 255, 255, 0.04);
+    background: var(--card);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
-@keyframes ambient-drift {
-    0%,
-    100% {
-        transform: translate3d(0, 0, 0) scale(1);
-    }
-    50% {
-        transform: translate3d(-1.4rem, 1.8rem, 0) scale(1.08);
-    }
-}
-
+/* Telephone : barre du haut plate de 48 px (plus la zone systeme), filet bas
+   fin, fond opaque sans flou. Plus d'arrondi ni d'ombre portee : avec la barre d'onglets
+   elles prenaient 131 px d'habillage. */
 @media (max-width: 767px) {
     .app-topbar {
+        height: calc(var(--app-header-h) + env(safe-area-inset-top, 0px));
         margin: 0;
-        border-top: 0 !important;
-        border-right: 0 !important;
-        border-left: 0 !important;
-        border-radius: 0 0 1rem 1rem;
+        padding-top: env(safe-area-inset-top, 0px);
+        border-width: 0 0 1px !important;
+        border-color: var(--border) !important;
+        border-radius: 0;
+        background: var(--background) !important;
+        box-shadow: none;
+        backdrop-filter: none;
     }
 
-    .app-shell-canvas::before {
-        opacity: 0.18;
+    .dark .app-topbar {
+        border-color: var(--border) !important;
+        background: var(--background) !important;
+        box-shadow: none;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .app-ambient-orb,
     .app-nav-item img {
-        animation: none;
         transition: none;
     }
 }

@@ -41,7 +41,7 @@ function CarteNiveau({ niveau, couleur, actuel }: { niveau: NiveauCecrl; couleur
                 <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-x-2">
                         <span className="font-bold text-foreground">{niveau.nom}</span>
-                        {actuel && <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">Ton niveau</span>}
+                        {actuel && <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">Ton niveau</span>}
                     </span>
                     <span className="mt-1 block text-sm leading-snug text-muted-foreground">{niveau.profil}</span>
                 </span>

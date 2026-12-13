@@ -59,7 +59,7 @@ test('sans variable MARQUE_*, la marque reste celle de PrePla, a l identique', f
     $this->app['auth']->guard()->logout();
     $html = $this->get('/login')->getContent();
     expect($html)->toContain('/manifest.json?v=4')
-        ->toContain('content="#0b2d63"')
+        ->toContain('content="#ffffff"')
         ->toContain('<meta property="og:site_name" content="PrePla">')
         ->not->toContain('id="marque-centre"');
 

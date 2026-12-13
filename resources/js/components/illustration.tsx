@@ -1,3 +1,4 @@
+import { instanceCourante } from '@/lib/instance';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -16,8 +17,16 @@ interface IllustrationProps {
  * Une illustration d'etat (vide, erreur, premiere fois). Les images sont
  * generees petit a petit : si `src` manque, on passe a `fallback`, et si lui
  * aussi manque, on n'affiche rien plutot qu'une image cassee.
+ *
+ * Toutes ces scenes montrent le renard : une instance en marque blanche sans
+ * mascotte (MARQUE_MASCOTTE) n'en affiche aucune ; le texte a cote suffit.
  */
-export function Illustration({ src, fallback = '/illustrations/prepla-guide/welcome.png', alt, size = 160, className }: IllustrationProps) {
+export function Illustration(props: IllustrationProps) {
+    if (!instanceCourante().mascotte) return null;
+    return <IllustrationImage key={props.src} {...props} />;
+}
+
+function IllustrationImage({ src, fallback = '/illustrations/prepla-guide/welcome.png', alt, size = 160, className }: IllustrationProps) {
     const [etape, setEtape] = useState<0 | 1 | 2>(0);
     if (etape === 2) return null;
 

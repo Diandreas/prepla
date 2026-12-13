@@ -153,15 +153,15 @@ function stepDescription(node: RoadmapNode, idx: number): string {
 /* ─── Status badge ─── */
 function StatusBadge({ status }: { status: RoadmapNode['status'] }) {
     if (status === 'completed') {
-        return <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-black" style={{ background: '#dcfce7', color: '#16a34a' }}>Terminé</span>;
+        return <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold" style={{ background: '#dcfce7', color: '#16a34a' }}>Terminé</span>;
     }
     if (status === 'attempted') {
-        return <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-black" style={{ background: '#fef9c3', color: '#ca8a04' }}>À améliorer</span>;
+        return <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold" style={{ background: '#fef9c3', color: '#ca8a04' }}>À améliorer</span>;
     }
     if (status === 'available' || status === 'in_progress') {
-        return <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-black" style={{ background: '#dcfce7', color: '#16a34a' }}>À faire</span>;
+        return <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold" style={{ background: '#dcfce7', color: '#16a34a' }}>À faire</span>;
     }
-    return <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-black" style={{ background: '#f3f4f6', color: '#9ca3af' }}>À venir</span>;
+    return <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold" style={{ background: '#f3f4f6', color: '#9ca3af' }}>À venir</span>;
 }
 
 interface CenterAssignment {
@@ -182,10 +182,10 @@ function CenterAssignmentsBanner({ assignments }: { assignments: CenterAssignmen
         <div className="mx-auto w-full max-w-3xl px-4 pt-4">
             <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
                 <div className="mb-3 flex items-center justify-between gap-3">
-                    <h2 className="flex items-center gap-2 text-sm font-black uppercase tracking-widest text-primary">
+                    <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-primary-texte">
                         <Icon name="tasks" size={16} /> Mes devoirs
                     </h2>
-                    <Link href={route('devoirs.index')} className="text-xs font-bold text-primary hover:underline">Tout voir</Link>
+                    <Link href={route('devoirs.index')} className="-my-3 -mr-2 inline-flex min-h-11 items-center px-2 text-xs font-bold text-primary-texte hover:underline">Tout voir</Link>
                 </div>
                 {assignments.length === 0 ? (
                     <p className="text-sm text-muted-foreground">Aucun devoir en cours. 🎉</p>
@@ -211,7 +211,7 @@ function CenterAssignmentsBanner({ assignments }: { assignments: CenterAssignmen
                                     ) : a.next_exercise_id ? (
                                         <button
                                             onClick={() => router.visit(route('exercise.show', a.next_exercise_id!))}
-                                            className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-black text-primary-foreground"
+                                            className="inline-flex min-h-11 shrink-0 items-center rounded-lg bg-primary px-4 text-xs font-bold text-primary-foreground"
                                         >
                                             Continuer
                                         </button>
@@ -270,6 +270,16 @@ export default function Dashboard() {
     const examFlag = profile?.target_exam?.language?.flag;
 
     /* First active (or first available) node in viewed chapter */
+    /* Le devoir déjà mis en avant par la mission du haut : on ne le répète pas
+       dans la liste « Mes devoirs » juste dessous. Son identifiant se lit dans
+       l'adresse de la mission (/devoirs/{id}). */
+    const devoirEnAvant = useMemo(() => {
+        if (nextAction?.kind !== 'devoir') return null;
+        const m = nextAction.url.match(/\/devoirs\/(\d+)(?:[/?#]|$)/);
+        return m ? Number(m[1]) : null;
+    }, [nextAction]);
+    const autresDevoirs = (centerAssignments ?? []).filter(a => a.id !== devoirEnAvant);
+
     const firstActiveInChapter = viewedChapter?.nodes.find(
         n => n.status === 'in_progress' || n.status === 'attempted' || n.status === 'available'
     ) ?? viewedChapter?.nodes[0];
@@ -284,14 +294,14 @@ export default function Dashboard() {
             {/* Élève d'un centre : sa mission est son prochain devoir (nextAction),
                 la liste de ses devoirs suit juste dessous. */}
             {nextAction && <DailyMission action={nextAction} reviewCount={wordReviewCount ?? 0} name={auth.user?.name} level={profile?.current_level ?? undefined} serie={profile?.serie_effective ?? 0} seriePerdue={Boolean(profile?.serie_perdue)} />}
-            {centerMode && (centerAssignments ?? []).length > 0 && (
-                <CenterAssignmentsBanner assignments={centerAssignments ?? []} />
+            {centerMode && autresDevoirs.length > 0 && (
+                <CenterAssignmentsBanner assignments={autresDevoirs} />
             )}
 
             {/* La place de cette ligne ne change jamais, meme a zero : c'est ce
                 qui permet d'y jeter un oeil sans la chercher. */}
             {aujourdhui && (
-                <p className="text-muted-foreground mb-4 text-center text-xs font-semibold" aria-live="polite">
+                <p className="text-muted-foreground mt-3 mb-2 px-4 text-center text-xs font-semibold sm:mb-4" aria-live="polite">
                     {aujourdhui.exercices === 0 ? (
                         'Aujourd’hui : rien encore. Un exercice suffit pour commencer.'
                     ) : (
@@ -325,7 +335,7 @@ export default function Dashboard() {
 
             {bilanNiveau && <div className="px-4"><BilanNiveauCarte bilan={bilanNiveau} /></div>}
 
-            <div className="mx-auto max-w-lg lg:max-w-5xl px-4 py-4 lg:grid lg:grid-cols-3 lg:gap-6 lg:items-start">
+            <div className={`mx-auto max-w-lg lg:max-w-5xl px-4 pb-3 sm:py-4 lg:grid lg:grid-cols-3 lg:gap-6 lg:items-start ${bilanNiveau ? 'pt-0' : 'pt-3'}`}>
 
                 {/* ─── Left column: chapter + steps ─── */}
                 <div className="lg:col-span-2">
@@ -345,7 +355,7 @@ export default function Dashboard() {
                             <button
                                 onClick={() => setViewedChapterIdx(i => Math.max(0, i - 1))}
                                 disabled={viewedChapterIdx === 0}
-                                className="-m-1.5 w-10 h-10 flex items-center justify-center rounded-full hover:bg-muted disabled:opacity-20 transition flex-shrink-0"
+                                className="-m-1.5 w-11 h-11 flex items-center justify-center rounded-full hover:bg-muted disabled:opacity-20 transition flex-shrink-0"
                                 aria-label="Chapitre précédent"
                             >
                                 <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -353,27 +363,27 @@ export default function Dashboard() {
 
                             <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2">
-                                    <span className="text-[11px] font-black uppercase tracking-widest text-muted-foreground truncate">
+                                    <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground truncate">
                                         Ch. {viewedChapterIdx + 1}/{chapters.length}
                                     </span>
                                     {isViewingActive && (
-                                        <span className="rounded-full px-1.5 py-0.5 text-[11px] font-black" style={{ background: '#dcfce7', color: '#166534' }}>EN COURS</span>
+                                        <span className="rounded-full px-1.5 py-0.5 text-xs font-bold" style={{ background: '#dcfce7', color: '#166534' }}>EN COURS</span>
                                     )}
                                     {!isViewingActive && viewedChapterIdx < activeChapterIdx && (
-                                        <span className="rounded-full px-1.5 py-0.5 text-[11px] font-black" style={{ background: '#fef3c7', color: '#d97706' }}>TERMINÉ</span>
+                                        <span className="rounded-full px-1.5 py-0.5 text-xs font-bold" style={{ background: '#fef3c7', color: '#d97706' }}>TERMINÉ</span>
                                     )}
                                     {!isViewingActive && viewedChapterIdx > activeChapterIdx && (
-                                        <span className="rounded-full px-1.5 py-0.5 text-[11px] font-black" style={{ background: '#f3f4f6', color: '#9ca3af' }}>VERROUILLÉ</span>
+                                        <span className="rounded-full px-1.5 py-0.5 text-xs font-bold" style={{ background: '#f3f4f6', color: '#9ca3af' }}>VERROUILLÉ</span>
                                     )}
                                 </div>
-                                <h2 className="text-base font-black truncate text-foreground">{viewedChapter.name}</h2>
+                                <h2 className="text-base font-bold truncate text-foreground">{viewedChapter.name}</h2>
                             </div>
 
                             {/* Next */}
                             <button
                                 onClick={() => setViewedChapterIdx(i => Math.min(chapters.length - 1, i + 1))}
                                 disabled={viewedChapterIdx >= chapters.length - 1 || viewedChapterIdx >= activeChapterIdx}
-                                className="-m-1.5 w-10 h-10 flex items-center justify-center rounded-full hover:bg-muted disabled:opacity-20 transition flex-shrink-0"
+                                className="-m-1.5 w-11 h-11 flex items-center justify-center rounded-full hover:bg-muted disabled:opacity-20 transition flex-shrink-0"
                                 aria-label="Chapitre suivant"
                             >
                                 <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -386,7 +396,7 @@ export default function Dashboard() {
                                 <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
                                     <div className="h-full rounded-full transition-all duration-700" style={{ width: `${chapterPct}%`, background: SKY }} />
                                 </div>
-                                <p className="mt-1 text-[11px] font-bold text-muted-foreground">{completedInChapter} / {totalInChapter} étapes</p>
+                                <p className="mt-1 text-xs font-bold text-muted-foreground">{completedInChapter} / {totalInChapter} étapes</p>
                             </div>
                         </div>
                     </div>
@@ -404,7 +414,7 @@ export default function Dashboard() {
                             </div>
                             <Link
                                 href="/lessons"
-                                className="flex min-h-10 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-black border border-border text-muted-foreground hover:bg-accent transition"
+                                className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold border border-border text-muted-foreground hover:bg-accent transition"
                             >
                                 Mes leçons
                                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="2" width="10" height="1.5" rx="0.75" fill="currentColor" /><rect x="1" y="5.25" width="10" height="1.5" rx="0.75" fill="currentColor" /><rect x="1" y="8.5" width="10" height="1.5" rx="0.75" fill="currentColor" /></svg>
@@ -475,7 +485,7 @@ export default function Dashboard() {
                                                 <button
                                                     disabled={isLocked}
                                                     onClick={() => canClick && handleStartNode(node)}
-                                                    className={`min-w-0 flex-1 flex items-center justify-between rounded-xl p-3 text-left border transition ${
+                                                    className={`min-w-0 flex-1 flex items-center justify-between rounded-xl px-3 py-2.5 sm:p-3 text-left border transition ${
                                                         isActive
                                                             ? 'bg-card border-blue-200 dark:border-blue-900'
                                                             : isCompleted
@@ -485,10 +495,10 @@ export default function Dashboard() {
                                                     aria-current={isActive ? 'step' : undefined}
                                                 >
                                                     <div className="min-w-0 flex-1">
-                                                        <p className="text-[11px] font-black uppercase tracking-widest mb-0.5" style={{ color: isActive ? 'var(--primary)' : undefined }}>
+                                                        <p className="text-xs font-bold uppercase tracking-widest mb-0.5" style={{ color: isActive ? 'var(--primary-texte)' : undefined }}>
                                                             <span className={isActive ? '' : 'text-muted-foreground'}>Étape {idx + 1}</span>
                                                         </p>
-                                                        <p className={`text-sm font-black ${isLocked ? 'text-muted-foreground' : 'text-foreground'}`}>
+                                                        <p className={`text-sm font-bold ${isLocked ? 'text-muted-foreground' : 'text-foreground'}`}>
                                                             {stepLabel(node, idx)}
                                                         </p>
                                                         <p className="text-xs mt-0.5 text-muted-foreground">
@@ -515,15 +525,15 @@ export default function Dashboard() {
                         {completedInChapter === totalInChapter && totalInChapter > 0 && (
                             <Link
                                 href={route('chapter.synthesis', { chapterOrder: viewedChapter.order })}
-                                className="mt-6 flex items-center gap-4 rounded-2xl p-4 border-2 border-amber-200 transition hover:border-amber-300 hover:scale-[1.01]"
+                                className="mt-4 sm:mt-6 flex items-center gap-4 rounded-2xl p-4 border-2 border-amber-200 transition hover:border-amber-300 hover:scale-[1.01]"
                                 style={{ background: 'linear-gradient(135deg, #fffbeb, #fef3c7)', boxShadow: '0 4px 0 0 #e08c10' }}
                             >
                                 <div className="h-12 w-12 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(245,166,35,0.15)' }}>
                                     <Icon name="trophy" size={26} style={{ }} />
                                 </div>
                                 <div className="flex-1">
-                                    <p className="text-[11px] font-black uppercase tracking-widest text-amber-600">Boss du chapitre</p>
-                                    <p className="text-sm font-black text-amber-900">Synthèse — Tous les concepts</p>
+                                    <p className="text-xs font-bold uppercase tracking-widest text-amber-600">Boss du chapitre</p>
+                                    <p className="text-sm font-bold text-amber-900">Synthèse — Tous les concepts</p>
                                     <p className="text-xs text-amber-700/70 mt-0.5">≥60% pour valider définitivement</p>
                                 </div>
                                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M7 5l5 5-5 5" stroke="#d97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -536,14 +546,14 @@ export default function Dashboard() {
                 {curriculum && (curriculum as any).journey_complete && (
                     <Link
                         href="/dictionary/review"
-                        className="duo-press mt-6 block rounded-2xl p-5 text-white relative overflow-hidden"
+                        className="duo-press mt-4 sm:mt-6 block rounded-2xl p-5 text-white relative overflow-hidden"
                         style={{ background: 'linear-gradient(135deg, #48b77b, #2d7d52)', boxShadow: '0 5px 0 0 #1f6e42' }}
                     >
                         <div className="flex items-center gap-3">
                             <div className="flex-1 min-w-0">
-                                <p className="text-[11px] font-black uppercase tracking-widest opacity-80">Objectif atteint</p>
-                                <p className="text-sm font-black">Bravo, ton parcours est terminé !</p>
-                                <p className="text-[11px] opacity-80">Continue en mode entretien : révise ton vocabulaire et tes erreurs.</p>
+                                <p className="text-xs font-bold uppercase tracking-widest opacity-80">Objectif atteint</p>
+                                <p className="text-sm font-bold">Bravo, ton parcours est terminé !</p>
+                                <p className="text-xs opacity-80">Continue en mode entretien : révise ton vocabulaire et tes erreurs.</p>
                             </div>
                         </div>
                     </Link>
@@ -555,21 +565,20 @@ export default function Dashboard() {
                 </div>{/* /left column */}
 
                 {/* ─── Right column (desktop): actions + progress, sticky ─── */}
-                <aside className="lg:col-span-1 lg:sticky lg:top-20 space-y-4">
+                <aside className="mt-3 lg:mt-0 lg:col-span-1 lg:sticky lg:top-20 space-y-3 sm:space-y-4">
                     {/* Desktop quick actions */}
                     {/* Overall progress — celle du parcours PrePla, absent quand le centre ne propose que ses devoirs */}
-                    {!contenuCentre && (
-                    <div className="mt-4 lg:mt-0 rounded-2xl bg-card border border-border p-4">
-                        <div className="flex items-center justify-between mb-2 text-xs font-black uppercase tracking-wider">
+                    {!contenuCentre && stats.total_nodes > 0 && (
+                    <div className="lg:mt-0 rounded-2xl bg-card border border-border p-4">
+                        <div className="flex items-center justify-between mb-2 text-xs font-bold uppercase tracking-wider">
                             <span className="text-muted-foreground">Progression globale</span>
                             <span style={{ color: SKY }}>{stats.progress_percent}%</span>
                         </div>
                         <div className="h-3 w-full bg-muted rounded-full overflow-hidden">
-                            <div className="h-full rounded-full transition-all duration-1000 relative" style={{ width: `${stats.progress_percent}%`, background: `linear-gradient(to right, ${SKY}, #3478c8)` }}>
-                                <div className="absolute inset-0 bg-white/20" style={{ animation: 'pulse 2s infinite' }} />
-                            </div>
+                            {/* Pas de pulsation infinie : la barre reste calme (aucune animation en boucle sur l'accueil). */}
+                            <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${stats.progress_percent}%`, background: `linear-gradient(to right, ${SKY}, #3478c8)` }} />
                         </div>
-                        <p className="mt-1.5 text-[11px] font-bold text-muted-foreground">{stats.completed_nodes} / {stats.total_nodes} étapes complétées</p>
+                        <p className="mt-1.5 text-xs font-bold text-muted-foreground">{stats.completed_nodes} / {stats.total_nodes} étapes complétées</p>
                     </div>
                     )}
                     {nextAction && <MissionExtras reviewCount={wordReviewCount ?? 0} dueErrorsCount={dueErrorsCount ?? 0} centreSeul={!!contenuCentre} />}

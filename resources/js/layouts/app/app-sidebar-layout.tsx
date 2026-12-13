@@ -33,7 +33,9 @@ export default function AppSidebarLayout({
 
             <AppContent variant="sidebar">
                 {!focusMode && <AppSidebarHeader />}
-                <div key={url} className={`page-transition w-full min-w-0 overflow-x-hidden ${focusMode ? '' : 'pb-24 md:pb-6'}`}>
+                {/* overflow-x-clip (pas hidden) : les sticky des pages restent
+                    possibles. Le bas reserve la hauteur de la barre d'onglets. */}
+                <div key={url} className={`page-transition w-full min-w-0 overflow-x-clip ${focusMode ? '' : 'pb-[calc(var(--app-tabbar-total)+1rem)] md:pb-6'}`}>
                     {children}
                 </div>
             </AppContent>
@@ -47,7 +49,8 @@ export default function AppSidebarLayout({
             {/* Branded hourglass loader during page transitions (silent if instant) */}
             <NavigationOverlay />
 
-            <PwaInstallPrompt />
+            {/* En seance plein ecran, l'invite d'installation masquerait l'etape et sa barre d'action */}
+            {!focusMode && <PwaInstallPrompt />}
         </AppShell>
     );
 }

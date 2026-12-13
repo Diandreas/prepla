@@ -23,7 +23,7 @@
 
         <link rel="icon" type="image/png" sizes="192x192" href="{{ config('marque.icone_192') }}">
         <link rel="manifest" href="{{ \App\Support\MarqueInstance::urlDuManifeste() }}">
-        <meta name="theme-color" content="{{ \App\Support\MarqueInstance::couleursPersonnalisees() ? \App\Support\MarqueInstance::couleurSecondaire() : '#0b2d63' }}">
+        <meta name="theme-color" content="{{ \App\Support\MarqueInstance::couleursPersonnalisees() ? \App\Support\MarqueInstance::couleurSecondaire() : '#ffffff' }}">
         <meta name="color-scheme" content="light dark">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">

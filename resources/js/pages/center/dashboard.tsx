@@ -204,7 +204,8 @@ export default function CenterDashboard({
                         </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                        <Button asChild size="sm" variant="outline">
+                        {/* L'action la plus frequente en plein ; les autres en contour. */}
+                        <Button asChild size="sm">
                             <Link href={route('center.assignments.create')}><ClipboardList className="mr-1.5 h-4 w-4" /> {t('Donner un devoir')}</Link>
                         </Button>
                         {responsable && (
@@ -212,7 +213,7 @@ export default function CenterDashboard({
                                 <Button asChild size="sm" variant="outline">
                                     <Link href={route('center.classes.index')}><Plus className="mr-1.5 h-4 w-4" /> {t('Nouvelle classe')}</Link>
                                 </Button>
-                                <Button asChild size="sm">
+                                <Button asChild size="sm" variant="outline">
                                     <Link href={route('center.equipe')}><UserPlus className="mr-1.5 h-4 w-4" /> {t('Équipe')}</Link>
                                 </Button>
                             </>

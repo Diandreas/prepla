@@ -411,15 +411,18 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                 </header>
 
                 {phase === 'lesson' && sectionIndex === 0 && (
-                    <LearningScene
-                        compact
-                        // Decor : sur telephone, la lecon commence tout de suite.
-                        className="mb-5 max-sm:hidden"
-                        variant="lesson"
-                        subtitle={lesson.status === 'consolidation'
-                            ? 'On reprend ce point autrement, avec des repères simples pour l’ancrer.'
-                            : 'Une idée à la fois. Observe les exemples, puis mets tes connaissances en pratique.'}
-                    />
+                    // Decor : sur telephone, la lecon commence tout de suite. Le
+                    // masquage est porte par un conteneur : le display:grid de
+                    // .learning-scene (hors couche) l'emportait sur max-sm:hidden.
+                    <div className="mb-5 max-sm:hidden">
+                        <LearningScene
+                            compact
+                            variant="lesson"
+                            subtitle={lesson.status === 'consolidation'
+                                ? 'On reprend ce point autrement, avec des repères simples pour l’ancrer.'
+                                : 'Une idée à la fois. Observe les exemples, puis mets tes connaissances en pratique.'}
+                        />
+                    </div>
                 )}
 
                 {phase === 'lesson' && sectionIndex === 0 && <LessonWords words={lessonWords} />}

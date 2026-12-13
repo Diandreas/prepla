@@ -9,7 +9,7 @@ export function PwaInstallPrompt() {
 
     return (
         <aside
-            className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-4 right-4 z-50 md:bottom-6 md:left-auto md:right-6 md:w-80"
+            className="fixed bottom-[calc(var(--app-tabbar-total)+0.75rem)] left-4 right-4 z-50 md:bottom-6 md:left-auto md:right-6 md:w-80"
             role="dialog"
             aria-label={avecMarque("Installer PrePla")}
         >

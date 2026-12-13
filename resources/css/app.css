@@ -5,6 +5,7 @@
 @import './studio.css';
 
 @plugin 'tailwindcss-animate';
+@plugin '@tailwindcss/typography';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
@@ -29,6 +30,8 @@
 
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
+    /* Le bleu primaire employe comme couleur de petit texte (voir --primary-texte). */
+    --color-primary-texte: var(--primary-texte);
 
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
@@ -239,8 +242,11 @@
     /* Sky Blue     #4A90E2 → hsl(212, 72%, 59%) */
     /* Gold/Mustard #F5A623 → hsl(37, 91%, 55%)  */
     /* Pearl Gray   #F4F7F6 → hsl(160, 16%, 96%) */
+    /* Bleu d'action #1F5FB8 → hsl(215, 71%, 42%) : 6,2:1 avec le texte blanc.
+       #4A90E2 (--sky) reste la couleur de marque, sans texte pose dessus. */
+    /* Fond neutre  #F5F7FA → hsl(216, 33%, 97%) (le gris perle tirait au vert) */
 
-    --background: hsl(160, 16%, 96%);       /* Pearl Gray  */
+    --background: hsl(0, 0%, 100%);         /* Blanc : fond propre, les cartes se detachent par leur filet */
     --foreground: hsl(218, 47%, 19%);       /* Oxford Blue */
     --card: hsl(0, 0%, 100%);
     --card-foreground: hsl(218, 47%, 19%);
@@ -251,10 +257,12 @@
        (#1f5fb8, 6,2:1 avec le blanc) ; le bleu ciel reste dans les decors. */
     --primary: #1f5fb8;
     --primary-foreground: hsl(0, 0%, 100%);
-    --secondary: hsl(218, 30%, 94%);
+    /* En clair, le primaire est deja assez contraste pour un petit texte. */
+    --primary-texte: var(--primary);
+    --secondary: hsl(216, 28%, 95%);
     --secondary-foreground: hsl(218, 47%, 19%);
-    --muted: hsl(218, 20%, 92%);
-    /* 5,3:1 sur le gris clair des badges (l'ancien 45 % : 4,3:1). */
+    --muted: hsl(216, 25%, 95%);
+    /* 5,8:1 sur le gris clair des badges, 6,6:1 sur le blanc (l'ancien 45 % : 4,7:1). */
     --muted-foreground: hsl(218, 22%, 39%);
     --accent: hsl(37, 91%, 55%);            /* Gold        */
     /* Sur l'or, un texte marine (8,4:1) : le blanc n'y tenait qu'a 2:1. */
@@ -278,13 +286,28 @@
     --sidebar-accent: hsl(218, 20%, 96%);
     --sidebar-accent-foreground: hsl(218, 47%, 19%);
     --sidebar-border: hsl(218, 20%, 88%);
-    --sidebar-ring: hsl(212, 72%, 59%);
+    --sidebar-ring: hsl(215, 71%, 42%);
 
     /* Brand color custom properties (use anywhere) */
     --oxford: #1A2B48;
     --sky: #4A90E2;
     --gold: #F5A623;
     --pearl: #F4F7F6;
+
+    /* Gabarit de l'appli sur telephone : une seule source pour les hauteurs
+       des barres, que tout ce qui est fixe en bas (aide, invites PWA, barres
+       d'action des pages) reutilise au lieu de decalages codes en dur. */
+    --app-header-h: 48px;
+    --app-tabbar-h: 56px;
+    --app-tabbar-total: calc(var(--app-tabbar-h) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Ordinateur : la barre du haut garde ses 56 px, pas de barre d'onglets. */
+@media (min-width: 768px) {
+    :root {
+        --app-header-h: 56px;
+        --app-tabbar-total: 0px;
+    }
 }
 
 .dark {
@@ -298,6 +321,11 @@
     /* En sombre, le bleu clair porte un texte marine (6,9:1) ; le blanc n'y
        tenait qu'a 2,7:1. */
     --primary-foreground: #0b1322;
+    /* Petit texte bleu sur fond sombre : ce bleu clair y fait deja 6,4:1 (5,8:1
+       sur les cartes). Le bleu fonce 48 % (texte blanc 4,9:1) n'y faisait que
+       3,5:1 pour les 146 text-primary de l'appli : on garde le bleu clair et
+       son texte marine. */
+    --primary-texte: var(--primary);
     --secondary: hsl(218, 35%, 22%);
     --secondary-foreground: hsl(210, 40%, 90%);
     --muted: hsl(218, 30%, 20%);

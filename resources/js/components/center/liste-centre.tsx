@@ -1,4 +1,5 @@
 import { Illustration } from '@/components/illustration';
+import { instanceCourante } from '@/lib/instance';
 import { Link, router } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
 import { DataTable, type Column } from '@/components/ui/data-table';
@@ -53,17 +54,19 @@ export function CarteKpi({
 }) {
     const contenu = (
         <>
-            <span className={`hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:flex ${TON_ICONE[ton]}`}>
-                <Icone className="h-5 w-5" />
+            {/* Sur telephone, la carte se fait compacte : quatre chiffres tiennent
+                en deux rangees sans pousser la liste hors de l'ecran. */}
+            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-10 sm:w-10 sm:rounded-xl ${TON_ICONE[ton]}`}>
+                <Icone className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
             <span className="min-w-0">
-                <span className="block text-xl font-bold leading-tight tabular-nums sm:text-2xl">{valeur}</span>
-                <span className="block text-xs text-muted-foreground sm:text-sm">{libelle}</span>
-                {detail && <span className="mt-0.5 hidden text-xs text-muted-foreground sm:block">{detail}</span>}
+                <span className="block text-xl font-bold leading-tight tabular-nums max-sm:leading-6 sm:text-2xl">{valeur}</span>
+                <span className="block text-xs text-muted-foreground max-sm:leading-4 sm:text-sm">{libelle}</span>
+                {detail && <span className="mt-0.5 block text-xs text-muted-foreground max-sm:leading-4">{detail}</span>}
             </span>
         </>
     );
-    const classe = `flex min-h-11 items-start gap-3 rounded-xl border bg-card p-3 text-left shadow-xs transition-colors sm:p-4 ${
+    const classe = `flex min-h-11 items-start gap-2.5 rounded-xl border bg-card px-3 py-2.5 text-left shadow-xs transition-colors sm:gap-3 sm:p-4 ${
         actif ? 'border-primary ring-1 ring-primary' : 'border-border'
     }`;
 
@@ -224,7 +227,8 @@ export function EtatVide({
 }) {
     return (
         <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
-            {illustration ? (
+            {/* Sans mascotte (marque blanche), l'icone reprend sa place. */}
+            {illustration && instanceCourante().mascotte ? (
                 <Illustration src={illustration} alt="" size={128} className="mb-4" />
             ) : (
                 <span className="relative mb-4 flex h-16 w-16 items-center justify-center">

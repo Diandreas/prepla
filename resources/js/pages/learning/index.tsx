@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { useAttenteLeconSuivante } from "@/components/generation-en-cours";
 import { useEffect, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 
 function Icon({ name, size = 20, style }: { name: string; size?: number; style?: React.CSSProperties }) {
     return <img src={`/icons/${name}.png`} alt="" width={size} height={size} style={{ objectFit: 'contain', ...style }} />;
@@ -162,7 +163,7 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                                     backdropFilter: 'blur(4px)',
                                 }}
                             >
-                                <span className="text-3xl"></span>
+                                <ChevronRight className="h-7 w-7" aria-hidden="true" />
                             </div>
                         </div>
                         {/* Decorative */}
@@ -196,7 +197,7 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                         </div>
 
                         {/* Objectives timeline */}
-                        <div className="space-y-1.5 max-h-64 overflow-y-auto overflow-x-hidden pr-1">
+                        <div className="space-y-1.5 overflow-x-hidden">
                             {skeleton.objectives.map((obj, i) => {
                                 const isDone = obj.status === 'done';
                                 const isCurrent = obj.status === 'current';

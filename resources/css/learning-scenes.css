@@ -18,7 +18,7 @@
     border: 1px dashed rgba(74, 144, 226, 0.16);
     border-radius: 999px;
     pointer-events: none;
-    animation: learning-orbit 24s linear infinite;
+    /* Cercle de fond immobile : plus d'animation infinie sur le fond. */
 }
 
 .learning-scene {
@@ -71,7 +71,7 @@
     height: 0.45rem;
     border-radius: 999px;
     background: currentColor;
-    animation: learning-pulse 2.2s ease-out infinite;
+    animation: learning-pulse 2.2s ease-out 3;
 }
 
 .learning-scene h2 {
@@ -113,7 +113,7 @@
     box-shadow:
         0 12px 24px color-mix(in srgb, var(--scene-accent) 24%, transparent),
         inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    animation: learning-float 5s ease-in-out infinite;
+    animation: learning-float 5s ease-in-out 2;
 }
 
 .learning-scene__icon-shell img {
@@ -126,7 +126,7 @@
     position: absolute;
     border: 1px dashed color-mix(in srgb, var(--scene-accent) 40%, transparent);
     border-radius: 999px;
-    animation: learning-orbit 15s linear infinite;
+    animation: learning-orbit 15s linear 1;
 }
 
 .learning-scene__orbit--one {
@@ -149,7 +149,7 @@
     z-index: 4;
     color: #f5a623;
     text-shadow: 0 4px 12px rgba(245, 166, 35, 0.35);
-    animation: learning-spark 2.4s ease-in-out infinite;
+    animation: learning-spark 2.4s ease-in-out 3;
 }
 
 .learning-scene__spark--one {
@@ -235,6 +235,8 @@
     background: linear-gradient(145deg, #fff, var(--scene-soft));
 }
 
+/* Le decor s'anime quelques cycles a l'arrivee puis s'arrete : jamais
+   d'animation infinie dans le champ de vision pendant qu'on lit. */
 @keyframes learning-float {
     0%,
     100% {

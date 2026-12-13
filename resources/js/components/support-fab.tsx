@@ -60,8 +60,7 @@ export function SupportFab() {
     return (
         <div
             ref={rootRef}
-            className={`fixed right-3 bottom-[84px] z-50 flex-col items-end gap-2 md:right-6 md:bottom-6 md:flex ${surAccueil ? 'flex' : 'hidden'}`}
-            style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+            className={`fixed right-3 bottom-[calc(var(--app-tabbar-total)+0.75rem)] z-50 flex-col items-end gap-2 md:right-6 md:bottom-6 md:flex ${surAccueil ? 'flex' : 'hidden'}`}
         >
             {open && (
                 <div className="w-60 overflow-hidden rounded-2xl border border-border bg-popover p-1.5 shadow-xl">
