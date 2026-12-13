@@ -728,13 +728,19 @@ class ExerciseGeneratorService
             $consignes = (string) json_encode([$content['instructions'] ?? '', array_map(fn ($q) => is_array($q) ? ($q['text'] ?? '') : '', $questions)], JSON_UNESCAPED_UNICODE);
             $uneImage = ! empty($content['image_url']) || ! empty($content['image_prompt'])
                 || collect($questions)->contains(fn ($q) => is_array($q) && (! empty($q['image_url']) || ! empty($q['image_prompt']) || ! empty($q['image_prompts'])));
-            if (! $uneImage && preg_match('/\b(immagin[ei]|imagen(es)?|fotograf[ií]as?|photos?|pictures?|images?|Bild(er)?|Fotos?)\b|图片|照片/iu', $consignes)) {
+            // Seulement quand la consigne demande de REGARDER une image : « ils ont
+            // pris des photos » dans un texte chinois n'en reclame aucune.
+            $regarder = '/(guarda|osserva|descrivi)\s+(l[\'’]\s*|quest[ae]\s+|le\s+)?(immagin[ei]|foto)|(regardez|regarde|observez|décrivez|decrivez)\s+(l[\'’]\s*|cette\s+|les\s+|la\s+)?(image|photo)|(look at|describe)\s+(the|this|these)\s+(picture|photo|image)s?|(mira|observa|describe)\s+(la|las|esta|estas)\s+(foto|fotografía|imagen)(es|s)?|(fotografía|foto|imagen) de la tarea|(schau|schauen Sie|sieh|sehen Sie|beschreib\w*)\s+(dir\s+)?(das|die|dieses)\s+(Bild|Foto)|看图|看(这张|下面的)?(图片|照片)|(图片|照片)(中|里|上)/iu';
+            if (! $uneImage && preg_match($regarder, $consignes)) {
                 $defauts[] = 'consigne qui renvoie a une image absente';
             }
             $unTexte = collect([$content['passage'] ?? null, $content['text'] ?? null, $content['reading_text'] ?? null, $content['source_text'] ?? null])
                 ->merge(collect($questions)->flatMap(fn ($q) => is_array($q) ? [$q['passage'] ?? null, $q['reading_text'] ?? null, $q['source_text'] ?? null, $q['context'] ?? null] : []))
                 ->contains(fn ($t) => is_string($t) && mb_strlen(trim($t)) > 80);
-            if (! $unTexte && preg_match('/(testo|texto|text|Text|texte)\b.{0,40}(letto|leído|lu|read|gelesen)|appena letto|acabas de leer|que vous avez lu|you have read|gelesen hast|testo seguente|seguente testo|texto siguiente|este texto|le texte suivant|the following text|folgenden Text/iu', $consignes)) {
+            // Le texte est parfois ecrit dans la question elle-meme (un message a
+            // corriger, une lettre a laquelle repondre) : une question longue le porte.
+            $questionLongue = collect($questions)->contains(fn ($q) => is_array($q) && is_string($q['text'] ?? null) && mb_strlen(trim($q['text'])) > 250);
+            if (! $unTexte && ! $questionLongue && preg_match('/(testo|texto|text|Text|texte)\b.{0,40}(letto|leído|lu|read|gelesen)|appena letto|acabas de leer|que vous avez lu|you have read|gelesen hast|testo seguente|seguente testo|texto siguiente|este texto|le texte suivant|the following text|folgenden Text/iu', $consignes)) {
                 $defauts[] = 'consigne qui renvoie a un texte absent';
             }
         }

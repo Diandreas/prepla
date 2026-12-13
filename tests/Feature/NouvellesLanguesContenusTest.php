@@ -431,3 +431,21 @@ test('un oral qui demande de resumer un texte absent est refuse', function () {
         ->and($defauts($candidat(['passage' => str_repeat('Marco vive a Napoli e lavora in un ristorante vicino al porto. ', 4)])))
         ->not->toContain('consigne qui renvoie a un texte absent');
 });
+
+test('les fausses alertes : une photo racontee ou un texte ecrit dans la question ne sont pas refuses', function () {
+    $generateur = app(ExerciseGeneratorService::class);
+    [$exam, $type] = nlcType('chinese', 'essay-editor', 'writing');
+    $defauts = fn (array $c, string $skill = 'writing') => nlcPrive($generateur, 'defautsDeQualite', $c, $type, 'A2', $skill, null, null, 'Français');
+
+    // « Maman a pris beaucoup de photos » : aucune image a regarder.
+    $photoRacontee = ['content' => ['instructions' => '请仔细阅读下面的短文，然后写一段话。'], 'questions' => [[
+        'id' => 'q1', 'type' => 'essay-editor', 'text' => '假期里，小明和他的家人去了北京。妈妈拍了很多照片。请写一段话。', 'correct_answer' => null,
+    ]]];
+    expect($defauts($photoRacontee))->not->toContain('consigne qui renvoie a une image absente');
+
+    // Le texte a corriger est dans la question.
+    $texteDansLaQuestion = ['content' => ['instructions' => 'Lisez le texte suivant et corrigez les erreurs.'], 'questions' => [[
+        'id' => 'q1', 'type' => 'essay-editor', 'text' => str_repeat('Le week-end dernier, moi et mes amis avons décidé d’aller à la montagne. ', 5), 'correct_answer' => null,
+    ]]];
+    expect($defauts($texteDansLaQuestion))->not->toContain('consigne qui renvoie a un texte absent');
+});
