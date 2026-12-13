@@ -84,7 +84,7 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
     // separate DB column nobody ever writes to and stays 'free' forever, even
     // for a paying subscriber. Using profile.plan here made this card show
     // "Passe au Premium" while /settings/subscription correctly showed "Actif".
-    const { auth, isPremium } = usePage<SharedData>().props;
+    const { auth, isPremium, onTrial, trialDaysLeft } = usePage<SharedData & { onTrial?: boolean; trialDaysLeft?: number }>().props;
     const getInitials = useInitials();
     const [isEditingInfo, setIsEditingInfo] = useState(false);
     const [showExamChangeDialog, setShowExamChangeDialog] = useState(false);
@@ -179,11 +179,17 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
                             <div className="min-w-0">
                                 <p className="truncate text-sm font-black">{isPremium ? avecMarque('PrePla Plus') : avecMarque('PrePla Standard')}</p>
                                 <p className="text-[13px] font-semibold text-white/80">
-                                    {isPremium ? t('profile.premium_active', 'Premium actif') : t('profile.go_premium', 'Passe au Premium')}
+                                    {onTrial
+                                        ? `Essai gratuit · il te reste ${trialDaysLeft ?? 0} jour${(trialDaysLeft ?? 0) > 1 ? 's' : ''}`
+                                        : isPremium
+                                          ? t('profile.premium_active', 'Premium actif')
+                                          : t('profile.go_premium', 'Passe au Premium')}
                                 </p>
                             </div>
                         </div>
-                        <span className="shrink-0 rounded-lg bg-white/15 px-3 py-1.5 text-[13px] font-bold">{t('profile.manage', 'Gérer')}</span>
+                        <span className="shrink-0 rounded-lg bg-white/15 px-3 py-1.5 text-[13px] font-bold">
+                            {isPremium && !onTrial ? t('profile.manage', 'Gérer') : "S'abonner"}
+                        </span>
                     </Link>
                 )}
 
@@ -230,7 +236,7 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
                                     {/* Le niveau mene a la fiche CECRL, ouverte sur ce niveau. */}
                                     <Link
                                         href={`${route('niveaux')}#${learningForm.data.current_level}`}
-                                        className="text-base font-black underline-offset-2 hover:underline"
+                                        className="-ml-1 inline-flex min-h-11 items-center px-1 text-base font-black underline-offset-2 hover:underline"
                                         title="Ce que veut dire ce niveau"
                                     >
                                         {learningForm.data.current_level}
@@ -250,6 +256,9 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
                                 <Input
                                     type="number"
                                     step="0.1"
+                                    inputMode="decimal"
+                                    placeholder="ex. 7"
+                                    aria-label={t('profile.target_score', 'Score visé')}
                                     className="bg-muted/30 h-11 border-none text-center text-base font-bold"
                                     value={learningForm.data.target_score}
                                     onChange={(e) => learningForm.setData('target_score', e.target.value)}
@@ -395,11 +404,9 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
                     <PushNotificationToggle />
                 </div>
 
-                {/* 7. Danger Zone */}
+                {/* 7. Supprimer le compte : discret, l'action reste derriere une confirmation. */}
                 <div>
-                    <div className="overflow-hidden rounded-2xl border border-red-200 bg-red-50/50 dark:border-red-500/30 dark:bg-red-500/5">
-                        <DeleteUser />
-                    </div>
+                    <DeleteUser />
                 </div>
 
                 <p className="text-muted-foreground text-center text-xs">{instanceCourante().nom} v1.2.0</p>

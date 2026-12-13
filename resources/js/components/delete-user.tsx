@@ -32,20 +32,14 @@ export default function DeleteUser() {
     };
 
     return (
-        <div className="space-y-4 p-4">
-            <div className="flex items-center gap-3 text-red-600">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-100 dark:bg-red-900/30">
-                    <img src="/icons/trash.png" alt="" width={18} height={18} style={{ objectFit: 'contain' }} />
-                </div>
-                <div>
-                    <p className="text-sm font-bold">{t('profile.danger_zone', 'Zone de danger')}</p>
-                    <p className="text-muted-foreground text-xs opacity-80">{t('profile.danger_desc', 'Action irréversible')}</p>
-                </div>
-            </div>
-
+        <div className="text-center">
             <Dialog>
                 <DialogTrigger asChild>
-                    <Button variant="destructive" className="w-full font-bold">
+                    <Button
+                        variant="ghost"
+                        size="touch"
+                        className="font-semibold text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-500/10"
+                    >
                         {t('profile.delete_account', 'Supprimer mon compte')}
                     </Button>
                 </DialogTrigger>

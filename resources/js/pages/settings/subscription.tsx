@@ -76,6 +76,8 @@ export default function Subscription({
     const [invoices, setInvoices] = useState<InvoiceItem[] | null>(null);
     const [loadingInvoices, setLoadingInvoices] = useState(false);
     const isPremium = isSubscribed;
+    // Le Mobile Money est affiche : la carte bancaire passe en second, repliee.
+    const stripeRepliee = Boolean(mobileMoney) && !isPremium;
     const hasAccess = isSubscribed || onTrial;
 
     const loadInvoices = () => {
@@ -145,6 +147,149 @@ export default function Subscription({
         'Statistiques de progression avancées',
         "Audio TTS pour tous les exercices d'écoute",
     ];
+
+    const carteStripe = (
+        <Card
+            className={
+                stripeRepliee
+                    ? 'relative border-0 shadow-none'
+                    : `relative border-2 shadow-sm transition-all ${hasAccess ? 'border-amber-400 ring-1 ring-amber-400' : 'border-border hover:border-amber-400/50'}`
+            }
+        >
+            <div className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-br from-amber-500/5 to-transparent" />
+            {onTrial && <Badge className="absolute top-3 right-3 border border-amber-300 bg-amber-100 text-amber-800">ESSAI EN COURS</Badge>}
+            {isPremium && !onTrial && <Badge className="absolute top-3 right-3 bg-amber-400 font-bold text-amber-950">ACTIF</Badge>}
+
+            <CardHeader>
+                <div className="mb-1 flex items-center gap-1.5 text-xs font-bold tracking-wide text-amber-800 uppercase dark:text-amber-300">
+                    <img src="/icons/star.png" alt="" width={12} height={12} style={{ objectFit: 'contain' }} />
+                    Recommandé
+                </div>
+                <CardTitle className="text-2xl font-black">{instanceCourante().nom} Plus</CardTitle>
+                <CardDescription>L'expérience complète sans limites</CardDescription>
+
+                {!isPremium && (
+                    <div className="mt-4 flex gap-2">
+                        <button
+                            onClick={() => setSelectedPlan('monthly')}
+                            className={`flex-1 rounded-xl border-2 p-3 text-center transition-all ${selectedPlan === 'monthly' ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border'}`}
+                        >
+                            <div className="text-2xl font-black text-amber-700 dark:text-amber-300">{formatPrice(plans?.monthly)}</div>
+                            <div className="text-muted-foreground text-xs">/ mois</div>
+                        </button>
+                        <button
+                            onClick={() => setSelectedPlan('annual')}
+                            className={`relative flex-1 rounded-xl border-2 p-3 text-center transition-all ${selectedPlan === 'annual' ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border'}`}
+                        >
+                            <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-emerald-700 px-2 text-xs font-bold text-white">
+                                -33%
+                            </div>
+                            <div className="text-2xl font-black text-amber-700 dark:text-amber-300">{formatPrice(plans?.annual)}</div>
+                            <div className="text-muted-foreground text-xs">/ an</div>
+                        </button>
+                    </div>
+                )}
+            </CardHeader>
+
+            <CardContent className={stripeRepliee ? 'hidden' : 'space-y-1.5'}>
+                <div className="bg-border mb-2 h-px" />
+                {features.map((f, i) => (
+                    <div key={i} className="flex gap-2 text-sm font-medium">
+                        <img
+                            src="/icons/check-circle.png"
+                            alt=""
+                            width={16}
+                            height={16}
+                            style={{ objectFit: 'contain' }}
+                            className="mt-0.5 shrink-0"
+                        />
+                        <span>{f}</span>
+                    </div>
+                ))}
+            </CardContent>
+
+            <CardFooter className="flex-col gap-3">
+                {isPremium ? (
+                    <>
+                        <div className="w-full rounded-xl border border-amber-100 bg-amber-50 p-3 text-center text-sm font-bold text-amber-700 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
+                            Abonnement Premium actif
+                        </div>
+                        {renewDate && !cancelAtPeriodEnd && (
+                            <p className="text-muted-foreground text-center text-xs">Prochain renouvellement : {renewDate}</p>
+                        )}
+                        {cancelAtPeriodEnd ? (
+                            <>
+                                <p className="text-center text-xs font-medium text-orange-600">Annulé — accès jusqu'au {renewDate}</p>
+                                <Button variant="outline" className="w-full" onClick={handleResume} disabled={processing}>
+                                    {processing ? 'Chargement...' : "Réactiver l'abonnement"}
+                                </Button>
+                            </>
+                        ) : (
+                            <Button
+                                variant="ghost"
+                                size="touch"
+                                className="text-muted-foreground w-full text-sm"
+                                onClick={handleCancel}
+                                disabled={processing}
+                            >
+                                {processing ? 'Chargement...' : "Annuler l'abonnement"}
+                            </Button>
+                        )}
+                        <button
+                            type="button"
+                            onClick={loadInvoices}
+                            className="text-muted-foreground hover:text-foreground min-h-11 text-center text-sm underline"
+                        >
+                            {loadingInvoices ? 'Chargement des factures…' : 'Voir mes factures'}
+                        </button>
+                        {invoices !== null &&
+                            (invoices.length === 0 ? (
+                                <p className="text-muted-foreground text-center text-xs">Aucune facture pour le moment.</p>
+                            ) : (
+                                <ul className="divide-border border-border divide-y rounded-xl border">
+                                    {invoices.map((inv) => (
+                                        <li key={inv.id} className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
+                                            <span className="text-muted-foreground">{inv.date}</span>
+                                            <span className="font-medium">{inv.total}</span>
+                                            {(inv.pdf_url ?? inv.hosted_url) ? (
+                                                <a
+                                                    href={inv.pdf_url ?? inv.hosted_url ?? '#'}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="text-primary font-medium underline"
+                                                >
+                                                    PDF
+                                                </a>
+                                            ) : (
+                                                <span className="text-muted-foreground">—</span>
+                                            )}
+                                        </li>
+                                    ))}
+                                </ul>
+                            ))}
+                    </>
+                ) : (
+                    <Button
+                        className="h-12 w-full rounded-xl bg-amber-400 text-base font-bold text-amber-950 hover:bg-amber-500 disabled:opacity-50"
+                        onClick={handleCheckout}
+                        disabled={processing || !stripeEnabled}
+                    >
+                        {processing
+                            ? 'Redirection...'
+                            : `S'abonner ${formatPrice(plans?.[selectedPlan])}${selectedPlan === 'monthly' ? '/mois' : '/an'}`}
+                    </Button>
+                )}
+                <p className="text-muted-foreground text-center text-xs">
+                    {stripeEnabled
+                        ? 'Paiement sécurisé Stripe · Annulable à tout moment'
+                        : 'Les abonnements sont temporairement indisponibles. Réessaie plus tard.'}
+                </p>
+                {!isPremium && stripeEnabled && (
+                    <p className="text-muted-foreground text-center text-xs">Le montant est converti dans ta devise au moment du paiement.</p>
+                )}
+            </CardFooter>
+        </Card>
+    );
 
     return (
         <AppLayout>
@@ -228,143 +373,35 @@ export default function Subscription({
                 {/* Paiement le plus simple au Cameroun : Orange Money ou MTN MoMo */}
                 {mobileMoney && !isPremium && <PaiementMobileMoney mobileMoney={mobileMoney} />}
 
-                {/* Plan Premium — toujours affiché en premier */}
-                <Card
-                    className={`relative border-2 shadow-sm transition-all ${hasAccess ? 'border-amber-400 ring-1 ring-amber-400' : 'border-border hover:border-amber-400/50'}`}
-                >
-                    <div className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-br from-amber-500/5 to-transparent" />
-                    {onTrial && <Badge className="absolute top-3 right-3 border border-amber-300 bg-amber-100 text-amber-800">ESSAI EN COURS</Badge>}
-                    {isPremium && !onTrial && <Badge className="absolute top-3 right-3 bg-amber-400 font-bold text-amber-950">ACTIF</Badge>}
+                {/* Ce que PrePla Plus debloque : visible meme quand la carte Stripe est repliee. */}
+                {!isPremium && (stripeRepliee || !stripeEnabled) && (
+                    <section className="rounded-2xl border px-4 py-3">
+                        <h2 className="text-sm font-bold">Ce que {instanceCourante().nom} Plus débloque</h2>
+                        <ul className="mt-2 space-y-1.5">
+                            {features.map((f) => (
+                                <li key={f} className="flex gap-2 text-sm">
+                                    <img src="/icons/check-circle.png" alt="" width={16} height={16} className="mt-0.5 shrink-0 object-contain" />
+                                    <span>{f}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
 
-                    <CardHeader>
-                        <div className="mb-1 flex items-center gap-1.5 text-xs font-bold tracking-wide text-amber-800 uppercase dark:text-amber-300">
-                            <img src="/icons/star.png" alt="" width={12} height={12} style={{ objectFit: 'contain' }} />
-                            Recommandé
-                        </div>
-                        <CardTitle className="text-2xl font-black">{instanceCourante().nom} Plus</CardTitle>
-                        <CardDescription>L'expérience complète sans limites</CardDescription>
-
-                        {!isPremium && (
-                            <div className="mt-4 flex gap-2">
-                                <button
-                                    onClick={() => setSelectedPlan('monthly')}
-                                    className={`flex-1 rounded-xl border-2 p-3 text-center transition-all ${selectedPlan === 'monthly' ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border'}`}
-                                >
-                                    <div className="text-2xl font-black text-amber-700 dark:text-amber-300">{formatPrice(plans?.monthly)}</div>
-                                    <div className="text-muted-foreground text-xs">/ mois</div>
-                                </button>
-                                <button
-                                    onClick={() => setSelectedPlan('annual')}
-                                    className={`relative flex-1 rounded-xl border-2 p-3 text-center transition-all ${selectedPlan === 'annual' ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border'}`}
-                                >
-                                    <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-emerald-700 px-2 text-xs font-bold text-white">
-                                        -33%
-                                    </div>
-                                    <div className="text-2xl font-black text-amber-700 dark:text-amber-300">{formatPrice(plans?.annual)}</div>
-                                    <div className="text-muted-foreground text-xs">/ an</div>
-                                </button>
-                            </div>
-                        )}
-                    </CardHeader>
-
-                    <CardContent className="space-y-1.5">
-                        <div className="bg-border mb-2 h-px" />
-                        {features.map((f, i) => (
-                            <div key={i} className="flex gap-2 text-sm font-medium">
-                                <img
-                                    src="/icons/check-circle.png"
-                                    alt=""
-                                    width={16}
-                                    height={16}
-                                    style={{ objectFit: 'contain' }}
-                                    className="mt-0.5 shrink-0"
-                                />
-                                <span>{f}</span>
-                            </div>
-                        ))}
-                    </CardContent>
-
-                    <CardFooter className="flex-col gap-3">
-                        {isPremium ? (
-                            <>
-                                <div className="w-full rounded-xl border border-amber-100 bg-amber-50 p-3 text-center text-sm font-bold text-amber-700 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
-                                    Abonnement Premium actif
-                                </div>
-                                {renewDate && !cancelAtPeriodEnd && (
-                                    <p className="text-muted-foreground text-center text-xs">Prochain renouvellement : {renewDate}</p>
-                                )}
-                                {cancelAtPeriodEnd ? (
-                                    <>
-                                        <p className="text-center text-xs font-medium text-orange-600">Annulé — accès jusqu'au {renewDate}</p>
-                                        <Button variant="outline" className="w-full" onClick={handleResume} disabled={processing}>
-                                            {processing ? 'Chargement...' : "Réactiver l'abonnement"}
-                                        </Button>
-                                    </>
-                                ) : (
-                                    <Button
-                                        variant="ghost"
-                                        size="touch"
-                                        className="text-muted-foreground w-full text-sm"
-                                        onClick={handleCancel}
-                                        disabled={processing}
-                                    >
-                                        {processing ? 'Chargement...' : "Annuler l'abonnement"}
-                                    </Button>
-                                )}
-                                <button
-                                    type="button"
-                                    onClick={loadInvoices}
-                                    className="text-muted-foreground hover:text-foreground min-h-11 text-center text-sm underline"
-                                >
-                                    {loadingInvoices ? 'Chargement des factures…' : 'Voir mes factures'}
-                                </button>
-                                {invoices !== null &&
-                                    (invoices.length === 0 ? (
-                                        <p className="text-muted-foreground text-center text-xs">Aucune facture pour le moment.</p>
-                                    ) : (
-                                        <ul className="divide-border border-border divide-y rounded-xl border">
-                                            {invoices.map((inv) => (
-                                                <li key={inv.id} className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
-                                                    <span className="text-muted-foreground">{inv.date}</span>
-                                                    <span className="font-medium">{inv.total}</span>
-                                                    {(inv.pdf_url ?? inv.hosted_url) ? (
-                                                        <a
-                                                            href={inv.pdf_url ?? inv.hosted_url ?? '#'}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="text-primary font-medium underline"
-                                                        >
-                                                            PDF
-                                                        </a>
-                                                    ) : (
-                                                        <span className="text-muted-foreground">—</span>
-                                                    )}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    ))}
-                            </>
-                        ) : (
-                            <Button
-                                className="h-12 w-full rounded-xl bg-amber-400 text-base font-bold text-amber-950 hover:bg-amber-500 disabled:opacity-50"
-                                onClick={handleCheckout}
-                                disabled={processing || !stripeEnabled}
-                            >
-                                {processing
-                                    ? 'Redirection...'
-                                    : `S'abonner ${formatPrice(plans?.[selectedPlan])}${selectedPlan === 'monthly' ? '/mois' : '/an'}`}
-                            </Button>
-                        )}
-                        <p className="text-muted-foreground text-center text-xs">
-                            {stripeEnabled
-                                ? 'Paiement sécurisé Stripe · Annulable à tout moment'
-                                : 'Les abonnements sont temporairement indisponibles. Réessaie plus tard.'}
-                        </p>
-                        {!isPremium && stripeEnabled && (
-                            <p className="text-muted-foreground text-center text-xs">Le montant est converti dans ta devise au moment du paiement.</p>
-                        )}
-                    </CardFooter>
-                </Card>
+                {/* Paiement par carte (Stripe) : replie sous le Mobile Money, qui est le moyen
+                    principal au Cameroun. Cache tant que Stripe n'est pas branche. */}
+                {stripeRepliee && stripeEnabled && (
+                    <details className="group rounded-2xl border">
+                        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-semibold">
+                            Payer par carte bancaire
+                            <span aria-hidden className="text-muted-foreground transition group-open:rotate-180">
+                                ▾
+                            </span>
+                        </summary>
+                        <div className="border-t p-3">{carteStripe}</div>
+                    </details>
+                )}
+                {!stripeRepliee && (stripeEnabled || isPremium) && carteStripe}
             </div>
         </AppLayout>
     );
