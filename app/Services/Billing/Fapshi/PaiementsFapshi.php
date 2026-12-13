@@ -22,7 +22,9 @@ use InvalidArgumentException;
  *   par apprenant, et on n'en recree pas apres un timeout sans chercher ;
  * - on ne croit jamais un webhook ni l'adresse de retour : seul verifier(),
  *   qui relit GET /payment-status, peut ouvrir l'acces ;
- * - un paiement n'ouvre l'acces qu'une fois (activation_manuelle_id unique).
+ * - un paiement n'ouvre l'acces qu'une fois : activer() le « reserve » par
+ *   un UPDATE conditionnel (SUCCESSFUL -> ACTIVATION) dans la transaction,
+ *   ce qui marche aussi sur SQLite, ou lockForUpdate ne fait rien.
  */
 class PaiementsFapshi
 {
@@ -33,6 +35,18 @@ class PaiementsFapshi
 
     /** Fapshi accepte 6 lectures de statut par minute et par transaction. */
     private const ECART_LECTURES_SECONDES = 12;
+
+    /**
+     * Le pire temps d'une creation : initiate-pay, puis, apres un timeout,
+     * la recherche (un GET relance 2 fois), plus une marge. Le verrou anti
+     * double clic dure au moins ce temps.
+     */
+    public static function dureeMaxCreation(): int
+    {
+        $appel = FapshiClient::CONNEXION_SECONDES + FapshiClient::timeout();
+
+        return 4 * $appel + 10;
+    }
 
     public function __construct(private FapshiClient $client) {}
 
@@ -53,20 +67,33 @@ class PaiementsFapshi
         }
 
         // Contre le double clic : la deuxieme demande attend la premiere, puis
-        // retrouve le lien qu'elle vient de creer.
-        return Cache::lock("fapshi:demarrer:{$user->id}", 10)->block(5, function () use ($user, $formule) {
+        // retrouve le lien qu'elle vient de creer. Le verrou dure plus longtemps
+        // que la creation la plus lente, sinon une 2e demande creerait un 2e lien.
+        return Cache::lock("fapshi:demarrer:{$user->id}", self::dureeMaxCreation())->block(5, function () use ($user, $formule) {
+            // Une creation encore en cours (ou coupee net) : on n'en lance pas une autre.
+            $enCreation = FapshiPaiement::where('user_id', $user->id)
+                ->where('statut', 'en_cours')
+                ->where('created_at', '>', now()->subSeconds(self::dureeMaxCreation()))
+                ->exists();
+            if ($enCreation) {
+                throw new FapshiException('Un paiement est deja en cours de creation.', 0);
+            }
+
             // Toujours le prix du serveur, jamais un montant venu du navigateur.
             $montant = (int) Delegues::prix($user)[$formule];
 
+            // FAILED compte aussi : pendant 24 h, Fapshi laisse reessayer sur le
+            // meme lien. On le ferme avant d'en creer un autre (sinon deux liens
+            // payables, donc deux debits possibles).
             $ouverts = FapshiPaiement::where('user_id', $user->id)
-                ->whereIn('statut', FapshiPaiement::OUVERTS)
+                ->whereIn('statut', [...FapshiPaiement::OUVERTS, 'FAILED'])
                 ->where('expire_le', '>', now())
                 ->whereNull('activation_manuelle_id')
                 ->latest('id')
                 ->get();
 
             foreach ($ouverts as $ouvert) {
-                if ($ouvert->formule === $formule && $ouvert->montant === $montant && filled($ouvert->lien)
+                if ($ouvert->statut !== 'FAILED' && $ouvert->formule === $formule && $ouvert->montant === $montant && filled($ouvert->lien)
                     && $ouvert->expire_le->gt(now()->addMinutes(self::MARGE_EXPIRATION_MINUTES))) {
                     return $ouvert;
                 }
@@ -119,15 +146,22 @@ class PaiementsFapshi
     /**
      * Relit le statut chez Fapshi et ouvre l'acces si le paiement est reussi
      * et conforme. Seul chemin qui active. Ne leve pas d'exception sur une
-     * erreur de l'API : l'etat connu est renvoye tel quel.
+     * erreur de l'API ni de l'activation : l'etat connu est renvoye tel quel.
+     *
+     * $forcer (webhook) : lit meme si une lecture a eu lieu il y a moins de
+     * 12 s. Fapshi n'envoie le webhook qu'une fois : on ne peut pas l'ignorer.
+     * Une lecture de plus reste sous la limite de 6 par minute.
      */
-    public function verifier(FapshiPaiement $paiement): FapshiPaiement
+    public function verifier(FapshiPaiement $paiement, bool $forcer = false): FapshiPaiement
     {
         if (blank($paiement->trans_id) || $paiement->activation_manuelle_id !== null) {
             return $paiement;
         }
-        if (! Cache::add("fapshi:statut:{$paiement->trans_id}", 1, self::ECART_LECTURES_SECONDES)) {
-            return $paiement;
+        $cle = "fapshi:statut:{$paiement->trans_id}";
+        if ($forcer) {
+            Cache::put($cle, 1, self::ECART_LECTURES_SECONDES);
+        } elseif (! Cache::add($cle, 1, self::ECART_LECTURES_SECONDES)) {
+            return $paiement->refresh();
         }
 
         try {
@@ -142,7 +176,12 @@ class PaiementsFapshi
         $this->enregistrer($paiement, $transaction);
 
         if ($paiement->statut === 'SUCCESSFUL') {
-            $this->activer($paiement, $transaction);
+            try {
+                $this->activer($paiement, $transaction);
+            } catch (\Throwable $e) {
+                // Rien n'est ecrit (transaction annulee) : fapshi:verifier reessaiera.
+                Log::error('Fapshi : activation impossible', ['paiement' => $paiement->id, 'message' => $e->getMessage()]);
+            }
         }
 
         return $paiement->refresh();
@@ -194,19 +233,35 @@ class PaiementsFapshi
         return false;
     }
 
-    /** Ferme un lien ouvert (autre formule, autre prix, ou presque expire). */
-    public function fermer(FapshiPaiement $paiement): void
+    /**
+     * Ferme un lien (autre formule, autre prix, presque expire, ou echoue).
+     * EXPIRED seulement si Fapshi l'a confirme : sinon le lien reste payable,
+     * on garde son statut et fapshi:verifier continue de le relire.
+     */
+    public function fermer(FapshiPaiement $paiement): bool
     {
         if (filled($paiement->trans_id)) {
             try {
                 $this->client->expirer($paiement->trans_id);
             } catch (\Throwable $e) {
-                // Au mieux : si le lien reste payable, le webhook ou fapshi:verifier
-                // l'activera quand meme (verifier() lit le transId, pas le statut local).
                 Log::info('Fapshi : expiration du lien impossible', ['paiement' => $paiement->id, 'message' => $e->getMessage()]);
+
+                return false;
             }
         }
-        $paiement->update(['statut' => 'EXPIRED']);
+        // status EXPIRED dans payload : confirme par Fapshi, plus rien a relire.
+        $paiement->update([
+            'statut' => 'EXPIRED',
+            'payload' => array_merge($paiement->payload ?? [], ['status' => 'EXPIRED']),
+        ]);
+
+        return true;
+    }
+
+    /** Vrai si Fapshi a dit lui-meme que ce lien est expire (lecture ou expire-pay). */
+    public static function expirationConfirmee(FapshiPaiement $paiement): bool
+    {
+        return $paiement->statut === 'EXPIRED' && strtoupper((string) ($paiement->payload['status'] ?? '')) === 'EXPIRED';
     }
 
     public static function userId(int $id): string
@@ -271,6 +326,17 @@ class PaiementsFapshi
                 return;
             }
 
+            // Reserve le paiement : un seul processus peut faire passer la ligne
+            // de SUCCESSFUL a ACTIVATION. Un 2e (webhook, retour, commande) voit
+            // 0 ligne modifiee, ou attend puis voit activation_manuelle_id rempli.
+            $reserve = FapshiPaiement::whereKey($verrou->id)
+                ->where('statut', 'SUCCESSFUL')
+                ->whereNull('activation_manuelle_id')
+                ->update(['statut' => 'ACTIVATION']);
+            if ($reserve !== 1) {
+                return;
+            }
+
             $activation = app(ActivationMobileMoney::class)->activer(
                 $verrou->user,
                 null,
@@ -281,7 +347,7 @@ class PaiementsFapshi
                 $verrou->trans_id,
             );
 
-            $verrou->update(['activation_manuelle_id' => $activation->id]);
+            FapshiPaiement::whereKey($verrou->id)->update(['statut' => 'SUCCESSFUL', 'activation_manuelle_id' => $activation->id]);
         });
     }
 }

@@ -41,7 +41,7 @@ class FapshiWebhookController extends Controller
         try {
             $paiement = FapshiPaiement::where('trans_id', $transId)->first();
             if ($paiement) {
-                $paiements->verifier($paiement);
+                $paiements->verifier($paiement, forcer: true);
             }
         } catch (\Throwable $e) {
             Log::error('Fapshi : traitement du webhook impossible', ['trans_id' => $transId, 'message' => $e->getMessage()]);

@@ -21,6 +21,15 @@ class FapshiClient
 {
     private const IDENTIFIANT = '/^[A-Za-z0-9_-]{1,100}$/';
 
+    /** Delai max pour joindre Fapshi, en secondes (avant le timeout de reponse). */
+    public const CONNEXION_SECONDES = 5;
+
+    /** Delai max d'un appel, en secondes (FAPSHI_TIMEOUT, 20 par defaut). */
+    public static function timeout(): int
+    {
+        return max(1, (int) config('services.fapshi.timeout', 20));
+    }
+
     public static function estConfigure(): bool
     {
         return filled(config('services.fapshi.api_user')) && filled(config('services.fapshi.api_key'));
@@ -121,8 +130,8 @@ class FapshiClient
             ])
             ->acceptJson()
             ->asJson()
-            ->connectTimeout(5)
-            ->timeout((int) config('services.fapshi.timeout', 20));
+            ->connectTimeout(self::CONNEXION_SECONDES)
+            ->timeout(self::timeout());
 
         if (filled($ca = config('services.http.ca_bundle'))) {
             $requete = $requete->withOptions(['verify' => $ca]);
