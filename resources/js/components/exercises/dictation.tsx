@@ -58,7 +58,9 @@ export function Dictation({ question, onAnswer, selectedAnswer, disabled }: Dict
                     className="border-primary bg-primary/5 text-primary hover:bg-primary/10 flex items-center gap-3 rounded-xl border-2 px-6 py-4 transition disabled:opacity-50"
                 >
                     <img src="/icons/listening.png" alt="" width={24} height={24} style={{ objectFit: 'contain' }} />
-                    <span className="font-medium">{playing ? 'Lecture…' : playCount === 0 ? 'Écouter' : `Réécouter (${playCount})`}</span>
+                    <span className="font-medium">
+                        {playing ? 'Lecture…' : playCount === 0 ? 'Écouter' : `Réécouter (${playCount})`}
+                    </span>
                 </button>
             )}
 
@@ -67,7 +69,9 @@ export function Dictation({ question, onAnswer, selectedAnswer, disabled }: Dict
                     role="status"
                     className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
                 >
-                    <p className="font-bold">{hasAudio ? "L'enregistrement n'a pas pu être lu." : 'Cet exercice est arrivé sans enregistrement.'}</p>
+                    <p className="font-bold">
+                        {hasAudio ? "L'enregistrement n'a pas pu être lu." : "Cet exercice est arrivé sans enregistrement."}
+                    </p>
                     <p>Sans le son, la dictée est impossible : passe la question, elle ne comptera pas dans ton score.</p>
                     {!disabled && !selectedAnswer && (
                         <button

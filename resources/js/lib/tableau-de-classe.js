@@ -3,10 +3,7 @@
 
 /** « Awa Diallo » -> « AD », « paul » -> « P », vide -> « ? ». */
 export function initiales(nom) {
-    const mots = String(nom || '')
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean);
+    const mots = String(nom || '').trim().split(/\s+/).filter(Boolean);
     if (mots.length === 0) return '?';
     const lettres = mots.length === 1 ? [mots[0][0]] : [mots[0][0], mots[mots.length - 1][0]];
     return lettres.join('').toUpperCase();
@@ -14,11 +11,7 @@ export function initiales(nom) {
 
 /** Le prenom : le premier mot du nom. */
 export function prenom(nom) {
-    return (
-        String(nom || '')
-            .trim()
-            .split(/\s+/)[0] || '—'
-    );
+    return String(nom || '').trim().split(/\s+/)[0] || '—';
 }
 
 /**

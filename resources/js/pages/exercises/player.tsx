@@ -1,88 +1,68 @@
-import { coerceOption, collection } from '@/components/exercises/normalize-options';
-import { ETAPES_ECRIT, ETAPES_ORAL, ETAPES_SESSION, GenerationEnCours } from '@/components/generation-en-cours';
-import { playSound } from '@/hooks/use-sound';
-import AppLayout from '@/layouts/app-layout';
-import { amplifier, memeOrigine } from '@/lib/audio-fort';
-import { jouerSonReponse, memoriserSonReponse, sonReponseActif } from '@/lib/bip-reponse';
 import { instanceCourante } from '@/lib/instance';
-import { evaluateAnswer, expectedAnswerText, isBlankAnswer, isSkippedAnswer, needsServerEvaluation, optionList } from '@/lib/scoring';
+import AppLayout from '@/layouts/app-layout';
+import { ETAPES_ECRIT, ETAPES_ORAL, ETAPES_SESSION, GenerationEnCours } from '@/components/generation-en-cours';
+import { coerceOption, collection } from '@/components/exercises/normalize-options';
 import { assessmentAnswers } from '@/lib/session-answers.js';
-import { getCachedTtsUrl, prefetchExercisesAudio, rememberTtsUrl } from '@/lib/tts-cache';
-import { cn } from '@/lib/utils';
 import type { FormDataConvertible } from '@inertiajs/core';
 import { Head, router } from '@inertiajs/react';
-import {
-    AlertCircle,
-    BookOpen,
-    Check,
-    ChevronDown,
-    ChevronRight,
-    Headphones,
-    Info,
-    Loader2,
-    MessageSquare,
-    Mic,
-    PenLine,
-    Play,
-    Plus,
-    Puzzle,
-    Search,
-    Volume1,
-    Volume2,
-    VolumeX,
-    X,
-} from 'lucide-react';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { playSound } from '@/hooks/use-sound';
+import { jouerSonReponse, memoriserSonReponse, sonReponseActif } from '@/lib/bip-reponse';
+import { getCachedTtsUrl, rememberTtsUrl, prefetchExercisesAudio } from '@/lib/tts-cache';
+import { evaluateAnswer, expectedAnswerText, isBlankAnswer, isSkippedAnswer, needsServerEvaluation, optionList } from '@/lib/scoring';
+import { AlertCircle, BookOpen, Check, ChevronDown, ChevronRight, Headphones, Info, Loader2, MessageSquare, Mic, PenLine, Play, Plus, Puzzle, Search, Volume1, Volume2, VolumeX, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { amplifier, memeOrigine } from '@/lib/audio-fort';
 
 // Read the freshest CSRF token. The XSRF-TOKEN cookie tracks the live session,
 // whereas the <meta> tag is frozen at page load and goes stale on a long-running
 // session — which caused 419s on /api/tts/speak and the AI endpoints.
 function csrfToken(): string {
-    const cookie = document.cookie.split('; ').find((c) => c.startsWith('XSRF-TOKEN='));
+    const cookie = document.cookie.split('; ').find(c => c.startsWith('XSRF-TOKEN='));
     if (cookie) return decodeURIComponent(cookie.split('=')[1]);
     return (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement | null)?.content ?? '';
 }
 
-import { AcademicDiscussion } from '@/components/exercises/academic-discussion';
-import { AiChatFeedback } from '@/components/exercises/ai-chat-feedback';
-import { BuildASentence } from '@/components/exercises/build-a-sentence';
-import { CompleteTheWords } from '@/components/exercises/complete-the-words';
-import { DiagramLabeling } from '@/components/exercises/diagram-labeling';
-import { Dictation } from '@/components/exercises/dictation';
-import { EssayEditor } from '@/components/exercises/essay-editor';
-import { ExerciseErrorBoundary } from '@/components/exercises/exercise-error-boundary';
-import { ExerciseTimer } from '@/components/exercises/exercise-timer';
-import { FlowChartCompletion } from '@/components/exercises/flow-chart-completion';
-import { FormCompletion } from '@/components/exercises/form-completion';
-import { GapFill } from '@/components/exercises/gap-fill';
-import { GappedText } from '@/components/exercises/gapped-text';
-import { GraphDescription } from '@/components/exercises/graph-description';
-import { GuidedWriting } from '@/components/exercises/guided-writing';
-import { InsertText } from '@/components/exercises/insert-text';
-import { IntegratedTask } from '@/components/exercises/integrated-task';
-import { KeyWordTransformation } from '@/components/exercises/key-word-transformation';
-import { ListenChooseResponse } from '@/components/exercises/listen-choose-response';
-import { ListenRepeat } from '@/components/exercises/listen-repeat';
-import { Matching } from '@/components/exercises/matching';
 import { Mcq } from '@/components/exercises/mcq';
-import { MultipleMatching } from '@/components/exercises/multiple-matching';
-import { NoteCompletion } from '@/components/exercises/note-completion';
-import { OpenCloze } from '@/components/exercises/open-cloze';
-import { Ordering } from '@/components/exercises/ordering';
-import { PictureMcq } from '@/components/exercises/picture-mcq';
-import { RolePlay } from '@/components/exercises/role-play';
+import { TrueFalseNg } from '@/components/exercises/true-false-ng';
+import { GapFill } from '@/components/exercises/gap-fill';
+import { Matching } from '@/components/exercises/matching';
+import { EssayEditor } from '@/components/exercises/essay-editor';
 import { SentenceCompletion } from '@/components/exercises/sentence-completion';
 import { ShortAnswer } from '@/components/exercises/short-answer';
-import { ShortWriting } from '@/components/exercises/short-writing';
-import { SpeakingRecorder } from '@/components/exercises/speaking-recorder';
-import { SummaryCompletion } from '@/components/exercises/summary-completion';
-import { Synthesis } from '@/components/exercises/synthesis';
-import { TableCompletion } from '@/components/exercises/table-completion';
-import { TrueFalseNg } from '@/components/exercises/true-false-ng';
-import { VocabularyCard } from '@/components/exercises/vocabulary-card';
+import { NoteCompletion } from '@/components/exercises/note-completion';
+import { Ordering } from '@/components/exercises/ordering';
+import { Dictation } from '@/components/exercises/dictation';
+import { OpenCloze } from '@/components/exercises/open-cloze';
 import { WordFormation } from '@/components/exercises/word-formation';
+import { KeyWordTransformation } from '@/components/exercises/key-word-transformation';
+import { ShortWriting } from '@/components/exercises/short-writing';
+import { FormCompletion } from '@/components/exercises/form-completion';
+import { SummaryCompletion } from '@/components/exercises/summary-completion';
+import { TableCompletion } from '@/components/exercises/table-completion';
+import { FlowChartCompletion } from '@/components/exercises/flow-chart-completion';
+import { MultipleMatching } from '@/components/exercises/multiple-matching';
+import { InsertText } from '@/components/exercises/insert-text';
+import { GappedText } from '@/components/exercises/gapped-text';
+import { GraphDescription } from '@/components/exercises/graph-description';
+import { AcademicDiscussion } from '@/components/exercises/academic-discussion';
+import { SpeakingRecorder } from '@/components/exercises/speaking-recorder';
+import { RolePlay } from '@/components/exercises/role-play';
+import { DiagramLabeling } from '@/components/exercises/diagram-labeling';
+import { Synthesis } from '@/components/exercises/synthesis';
+import { IntegratedTask } from '@/components/exercises/integrated-task';
+import { ExerciseErrorBoundary } from '@/components/exercises/exercise-error-boundary';
+import { VocabularyCard } from '@/components/exercises/vocabulary-card';
+import { ListenRepeat } from '@/components/exercises/listen-repeat';
+import { PictureMcq } from '@/components/exercises/picture-mcq';
+import { CompleteTheWords } from '@/components/exercises/complete-the-words';
+import { BuildASentence } from '@/components/exercises/build-a-sentence';
+import { ListenChooseResponse } from '@/components/exercises/listen-choose-response';
+import { GuidedWriting } from '@/components/exercises/guided-writing';
+import { ExerciseTimer } from '@/components/exercises/exercise-timer';
+import { AiChatFeedback } from '@/components/exercises/ai-chat-feedback';
 import { nomFichierAudio } from '@/lib/format-audio';
 
 interface ExerciseContent {
@@ -141,8 +121,8 @@ interface Props {
             language: {
                 name: string;
                 slug?: string;
-            };
-        };
+            }
+        }
     };
     exercises: Exercise[];
     progress: {
@@ -155,16 +135,16 @@ interface Props {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each renderer declares its own question and answer shape
 const componentMap: Record<string, React.ComponentType<any>> = {
-    mcq: Mcq,
+    'mcq': Mcq,
     'true-false-ng': TrueFalseNg,
     'gap-fill': GapFill,
-    matching: Matching,
+    'matching': Matching,
     'essay-editor': EssayEditor,
     'sentence-completion': SentenceCompletion,
     'short-answer': ShortAnswer,
     'note-completion': NoteCompletion,
-    ordering: Ordering,
-    dictation: Dictation,
+    'ordering': Ordering,
+    'dictation': Dictation,
     'open-cloze': OpenCloze,
     'word-formation': WordFormation,
     'key-word-transformation': KeyWordTransformation,
@@ -181,7 +161,7 @@ const componentMap: Record<string, React.ComponentType<any>> = {
     'speaking-recorder': SpeakingRecorder,
     'role-play': RolePlay,
     'diagram-labeling': DiagramLabeling,
-    synthesis: Synthesis,
+    'synthesis': Synthesis,
     'integrated-task': IntegratedTask,
     'vocabulary-card': VocabularyCard,
     'listen-repeat': ListenRepeat,
@@ -197,16 +177,16 @@ const componentMap: Record<string, React.ComponentType<any>> = {
 // do. Rendered as a small badge above each question card so every type is covered
 // consistently (instead of patching 30 components individually).
 const INSTRUCTIONS: Record<string, string> = {
-    mcq: 'Choisis la bonne réponse',
+    'mcq': 'Choisis la bonne réponse',
     'true-false-ng': 'Choisis : Vrai, Faux ou Non mentionné',
     'gap-fill': 'Complète avec le mot manquant',
-    matching: 'Associe chaque élément à sa correspondance',
+    'matching': 'Associe chaque élément à sa correspondance',
     'multiple-matching': 'Associe chaque élément à sa correspondance',
     'sentence-completion': 'Complète la phrase',
     'short-answer': 'Écris ta réponse, puis valide',
     'note-completion': 'Complète les notes',
-    ordering: 'Remets les éléments dans le bon ordre',
-    dictation: 'Écoute puis écris ce que tu entends',
+    'ordering': 'Remets les éléments dans le bon ordre',
+    'dictation': 'Écoute puis écris ce que tu entends',
     'open-cloze': 'Complète le texte avec le mot juste',
     'word-formation': 'Forme le mot correct',
     'key-word-transformation': 'Réécris la phrase avec le mot imposé',
@@ -223,7 +203,7 @@ const INSTRUCTIONS: Record<string, string> = {
     'speaking-recorder': 'Enregistre ta réponse à voix haute',
     'role-play': 'Réponds à voix haute, puis valide',
     'diagram-labeling': 'Étiquette le schéma',
-    synthesis: 'Rédige ta synthèse, puis valide',
+    'synthesis': 'Rédige ta synthèse, puis valide',
     'integrated-task': 'Lis/écoute puis rédige ta réponse',
     'vocabulary-card': 'Mémorise puis valide',
     'listen-repeat': 'Écoute la phrase, puis répète-la à voix haute',
@@ -250,9 +230,7 @@ function HighlightedPassage({ text, highlight }: { text: string; highlight: stri
                     <mark key={i} className="rounded bg-amber-200 px-0.5 font-medium text-amber-950 dark:bg-amber-400/30 dark:text-amber-50">
                         {part}
                     </mark>
-                ) : (
-                    part
-                ),
+                ) : part
             )}
         </p>
     );
@@ -281,12 +259,9 @@ function BarreDeProgression({ libelle, fait, total }: { libelle: string; fait: n
                 aria-valuemax={total}
                 aria-valuenow={faites}
                 aria-valuetext={`${faites} sur ${total}`}
-                className="bg-muted h-1 overflow-hidden rounded-full"
+                className="h-1 overflow-hidden rounded-full bg-muted"
             >
-                <div
-                    className="bg-primary h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none"
-                    style={{ width: `${pourcent}%` }}
-                />
+                <div className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${pourcent}%` }} />
             </div>
         </div>
     );
@@ -297,18 +272,9 @@ function BarreDeProgression({ libelle, fait, total }: { libelle: string; fait: n
  * 14 px (11 px auparavant, dans des rouges et ambres ecrits en dur). L'alerte
  * passe par la couleur ET le fond de la pastille, aux couleurs du theme.
  */
-function ArcTimer({
-    seconds,
-    limit,
-    warning,
-    critical,
-    expired,
-}: {
-    seconds: number;
-    limit: number;
-    warning: boolean;
-    critical: boolean;
-    expired: boolean;
+function ArcTimer({ seconds, limit, warning, critical, expired }: {
+    seconds: number; limit: number;
+    warning: boolean; critical: boolean; expired: boolean;
 }) {
     const r = 9;
     const circ = 2 * Math.PI * r;
@@ -326,16 +292,14 @@ function ArcTimer({
                 alerte
                     ? 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-200'
                     : warning
-                      ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-100'
-                      : 'bg-muted text-foreground',
+                        ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-100'
+                        : 'bg-muted text-foreground',
             )}
         >
             <svg viewBox="0 0 24 24" className="size-[18px] -rotate-90" aria-hidden="true">
                 <circle cx="12" cy="12" r={r} fill="none" stroke="currentColor" strokeOpacity={0.2} strokeWidth="3" />
                 <circle
-                    cx="12"
-                    cy="12"
-                    r={r}
+                    cx="12" cy="12" r={r}
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="3"
@@ -346,9 +310,7 @@ function ArcTimer({
                     style={{ transition: 'stroke-dashoffset 0.9s linear' }}
                 />
             </svg>
-            <span aria-hidden="true">
-                {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}
-            </span>
+            <span aria-hidden="true">{String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}</span>
         </div>
     );
 }
@@ -425,10 +387,7 @@ function CaracteresSpeciaux({ langue, zone, cle }: { langue: string; zone: React
     const inserer = (c: string) => {
         const el = zone.current;
         const memorise = dernierChamp.current;
-        const champ =
-            memorise && el?.contains(memorise) && !memorise.disabled
-                ? memorise
-                : el?.querySelector<HTMLInputElement | HTMLTextAreaElement>(CHAMP_TEXTE);
+        const champ = memorise && el?.contains(memorise) && !memorise.disabled ? memorise : el?.querySelector<HTMLInputElement | HTMLTextAreaElement>(CHAMP_TEXTE);
         if (!champ) return;
         const debut = champ.selectionStart ?? champ.value.length;
         const fin = champ.selectionEnd ?? debut;
@@ -444,8 +403,7 @@ function CaracteresSpeciaux({ langue, zone, cle }: { langue: string; zone: React
     };
 
     const garderLeFocus = (e: React.MouseEvent) => e.preventDefault();
-    const touche =
-        'inline-flex h-11 min-w-11 items-center justify-center rounded-xl border-[1.5px] border-border bg-card px-2 text-lg font-semibold text-foreground transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+    const touche = 'inline-flex h-11 min-w-11 items-center justify-center rounded-xl border-[1.5px] border-border bg-card px-2 text-lg font-semibold text-foreground transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
     return (
         <div role="group" aria-label="Caractères spéciaux" className="mt-4 flex flex-wrap items-center gap-1.5">
@@ -506,18 +464,18 @@ function asText(v: unknown): string {
 }
 
 function normalizeExplObj(o: Record<string, unknown>): ExplanationObj {
-    const ft = o.french_translation && typeof o.french_translation === 'object' ? (o.french_translation as Record<string, unknown>) : undefined;
+    const ft = o.french_translation && typeof o.french_translation === 'object'
+        ? o.french_translation as Record<string, unknown>
+        : undefined;
     return {
         concept: asText(o.concept),
         evidence: asText(o.evidence),
         hint: asText(o.hint),
-        french_translation: ft
-            ? {
-                  concept: asText(ft.concept),
-                  evidence: asText(ft.evidence),
-                  hint: asText(ft.hint),
-              }
-            : undefined,
+        french_translation: ft ? {
+            concept: asText(ft.concept),
+            evidence: asText(ft.evidence),
+            hint: asText(ft.hint),
+        } : undefined,
     };
 }
 
@@ -578,11 +536,7 @@ function givenAnswerText(question: PlayerQuestion, given: unknown): string {
             .filter(Boolean)
             .join(', ');
     }
-    if (Array.isArray(given))
-        return given
-            .map((value) => String(value ?? '').trim())
-            .filter(Boolean)
-            .join(' → ');
+    if (Array.isArray(given)) return given.map((value) => String(value ?? '').trim()).filter(Boolean).join(' → ');
 
     const text = String(given).trim();
     if (/^[A-Za-z]$/.test(text) && Array.isArray(question.options)) {
@@ -605,20 +559,13 @@ function FormattedFeedback({ text, className }: { text: string; className?: stri
     const body = text.replace(/<\/?evidence>/gi, '').trim();
 
     const renderInline = (s: string, keyPrefix: string) =>
-        s
-            .split(/(\*\*[^*]+\*\*)/g)
-            .map((part, i) =>
-                part.startsWith('**') && part.endsWith('**') ? (
-                    <strong key={`${keyPrefix}-${i}`}>{part.slice(2, -2)}</strong>
-                ) : (
-                    <React.Fragment key={`${keyPrefix}-${i}`}>{part}</React.Fragment>
-                ),
-            );
+        s.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+            part.startsWith('**') && part.endsWith('**')
+                ? <strong key={`${keyPrefix}-${i}`}>{part.slice(2, -2)}</strong>
+                : <React.Fragment key={`${keyPrefix}-${i}`}>{part}</React.Fragment>
+        );
 
-    const lines = body
-        .split('\n')
-        .map((l) => l.trim())
-        .filter(Boolean);
+    const lines = body.split('\n').map(l => l.trim()).filter(Boolean);
 
     return (
         <div className={className}>
@@ -627,12 +574,13 @@ function FormattedFeedback({ text, className }: { text: string; className?: stri
                 const content = isBullet ? line.slice(2) : line;
                 return (
                     <p key={i} className={isBullet ? 'pl-3 leading-snug' : 'leading-snug'}>
-                        {isBullet ? '• ' : ''}
-                        {renderInline(content, `l${i}`)}
+                        {isBullet ? '• ' : ''}{renderInline(content, `l${i}`)}
                     </p>
                 );
             })}
-            {evidence && <p className="mt-1 border-l-2 border-red-300 pl-2 italic opacity-80">{renderInline(evidence, 'ev')}</p>}
+            {evidence && (
+                <p className="mt-1 border-l-2 border-red-300 pl-2 italic opacity-80">{renderInline(evidence, 'ev')}</p>
+            )}
         </div>
     );
 }
@@ -722,26 +670,16 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
     // map keyed on English names ("German"/"French") silently fell through to 'en'
     // — which is why a German reading passage was read with an English voice.
     const NAME_TO_SLUG: Record<string, string> = {
-        English: 'english',
-        Anglais: 'english',
-        French: 'french',
-        Français: 'french',
-        Francais: 'french',
-        German: 'german',
-        Allemand: 'german',
-        Deutsch: 'german',
-        Spanish: 'spanish',
-        Espagnol: 'spanish',
-        Español: 'spanish',
-        Italian: 'italian',
-        Italien: 'italian',
-        Italiano: 'italian',
-        Chinese: 'chinese',
-        Chinois: 'chinese',
-        'Chinois Mandarin': 'chinese',
-        中文: 'chinese',
+        English: 'english', Anglais: 'english',
+        French: 'french', Français: 'french', Francais: 'french',
+        German: 'german', Allemand: 'german', Deutsch: 'german',
+        Spanish: 'spanish', Espagnol: 'spanish', Español: 'spanish',
+        Italian: 'italian', Italien: 'italian', Italiano: 'italian',
+        Chinese: 'chinese', Chinois: 'chinese', 'Chinois Mandarin': 'chinese', 中文: 'chinese',
     };
-    const nodeCode = node.exam.language.slug ?? NAME_TO_SLUG[node.exam.language.name] ?? 'en';
+    const nodeCode = node.exam.language.slug
+        ?? NAME_TO_SLUG[node.exam.language.name]
+        ?? 'en';
     const componentKey = exercise?.exercise_type?.component_key ?? 'mcq';
     // Listening skill → the passage is a TRANSCRIPT that must NOT be shown (the
     // learner has to LISTEN, not read). We render an audio-only card instead and
@@ -751,20 +689,17 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
     // Une erreur est rejouée en fin de séance, dans un autre exercice : elle emporte
     // donc son contexte, sinon la révision affiche la consigne et le texte de
     // l'exercice courant sur une question qui n'a rien à voir.
-    const questionContext = useMemo(
-        () => ({
-            component_key: exercise?.exercise_type?.component_key ?? 'mcq',
-            skill_type: exercise?.exercise_type?.skill_type ?? '',
-            type_name: exercise?.exercise_type?.name ?? '',
-            passage: exercise?.content?.passage ?? '',
-            // Le son de l'exercice d'origine : en révision, la question revient seule,
-            // et le lecteur jouait le son du DERNIER exercice de la séance, sans aucun
-            // rapport avec la question affichée.
-            content_audio_text: exercise?.content?.audio_text ?? '',
-            content_audio_url: exercise?.content?.audio_url ?? '',
-        }),
-        [exercise],
-    );
+    const questionContext = useMemo(() => ({
+        component_key: exercise?.exercise_type?.component_key ?? 'mcq',
+        skill_type: exercise?.exercise_type?.skill_type ?? '',
+        type_name: exercise?.exercise_type?.name ?? '',
+        passage: exercise?.content?.passage ?? '',
+        // Le son de l'exercice d'origine : en révision, la question revient seule,
+        // et le lecteur jouait le son du DERNIER exercice de la séance, sans aucun
+        // rapport avec la question affichée.
+        content_audio_text: exercise?.content?.audio_text ?? '',
+        content_audio_url: exercise?.content?.audio_url ?? '',
+    }), [exercise]);
 
     // Chrono tiré du temps officiel de l'épreuve (app/Support/TempsReglementaire.php) :
     // la première question d'un exercice inclut le temps de lire le texte.
@@ -773,27 +708,9 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
         if (chrono && chrono.par_question > 0) {
             return chrono.par_question + (currentQuestionIndex === 0 && !isReviewMode ? chrono.lecture : 0);
         }
-        const writingTypes = [
-            'essay-editor',
-            'short-writing',
-            'graph-description',
-            'academic-discussion',
-            'synthesis',
-            'integrated-task',
-            'guided-writing',
-        ];
+        const writingTypes = ['essay-editor', 'short-writing', 'graph-description', 'academic-discussion', 'synthesis', 'integrated-task', 'guided-writing'];
         const speakingTypes = ['speaking-recorder', 'role-play', 'listen-repeat'];
-        const longTypes = [
-            'gapped-text',
-            'insert-text',
-            'table-completion',
-            'flow-chart-completion',
-            'summary-completion',
-            'form-completion',
-            'diagram-labeling',
-            'multiple-matching',
-            'complete-the-words',
-        ];
+        const longTypes = ['gapped-text', 'insert-text', 'table-completion', 'flow-chart-completion', 'summary-completion', 'form-completion', 'diagram-labeling', 'multiple-matching', 'complete-the-words'];
         // Timers kept tight enough to feel the effort, but long enough not to
         // punish reading: exercises with a reference passage get extra time to read it.
         const hasPassage = !!exercise?.content?.passage;
@@ -831,12 +748,12 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
     // Listening audio source (transcript that stays hidden) — see isListening above.
     const revue = question as (PlayerQuestion & { content_audio_text?: string; content_audio_url?: string; passage?: string }) | undefined;
     const listeningAudioText: string = isReviewMode
-        ? revue?.content_audio_text || revue?.audio_text || (typeof revue?.passage === 'string' ? revue.passage : '') || ''
-        : exercise?.content?.audio_text || question?.audio_text || exercise?.content?.passage || '';
+        ? (revue?.content_audio_text || revue?.audio_text || (typeof revue?.passage === 'string' ? revue.passage : '') || '')
+        : (exercise?.content?.audio_text || question?.audio_text || exercise?.content?.passage || '');
     // Pre-generated audio file (built before the exercise loads) → instant play.
     const listeningAudioUrl: string | undefined = isReviewMode
-        ? revue?.audio_url || revue?.content_audio_url || undefined
-        : question?.audio_url || exercise?.content?.audio_url || undefined;
+        ? (revue?.audio_url || revue?.content_audio_url || undefined)
+        : (question?.audio_url || exercise?.content?.audio_url || undefined);
 
     // Reset the play counter each time we move to a new question, and stop any
     // audio still playing so it doesn't bleed into the next question.
@@ -849,12 +766,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
     }, [currentExerciseIndex, currentQuestionIndex]);
 
     // Stop audio on unmount (leaving the session).
-    useEffect(
-        () => () => {
-            currentAudioRef.current?.pause();
-        },
-        [],
-    );
+    useEffect(() => () => { currentAudioRef.current?.pause(); }, []);
 
     // Prefetch ALL the session's audio at mount (TTS texts + pre-generated MP3s),
     // so pressing "Écouter" mid-exercise plays instantly instead of firing the
@@ -864,7 +776,9 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const totalQuestionsInSession = useMemo(() => exercises.reduce((acc, ex) => acc + (ex.questions?.length ?? 0), 0), [exercises]);
+    const totalQuestionsInSession = useMemo(() =>
+        exercises.reduce((acc, ex) => acc + (ex.questions?.length ?? 0), 0)
+    , [exercises]);
 
     const overallProgressCount = useMemo(() => {
         let count = 0;
@@ -879,20 +793,18 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
     // leak each other's answer into the input. We strip the prefix before sending
     // to the backend, which expects a plain { questionId: answer } map.
     const answerKey = useCallback(
-        (qid: string | undefined, exIdx = currentExerciseIndex) =>
-            isReviewMode ? `review-${question?.exercise_id}::${qid ?? ''}` : `${exIdx}::${qid ?? ''}`,
-        [currentExerciseIndex, isReviewMode, question?.exercise_id],
+        (qid: string | undefined, exIdx = currentExerciseIndex) => isReviewMode
+            ? `review-${question?.exercise_id}::${qid ?? ''}`
+            : `${exIdx}::${qid ?? ''}`,
+        [currentExerciseIndex, isReviewMode, question?.exercise_id]
     );
 
-    const handleAnswer = useCallback(
-        (questionId: string, answer: FormDataConvertible) => {
-            // Ni apres la correction, ni pendant la verification par le serveur :
-            // le verdict affiche doit porter sur la reponse enregistree.
-            if (isChecked || isVerifying) return;
-            setAnswers((prev) => ({ ...prev, [answerKey(questionId)]: answer }));
-        },
-        [isChecked, isVerifying, answerKey],
-    );
+    const handleAnswer = useCallback((questionId: string, answer: FormDataConvertible) => {
+        // Ni apres la correction, ni pendant la verification par le serveur :
+        // le verdict affiche doit porter sur la reponse enregistree.
+        if (isChecked || isVerifying) return;
+        setAnswers(prev => ({ ...prev, [answerKey(questionId)]: answer }));
+    }, [isChecked, isVerifying, answerKey]);
 
     /** Prépare (et débloque) le lecteur partagé, dans le geste de l'apprenant. */
     const unlockedPlayer = useCallback((): HTMLAudioElement => {
@@ -912,173 +824,153 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
         return audio;
     }, []);
 
-    const playTts = useCallback(
-        async (text: string, id: string) => {
-            // Garde synchrone (ref) : l'état playingTts est asynchrone, deux appels
-            // rapprochés (double-clic, ou onerror + catch du même échec) passaient
-            // tous les deux → deux lectures superposées (effet écho).
-            if (playingTts === id || ttsBusyRef.current) return;
-            ttsBusyRef.current = true;
-            setPlayingTts(id);
+    const playTts = useCallback(async (text: string, id: string) => {
+        // Garde synchrone (ref) : l'état playingTts est asynchrone, deux appels
+        // rapprochés (double-clic, ou onerror + catch du même échec) passaient
+        // tous les deux → deux lectures superposées (effet écho).
+        if (playingTts === id || ttsBusyRef.current) return;
+        ttsBusyRef.current = true;
+        setPlayingTts(id);
 
-            // Only the recording matters here: a failed question read-out leaves its text visible.
-            const unavailable = () => {
-                if (id === 'passage') setAudioUnavailable(true);
-            };
+        // Only the recording matters here: a failed question read-out leaves its text visible.
+        const unavailable = () => {
+            if (id === 'passage') setAudioUnavailable(true);
+        };
 
-            const player = unlockedPlayer();
+        const player = unlockedPlayer();
 
-            const playUrl = (url: string) => {
-                // Un seul lecteur, réutilisé : c'est lui qui a reçu le droit de jouer.
-                const audio = player;
-                audio.pause();
-                // Un son d'un autre site passe par la chaîne Web Audio : il doit être demandé en CORS.
-                audio.crossOrigin = memeOrigine(url) ? null : 'anonymous';
-                audio.src = url;
-                const done = () => {
-                    ttsBusyRef.current = false;
-                    setPlayingTts(null);
-                };
-                const failed = () => {
-                    done();
-                    unavailable();
-                };
-                audio.onended = done;
-                audio.onerror = failed;
-                audio.play().catch(failed);
-            };
+        const playUrl = (url: string) => {
+            // Un seul lecteur, réutilisé : c'est lui qui a reçu le droit de jouer.
+            const audio = player;
+            audio.pause();
+            // Un son d'un autre site passe par la chaîne Web Audio : il doit être demandé en CORS.
+            audio.crossOrigin = memeOrigine(url) ? null : 'anonymous';
+            audio.src = url;
+            const done = () => { ttsBusyRef.current = false; setPlayingTts(null); };
+            const failed = () => { done(); unavailable(); };
+            audio.onended = done;
+            audio.onerror = failed;
+            audio.play().catch(failed);
+        };
 
-            // Instant path: prefetched at session mount (see prefetchExercisesAudio).
-            const cachedUrl = getCachedTtsUrl(text, nodeCode);
-            if (cachedUrl) {
-                playUrl(cachedUrl);
-                return;
-            }
+        // Instant path: prefetched at session mount (see prefetchExercisesAudio).
+        const cachedUrl = getCachedTtsUrl(text, nodeCode);
+        if (cachedUrl) {
+            playUrl(cachedUrl);
+            return;
+        }
 
-            try {
-                const response = await fetch(route('tts.speak'), {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-XSRF-TOKEN': csrfToken(),
-                    },
-                    body: JSON.stringify({ text, lang: nodeCode }),
-                });
-                if (!response.ok) throw new Error(`TTS HTTP ${response.status}`);
-                const data = await response.json();
-                if (data.audio_url) {
-                    rememberTtsUrl(text, nodeCode, data.audio_url);
-                    playUrl(data.audio_url);
-                } else {
-                    ttsBusyRef.current = false;
-                    setPlayingTts(null);
-                    unavailable();
-                }
-            } catch (error) {
-                console.error('TTS error:', error);
+        try {
+            const response = await fetch(route('tts.speak'), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-XSRF-TOKEN': csrfToken(),
+                },
+                body: JSON.stringify({ text, lang: nodeCode })
+            });
+            if (!response.ok) throw new Error(`TTS HTTP ${response.status}`);
+            const data = await response.json();
+            if (data.audio_url) {
+                rememberTtsUrl(text, nodeCode, data.audio_url);
+                playUrl(data.audio_url);
+            } else {
                 ttsBusyRef.current = false;
                 setPlayingTts(null);
                 unavailable();
             }
-        },
-        [nodeCode, playingTts, unlockedPlayer],
-    );
+        } catch (error) {
+            console.error('TTS error:', error);
+            ttsBusyRef.current = false;
+            setPlayingTts(null);
+            unavailable();
+        }
+    }, [nodeCode, playingTts, unlockedPlayer]);
 
     // Play a listening recording: prefer the pre-generated audio file (instant),
     // fall back to live TTS only if the file wasn't pre-built.
-    const playListening = useCallback(
-        (url: string | undefined, text: string) => {
-            if (playingTts === 'passage') return;
-            if (url) {
-                setPlayingTts('passage');
-                // Lecteur unique, débloqué dans le clic (voir unlockedPlayer).
-                const audio = unlockedPlayer();
-                audio.crossOrigin = memeOrigine(url) ? null : 'anonymous';
-                audio.src = url;
-                // Le fallback TTS ne doit partir qu'UNE fois : sur un fichier en échec
-                // (ex. 404 du symlink storage), onerror ET le rejet de play() se
-                // déclenchaient tous les deux → deux lectures TTS superposées (écho).
-                let fellBack = false;
-                const fallback = () => {
-                    if (fellBack) return;
-                    fellBack = true;
-                    setPlayingTts(null);
-                    if (text) playTts(text, 'passage');
-                };
-                audio.onended = () => setPlayingTts(null);
-                audio.onerror = fallback;
-                audio.play().catch(fallback);
-                return;
-            }
-            if (text) playTts(text, 'passage');
-        },
-        [playingTts, playTts, unlockedPlayer],
-    );
+    const playListening = useCallback((url: string | undefined, text: string) => {
+        if (playingTts === 'passage') return;
+        if (url) {
+            setPlayingTts('passage');
+            // Lecteur unique, débloqué dans le clic (voir unlockedPlayer).
+            const audio = unlockedPlayer();
+            audio.crossOrigin = memeOrigine(url) ? null : 'anonymous';
+            audio.src = url;
+            // Le fallback TTS ne doit partir qu'UNE fois : sur un fichier en échec
+            // (ex. 404 du symlink storage), onerror ET le rejet de play() se
+            // déclenchaient tous les deux → deux lectures TTS superposées (écho).
+            let fellBack = false;
+            const fallback = () => {
+                if (fellBack) return;
+                fellBack = true;
+                setPlayingTts(null);
+                if (text) playTts(text, 'passage');
+            };
+            audio.onended = () => setPlayingTts(null);
+            audio.onerror = fallback;
+            audio.play().catch(fallback);
+            return;
+        }
+        if (text) playTts(text, 'passage');
+    }, [playingTts, playTts, unlockedPlayer]);
 
-    const fetchExplanation = useCallback(
-        async (questionObj = question) => {
-            if (!questionObj) return;
+    const fetchExplanation = useCallback(async (questionObj = question) => {
+        if (!questionObj) return;
 
-            // Multi-field types (note/form/table/summary/flow-chart-completion) keep
-            // their expected answers in `correct_answers` (a key→value map), not the
-            // single `correct_answer` string every other type uses. Without this,
-            // the request went out with an empty correct_answer, which Laravel's
-            // `required` rule rejects — and without an Accept: application/json
-            // header the validation-failure response comes back as an HTML page,
-            // crashing res.json() with "Unexpected token '<'".
-            const userAnswerRaw = answers[answerKey(questionObj.id)];
-            const correctAnswerText = expectedAnswerText(questionObj);
-            const userAnswerText =
-                userAnswerRaw && typeof userAnswerRaw === 'object' ? Object.values(userAnswerRaw).join(', ') : String(userAnswerRaw ?? '');
+        // Multi-field types (note/form/table/summary/flow-chart-completion) keep
+        // their expected answers in `correct_answers` (a key→value map), not the
+        // single `correct_answer` string every other type uses. Without this,
+        // the request went out with an empty correct_answer, which Laravel's
+        // `required` rule rejects — and without an Accept: application/json
+        // header the validation-failure response comes back as an HTML page,
+        // crashing res.json() with "Unexpected token '<'".
+        const userAnswerRaw = answers[answerKey(questionObj.id)];
+        const correctAnswerText = expectedAnswerText(questionObj);
+        const userAnswerText = (userAnswerRaw && typeof userAnswerRaw === 'object')
+            ? Object.values(userAnswerRaw).join(', ')
+            : String(userAnswerRaw ?? '');
 
-            if (!correctAnswerText.trim() || !userAnswerText.trim()) return;
+        if (!correctAnswerText.trim() || !userAnswerText.trim()) return;
 
-            // Note taking and tables have no question text, yet the server requires one:
-            // fall back to what the learner actually worked on.
-            const prompt =
-                [
-                    questionObj.prompt,
-                    questionObj.text,
-                    questionObj.statement,
-                    questionObj.title,
-                    questionObj.audio_text,
-                    exercise?.content?.passage,
-                    exercise?.exercise_type?.name,
-                ].find((value): value is string => typeof value === 'string' && value.trim() !== '') ?? 'Exercice';
-            const unavailableText = 'L’explication détaillée n’est pas disponible pour le moment.';
+        // Note taking and tables have no question text, yet the server requires one:
+        // fall back to what the learner actually worked on.
+        const prompt = [
+            questionObj.prompt, questionObj.text, questionObj.statement, questionObj.title,
+            questionObj.audio_text, exercise?.content?.passage, exercise?.exercise_type?.name,
+        ].find((value): value is string => typeof value === 'string' && value.trim() !== '') ?? 'Exercice';
+        const unavailableText = 'L’explication détaillée n’est pas disponible pour le moment.';
 
-            setFetchingExplanation(true);
-            try {
-                const res = await fetch(route('api.ai.explain'), {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Accept: 'application/json',
-                        'X-XSRF-TOKEN': csrfToken(),
-                        'X-Requested-With': 'XMLHttpRequest',
-                    },
-                    body: JSON.stringify({
-                        prompt,
-                        user_answer: userAnswerText,
-                        correct_answer: correctAnswerText,
-                        language: node.exam.language.name,
-                    }),
-                });
-                if (!res.ok) throw new Error(`Explain HTTP ${res.status}`);
-                const data = await res.json();
-                const parsedExpl = parseExplanation(data.explanation);
-                setExplanation(parsedExpl ?? unavailableText);
-                setHighlightedText(getEvidenceText(parsedExpl));
-            } catch (error) {
-                console.error('Failed to fetch explanation:', error);
-                // The expected answer stays on screen; say plainly that the detail is missing.
-                setExplanation(unavailableText);
-            } finally {
-                setFetchingExplanation(false);
-            }
-        },
-        [question, answers, answerKey, node.exam.language.name, exercise],
-    );
+        setFetchingExplanation(true);
+        try {
+            const res = await fetch(route('api.ai.explain'), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-XSRF-TOKEN': csrfToken(),
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({
+                    prompt,
+                    user_answer: userAnswerText,
+                    correct_answer: correctAnswerText,
+                    language: node.exam.language.name
+                })
+            });
+            if (!res.ok) throw new Error(`Explain HTTP ${res.status}`);
+            const data = await res.json();
+            const parsedExpl = parseExplanation(data.explanation);
+            setExplanation(parsedExpl ?? unavailableText);
+            setHighlightedText(getEvidenceText(parsedExpl));
+        } catch (error) {
+            console.error('Failed to fetch explanation:', error);
+            // The expected answer stays on screen; say plainly that the detail is missing.
+            setExplanation(unavailableText);
+        } finally {
+            setFetchingExplanation(false);
+        }
+    }, [question, answers, answerKey, node.exam.language.name, exercise]);
 
     const checkAnswer = useCallback(async () => {
         if (!question || isChecked || isVerifying) return;
@@ -1108,17 +1000,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
             return;
         }
 
-        const aiTypes = [
-            'essay-editor',
-            'speaking-recorder',
-            'role-play',
-            'short-writing',
-            'graph-description',
-            'academic-discussion',
-            'synthesis',
-            'integrated-task',
-            'guided-writing',
-        ];
+        const aiTypes = ['essay-editor', 'speaking-recorder', 'role-play', 'short-writing', 'graph-description', 'academic-discussion', 'synthesis', 'integrated-task', 'guided-writing'];
         let isRight = false;
         let aiFeedback = null;
 
@@ -1128,13 +1010,9 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                 const formData = new FormData();
                 formData.append('exercise_id', String(exercise.id));
                 formData.append('question_id', String(question.id));
-
+                
                 if (currentAnswer instanceof Blob) {
-                    formData.append(
-                        'answer',
-                        currentAnswer,
-                        currentAnswer instanceof File ? currentAnswer.name : nomFichierAudio('recording', currentAnswer),
-                    );
+                    formData.append('answer', currentAnswer, currentAnswer instanceof File ? currentAnswer.name : nomFichierAudio('recording', currentAnswer));
                 } else {
                     formData.append('answer', String(currentAnswer));
                 }
@@ -1142,7 +1020,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                 const res = await fetch(route('api.exercise.verify-single'), {
                     method: 'POST',
                     headers: { 'X-XSRF-TOKEN': csrfToken() },
-                    body: formData,
+                    body: formData
                 });
                 const data = await res.json();
                 isRight = data.correct;
@@ -1155,7 +1033,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                 // (even an empty string = "audio, but heard nothing") so the UI can
                 // always show "Ce que l'IA a entendu" / a clear no-audio state.
                 if (data.transcription !== null && data.transcription !== undefined) {
-                    setAnswers((prev) => ({
+                    setAnswers(prev => ({
                         ...prev,
                         [`${question.id}_transcription`]: data.transcription === '' ? '(aucun son détecté)' : data.transcription,
                     }));
@@ -1196,24 +1074,12 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
         if (!isRight && !isReviewMode) {
             // Add to mistakes queue if not already a retry. We never grow the queue
             // during review mode itself, otherwise the end condition recedes forever.
-            const isAlreadyMistake = mistakes.some((m) => m.id === question.id && m.exercise_id === exercise.id);
+            const isAlreadyMistake = mistakes.some(m => m.id === question.id && m.exercise_id === exercise.id);
             if (!isAlreadyMistake) {
-                setMistakes((prev) => [...prev, { ...question, exercise_id: exercise.id, ...questionContext }]);
+                setMistakes(prev => [...prev, { ...question, exercise_id: exercise.id, ...questionContext }]);
             }
         }
-    }, [
-        question,
-        isChecked,
-        answers,
-        answerKey,
-        activeComponentKey,
-        questionContext,
-        fetchExplanation,
-        exercise.id,
-        isVerifying,
-        mistakes,
-        isReviewMode,
-    ]);
+    }, [question, isChecked, answers, answerKey, activeComponentKey, questionContext, fetchExplanation, exercise.id, isVerifying, mistakes, isReviewMode]);
 
     const nextStep = useCallback(() => {
         // Block re-entry while a transition is already in flight (double click, or
@@ -1236,9 +1102,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
         setHighlightedText(null);
         setSpeakingPoints(null);
 
-        const isEndOfExercises =
-            currentExerciseIndex === exercises.length - 1 &&
-            currentQuestionIndex === (isReviewMode ? reviewQueue.length - 1 : (exercise?.questions?.length ?? 0) - 1);
+        const isEndOfExercises = currentExerciseIndex === exercises.length - 1 && currentQuestionIndex === (isReviewMode ? reviewQueue.length - 1 : (exercise?.questions?.length ?? 0) - 1);
 
         if (isEndOfExercises) {
             if (!isReviewMode && mistakes.length > 0) {
@@ -1250,7 +1114,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                     setIsReviewMode(true);
                     setCurrentQuestionIndex(0);
                     setVisible(true);
-                    setTimerKey((k) => k + 1);
+                    setTimerKey(k => k + 1);
                     advancingRef.current = false;
                 }, 220);
                 return;
@@ -1267,83 +1131,60 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
             setSubmitting(true);
             setSubmitError(null);
             playSound('complete');
-            router.post(
-                route('exercise.submit_session', node.id),
-                {
-                    answers_by_exercise: answersByExercise,
-                    node_id: node.id,
-                    time_spent: timeSpentRef.current,
-                    exercise_ids: exercises.map((e) => e.id),
-                    // Jeton a usage unique : il empeche qu'un renvoi de la meme seance
-                    // (bouton Retour, double envoi) recredite XP et tentatives.
-                    session_token: sessionToken ?? '',
-                },
-                {
-                    forceFormData: true,
-                    // Un refus du serveur revenait sur cette page en la rechargeant : la
-                    // séance reprenait à la dernière question, sans aucun message, et
-                    // « Terminer » renvoyait au même endroit. On garde l'état et on dit
-                    // pourquoi l'envoi a échoué, avec la possibilité de réessayer.
-                    preserveState: true,
-                    preserveScroll: true,
-                    onSuccess: (page) => {
-                        if (page.component === 'exercises/player') {
-                            const erreur = (page.props as { flash?: { error?: string } }).flash?.error;
-                            setSubmitError(erreur || 'La séance n’a pas pu être enregistrée. Réessaie dans un instant.');
-                            setIsChecked(true);
-                        }
-                    },
-                    onError: (errors) => {
-                        const premiere = Object.values(errors)[0];
-                        setSubmitError(
-                            premiere
-                                ? `La séance n’a pas pu être enregistrée : ${premiere}`
-                                : 'La séance n’a pas pu être enregistrée. Réessaie dans un instant.',
-                        );
+            router.post(route('exercise.submit_session', node.id), {
+                answers_by_exercise: answersByExercise,
+                node_id: node.id,
+                time_spent: timeSpentRef.current,
+                exercise_ids: exercises.map((e) => e.id),
+                // Jeton a usage unique : il empeche qu'un renvoi de la meme seance
+                // (bouton Retour, double envoi) recredite XP et tentatives.
+                session_token: sessionToken ?? '',
+            }, {
+                forceFormData: true,
+                // Un refus du serveur revenait sur cette page en la rechargeant : la
+                // séance reprenait à la dernière question, sans aucun message, et
+                // « Terminer » renvoyait au même endroit. On garde l'état et on dit
+                // pourquoi l'envoi a échoué, avec la possibilité de réessayer.
+                preserveState: true,
+                preserveScroll: true,
+                onSuccess: (page) => {
+                    if (page.component === 'exercises/player') {
+                        const erreur = (page.props as { flash?: { error?: string } }).flash?.error;
+                        setSubmitError(erreur || 'La séance n’a pas pu être enregistrée. Réessaie dans un instant.');
                         setIsChecked(true);
-                    },
-                    onFinish: () => {
-                        setSubmitting(false);
-                        advancingRef.current = false;
-                    },
+                    }
                 },
-            );
+                onError: (errors) => {
+                    const premiere = Object.values(errors)[0];
+                    setSubmitError(premiere ? `La séance n’a pas pu être enregistrée : ${premiere}` : 'La séance n’a pas pu être enregistrée. Réessaie dans un instant.');
+                    setIsChecked(true);
+                },
+                onFinish: () => {
+                    setSubmitting(false);
+                    advancingRef.current = false;
+                },
+            });
             return;
         }
 
         setVisible(false);
         setTimeout(() => {
             if (currentQuestionIndex < (isReviewMode ? reviewQueue.length - 1 : questions.length - 1)) {
-                setCurrentQuestionIndex((prev) => prev + 1);
+                setCurrentQuestionIndex(prev => prev + 1);
             } else if (!isReviewMode) {
-                setCurrentExerciseIndex((prev) => prev + 1);
+                setCurrentExerciseIndex(prev => prev + 1);
                 setCurrentQuestionIndex(0);
             }
             setVisible(true);
-            setTimerKey((k) => k + 1);
+            setTimerKey(k => k + 1);
             advancingRef.current = false;
         }, 220);
-    }, [
-        currentExerciseIndex,
-        currentQuestionIndex,
-        exercises,
-        questions.length,
-        answers,
-        node.id,
-        mistakes,
-        reviewQueue,
-        isReviewMode,
-        exercise,
-        sessionToken,
-    ]);
+    }, [currentExerciseIndex, currentQuestionIndex, exercises, questions.length, answers, node.id, mistakes, reviewQueue, isReviewMode, exercise, sessionToken]);
 
-    const handleTimeUpdate = useCallback(
-        (elapsed: number) => {
-            timeSpentRef.current += 1;
-            setTimerSeconds(TIME_PER_QUESTION - elapsed);
-        },
-        [TIME_PER_QUESTION],
-    );
+    const handleTimeUpdate = useCallback((elapsed: number) => {
+        timeSpentRef.current += 1;
+        setTimerSeconds(TIME_PER_QUESTION - elapsed);
+    }, [TIME_PER_QUESTION]);
 
     const handleTimeExpire = useCallback(async () => {
         // Une correction est deja en vol (clic sur « Verifier » juste avant la fin) :
@@ -1359,7 +1200,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                 // Rien n'a ete repondu : la question est comptee fausse, comme avant.
                 setIsChecked(true);
                 setIsCorrect(false);
-                setMistakes((prev) => [...prev, { ...question, ...questionContext }]);
+                setMistakes(prev => [...prev, { ...question, ...questionContext }]);
             } else {
                 // Une reponse etait saisie : on la corrige vraiment. Le temps ecoule la
                 // declarait fausse sans jamais la regarder — son d'erreur, cadre rouge
@@ -1375,7 +1216,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                     // plutot que de laisser la question sans verdict ni avance.
                     setIsChecked(true);
                     setIsCorrect(false);
-                    setMistakes((prev) => [...prev, { ...question, ...questionContext }]);
+                    setMistakes(prev => [...prev, { ...question, ...questionContext }]);
                 }
             }
         }
@@ -1405,9 +1246,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
             // apres le dernier. Elle ne faisait rien.
             if (e.key === 'Enter' && cible instanceof HTMLInputElement && cible.type === 'text' && zone?.contains(cible)) {
                 e.preventDefault();
-                const champs = Array.from(
-                    zone.querySelectorAll<HTMLInputElement>('input[type="text"]:not(:disabled), input:not([type]):not(:disabled)'),
-                );
+                const champs = Array.from(zone.querySelectorAll<HTMLInputElement>('input[type="text"]:not(:disabled), input:not([type]):not(:disabled)'));
                 const rang = champs.indexOf(cible);
                 if (rang >= 0 && rang < champs.length - 1) champs[rang + 1].focus();
                 else valider();
@@ -1514,7 +1353,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
         return (
             <AppLayout focusMode>
                 <div className="flex flex-col items-center justify-center py-20">
-                    <AlertCircle aria-hidden="true" className="text-muted-foreground h-12 w-12" />
+                    <AlertCircle aria-hidden="true" className="h-12 w-12 text-muted-foreground" />
                     <h1 className="mt-4 text-xl font-medium">Session non disponible</h1>
                 </div>
             </AppLayout>
@@ -1528,26 +1367,20 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
     // Un centre regle le nombre d'ecoutes de SA piste (1, 2, ou 0 = illimite) ;
     // sinon deux ecoutes, comme a l'examen.
     const maxReglage = Number(exercise?.content?.max_ecoutes);
-    const maxEcoutes =
-        exercise?.content?.audio_url &&
-        [0, 1, 2].includes(maxReglage) &&
-        exercise?.content?.max_ecoutes !== null &&
-        exercise?.content?.max_ecoutes !== undefined
-            ? maxReglage === 0
-                ? Infinity
-                : maxReglage
-            : 2;
+    const maxEcoutes = exercise?.content?.audio_url && [0, 1, 2].includes(maxReglage) && exercise?.content?.max_ecoutes !== null && exercise?.content?.max_ecoutes !== undefined
+        ? (maxReglage === 0 ? Infinity : maxReglage)
+        : 2;
     const limiteAtteinte = listenCount >= maxEcoutes;
     const ecoutesRestantes = Math.max(0, maxEcoutes - listenCount);
     const libelleEcoute = enLecture
         ? 'Lecture en cours…'
         : listenCount === 0
-          ? 'Écouter l’enregistrement'
-          : limiteAtteinte
-            ? 'Limite d’écoutes atteinte'
-            : maxEcoutes === Infinity
-              ? 'Réécouter'
-              : `Réécouter (${ecoutesRestantes} restante${ecoutesRestantes > 1 ? 's' : ''})`;
+            ? 'Écouter l’enregistrement'
+            : limiteAtteinte
+                ? 'Limite d’écoutes atteinte'
+                : maxEcoutes === Infinity
+                    ? 'Réécouter'
+                    : `Réécouter (${ecoutesRestantes} restante${ecoutesRestantes > 1 ? 's' : ''})`;
 
     const totalAffiche = isReviewMode ? reviewQueue.length : totalQuestionsInSession;
     const rangAffiche = isReviewMode ? currentQuestionIndex + 1 : Math.min(overallProgressCount + 1, totalQuestionsInSession);
@@ -1563,8 +1396,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
         }
     };
 
-    const boutonRond =
-        'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+    const boutonRond = 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
     return (
         <AppLayout focusMode>
@@ -1576,45 +1408,47 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
             <GenerationEnCours
                 actif={isVerifying && (activeSkillType === 'writing' || activeSkillType === 'speaking')}
                 etapes={activeSkillType === 'speaking' ? ETAPES_ORAL : ETAPES_ECRIT}
-                titre="Correction en cours"
+                titre='Correction en cours'
                 pose={activeSkillType === 'speaking' ? 'ecoute' : 'reflechit'}
                 pleinEcran
             />
-            <GenerationEnCours actif={submitting} etapes={ETAPES_SESSION} titre="Bilan de ta séance" pleinEcran />
+            <GenerationEnCours actif={submitting} etapes={ETAPES_SESSION} titre='Bilan de ta séance' pleinEcran />
 
             {/* Hauteur d'ecran en style en ligne : `.learning-canvas` (CSS hors couche,
                 `min-height: 100%`) l'emporte sur `min-h-screen`. `palette-lecteur` : le
                 bleu des boutons et son texte, lisibles dans les deux themes (app.css). */}
-            <div className="palette-lecteur bg-background flex flex-col" style={{ minHeight: '100dvh' }}>
+            <div className="palette-lecteur flex flex-col bg-background" style={{ minHeight: '100dvh' }}>
                 {/* ── En-tete : une bande fine, la progression sur toute la largeur ── */}
-                <header
-                    ref={setEntete}
-                    className="border-border/70 bg-background/95 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl"
-                >
+                <header ref={setEntete} className="fixed inset-x-0 top-0 z-40 border-b border-border/70 bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
                     <div className="mx-auto flex h-12 max-w-6xl items-center gap-1 px-1 sm:h-14 sm:gap-2 sm:px-4">
                         <button
                             type="button"
                             onClick={quitter}
                             title={t('exercise.quit', 'Quitter')}
                             aria-label={t('exercise.quit', 'Quitter')}
-                            className="text-foreground hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                            className="grid size-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <X className="size-5" aria-hidden="true" />
                         </button>
                         <div className="min-w-0 flex-1">
-                            <h1 className="truncate text-[15px] leading-tight font-semibold">{node.title}</h1>
-                            <p className="text-muted-foreground hidden truncate text-[13px] leading-tight sm:block">
+                            <h1 className="truncate text-[15px] font-semibold leading-tight">{node.title}</h1>
+                            <p className="hidden truncate text-[13px] leading-tight text-muted-foreground sm:block">
                                 {node.exam.language.name} · {node.exam.name}
                                 {!isReviewMode && <span> · {t('exercise.mastery_threshold', 'Valide ce concept à 60%')}</span>}
                             </p>
                         </div>
-                        <span className="text-muted-foreground shrink-0 px-1 text-[13px] font-medium tabular-nums" aria-hidden="true">
+                        <span className="shrink-0 px-1 text-[13px] font-medium tabular-nums text-muted-foreground" aria-hidden="true">
                             {rangAffiche}/{totalAffiche}
                         </span>
 
                         {/* Le minuteur cache tient l'etat ; l'arc l'affiche. */}
                         <div className="hidden">
-                            <ExerciseTimer key={timerKey} timeLimit={TIME_PER_QUESTION} onTimeUpdate={handleTimeUpdate} onExpire={handleTimeExpire} />
+                            <ExerciseTimer
+                                key={timerKey}
+                                timeLimit={TIME_PER_QUESTION}
+                                onTimeUpdate={handleTimeUpdate}
+                                onExpire={handleTimeExpire}
+                            />
                         </div>
                         <button
                             type="button"
@@ -1623,7 +1457,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                             data-bouton-son
                             title={sonActif ? 'Couper le son des réponses' : 'Activer le son des réponses'}
                             aria-label={sonActif ? 'Couper le son des réponses' : 'Activer le son des réponses'}
-                            className="text-foreground hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                            className="grid size-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             {sonActif ? <Volume2 className="size-5" aria-hidden="true" /> : <VolumeX className="size-5" aria-hidden="true" />}
                         </button>
@@ -1647,11 +1481,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                 >
                     <div
                         ref={contentRef}
-                        className={
-                            visible
-                                ? 'animate-in fade-in slide-in-from-bottom-2 duration-300 motion-reduce:animate-none'
-                                : 'opacity-0 transition-opacity duration-150'
-                        }
+                        className={visible ? 'animate-in fade-in slide-in-from-bottom-2 duration-300 motion-reduce:animate-none' : 'opacity-0 transition-opacity duration-150'}
                     >
                         {/* Une ligne de presentation au lieu de la grande carte : la
                             question doit etre visible des le chargement. */}
@@ -1662,7 +1492,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                 </span>
                             )}
                             {(competence || activeTypeName) && (
-                                <span className="bg-primary/10 text-primary-texte hidden items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-semibold sm:inline-flex">
+                                <span className="hidden items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[13px] font-semibold text-primary-texte sm:inline-flex">
                                     {competence && <competence.icone aria-hidden="true" className="h-3.5 w-3.5" />}
                                     {[competence?.nom, activeTypeName].filter(Boolean).join(' · ')}
                                 </span>
@@ -1678,57 +1508,41 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                 <aside
                                     aria-label="Texte de référence"
                                     className="mb-3 lg:sticky lg:top-[var(--haut-passage)] lg:mb-0 lg:max-h-[var(--max-passage)] lg:overflow-y-auto"
-                                    style={
-                                        {
-                                            '--haut-passage': `${(hauteurEntete || 60) + 12}px`,
-                                            '--max-passage': `calc(100dvh - ${(hauteurEntete || 60) + (hauteurBarre || 72) + 40}px)`,
-                                        } as React.CSSProperties
-                                    }
+                                    style={{
+                                        '--haut-passage': `${(hauteurEntete || 60) + 12}px`,
+                                        '--max-passage': `calc(100dvh - ${(hauteurEntete || 60) + (hauteurBarre || 72) + 40}px)`,
+                                    } as React.CSSProperties}
                                 >
                                     {/* Un cadre borne avec son propre defilement : sur telephone, le
                                         texte ne repousse plus la question, les choix ni le bouton. */}
-                                    <div className="border-border bg-card overflow-hidden rounded-2xl border">
-                                        <div className="flex min-h-11 items-center gap-1 pr-1 pl-4">
-                                            <span className="text-muted-foreground flex-1 text-[13px] font-semibold tracking-wide uppercase">
-                                                Texte de référence
-                                            </span>
+                                    <div className="overflow-hidden rounded-2xl border border-border bg-card">
+                                        <div className="flex min-h-11 items-center gap-1 pl-4 pr-1">
+                                            <span className="flex-1 text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">Texte de référence</span>
                                             <button
                                                 type="button"
                                                 onClick={() => playTts(activePassage, 'passage')}
                                                 aria-label={enLecture ? 'Lecture du texte en cours' : 'Écouter le texte'}
                                                 aria-pressed={enLecture}
-                                                className={cn(
-                                                    boutonRond,
-                                                    enLecture
-                                                        ? 'bg-primary/15 text-primary-texte'
-                                                        : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                                                )}
+                                                className={cn(boutonRond, enLecture ? 'bg-primary/15 text-primary-texte' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}
                                             >
-                                                {enLecture ? (
-                                                    <Volume2 aria-hidden="true" className="size-5" />
-                                                ) : (
-                                                    <Volume1 aria-hidden="true" className="size-5" />
-                                                )}
+                                                {enLecture ? <Volume2 aria-hidden="true" className="size-5" /> : <Volume1 aria-hidden="true" className="size-5" />}
                                             </button>
                                             <button
                                                 type="button"
                                                 aria-expanded={passageOuvert}
                                                 aria-controls="passage-seance"
                                                 onClick={() => setPassageOuvert((o) => !o)}
-                                                className="text-foreground hover:bg-muted focus-visible:ring-ring inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-[14px] font-semibold focus-visible:ring-2 focus-visible:outline-none lg:hidden"
+                                                className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-[14px] font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
                                             >
                                                 {passageOuvert ? 'Réduire' : 'Revoir'}
-                                                <ChevronDown
-                                                    aria-hidden="true"
-                                                    className={cn('size-4 transition-transform', passageOuvert && 'rotate-180')}
-                                                />
+                                                <ChevronDown aria-hidden="true" className={cn('size-4 transition-transform', passageOuvert && 'rotate-180')} />
                                             </button>
                                         </div>
                                         <div
                                             id="passage-seance"
                                             tabIndex={0}
                                             className={cn(
-                                                'border-border focus-visible:ring-ring max-h-[34dvh] overflow-y-auto overscroll-contain border-t px-4 py-3 focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset lg:block lg:max-h-none lg:overflow-visible [@media(max-height:760px)]:max-h-[24dvh]',
+                                                'max-h-[34dvh] overflow-y-auto overscroll-contain border-t border-border px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [@media(max-height:760px)]:max-h-[24dvh] lg:block lg:max-h-none lg:overflow-visible',
                                                 !passageOuvert && 'hidden',
                                             )}
                                         >
@@ -1748,33 +1562,26 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                             type="button"
                                             onClick={() => {
                                                 if (limiteAtteinte || playingTts === 'passage') return;
-                                                setListenCount((c) => c + 1);
+                                                setListenCount(c => c + 1);
                                                 playListening(listeningAudioUrl, listeningAudioText);
                                             }}
                                             disabled={limiteAtteinte && playingTts !== 'passage'}
                                             aria-label={libelleEcoute}
                                             aria-busy={enLecture}
-                                            className="border-primary/40 bg-primary/5 enabled:hover:bg-primary/10 focus-visible:ring-ring focus-visible:ring-offset-background flex min-h-16 w-full items-center gap-3 rounded-2xl border px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                                            className="flex min-h-16 w-full items-center gap-3 rounded-2xl border border-primary/40 bg-primary/5 px-3 py-2 text-left transition-colors enabled:hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
                                         >
-                                            <span
-                                                aria-hidden="true"
-                                                className="bg-primary text-primary-foreground flex h-12 w-12 shrink-0 items-center justify-center rounded-full"
-                                            >
+                                            <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
                                                 {enLecture ? <Volume2 className="h-6 w-6" /> : <Play className="ml-0.5 h-6 w-6" />}
                                             </span>
                                             <span className="min-w-0 flex-1">
-                                                <span className="text-foreground block text-base font-semibold">{libelleEcoute}</span>
-                                                <span className="text-muted-foreground mt-0.5 block text-[0.8125rem]">
-                                                    {maxEcoutes === Infinity ? (
-                                                        <>Écoutes illimitées · puis réponds à la question</>
-                                                    ) : (
-                                                        <>
-                                                            Écoute {Math.min(listenCount, maxEcoutes)}/{maxEcoutes} · puis réponds à la question
-                                                        </>
-                                                    )}
+                                                <span className="block text-base font-semibold text-foreground">{libelleEcoute}</span>
+                                                <span className="mt-0.5 block text-[0.8125rem] text-muted-foreground">
+                                                    {maxEcoutes === Infinity
+                                                        ? <>Écoutes illimitées · puis réponds à la question</>
+                                                        : <>Écoute {Math.min(listenCount, maxEcoutes)}/{maxEcoutes} · puis réponds à la question</>}
                                                 </span>
                                             </span>
-                                            <Headphones aria-hidden="true" className="text-muted-foreground hidden h-5 w-5 shrink-0 sm:block" />
+                                            <Headphones aria-hidden="true" className="hidden h-5 w-5 shrink-0 text-muted-foreground sm:block" />
                                         </button>
                                         {audioUnavailable && listeningAudioText && (
                                             <div
@@ -1789,40 +1596,24 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                     </div>
                                 )}
 
-                                <div
-                                    className={cn(
-                                        'sm:border-border sm:bg-card sm:rounded-2xl sm:border sm:p-6',
-                                        isChecked ? (isCorrect ? 'answer-pop' : 'answer-shake') : '',
-                                    )}
-                                >
+                                <div className={cn('sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-6', isChecked ? (isCorrect ? 'answer-pop' : 'answer-shake') : '')}>
                                     {/* Ce qu'il faut faire, et l'ecoute de la question. L'enonce
                                         lui-meme est rendu par chaque format. */}
                                     <div className="mb-2 flex items-center justify-between gap-3">
                                         {consigneDuType ? (
-                                            <p className="text-primary-texte flex items-center gap-1.5 text-[14px] font-semibold">
+                                            <p className="flex items-center gap-1.5 text-[14px] font-semibold text-primary-texte">
                                                 <Info aria-hidden="true" className="h-4 w-4 shrink-0" />
                                                 {consigneDuType}
                                             </p>
-                                        ) : (
-                                            <span />
-                                        )}
+                                        ) : <span />}
                                         <button
                                             type="button"
                                             onClick={() => playTts(question.text || question.prompt || '', 'question')}
                                             aria-label={playingTts === 'question' ? 'Lecture de la question en cours' : 'Écouter la question'}
                                             aria-pressed={playingTts === 'question'}
-                                            className={cn(
-                                                boutonRond,
-                                                playingTts === 'question'
-                                                    ? 'bg-primary/15 text-primary'
-                                                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                                            )}
+                                            className={cn(boutonRond, playingTts === 'question' ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}
                                         >
-                                            {playingTts === 'question' ? (
-                                                <Volume2 aria-hidden="true" className="h-5 w-5" />
-                                            ) : (
-                                                <Volume1 aria-hidden="true" className="h-5 w-5" />
-                                            )}
+                                            {playingTts === 'question' ? <Volume2 aria-hidden="true" className="h-5 w-5" /> : <Volume1 aria-hidden="true" className="h-5 w-5" />}
                                         </button>
                                     </div>
 
@@ -1849,9 +1640,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                             key={remountKey}
                                             question={{ ...exercise.content, ...question }}
                                             lang={nodeCode}
-                                            onAnswer={(_childId: string, ans: FormDataConvertible) =>
-                                                handleAnswer(question.id ?? String(currentQuestionIndex), ans)
-                                            }
+                                            onAnswer={(_childId: string, ans: FormDataConvertible) => handleAnswer(question.id ?? String(currentQuestionIndex), ans)}
                                             selectedAnswer={answers[answerKey(question.id ?? String(currentQuestionIndex))]}
                                             disabled={isChecked || enAttente}
                                             revealed={isChecked}
@@ -1863,11 +1652,11 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                     {/* Speaking: show what the AI heard (the transcription) so the
                                         learner can tell a real mistake from a mis-transcription. */}
                                     {isChecked && Boolean(answers[`${question.id}_transcription`]) && (
-                                        <div className="border-border bg-muted/40 mt-4 rounded-2xl border-[1.5px] p-4">
-                                            <p className="text-muted-foreground mb-1.5 text-[0.8125rem] font-bold tracking-wide uppercase">
+                                        <div className="mt-4 rounded-2xl border-[1.5px] border-border bg-muted/40 p-4">
+                                            <p className="mb-1.5 text-[0.8125rem] font-bold uppercase tracking-wide text-muted-foreground">
                                                 {t('exercise.heard', 'Ce que l’IA a entendu')}
                                             </p>
-                                            <p className="text-foreground text-[0.9375rem] font-medium italic">
+                                            <p className="text-[0.9375rem] font-medium italic text-foreground">
                                                 « {String(answers[`${question.id}_transcription`])} »
                                             </p>
                                         </div>
@@ -1878,16 +1667,11 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                         <div className="mt-3 grid gap-3 sm:grid-cols-2">
                                             {speakingPoints.covered.length > 0 && (
                                                 <div className="rounded-2xl border-[1.5px] border-emerald-300 bg-emerald-50 p-3 dark:border-emerald-800 dark:bg-emerald-950/40">
-                                                    <p className="mb-1.5 text-[0.8125rem] font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-200">
-                                                        Bien dit
-                                                    </p>
+                                                    <p className="mb-1.5 text-[0.8125rem] font-bold uppercase tracking-wide text-emerald-800 dark:text-emerald-200">Bien dit</p>
                                                     <ul className="space-y-1">
                                                         {collection<unknown>(speakingPoints.covered).map((p, i) => (
-                                                            <li key={i} className="text-foreground flex gap-1.5 text-[0.875rem] font-medium">
-                                                                <Check
-                                                                    aria-hidden="true"
-                                                                    className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300"
-                                                                />
+                                                            <li key={i} className="flex gap-1.5 text-[0.875rem] font-medium text-foreground">
+                                                                <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" />
                                                                 {coerceOption(p)}
                                                             </li>
                                                         ))}
@@ -1896,16 +1680,11 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                             )}
                                             {speakingPoints.missing.length > 0 && (
                                                 <div className="rounded-2xl border-[1.5px] border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/40">
-                                                    <p className="mb-1.5 text-[0.8125rem] font-bold tracking-wide text-amber-900 uppercase dark:text-amber-100">
-                                                        Pour aller plus loin
-                                                    </p>
+                                                    <p className="mb-1.5 text-[0.8125rem] font-bold uppercase tracking-wide text-amber-900 dark:text-amber-100">Pour aller plus loin</p>
                                                     <ul className="space-y-1">
                                                         {collection<unknown>(speakingPoints.missing).map((p, i) => (
-                                                            <li key={i} className="text-foreground flex gap-1.5 text-[0.875rem] font-medium">
-                                                                <Plus
-                                                                    aria-hidden="true"
-                                                                    className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300"
-                                                                />
+                                                            <li key={i} className="flex gap-1.5 text-[0.875rem] font-medium text-foreground">
+                                                                <Plus aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
                                                                 {coerceOption(p)}
                                                             </li>
                                                         ))}
@@ -1915,6 +1694,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                         </div>
                                     )}
                                 </div>
+
                             </section>
                         </div>
                     </div>
@@ -1957,7 +1737,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                         <span
                                             aria-hidden="true"
                                             className={cn(
-                                                'animate-in zoom-in-50 flex size-9 shrink-0 items-center justify-center rounded-full text-white duration-300 motion-reduce:animate-none',
+                                                'flex size-9 shrink-0 items-center justify-center rounded-full text-white animate-in zoom-in-50 duration-300 motion-reduce:animate-none',
                                                 etat === 'passee' ? 'bg-amber-700' : 'bg-red-700',
                                             )}
                                         >
@@ -1966,7 +1746,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                     )}
                                     <p
                                         className={cn(
-                                            'min-w-0 flex-1 text-[17px] leading-tight font-bold',
+                                            'min-w-0 flex-1 text-[17px] font-bold leading-tight',
                                             etat === 'juste' && 'text-emerald-800 dark:text-emerald-200',
                                             etat === 'faux' && 'text-red-800 dark:text-red-200',
                                             etat === 'passee' && 'text-amber-900 dark:text-amber-100',
@@ -1978,7 +1758,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                         <button
                                             type="button"
                                             onClick={() => setIsChatOpen(true)}
-                                            className="bg-background/70 hover:bg-background focus-visible:ring-ring inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-red-300 px-3 text-[14px] font-bold text-red-800 transition-colors focus-visible:ring-2 focus-visible:outline-none dark:border-red-700 dark:text-red-100"
+                                            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-red-300 bg-background/70 px-3 text-[14px] font-bold text-red-800 transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-red-700 dark:text-red-100"
                                         >
                                             <MessageSquare aria-hidden="true" className="size-4" />
                                             Discuter
@@ -1987,7 +1767,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                 </div>
 
                                 {skipped && (
-                                    <p className="text-foreground mt-1 text-[14px] leading-snug">
+                                    <p className="mt-1 text-[14px] leading-snug text-foreground">
                                         Elle ne compte pas dans ton score : l’exercice ne s’est pas affiché correctement.
                                     </p>
                                 )}
@@ -1998,53 +1778,43 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                         ref={correctionRef}
                                         role="status"
                                         tabIndex={0}
-                                        className="bg-background/80 focus-visible:ring-ring mt-1.5 max-h-[30dvh] space-y-1.5 overflow-y-auto overscroll-contain rounded-xl px-3 py-2.5 focus-visible:ring-2 focus-visible:outline-none [@media(max-height:760px)]:max-h-[24dvh]"
+                                        className="mt-1.5 max-h-[30dvh] space-y-1.5 overflow-y-auto overscroll-contain rounded-xl bg-background/80 px-3 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(max-height:760px)]:max-h-[24dvh]"
                                     >
                                         {expectedText && (
-                                            <p className="text-foreground flex gap-2 text-[15px] leading-snug">
+                                            <p className="flex gap-2 text-[15px] leading-snug text-foreground">
                                                 <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-700 dark:text-emerald-300" />
-                                                <span>
-                                                    Réponse attendue : <strong>{expectedText}</strong>
-                                                </span>
+                                                <span>Réponse attendue : <strong>{expectedText}</strong></span>
                                             </p>
                                         )}
                                         {givenText && (
-                                            <p className="text-muted-foreground flex gap-2 text-[15px] leading-snug">
+                                            <p className="flex gap-2 text-[15px] leading-snug text-muted-foreground">
                                                 <X aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-red-700 dark:text-red-300" />
-                                                <span>
-                                                    Ta réponse : <span className="font-medium line-through decoration-red-500">{givenText}</span>
-                                                </span>
+                                                <span>Ta réponse : <span className="font-medium line-through decoration-red-500">{givenText}</span></span>
                                             </p>
                                         )}
                                         {fetchingExplanation ? (
-                                            <p className="text-muted-foreground flex items-center gap-2 text-[14px] font-medium italic">
+                                            <p className="flex items-center gap-2 text-[14px] font-medium italic text-muted-foreground">
                                                 <Loader2 aria-hidden="true" className="size-4 animate-spin" />
                                                 Analyse de ton erreur…
                                             </p>
                                         ) : explanation ? (
-                                            <div className="border-border/70 border-t pt-1.5">
-                                                <p className="text-muted-foreground mb-0.5 text-xs font-bold tracking-wide uppercase">Pourquoi</p>
+                                            <div className="border-t border-border/70 pt-1.5">
+                                                <p className="mb-0.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">Pourquoi</p>
                                                 {typeof explanation === 'object' ? (
                                                     <div className="space-y-1">
-                                                        <p className="text-foreground text-[15px] leading-snug font-semibold">
-                                                            {i18n.language === 'fr' && explanation.french_translation?.concept
-                                                                ? explanation.french_translation.concept
-                                                                : explanation.concept}
+                                                        <p className="text-[15px] font-semibold leading-snug text-foreground">
+                                                            {(i18n.language === 'fr' && explanation.french_translation?.concept) ? explanation.french_translation.concept : explanation.concept}
                                                         </p>
-                                                        {(i18n.language === 'fr' && explanation.french_translation?.hint
-                                                            ? explanation.french_translation.hint
-                                                            : explanation.hint) && (
-                                                            <p className="text-foreground text-[15px] leading-snug">
-                                                                {i18n.language === 'fr' && explanation.french_translation?.hint
-                                                                    ? explanation.french_translation.hint
-                                                                    : explanation.hint}
+                                                        {(i18n.language === 'fr' && explanation.french_translation?.hint ? explanation.french_translation.hint : explanation.hint) && (
+                                                            <p className="text-[15px] leading-snug text-foreground">
+                                                                {i18n.language === 'fr' && explanation.french_translation?.hint ? explanation.french_translation.hint : explanation.hint}
                                                             </p>
                                                         )}
                                                     </div>
                                                 ) : (
                                                     <FormattedFeedback
                                                         text={explanation}
-                                                        className="text-foreground space-y-1 text-[15px] leading-snug"
+                                                        className="space-y-1 text-[15px] leading-snug text-foreground"
                                                     />
                                                 )}
                                             </div>
@@ -2056,10 +1826,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                     </div>
 
                     {submitError && (
-                        <p
-                            role="alert"
-                            className="w-full rounded-xl border border-red-300 bg-red-50 px-4 py-2 text-[14px] text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100"
-                        >
+                        <p role="alert" className="w-full rounded-xl border border-red-300 bg-red-50 px-4 py-2 text-[14px] text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100">
                             {submitError}
                         </p>
                     )}
@@ -2072,19 +1839,15 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                 onClick={() => setIsDictionaryOpen(true)}
                                 aria-label="Dictionnaire"
                                 title="Dictionnaire"
-                                className="border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring inline-flex size-12 shrink-0 items-center justify-center rounded-xl border transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                                className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 <Search aria-hidden="true" className="size-5" />
                             </button>
                         )}
                         {!isChecked && (
-                            <span
-                                className="text-muted-foreground hidden items-center gap-1.5 text-[13px] select-none lg:inline-flex"
-                                aria-hidden="true"
-                            >
-                                <kbd className="border-border rounded border px-1.5 font-mono text-[13px]">1–4</kbd> choisir
-                                <kbd className="border-border ml-1 rounded border px-1.5 font-mono text-[13px]">Entrée</kbd>{' '}
-                                {t('exercise.check', 'Check')}
+                            <span className="hidden items-center gap-1.5 text-[13px] text-muted-foreground select-none lg:inline-flex" aria-hidden="true">
+                                <kbd className="rounded border border-border px-1.5 font-mono text-[13px]">1–4</kbd> choisir
+                                <kbd className="ml-1 rounded border border-border px-1.5 font-mono text-[13px]">Entrée</kbd> {t('exercise.check', 'Check')}
                             </span>
                         )}
 
@@ -2092,14 +1855,14 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                         <button
                             type="button"
                             className={cn(
-                                'focus-visible:ring-ring focus-visible:ring-offset-background inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-6 text-base font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+                                'inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-6 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50',
                                 enAttente || etat === 'neutre'
                                     ? 'bg-primary text-primary-foreground enabled:hover:bg-primary/90'
                                     : etat === 'juste'
-                                      ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                                      : etat === 'faux'
-                                        ? 'bg-red-700 text-white hover:bg-red-800'
-                                        : 'bg-amber-700 text-white hover:bg-amber-800',
+                                        ? 'bg-emerald-700 text-white hover:bg-emerald-800'
+                                        : etat === 'faux'
+                                            ? 'bg-red-700 text-white hover:bg-red-800'
+                                            : 'bg-amber-700 text-white hover:bg-amber-800',
                             )}
                             disabled={!hasAnswer || submitting || isVerifying}
                             onClick={isChecked ? nextStep : checkAnswer}
@@ -2112,11 +1875,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                 </>
                             ) : isChecked ? (
                                 <>
-                                    {isCorrect || skipped
-                                        ? isLastQuestion
-                                            ? t('exercise.finish', 'Finish')
-                                            : t('exercise.next', 'Next')
-                                        : 'Continuer'}
+                                    {isCorrect || skipped ? (isLastQuestion ? t('exercise.finish', 'Finish') : t('exercise.next', 'Next')) : 'Continuer'}
                                     <ChevronRight aria-hidden="true" className="size-5" />
                                 </>
                             ) : (
@@ -2131,187 +1890,163 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                         de cette barre (backdrop-filter) devient le repere des enfants en
                         position fixed, et la fenetre restait coincee dans la barre. Toujours
                         montee (elle garde la conversation), elle ne rend rien fermee. */}
-                    {typeof document !== 'undefined' &&
-                        createPortal(
-                            <AiChatFeedback
-                                isOpen={isChatOpen}
-                                onClose={() => setIsChatOpen(false)}
-                                initialExplanation={explanation ? getExplanationText(explanation, i18n.language) : undefined}
-                                context={{
-                                    prompt: question.text || question.prompt || '',
-                                    // Multi-field types (note/form/table-completion…) keep the user's
-                                    // answer and the expected one as maps, not single scalars.
-                                    user_answer: (() => {
-                                        const ua = answers[answerKey(question.id)];
-                                        return ua && typeof ua === 'object' ? Object.values(ua).join(', ') : String(ua ?? '');
-                                    })(),
-                                    correct_answer: String(
-                                        question.correct_answer ||
-                                            question.correct ||
-                                            (question.correct_answers ? Object.values(question.correct_answers).join(', ') : ''),
-                                    ),
-                                    language: node.exam.language.name,
-                                }}
-                            />,
-                            document.body,
-                        )}
+                    {typeof document !== 'undefined' && createPortal((
+                        <AiChatFeedback
+                            isOpen={isChatOpen}
+                            onClose={() => setIsChatOpen(false)}
+                            initialExplanation={explanation ? getExplanationText(explanation, i18n.language) : undefined}
+                            context={{
+                                prompt: question.text || question.prompt || '',
+                                // Multi-field types (note/form/table-completion…) keep the user's
+                                // answer and the expected one as maps, not single scalars.
+                                user_answer: (() => {
+                                    const ua = answers[answerKey(question.id)];
+                                    return (ua && typeof ua === 'object') ? Object.values(ua).join(', ') : String(ua ?? '');
+                                })(),
+                                correct_answer: String(
+                                    question.correct_answer || question.correct
+                                    || (question.correct_answers ? Object.values(question.correct_answers).join(', ') : '')
+                                ),
+                                language: node.exam.language.name
+                            }}
+                        />
+                    ), document.body)}
 
                     {/* Dictionnaire : rendu dans <body> par un portail. Les conteneurs du
                         lecteur portent des transform d'animation, et un parent transforme
                         devient le repere des enfants en position fixed : le panneau se
                         retrouvait ancre a la question au lieu de l'ecran, et restait
                         coince hors de vue sur grand ecran. */}
-                    {isDictionaryOpen &&
-                        createPortal(
+                    {isDictionaryOpen && createPortal((
+                        <div
+                            className="palette-lecteur fixed inset-0 z-[100] flex items-end justify-center bg-black/50 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+                            onClick={() => setIsDictionaryOpen(false)}
+                        >
                             <div
-                                className="palette-lecteur fixed inset-0 z-[100] flex items-end justify-center bg-black/50 p-0 backdrop-blur-sm sm:items-center sm:p-4"
-                                onClick={() => setIsDictionaryOpen(false)}
+                                role="dialog"
+                                aria-modal="true"
+                                aria-labelledby="titre-dictionnaire"
+                                onClick={(e) => e.stopPropagation()}
+                                className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border-[1.5px] border-border bg-card text-foreground shadow-2xl animate-in slide-in-from-bottom duration-200 sm:max-h-[80vh] sm:rounded-2xl sm:zoom-in-95"
                             >
-                                <div
-                                    role="dialog"
-                                    aria-modal="true"
-                                    aria-labelledby="titre-dictionnaire"
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="border-border bg-card text-foreground animate-in slide-in-from-bottom sm:zoom-in-95 flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border-[1.5px] shadow-2xl duration-200 sm:max-h-[80vh] sm:rounded-2xl"
-                                >
-                                    <div className="flex justify-center pt-2 pb-1 sm:hidden" aria-hidden="true">
-                                        <span className="bg-border h-1 w-10 rounded-full" />
+                                <div className="flex justify-center pt-2 pb-1 sm:hidden" aria-hidden="true">
+                                    <span className="h-1 w-10 rounded-full bg-border" />
+                                </div>
+                                <div className="flex flex-shrink-0 items-center justify-between border-b border-border bg-muted/40 px-4 py-2">
+                                    <h2 id="titre-dictionnaire" className="font-bold">Dictionnaire rapide</h2>
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsDictionaryOpen(false)}
+                                        aria-label="Fermer le dictionnaire"
+                                        className={cn(boutonRond, 'hover:bg-muted')}
+                                    >
+                                        <X aria-hidden="true" className="h-5 w-5" />
+                                    </button>
+                                </div>
+                                <div className="overflow-y-auto p-4">
+                                    <div className="relative">
+                                        <input
+                                            autoFocus
+                                            type="text"
+                                            aria-label="Mot à rechercher"
+                                            placeholder="Rechercher un mot…"
+                                            className="h-12 w-full rounded-xl border-[1.5px] border-border bg-background px-4 text-base font-medium text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                            value={searchTerm}
+                                            onChange={(e) => setSearchTerm(e.target.value)}
+                                            onKeyDown={async (e) => {
+                                                if (e.key === 'Enter' && searchTerm.trim()) {
+                                                    setIsSearching(true);
+                                                    setSearchResult(null);
+                                                    setIsVocabSaved(false);
+                                                    setVocabError(null);
+                                                    try {
+                                                        const res = await fetch(route('dictionary.lookup', { language: nodeCode, word: searchTerm }));
+                                                        const data = await res.json();
+                                                        if (data.word) setSearchResult(data);
+                                                        else setSearchResult({ error: true });
+                                                    } catch {
+                                                        setSearchResult({ error: true });
+                                                    } finally {
+                                                        setIsSearching(false);
+                                                    }
+                                                }
+                                            }}
+                                        />
                                     </div>
-                                    <div className="border-border bg-muted/40 flex flex-shrink-0 items-center justify-between border-b px-4 py-2">
-                                        <h2 id="titre-dictionnaire" className="font-bold">
-                                            Dictionnaire rapide
-                                        </h2>
-                                        <button
-                                            type="button"
-                                            onClick={() => setIsDictionaryOpen(false)}
-                                            aria-label="Fermer le dictionnaire"
-                                            className={cn(boutonRond, 'hover:bg-muted')}
-                                        >
-                                            <X aria-hidden="true" className="h-5 w-5" />
-                                        </button>
-                                    </div>
-                                    <div className="overflow-y-auto p-4">
-                                        <div className="relative">
-                                            <input
-                                                autoFocus
-                                                type="text"
-                                                aria-label="Mot à rechercher"
-                                                placeholder="Rechercher un mot…"
-                                                className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-primary focus-visible:ring-ring h-12 w-full rounded-xl border-[1.5px] px-4 text-base font-medium focus:outline-none focus-visible:ring-2"
-                                                value={searchTerm}
-                                                onChange={(e) => setSearchTerm(e.target.value)}
-                                                onKeyDown={async (e) => {
-                                                    if (e.key === 'Enter' && searchTerm.trim()) {
-                                                        setIsSearching(true);
-                                                        setSearchResult(null);
-                                                        setIsVocabSaved(false);
+                                    <div className="mt-4 min-h-[120px]" aria-live="polite">
+                                        {isSearching ? (
+                                            <div className="flex flex-col items-center justify-center gap-3 py-6">
+                                                <Loader2 aria-hidden="true" className="h-6 w-6 animate-spin text-primary" />
+                                                <p className="text-[0.875rem] font-medium italic text-muted-foreground">Recherche en cours…</p>
+                                            </div>
+                                        ) : searchResult?.error ? (
+                                            <div className="py-6 text-center text-[0.9375rem] text-muted-foreground">Mot non trouvé. Essaie une autre orthographe.</div>
+                                        ) : searchResult ? (
+                                            <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                                                <div className="rounded-xl border-[1.5px] border-primary/25 bg-primary/5 p-4">
+                                                    <div className="mb-2 flex items-center justify-between gap-2">
+                                                        <h3 className="text-lg font-bold text-foreground">{searchResult.word}</h3>
+                                                        {searchResult.skill_level && (
+                                                            <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[0.8125rem] font-bold uppercase text-primary">{searchResult.skill_level}</span>
+                                                        )}
+                                                    </div>
+                                                    <p className="mb-3 text-[0.9375rem] italic leading-relaxed text-foreground">« {searchResult.definition} »</p>
+                                                    <p className="text-[0.875rem] font-medium text-muted-foreground">Traduction : <span className="text-foreground">{searchResult.translation}</span></p>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    disabled={isVocabSaved}
+                                                    onClick={async () => {
+                                                        // Plain fetch, not an Inertia visit: the previous
+                                                        // router.post followed a redirect back to this page
+                                                        // and restarted the session mid-exercise.
                                                         setVocabError(null);
                                                         try {
-                                                            const res = await fetch(
-                                                                route('dictionary.lookup', { language: nodeCode, word: searchTerm }),
-                                                            );
-                                                            const data = await res.json();
-                                                            if (data.word) setSearchResult(data);
-                                                            else setSearchResult({ error: true });
+                                                            const res = await fetch(route('dictionary.save'), {
+                                                                method: 'POST',
+                                                                headers: {
+                                                                    'Content-Type': 'application/json',
+                                                                    Accept: 'application/json',
+                                                                    'X-Requested-With': 'XMLHttpRequest',
+                                                                    'X-XSRF-TOKEN': csrfToken(),
+                                                                },
+                                                                body: JSON.stringify({ dictionary_word_id: searchResult.id }),
+                                                            });
+                                                            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                                                            setIsVocabSaved(true);
+                                                            setTimeout(() => {
+                                                                setIsDictionaryOpen(false);
+                                                                setSearchResult(null);
+                                                                setSearchTerm('');
+                                                                setIsVocabSaved(false);
+                                                            }, 1500);
                                                         } catch {
-                                                            setSearchResult({ error: true });
-                                                        } finally {
-                                                            setIsSearching(false);
+                                                            setVocabError("Le mot n'a pas pu être ajouté. Vérifie ta connexion, puis réessaie.");
                                                         }
-                                                    }
-                                                }}
-                                            />
-                                        </div>
-                                        <div className="mt-4 min-h-[120px]" aria-live="polite">
-                                            {isSearching ? (
-                                                <div className="flex flex-col items-center justify-center gap-3 py-6">
-                                                    <Loader2 aria-hidden="true" className="text-primary h-6 w-6 animate-spin" />
-                                                    <p className="text-muted-foreground text-[0.875rem] font-medium italic">Recherche en cours…</p>
-                                                </div>
-                                            ) : searchResult?.error ? (
-                                                <div className="text-muted-foreground py-6 text-center text-[0.9375rem]">
-                                                    Mot non trouvé. Essaie une autre orthographe.
-                                                </div>
-                                            ) : searchResult ? (
-                                                <div className="animate-in fade-in slide-in-from-top-2 space-y-4 duration-300">
-                                                    <div className="border-primary/25 bg-primary/5 rounded-xl border-[1.5px] p-4">
-                                                        <div className="mb-2 flex items-center justify-between gap-2">
-                                                            <h3 className="text-foreground text-lg font-bold">{searchResult.word}</h3>
-                                                            {searchResult.skill_level && (
-                                                                <span className="bg-primary/15 text-primary rounded-full px-2 py-0.5 text-[0.8125rem] font-bold uppercase">
-                                                                    {searchResult.skill_level}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                        <p className="text-foreground mb-3 text-[0.9375rem] leading-relaxed italic">
-                                                            « {searchResult.definition} »
-                                                        </p>
-                                                        <p className="text-muted-foreground text-[0.875rem] font-medium">
-                                                            Traduction : <span className="text-foreground">{searchResult.translation}</span>
-                                                        </p>
-                                                    </div>
-                                                    <button
-                                                        type="button"
-                                                        disabled={isVocabSaved}
-                                                        onClick={async () => {
-                                                            // Plain fetch, not an Inertia visit: the previous
-                                                            // router.post followed a redirect back to this page
-                                                            // and restarted the session mid-exercise.
-                                                            setVocabError(null);
-                                                            try {
-                                                                const res = await fetch(route('dictionary.save'), {
-                                                                    method: 'POST',
-                                                                    headers: {
-                                                                        'Content-Type': 'application/json',
-                                                                        Accept: 'application/json',
-                                                                        'X-Requested-With': 'XMLHttpRequest',
-                                                                        'X-XSRF-TOKEN': csrfToken(),
-                                                                    },
-                                                                    body: JSON.stringify({ dictionary_word_id: searchResult.id }),
-                                                                });
-                                                                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                                                                setIsVocabSaved(true);
-                                                                setTimeout(() => {
-                                                                    setIsDictionaryOpen(false);
-                                                                    setSearchResult(null);
-                                                                    setSearchTerm('');
-                                                                    setIsVocabSaved(false);
-                                                                }, 1500);
-                                                            } catch {
-                                                                setVocabError("Le mot n'a pas pu être ajouté. Vérifie ta connexion, puis réessaie.");
-                                                            }
-                                                        }}
-                                                        className={cn(
-                                                            'focus-visible:ring-ring focus-visible:ring-offset-background flex h-12 w-full items-center justify-center gap-2 rounded-full font-bold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
-                                                            isVocabSaved
-                                                                ? 'bg-emerald-700 text-white'
-                                                                : 'bg-primary text-primary-foreground hover:bg-primary/90',
-                                                        )}
-                                                    >
-                                                        {isVocabSaved ? (
-                                                            <Check aria-hidden="true" className="h-4 w-4" />
-                                                        ) : (
-                                                            <Plus aria-hidden="true" className="h-4 w-4" />
-                                                        )}
-                                                        {isVocabSaved ? 'Ajouté au lexique !' : 'Ajouter à mon lexique'}
-                                                    </button>
-                                                    {vocabError && (
-                                                        <p role="alert" className="text-[0.875rem] font-medium text-red-700 dark:text-red-300">
-                                                            {vocabError}
-                                                        </p>
+                                                    }}
+                                                    className={cn(
+                                                        'flex h-12 w-full items-center justify-center gap-2 rounded-full font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+                                                        isVocabSaved ? 'bg-emerald-700 text-white' : 'bg-primary text-primary-foreground hover:bg-primary/90',
                                                     )}
-                                                </div>
-                                            ) : (
-                                                <div className="text-muted-foreground py-6 text-center text-[0.9375rem] italic">
-                                                    Tape un mot pour voir sa définition et l’ajouter à ton lexique.
-                                                </div>
-                                            )}
-                                        </div>
+                                                >
+                                                    {isVocabSaved ? <Check aria-hidden="true" className="h-4 w-4" /> : <Plus aria-hidden="true" className="h-4 w-4" />}
+                                                    {isVocabSaved ? 'Ajouté au lexique !' : 'Ajouter à mon lexique'}
+                                                </button>
+                                                {vocabError && (
+                                                    <p role="alert" className="text-[0.875rem] font-medium text-red-700 dark:text-red-300">{vocabError}</p>
+                                                )}
+                                            </div>
+                                        ) : (
+                                            <div className="py-6 text-center text-[0.9375rem] italic text-muted-foreground">
+                                                Tape un mot pour voir sa définition et l’ajouter à ton lexique.
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
-                            </div>,
-                            document.body,
-                        )}
+                            </div>
+                        </div>
+                    ), document.body)}
+
                 </div>
             </div>
         </AppLayout>

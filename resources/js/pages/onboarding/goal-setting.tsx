@@ -1,13 +1,13 @@
+import { router, usePage } from '@inertiajs/react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import OnboardingLayout, { choiceClass, OnboardingCta, OnboardingTitle } from '@/layouts/onboarding-layout';
-import type { ExamWithLanguage, FicheCecrl, UserProfile } from '@/types';
-import { router, usePage } from '@inertiajs/react';
-import * as Flags from 'country-flag-icons/react/3x2';
 import { useMemo, useState } from 'react';
+import * as Flags from 'country-flag-icons/react/3x2';
+import type { ExamWithLanguage, FicheCecrl, UserProfile } from '@/types';
 
 function flagEmojiToCode(flag: string): string {
-    const points = [...flag].map((c) => c.codePointAt(0)! - 0x1f1e6);
+    const points = [...flag].map(c => c.codePointAt(0)! - 0x1F1E6);
     if (points.length === 2 && points[0] >= 0 && points[0] <= 25) {
         return String.fromCharCode(65 + points[0], 65 + points[1]);
     }
@@ -48,7 +48,9 @@ const SENS_DES_NIVEAUX: Record<string, string> = {
 
 export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl }: Props) {
     const niveauCecrl = (code: string) => cecrl?.niveaux.find((n) => n.code === code);
-    const [targetScore, setTargetScore] = useState<string>(profile?.target_score?.toString() ?? '');
+    const [targetScore, setTargetScore] = useState<string>(
+        profile?.target_score?.toString() ?? ''
+    );
     const [examDate, setExamDate] = useState<string>(profile?.exam_date ?? '');
     const [currentLevel, setCurrentLevel] = useState<string | null>(null);
 
@@ -103,7 +105,7 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
         >
             <span className="min-w-0 flex-1">
                 <span className="block text-[15px] font-semibold">{label}</span>
-                <span className="text-muted-foreground block text-[13px] leading-snug">{sens}</span>
+                <span className="block text-[13px] leading-snug text-muted-foreground">{sens}</span>
             </span>
         </button>
     );
@@ -142,24 +144,22 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
                             // Le nom officiel de la fiche CECRL (« Seuil », « Autonome »…).
                             const nom = niveauCecrl(n)?.nom;
                             return (
-                                <button
-                                    key={n}
-                                    type="button"
-                                    aria-pressed={currentLevel === n}
-                                    onClick={() => setCurrentLevel(n)}
-                                    title={SENS_DES_NIVEAUX[n] ?? ''}
-                                    className={choiceClass(currentLevel === n, 'flex min-h-14 flex-col justify-center px-3 py-2')}
-                                >
-                                    <span className="block text-[15px] font-semibold">
-                                        Niveau {n}
-                                        {nom && <span className="text-muted-foreground font-medium"> · {nom}</span>}
-                                    </span>
-                                    {SENS_DES_NIVEAUX[n] && (
-                                        <span className="text-muted-foreground line-clamp-2 block text-[12px] leading-snug">
-                                            {SENS_DES_NIVEAUX[n]}
-                                        </span>
-                                    )}
-                                </button>
+                            <button
+                                key={n}
+                                type="button"
+                                aria-pressed={currentLevel === n}
+                                onClick={() => setCurrentLevel(n)}
+                                title={SENS_DES_NIVEAUX[n] ?? ''}
+                                className={choiceClass(currentLevel === n, 'flex min-h-14 flex-col justify-center px-3 py-2')}
+                            >
+                                <span className="block text-[15px] font-semibold">
+                                    Niveau {n}
+                                    {nom && <span className="font-medium text-muted-foreground"> · {nom}</span>}
+                                </span>
+                                {SENS_DES_NIVEAUX[n] && (
+                                    <span className="line-clamp-2 block text-[12px] leading-snug text-muted-foreground">{SENS_DES_NIVEAUX[n]}</span>
+                                )}
+                            </button>
                             );
                         })}
                     </div>
@@ -170,28 +170,17 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
                         const n = niveauCecrl(currentLevel ?? '');
                         if (!n) return null;
                         return (
-                            <div className="border-primary/30 bg-primary/5 mt-3 rounded-xl border p-3 text-[13px] leading-snug" role="status">
-                                <p className="text-foreground font-bold">
+                            <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-[13px] leading-snug" role="status">
+                                <p className="font-bold text-foreground">
                                     {n.code} · {n.nom} — à ce niveau, on…
                                 </p>
-                                <ul className="text-muted-foreground mt-1.5 space-y-1">
-                                    <li>
-                                        <strong className="text-foreground">Comprend :</strong> {n.comprendre}
-                                    </li>
-                                    <li>
-                                        <strong className="text-foreground">Parle :</strong> {n.parler}
-                                    </li>
-                                    <li>
-                                        <strong className="text-foreground">Écrit :</strong> {n.ecrire}
-                                    </li>
+                                <ul className="mt-1.5 space-y-1 text-muted-foreground">
+                                    <li><strong className="text-foreground">Comprend :</strong> {n.comprendre}</li>
+                                    <li><strong className="text-foreground">Parle :</strong> {n.parler}</li>
+                                    <li><strong className="text-foreground">Écrit :</strong> {n.ecrire}</li>
                                 </ul>
                                 {/* Nouvel onglet : l'onboarding en cours n'est pas perdu. */}
-                                <a
-                                    href={`${route('niveaux')}#${n.code}`}
-                                    target="_blank"
-                                    rel="noopener"
-                                    className="text-primary mt-1.5 inline-flex min-h-11 items-center font-semibold underline underline-offset-2"
-                                >
+                                <a href={`${route('niveaux')}#${n.code}`} target="_blank" rel="noopener" className="mt-1.5 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-2">
                                     Comparer les six niveaux
                                 </a>
                             </div>
@@ -201,21 +190,17 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
             ) : (
                 <>
                     {exam && (
-                        <div className="bg-muted mb-3 inline-flex items-center gap-2 self-start rounded-full px-3 py-1.5 text-[13px] font-semibold">
+                        <div className="mb-3 inline-flex items-center gap-2 self-start rounded-full bg-muted px-3 py-1.5 text-[13px] font-semibold">
                             <FlagImg flag={exam.language.flag} size={20} />
                             {exam.name}
                         </div>
                     )}
-                    <OnboardingTitle
-                        mascotte="/illustrations/onboarding/objectif.webp"
-                        title="Ton objectif"
-                        hint="Facultatif : on répartit ton travail jusqu’au jour J."
-                    />
+                    <OnboardingTitle mascotte="/illustrations/onboarding/objectif.webp" title="Ton objectif" hint="Facultatif : on répartit ton travail jusqu’au jour J." />
                     <div className="space-y-5">
                         {exam?.max_score && (
                             <div className="space-y-2">
                                 <Label htmlFor="target-score" className="text-[15px]">
-                                    Score visé <span className="text-muted-foreground font-normal">(sur {exam.max_score})</span>
+                                    Score visé <span className="font-normal text-muted-foreground">(sur {exam.max_score})</span>
                                 </Label>
                                 <Input
                                     id="target-score"
@@ -226,16 +211,13 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
                                     placeholder={`ex. ${Math.round(exam.max_score * 0.7)}`}
                                     value={targetScore}
                                     onChange={(e) => setTargetScore(e.target.value)}
-                                    className="dark:bg-card h-12 rounded-xl bg-white text-base md:text-base"
+                                    className="h-12 rounded-xl bg-white text-base md:text-base dark:bg-card"
                                     aria-invalid={!!errors.target_score}
                                 />
-                                {errors.target_score && <p className="text-destructive text-[13px] font-medium">{errors.target_score}</p>}
+                                {errors.target_score && <p className="text-[13px] font-medium text-destructive">{errors.target_score}</p>}
                                 {targetScore && (
-                                    <div className="bg-muted h-1.5 w-full overflow-hidden rounded-full">
-                                        <div
-                                            className="bg-primary h-full rounded-full transition-[width] duration-300"
-                                            style={{ width: `${scorePercentage}%` }}
-                                        />
+                                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                                        <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${scorePercentage}%` }} />
                                     </div>
                                 )}
                             </div>
@@ -253,10 +235,10 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
                                 aria-invalid={!!errors.exam_date}
                                 value={examDate}
                                 onChange={(e) => setExamDate(e.target.value)}
-                                className="dark:bg-card h-12 rounded-xl bg-white text-base md:text-base"
+                                className="h-12 rounded-xl bg-white text-base md:text-base dark:bg-card"
                             />
-                            {errors.exam_date && <p className="text-destructive text-[13px] font-medium">{errors.exam_date}</p>}
-                            <p className={`text-[13px] ${daysRemaining !== null ? 'text-primary font-medium' : 'text-muted-foreground'}`}>
+                            {errors.exam_date && <p className="text-[13px] font-medium text-destructive">{errors.exam_date}</p>}
+                            <p className={`text-[13px] ${daysRemaining !== null ? 'font-medium text-primary' : 'text-muted-foreground'}`}>
                                 {daysRemaining === null
                                     ? 'Pas encore de date ? Laisse vide.'
                                     : daysRemaining === 0

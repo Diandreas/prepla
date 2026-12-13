@@ -1,10 +1,10 @@
-import { Illustration } from '@/components/illustration';
-import { Renard } from '@/components/renard';
-import AppLayout from '@/layouts/app-layout';
-import { instanceCourante } from '@/lib/instance';
-import type { AchievementRecord } from '@/types';
 import { Head } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
+import AppLayout from '@/layouts/app-layout';
+import { Renard } from '@/components/renard';
+import type { AchievementRecord } from '@/types';
+import { Illustration } from '@/components/illustration';
+import { instanceCourante } from '@/lib/instance';
 
 // La medaille de chaque badge ; un badge sans medaille garde son icone.
 const MEDAILLES: Record<string, string> = {
@@ -44,7 +44,7 @@ export default function Achievements({ achievements, earnedIds }: Props) {
             <div className="mx-auto max-w-3xl space-y-4 px-4 pt-4 pb-6 md:p-6">
                 <div>
                     <h1 className="text-xl font-bold tracking-tight md:text-2xl">{t('achievements.title', 'Mes badges')}</h1>
-                    <p className="text-muted-foreground text-sm">
+                    <p className="text-sm text-muted-foreground">
                         {t('achievements.unlocked', '{{earned}} sur {{total}} débloqués', { earned: earnedIds.length, total: achievements.length })}
                     </p>
                 </div>
@@ -52,50 +52,32 @@ export default function Achievements({ achievements, earnedIds }: Props) {
                 {achievements.length === 0 ? (
                     <div className="flex flex-col items-center gap-2 py-6 text-center">
                         <Renard pose="encourage" size={120} decoratif className="h-28 w-28" />
-                        <p className="text-muted-foreground max-w-xs text-[15px]">{t('achievements.empty')}</p>
+                        <p className="max-w-xs text-[15px] text-muted-foreground">{t('achievements.empty')}</p>
                     </div>
                 ) : (
-                    <ul className="divide-border/70 border-border/70 bg-card divide-y overflow-hidden rounded-2xl border lg:grid lg:grid-cols-2 lg:divide-y-0">
-                        {ordonnes.map((achievement) => {
-                            const earned = earnedIds.includes(achievement.id);
-                            return (
-                                <li key={achievement.id} className="lg:border-border/70 flex min-h-16 items-center gap-3 px-3 py-2 lg:border-b">
-                                    {instanceCourante().mascotte && MEDAILLES[achievement.slug] ? (
-                                        <Illustration
-                                            src={MEDAILLES[achievement.slug]}
-                                            alt=""
-                                            size={44}
-                                            className={`mx-0 h-11 w-11 shrink-0 ${earned ? '' : 'opacity-60 grayscale'}`}
-                                        />
-                                    ) : (
-                                        <div
-                                            className={`flex size-11 shrink-0 items-center justify-center rounded-full ${earned ? 'bg-primary/10' : 'bg-muted'}`}
-                                        >
-                                            <img
-                                                src={earned ? '/icons/check-circle.png' : '/icons/shield.png'}
-                                                alt=""
-                                                width={20}
-                                                height={20}
-                                                style={{ objectFit: 'contain' }}
-                                                className={earned ? '' : 'opacity-60 grayscale'}
-                                            />
-                                        </div>
-                                    )}
-                                    <div className="min-w-0 flex-1">
-                                        <p className={`text-[15px] font-semibold ${earned ? 'text-foreground' : 'text-muted-foreground'}`}>
-                                            {nom(achievement)}
-                                        </p>
-                                        <p className="text-muted-foreground text-[13px] leading-snug">{description(achievement)}</p>
+                <ul className="divide-y divide-border/70 overflow-hidden rounded-2xl border border-border/70 bg-card lg:grid lg:grid-cols-2 lg:divide-y-0">
+                    {ordonnes.map((achievement) => {
+                        const earned = earnedIds.includes(achievement.id);
+                        return (
+                            <li key={achievement.id} className="flex min-h-16 items-center gap-3 px-3 py-2 lg:border-b lg:border-border/70">
+                                {instanceCourante().mascotte && MEDAILLES[achievement.slug] ? (
+                                    <Illustration src={MEDAILLES[achievement.slug]} alt="" size={44} className={`mx-0 h-11 w-11 shrink-0 ${earned ? '' : 'opacity-60 grayscale'}`} />
+                                ) : (
+                                    <div className={`flex size-11 shrink-0 items-center justify-center rounded-full ${earned ? 'bg-primary/10' : 'bg-muted'}`}>
+                                        <img src={earned ? '/icons/check-circle.png' : '/icons/shield.png'} alt="" width={20} height={20} style={{ objectFit: 'contain' }} className={earned ? '' : 'opacity-60 grayscale'} />
                                     </div>
-                                    <span
-                                        className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${earned ? 'bg-primary/10 text-primary-texte' : 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300'}`}
-                                    >
-                                        +{achievement.xp_reward} XP
-                                    </span>
-                                </li>
-                            );
-                        })}
-                    </ul>
+                                )}
+                                <div className="min-w-0 flex-1">
+                                    <p className={`text-[15px] font-semibold ${earned ? 'text-foreground' : 'text-muted-foreground'}`}>{nom(achievement)}</p>
+                                    <p className="text-[13px] leading-snug text-muted-foreground">{description(achievement)}</p>
+                                </div>
+                                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${earned ? 'bg-primary/10 text-primary-texte' : 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300'}`}>
+                                    +{achievement.xp_reward} XP
+                                </span>
+                            </li>
+                        );
+                    })}
+                </ul>
                 )}
             </div>
         </AppLayout>

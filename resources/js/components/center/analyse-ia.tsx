@@ -1,11 +1,11 @@
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
-import { useT, type Vars } from '@/lib/i18n/traduire';
 import { Link } from '@inertiajs/react';
 import axios from 'axios';
 import { AlertTriangle, CalendarClock, ChevronDown, Lightbulb, RefreshCw, Sparkles, Star, Target, TrendingUp } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useT, type Vars } from '@/lib/i18n/traduire';
 
 /**
  * La carte « Analyse IA » : le probleme principal, le levier de progression et
@@ -51,18 +51,9 @@ interface Analyse {
 }
 
 const RISQUES: Record<Risque, { libelle: string; classe: string }> = {
-    faible: {
-        libelle: 'Risque faible',
-        classe: 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300',
-    },
-    moyen: {
-        libelle: 'Risque moyen',
-        classe: 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300',
-    },
-    eleve: {
-        libelle: 'Risque élevé',
-        classe: 'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300',
-    },
+    faible: { libelle: 'Risque faible', classe: 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300' },
+    moyen: { libelle: 'Risque moyen', classe: 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300' },
+    eleve: { libelle: 'Risque élevé', classe: 'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300' },
 };
 
 type T = (fr: string, vars?: Vars) => string;
@@ -189,9 +180,9 @@ export default function AnalyseIa({
     const bloque = (analyse?.actualisable_dans ?? 0) > 0;
 
     return (
-        <Card className={`border-primary/25 overflow-hidden ${className}`}>
+        <Card className={`overflow-hidden border-primary/25 ${className}`}>
             <CardHeader
-                className={`border-border bg-primary/5 flex-row flex-wrap items-center justify-between gap-2 space-y-0 pb-3 max-sm:px-4 max-sm:pt-3 ${replie ? 'max-lg:py-2 lg:border-b' : 'border-b'}`}
+                className={`flex-row flex-wrap items-center justify-between gap-2 space-y-0 border-border bg-primary/5 pb-3 max-sm:px-4 max-sm:pt-3 ${replie ? 'max-lg:py-2 lg:border-b' : 'border-b'}`}
             >
                 {repliable ? (
                     <button
@@ -200,32 +191,26 @@ export default function AnalyseIa({
                         aria-expanded={ouvert}
                         className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left lg:pointer-events-none lg:min-h-0"
                     >
-                        <Sparkles className="text-primary h-4 w-4 shrink-0" aria-hidden />
+                        <Sparkles className="h-4 w-4 shrink-0 text-primary" aria-hidden />
                         <span className="min-w-0 flex-1">
-                            <span className="block text-base leading-tight font-semibold">{t('Analyse IA')}</span>
+                            <span className="block text-base font-semibold leading-tight">{t('Analyse IA')}</span>
                             {replie && contenu && 'probleme' in contenu && (
-                                <span className="text-muted-foreground block truncate text-xs lg:hidden">{contenu.probleme.titre}</span>
+                                <span className="block truncate text-xs text-muted-foreground lg:hidden">{contenu.probleme.titre}</span>
                             )}
                         </span>
-                        <ChevronDown
-                            className={`text-muted-foreground h-5 w-5 shrink-0 transition-transform lg:hidden ${ouvert ? 'rotate-180' : ''}`}
-                            aria-hidden
-                        />
+                        <ChevronDown className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform lg:hidden ${ouvert ? 'rotate-180' : ''}`} aria-hidden />
                     </button>
                 ) : (
                     <CardTitle className="flex items-center gap-2 text-base">
-                        <Sparkles className="text-primary h-4 w-4" aria-hidden />
+                        <Sparkles className="h-4 w-4 text-primary" aria-hidden />
                         {t('Analyse IA')}
-                        <span className="text-muted-foreground text-sm font-normal">
+                        <span className="text-sm font-normal text-muted-foreground">
                             · {sujet === 'eleve' ? t('élève') : sujet === 'classe' ? t('classe') : t('centre')}
                         </span>
                     </CardTitle>
                 )}
                 {risque && (
-                    <span
-                        className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${risque.classe}`}
-                        title={(contenu as Commun).risque.raison}
-                    >
+                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${risque.classe}`} title={(contenu as Commun).risque.raison}>
                         {t(risque.libelle)}
                     </span>
                 )}
@@ -235,7 +220,7 @@ export default function AnalyseIa({
                 {(analyse === null || analyse.etat === 'a_generer' || analyse.etat === 'en_cours') && <Squelette />}
 
                 {analyse && analyse.etat !== 'pret' && analyse.etat !== 'a_generer' && (
-                    <p className="text-muted-foreground flex items-start gap-2 text-sm">
+                    <p className="flex items-start gap-2 text-sm text-muted-foreground">
                         <CalendarClock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                         <span>{analyse.message ? traduireMessage(analyse.message, t) : analyse.message}</span>
                     </p>
@@ -245,8 +230,8 @@ export default function AnalyseIa({
                 {contenu && 'constats' in contenu && <VueCentre contenu={contenu} />}
 
                 {analyse && analyse.etat === 'pret' && (
-                    <div className="border-border flex flex-wrap items-center justify-between gap-2 border-t pt-3">
-                        <p className="text-muted-foreground text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+                        <p className="text-xs text-muted-foreground">
                             {analyse.source === 'ia'
                                 ? t('Analyse IA · générée le {date}', { date: dateHeure(analyse.generee_le, locale) })
                                 : t('Analyse automatique (sans IA) · générée le {date}', { date: dateHeure(analyse.generee_le, locale) })}
@@ -256,11 +241,7 @@ export default function AnalyseIa({
                             size="sm"
                             onClick={actualiser}
                             disabled={enCours || bloque}
-                            title={
-                                bloque
-                                    ? t('Nouvelle actualisation possible dans {n} min', { n: Math.ceil(analyse.actualisable_dans / 60) })
-                                    : t('Refaire l’analyse avec les dernières données')
-                            }
+                            title={bloque ? t('Nouvelle actualisation possible dans {n} min', { n: Math.ceil(analyse.actualisable_dans / 60) }) : t('Refaire l’analyse avec les dernières données')}
                         >
                             <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${enCours ? 'animate-spin' : ''}`} aria-hidden />
                             {enCours ? t('Analyse en cours…') : t('Actualiser')}
@@ -293,21 +274,19 @@ function VueCommune({ contenu }: { contenu: Commun }) {
     return (
         <>
             <section className="rounded-lg border border-rose-200 bg-rose-50/70 p-3 dark:border-rose-900/70 dark:bg-rose-950/25">
-                <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-rose-700 uppercase dark:text-rose-400">
+                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-rose-700 dark:text-rose-400">
                     <AlertTriangle className="h-3.5 w-3.5" aria-hidden /> {t('Problème principal')}
                 </p>
-                <p className="mt-1 font-semibold break-words">{contenu.probleme.titre}</p>
-                {contenu.probleme.explication && <p className="mt-1 text-sm break-words">{contenu.probleme.explication}</p>}
-                {contenu.probleme.preuve && (
-                    <p className="text-muted-foreground mt-1.5 text-xs break-words">{t('Preuve : {preuve}', { preuve: contenu.probleme.preuve })}</p>
-                )}
+                <p className="mt-1 break-words font-semibold">{contenu.probleme.titre}</p>
+                {contenu.probleme.explication && <p className="mt-1 break-words text-sm">{contenu.probleme.explication}</p>}
+                {contenu.probleme.preuve && <p className="mt-1.5 break-words text-xs text-muted-foreground">{t('Preuve : {preuve}', { preuve: contenu.probleme.preuve })}</p>}
             </section>
 
             <section>
-                <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-400">
+                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
                     <TrendingUp className="h-3.5 w-3.5" aria-hidden /> {t('Levier de progression')}
                 </p>
-                <p className="mt-1 font-semibold break-words">{contenu.levier.titre}</p>
+                <p className="mt-1 break-words font-semibold">{contenu.levier.titre}</p>
                 <ol className="mt-2 space-y-1.5">
                     {contenu.levier.actions.map((a, i) => (
                         <li key={i} className="flex gap-2 text-sm">
@@ -321,39 +300,37 @@ function VueCommune({ contenu }: { contenu: Commun }) {
             </section>
 
             <div className="grid gap-3 sm:grid-cols-2">
-                <div className="border-border rounded-lg border p-3">
-                    <p className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
+                <div className="rounded-lg border border-border p-3">
+                    <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                         <Star className="h-3.5 w-3.5" aria-hidden /> {t('Point fort')}
                     </p>
-                    <p className="mt-1 text-sm break-words">{contenu.point_fort}</p>
+                    <p className="mt-1 break-words text-sm">{contenu.point_fort}</p>
                 </div>
-                <div className="border-border rounded-lg border p-3">
-                    <p className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
+                <div className="rounded-lg border border-border p-3">
+                    <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                         <Target className="h-3.5 w-3.5" aria-hidden /> {t('Prochain devoir conseillé')}
                     </p>
-                    <p className="mt-1 text-sm font-medium break-words">
+                    <p className="mt-1 break-words text-sm font-medium">
                         {contenu.prochain_devoir.competence} · {contenu.prochain_devoir.format}
                     </p>
-                    {contenu.prochain_devoir.pourquoi && (
-                        <p className="text-muted-foreground mt-0.5 text-xs break-words">{contenu.prochain_devoir.pourquoi}</p>
-                    )}
+                    {contenu.prochain_devoir.pourquoi && <p className="mt-0.5 break-words text-xs text-muted-foreground">{contenu.prochain_devoir.pourquoi}</p>}
                 </div>
             </div>
 
-            <p className="text-muted-foreground text-xs break-words">
-                <span className="text-foreground font-medium">{t('Risque :')}</span> {contenu.risque.raison}
+            <p className="break-words text-xs text-muted-foreground">
+                <span className="font-medium text-foreground">{t('Risque :')}</span> {contenu.risque.raison}
             </p>
 
             {contenu.eleves_a_surveiller && contenu.eleves_a_surveiller.length > 0 && (
                 <section>
-                    <p className="text-muted-foreground text-xs font-medium">{t('Élèves à surveiller')}</p>
-                    <ul className="divide-border border-border mt-1.5 divide-y rounded-lg border">
+                    <p className="text-xs font-medium text-muted-foreground">{t('Élèves à surveiller')}</p>
+                    <ul className="mt-1.5 divide-y divide-border rounded-lg border border-border">
                         {contenu.eleves_a_surveiller.map((e) => (
                             <li key={e.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 p-2.5 text-sm">
                                 <Link href={route('center.students.show', e.id)} className="font-medium hover:underline">
                                     {e.nom}
                                 </Link>
-                                <span className="text-muted-foreground min-w-0 text-xs break-words">{e.raison}</span>
+                                <span className="min-w-0 break-words text-xs text-muted-foreground">{e.raison}</span>
                             </li>
                         ))}
                     </ul>
@@ -369,53 +346,50 @@ function VueCentre({ contenu }: { contenu: DuCentre }) {
         <>
             <div className="grid gap-4 md:grid-cols-2">
                 <section>
-                    <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-rose-700 uppercase dark:text-rose-400">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-rose-700 dark:text-rose-400">
                         <AlertTriangle className="h-3.5 w-3.5" aria-hidden /> {t('Constats')}
                     </p>
                     <ul className="mt-2 space-y-2">
                         {contenu.constats.map((c, i) => (
-                            <li key={i} className="border-border rounded-lg border p-2.5 text-sm">
-                                <p className="font-medium break-words">{c.titre}</p>
-                                {c.explication && <p className="text-muted-foreground mt-0.5 text-xs break-words">{c.explication}</p>}
+                            <li key={i} className="rounded-lg border border-border p-2.5 text-sm">
+                                <p className="break-words font-medium">{c.titre}</p>
+                                {c.explication && <p className="mt-0.5 break-words text-xs text-muted-foreground">{c.explication}</p>}
                             </li>
                         ))}
                     </ul>
                 </section>
                 <section>
-                    <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-emerald-700 uppercase dark:text-emerald-400">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
                         <Lightbulb className="h-3.5 w-3.5" aria-hidden /> {t('Leviers')}
                     </p>
                     <ul className="mt-2 space-y-2">
                         {contenu.leviers.map((l, i) => (
-                            <li
-                                key={i}
-                                className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-2.5 text-sm dark:border-emerald-900/70 dark:bg-emerald-950/20"
-                            >
-                                <p className="font-medium break-words">{l.titre}</p>
-                                {l.action && <p className="text-muted-foreground mt-0.5 text-xs break-words">{l.action}</p>}
+                            <li key={i} className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-2.5 text-sm dark:border-emerald-900/70 dark:bg-emerald-950/20">
+                                <p className="break-words font-medium">{l.titre}</p>
+                                {l.action && <p className="mt-0.5 break-words text-xs text-muted-foreground">{l.action}</p>}
                             </li>
                         ))}
                     </ul>
                 </section>
             </div>
 
-            <div className="border-border rounded-lg border p-3">
-                <p className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
+            <div className="rounded-lg border border-border p-3">
+                <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                     <Star className="h-3.5 w-3.5" aria-hidden /> {t('Point fort')}
                 </p>
-                <p className="mt-1 text-sm break-words">{contenu.point_fort}</p>
+                <p className="mt-1 break-words text-sm">{contenu.point_fort}</p>
             </div>
 
             {contenu.classes_qui_decrochent.length > 0 && (
                 <section>
-                    <p className="text-muted-foreground text-xs font-medium">{t('Classes qui décrochent')}</p>
-                    <ul className="divide-border border-border mt-1.5 divide-y rounded-lg border">
+                    <p className="text-xs font-medium text-muted-foreground">{t('Classes qui décrochent')}</p>
+                    <ul className="mt-1.5 divide-y divide-border rounded-lg border border-border">
                         {contenu.classes_qui_decrochent.map((c) => (
                             <li key={c.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 p-2.5 text-sm">
                                 <Link href={route('center.classes.show', c.id)} className="font-medium hover:underline">
                                     {c.nom}
                                 </Link>
-                                <span className="text-muted-foreground min-w-0 text-xs break-words">{c.raison}</span>
+                                <span className="min-w-0 break-words text-xs text-muted-foreground">{c.raison}</span>
                             </li>
                         ))}
                     </ul>

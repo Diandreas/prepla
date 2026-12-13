@@ -16,12 +16,7 @@ export function NavUser() {
             <SidebarMenuItem>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <SidebarMenuButton
-                            size="lg"
-                            aria-label={auth.user.name}
-                            tooltip={auth.user.name}
-                            className="text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent group"
-                        >
+                        <SidebarMenuButton size="lg" aria-label={auth.user.name} tooltip={auth.user.name} className="text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent group">
                             <UserInfo user={auth.user} />
                             <img src="/icons/chevron-down.png" alt="" width={16} height={16} style={{ objectFit: 'contain' }} className="ml-auto" />
                         </SidebarMenuButton>

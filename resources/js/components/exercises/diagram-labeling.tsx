@@ -1,5 +1,5 @@
-import { illustrationUrl } from '@/lib/illustration';
 import { useState } from 'react';
+import { illustrationUrl } from '@/lib/illustration';
 
 interface Label {
     id: string;
@@ -44,14 +44,14 @@ export function DiagramLabeling({ question, onAnswer, selectedAnswer, disabled }
             <p className="text-sm font-medium">{question.text}</p>
 
             {/* Diagram with markers */}
-            {question.image_url || question.image_prompt ? (
+            {(question.image_url || question.image_prompt) ? (
                 <div className="relative overflow-hidden rounded-xl border bg-white">
                     <img src={question.image_url ?? illustrationUrl(question.image_prompt ?? '')} alt="Diagram" className="w-full object-contain" />
                     {/* Numbered markers positioned on the image */}
                     {labels.map((label, i) => (
                         <div
                             key={label.id}
-                            className="bg-primary text-primary-foreground absolute flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold shadow-md"
+                            className="absolute flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-md"
                             style={{
                                 left: `${label.x}%`,
                                 top: `${label.y}%`,
@@ -63,8 +63,8 @@ export function DiagramLabeling({ question, onAnswer, selectedAnswer, disabled }
                     ))}
                 </div>
             ) : (
-                <div className="border-muted-foreground/30 flex items-center justify-center rounded-xl border-2 border-dashed py-16">
-                    <p className="text-muted-foreground text-sm">Diagramme non disponible</p>
+                <div className="flex items-center justify-center rounded-xl border-2 border-dashed border-muted-foreground/30 py-16">
+                    <p className="text-sm text-muted-foreground">Diagramme non disponible</p>
                 </div>
             )}
 
@@ -72,7 +72,7 @@ export function DiagramLabeling({ question, onAnswer, selectedAnswer, disabled }
             <div className="space-y-2">
                 {labels.map((label, i) => (
                     <div key={label.id} className="flex items-center gap-3">
-                        <span className="bg-primary text-primary-foreground flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                             {i + 1}
                         </span>
                         <input
@@ -80,12 +80,13 @@ export function DiagramLabeling({ question, onAnswer, selectedAnswer, disabled }
                             value={values[label.id] ?? ''}
                             onChange={(e) => handleChange(label.id, e.target.value)}
                             disabled={disabled}
-                            className="border-border bg-background focus:border-primary flex-1 rounded-lg border px-3 py-2 text-base focus:outline-none disabled:opacity-50"
+                            className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-base focus:border-primary focus:outline-none disabled:opacity-50"
                             placeholder={`Label ${i + 1}...`}
                         />
                     </div>
                 ))}
             </div>
+
         </div>
     );
 }

@@ -1,26 +1,13 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import AppLayout from '@/layouts/app-layout';
-import { useT } from '@/lib/i18n/traduire';
-import { ilYA } from '@/lib/suivi';
-import { BilanVocabulaire, Etape, Etapes, RepartitionEtapes } from '@/lib/vocabulaire';
 import { Head, Link } from '@inertiajs/react';
+import AppLayout from '@/layouts/app-layout';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ilYA } from '@/lib/suivi';
+import { useT } from '@/lib/i18n/traduire';
+import { BilanVocabulaire, Etape, Etapes, RepartitionEtapes } from '@/lib/vocabulaire';
 
-interface Classroom {
-    id: number;
-    name: string;
-    level: string | null;
-}
-interface Eleve extends BilanVocabulaire {
-    id: number;
-    nom: string;
-}
-interface MotDifficile {
-    mot: string | null;
-    traduction: string | null;
-    niveau: string | null;
-    eleves: number;
-    a_reviser: number;
-}
+interface Classroom { id: number; name: string; level: string | null }
+interface Eleve extends BilanVocabulaire { id: number; nom: string }
+interface MotDifficile { mot: string | null; traduction: string | null; niveau: string | null; eleves: number; a_reviser: number }
 
 /** Comme ilYA (lib/suivi), mais dans la langue de l'interface : « 3 days ago ». */
 function ilYAEn(iso: string, locale: string): string {
@@ -60,11 +47,11 @@ export default function VocabulaireClasse({
             <Head title={t('Vocabulaire — {classe}', { classe: classroom.name })} />
             <div className="mx-auto w-full max-w-5xl space-y-5 p-4 md:p-6">
                 <div>
-                    <Link href={route('center.classes.show', classroom.id)} className="text-muted-foreground hover:text-foreground text-sm">
+                    <Link href={route('center.classes.show', classroom.id)} className="text-sm text-muted-foreground hover:text-foreground">
                         ← {classroom.name}
                     </Link>
                     <h1 className="mt-1 text-2xl font-bold tracking-tight">{t('Vocabulaire de la classe')}</h1>
-                    <p className="text-muted-foreground text-sm">
+                    <p className="text-sm text-muted-foreground">
                         {t(eleves.length > 1 ? '{n} élèves' : '{n} élève', { n: eleves.length })}
                         {sansMot > 0 && <> · {t('{n} sans aucun mot', { n: sansMot })}</>}
                         {enRetard > 0 && <> · {t("{n} avec des révisions en retard de plus d'une semaine", { n: enRetard })}</>}
@@ -77,11 +64,11 @@ export default function VocabulaireClasse({
                     </CardHeader>
                     <CardContent className="overflow-x-auto">
                         {eleves.length === 0 ? (
-                            <p className="text-muted-foreground text-sm">{t('Aucun élève dans cette classe.')}</p>
+                            <p className="text-sm text-muted-foreground">{t('Aucun élève dans cette classe.')}</p>
                         ) : (
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="border-border text-muted-foreground border-b text-left text-xs">
+                                    <tr className="border-b border-border text-left text-xs text-muted-foreground">
                                         <th className="py-2 pr-3 font-medium">{t('Élève')}</th>
                                         <th className="py-2 pr-3 text-right font-medium">{t('Mots')}</th>
                                         <th className="w-56 py-2 pr-3 font-medium">{t('Étapes')}</th>
@@ -92,7 +79,7 @@ export default function VocabulaireClasse({
                                 </thead>
                                 <tbody>
                                     {eleves.map((e) => (
-                                        <tr key={e.id} className="border-border/60 border-b last:border-0">
+                                        <tr key={e.id} className="border-b border-border/60 last:border-0">
                                             <td className="py-2 pr-3">
                                                 <Link href={route('center.students.vocabulaire', e.id)} className="font-medium hover:underline">
                                                     {e.nom}
@@ -100,31 +87,19 @@ export default function VocabulaireClasse({
                                             </td>
                                             <td className="py-2 pr-3 text-right tabular-nums">
                                                 {e.total}
-                                                {e.ajoutes_7_jours > 0 && (
-                                                    <span className="ml-1 text-xs text-emerald-600 dark:text-emerald-400">+{e.ajoutes_7_jours}</span>
-                                                )}
+                                                {e.ajoutes_7_jours > 0 && <span className="ml-1 text-xs text-emerald-600 dark:text-emerald-400">+{e.ajoutes_7_jours}</span>}
                                             </td>
                                             <td className="py-2 pr-3">
                                                 <RepartitionEtapes etapes={etapesT} parEtape={e.par_etape} total={e.total} />
                                             </td>
                                             <td
                                                 className={`py-2 pr-3 text-right tabular-nums ${e.laisses_de_cote > 0 ? 'font-semibold text-rose-600 dark:text-rose-400' : ''}`}
-                                                title={
-                                                    e.laisses_de_cote > 0
-                                                        ? t("{n} en retard de plus d'une semaine", { n: e.laisses_de_cote })
-                                                        : undefined
-                                                }
+                                                title={e.laisses_de_cote > 0 ? t("{n} en retard de plus d'une semaine", { n: e.laisses_de_cote }) : undefined}
                                             >
                                                 {e.a_reviser}
                                             </td>
                                             <td className="py-2 pr-3 text-right tabular-nums">{e.revises_7_jours}</td>
-                                            <td className="text-muted-foreground py-2">
-                                                {e.derniere_revision
-                                                    ? langue === 'en'
-                                                        ? ilYAEn(e.derniere_revision, locale)
-                                                        : ilYA(e.derniere_revision)
-                                                    : t('Jamais')}
-                                            </td>
+                                            <td className="py-2 text-muted-foreground">{e.derniere_revision ? (langue === 'en' ? ilYAEn(e.derniere_revision, locale) : ilYA(e.derniere_revision)) : t('Jamais')}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -139,17 +114,19 @@ export default function VocabulaireClasse({
                     </CardHeader>
                     <CardContent>
                         {mots_difficiles.length === 0 ? (
-                            <p className="text-muted-foreground text-sm">{t("Aucun mot n'est encore « en cours » chez au moins deux élèves.")}</p>
+                            <p className="text-sm text-muted-foreground">
+                                {t("Aucun mot n'est encore « en cours » chez au moins deux élèves.")}
+                            </p>
                         ) : (
-                            <div className="divide-border/60 divide-y">
+                            <div className="divide-y divide-border/60">
                                 {mots_difficiles.map((m, i) => (
                                     <div key={`${m.mot}-${i}`} className="flex flex-wrap items-baseline justify-between gap-2 py-2 text-sm">
                                         <div className="min-w-0">
                                             <span className="font-medium">{m.mot}</span>
-                                            {m.niveau && <span className="text-muted-foreground ml-2 text-xs">{m.niveau}</span>}
-                                            {m.traduction && <span className="text-muted-foreground ml-2 text-xs">— {m.traduction}</span>}
+                                            {m.niveau && <span className="ml-2 text-xs text-muted-foreground">{m.niveau}</span>}
+                                            {m.traduction && <span className="ml-2 text-xs text-muted-foreground">— {m.traduction}</span>}
                                         </div>
-                                        <span className="text-muted-foreground text-xs tabular-nums">
+                                        <span className="text-xs text-muted-foreground tabular-nums">
                                             {t('en cours chez {n} élèves', { n: m.eleves })}
                                             {m.a_reviser > 0 && <> · {t('{n} à réviser', { n: m.a_reviser })}</>}
                                         </span>

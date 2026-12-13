@@ -53,43 +53,26 @@ export function NoteCompletion({ question, onAnswer, selectedAnswer, disabled }:
 
     return (
         <div className="space-y-4">
-            {(question.title || question.text) && (
-                <p data-enonce className="lecteur-enonce">
-                    {question.title ?? question.text}
-                </p>
-            )}
+            {(question.title || question.text) && <p data-enonce className="lecteur-enonce">{question.title ?? question.text}</p>}
 
             {blankAbsIndices.length === 0 ? (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
                     Ces notes n'ont aucun champ à compléter.
-                    {!disabled && (
-                        <button
-                            type="button"
-                            className="bg-primary text-primary-foreground mt-2 block rounded-lg px-3 py-2"
-                            onClick={() => onAnswer(question.id, '__skipped__')}
-                        >
-                            Signaler et passer sans pénalité
-                        </button>
-                    )}
+                    {!disabled && <button type="button" className="mt-2 block rounded-lg bg-primary px-3 py-2 text-primary-foreground" onClick={() => onAnswer(question.id, '__skipped__')}>Signaler et passer sans pénalité</button>}
                 </div>
             ) : (
-                <div className="bg-muted/30 space-y-2 rounded-xl border p-4">
+                <div className="rounded-xl border bg-muted/30 p-4 space-y-2">
                     {notes.map((note, i) => {
                         if (!isBlankNote(note)) {
                             return (
                                 <div key={i} className="flex items-center gap-2">
-                                    <span className="text-[0.9375rem] font-medium">
-                                        {note.label}
-                                        {note.value ? `: ${note.value}` : ''}
-                                    </span>
+                                    <span className="text-[0.9375rem] font-medium">{note.label}{note.value ? `: ${note.value}` : ''}</span>
                                 </div>
                             );
                         }
                         return (
                             <div key={i} className="flex flex-col gap-2 py-2">
-                                <label htmlFor={`note-${question.id}-${i}`} className="text-[0.9375rem] font-medium">
-                                    {note.label}
-                                </label>
+                                <label htmlFor={`note-${question.id}-${i}`} className="text-[0.9375rem] font-medium">{note.label}</label>
                                 <input
                                     id={`note-${question.id}-${i}`}
                                     type="text"

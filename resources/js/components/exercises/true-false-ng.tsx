@@ -49,22 +49,20 @@ const PAR_DEFAUT = [
  * l'affiche.
  */
 export function TrueFalseNg({ question, onAnswer, selectedAnswer, disabled, revealed = disabled }: TrueFalseNgProps) {
-    const expected = String(question.correct_answer ?? '')
-        .trim()
-        .toLowerCase();
+    const expected = String(question.correct_answer ?? '').trim().toLowerCase();
 
     const declares = Array.isArray(question.answer_options)
         ? question.answer_options.filter((v): v is string => typeof v === 'string' && v.trim() !== '')
         : [];
-    const options = declares.length >= 2 ? declares.map((value) => ({ value, label: LIBELLES[value.trim().toLowerCase()] ?? value })) : PAR_DEFAUT;
+    const options = declares.length >= 2
+        ? declares.map((value) => ({ value, label: LIBELLES[value.trim().toLowerCase()] ?? value }))
+        : PAR_DEFAUT;
 
     return (
         <div className="space-y-4">
             {/* Les sauts de ligne comptent : un enonce porte souvent le panneau
                 puis, en dessous, l'affirmation a juger. */}
-            <p data-enonce className="lecteur-enonce whitespace-pre-line">
-                {question.text}
-            </p>
+            <p data-enonce className="lecteur-enonce whitespace-pre-line">{question.text}</p>
             <div className={`grid gap-2 ${options.length === 2 ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-3'}`}>
                 {options.map(({ value, label }, i) => {
                     const isSelected = selectedAnswer === value;

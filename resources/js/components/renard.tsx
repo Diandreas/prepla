@@ -1,6 +1,6 @@
 import { avecMarque, instanceCourante } from '@/lib/instance';
-import { cn } from '@/lib/utils';
 import { useState } from 'react';
+import { cn } from '@/lib/utils';
 
 export type PoseRenard = 'bravo' | 'encourage' | 'reflechit' | 'ecoute' | 'lecon-finie' | 'serie' | 'serie-perdue' | 'merci' | 'welcome';
 

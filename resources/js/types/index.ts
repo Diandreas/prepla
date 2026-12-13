@@ -1,8 +1,8 @@
-import type { Exam, Language } from '@/data/languages';
 import type { LucideProps } from 'lucide-react';
 import type { ComponentType } from 'react';
+import type { Language, Exam } from '@/data/languages';
 
-export type { Exam, Language };
+export type { Language, Exam };
 
 export interface Auth {
     user: User;

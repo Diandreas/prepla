@@ -1,20 +1,16 @@
-import { BarreClassement, Drapeau, EnTeteGroupe, useVueDansAdresse } from '@/components/center/barre-classement';
-import { BadgeLangue, BadgeNiveau, CarteKpi, EnTetePage, EtatVide, ListeAdaptative, PileAvatars } from '@/components/center/liste-centre';
+import { Head, useForm } from '@inertiajs/react';
+import { Armchair, Check, Clock, Copy, DoorOpen, Plus, School, UserX, Users, X } from 'lucide-react';
+import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { type Column } from '@/components/ui/data-table';
-import AppLayout from '@/layouts/app-layout';
+import { BarreClassement, Drapeau, EnTeteGroupe, useVueDansAdresse } from '@/components/center/barre-classement';
+import { BadgeLangue, BadgeNiveau, CarteKpi, EnTetePage, EtatVide, ListeAdaptative, PileAvatars } from '@/components/center/liste-centre';
 import { elevesDistincts, filtrer, optionsDe, regrouper, SANS, type Critere, type ModeTri } from '@/lib/classement-centre';
-import { useT } from '@/lib/i18n/traduire';
-import { Head, useForm } from '@inertiajs/react';
-import { Armchair, Check, Clock, Copy, DoorOpen, Plus, School, Users, UserX, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useT } from '@/lib/i18n/traduire';
 
-interface Langue {
-    cle: string;
-    nom: string;
-    drapeau: string | null;
-}
+interface Langue { cle: string; nom: string; drapeau: string | null }
 interface ClassroomRow {
     id: number;
     name: string;
@@ -28,10 +24,7 @@ interface ClassroomRow {
     students_count: number;
     student_ids: number[];
 }
-interface Exam {
-    id: number;
-    name: string;
-}
+interface Exam { id: number; name: string }
 
 type T = ReturnType<typeof useT>['t'];
 
@@ -43,24 +36,11 @@ function compte(t: T, n: number, singulier: string, plurielFr: string) {
 /** Ce qu'on peut filtrer ou regrouper, et comment le lire sur une classe. */
 function criteres(t: T): Record<string, { libelle: string; sans: string; mode?: ModeTri; etiquettes: Critere<ClassroomRow> }> {
     return {
-        langue: {
-            libelle: t('Langue'),
-            sans: t('Sans langue'),
-            etiquettes: (c) => (c.langue ? [{ cle: c.langue.cle, libelle: t(c.langue.nom) }] : []),
-        },
-        niveau: {
-            libelle: t('Niveau'),
-            sans: t('Sans niveau'),
-            mode: 'niveau',
-            etiquettes: (c) => (c.level ? [{ cle: c.level, libelle: c.level }] : []),
-        },
+        langue: { libelle: t('Langue'), sans: t('Sans langue'), etiquettes: (c) => (c.langue ? [{ cle: c.langue.cle, libelle: t(c.langue.nom) }] : []) },
+        niveau: { libelle: t('Niveau'), sans: t('Sans niveau'), mode: 'niveau', etiquettes: (c) => (c.level ? [{ cle: c.level, libelle: c.level }] : []) },
         salle: { libelle: t('Salle'), sans: t('Sans salle'), etiquettes: (c) => (c.room ? [{ cle: c.room, libelle: c.room }] : []) },
         examen: { libelle: t('Examen'), sans: t('Examen par défaut'), etiquettes: (c) => (c.exam ? [{ cle: c.exam, libelle: c.exam }] : []) },
-        enseignant: {
-            libelle: t('Enseignant'),
-            sans: t('Sans enseignant'),
-            etiquettes: (c) => c.teachers.map((p) => ({ cle: p.id, libelle: p.name })),
-        },
+        enseignant: { libelle: t('Enseignant'), sans: t('Sans enseignant'), etiquettes: (c) => c.teachers.map((p) => ({ cle: p.id, libelle: p.name })) },
     };
 }
 const FILTRES = ['langue', 'niveau', 'salle', 'enseignant'] as const;
@@ -87,10 +67,10 @@ function CodeInvitation({ code }: { code: string }) {
                     () => undefined,
                 );
             }}
-            className="border-border bg-muted/60 hover:border-primary/50 hover:bg-muted inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-xs font-semibold tracking-wider transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/60 px-2 py-1 font-mono text-xs font-semibold tracking-wider transition-colors hover:border-primary/50 hover:bg-muted"
         >
             {code}
-            {copie ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="text-muted-foreground h-3.5 w-3.5" />}
+            {copie ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5 text-muted-foreground" />}
             <span className="sr-only">{copie ? t('Code copié') : t('Copier')}</span>
         </button>
     );
@@ -100,7 +80,7 @@ function CodeInvitation({ code }: { code: string }) {
 function SalleHoraire({ c }: { c: ClassroomRow }) {
     if (!c.room && !c.schedule) return null;
     return (
-        <span className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs">
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
             {c.room && (
                 <span className="inline-flex items-center gap-1">
                     <DoorOpen className="h-3.5 w-3.5" /> {c.room}
@@ -130,14 +110,7 @@ export default function ClassesIndex({
     const CRITERES = useMemo(() => criteres(t), [t]);
     const sansEnseignantTexte = <span className="text-sm text-amber-700 dark:text-amber-400">{t('Aucun enseignant')}</span>;
     const [showForm, setShowForm] = useState(false);
-    const form = useForm<{ name: string; level: string; room: string; schedule: string; exam_id: string; teacher_ids: number[] }>({
-        name: '',
-        level: '',
-        room: '',
-        schedule: '',
-        exam_id: '',
-        teacher_ids: [],
-    });
+    const form = useForm<{ name: string; level: string; room: string; schedule: string; exam_id: string; teacher_ids: number[] }>({ name: '', level: '', room: '', schedule: '', exam_id: '', teacher_ids: [] });
     const { etat, poser, reinitialiser } = useVueDansAdresse(VUE);
 
     function submit(e: React.FormEvent) {
@@ -196,12 +169,7 @@ export default function ClassesIndex({
                 ),
             sortValue: (c) => `${c.langue?.nom ?? ''} ${c.level ?? ''}`,
         },
-        {
-            key: 'exam',
-            header: t('Examen'),
-            cell: (c) => c.exam ?? <span className="text-muted-foreground">{t('Par défaut')}</span>,
-            sortValue: (c) => c.exam ?? '',
-        },
+        { key: 'exam', header: t('Examen'), cell: (c) => c.exam ?? <span className="text-muted-foreground">{t('Par défaut')}</span>, sortValue: (c) => c.exam ?? '' },
         {
             key: 'teachers',
             header: t('Enseignants'),
@@ -213,7 +181,7 @@ export default function ClassesIndex({
             header: t('Élèves'),
             cell: (c) => (
                 <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums">
-                    <Users className="text-muted-foreground h-4 w-4" /> {c.students_count}
+                    <Users className="h-4 w-4 text-muted-foreground" /> {c.students_count}
                 </span>
             ),
             sortValue: (c) => c.students_count,
@@ -226,33 +194,21 @@ export default function ClassesIndex({
     const carte = (c: ClassroomRow) => (
         <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
-                <p className="truncate leading-5 font-semibold">{c.name}</p>
-                <p className="text-muted-foreground truncate text-xs leading-5">
-                    {[
-                        c.level,
-                        c.langue ? t(c.langue.nom) : null,
-                        c.room,
-                        c.teachers.length ? c.teachers.map((p) => p.name).join(', ') : sansEnseignantTexte,
-                    ]
+                <p className="truncate font-semibold leading-5">{c.name}</p>
+                <p className="truncate text-xs leading-5 text-muted-foreground">
+                    {[c.level, c.langue ? t(c.langue.nom) : null, c.room, c.teachers.length ? c.teachers.map((p) => p.name).join(', ') : sansEnseignantTexte]
                         .filter(Boolean)
                         .join(' · ')}
                 </p>
             </div>
             <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold tabular-nums">
-                <Users className="text-muted-foreground h-4 w-4" aria-hidden /> {c.students_count}
+                <Users className="h-4 w-4 text-muted-foreground" aria-hidden /> {c.students_count}
             </span>
         </div>
     );
 
     const tableau = (lignes: ClassroomRow[], vide: React.ReactNode) => (
-        <ListeAdaptative
-            columns={columns}
-            rows={lignes}
-            rowKey={(c) => c.id}
-            lien={(c) => route('center.classes.show', c.id)}
-            carte={carte}
-            empty={vide}
-        />
+        <ListeAdaptative columns={columns} rows={lignes} rowKey={(c) => c.id} lien={(c) => route('center.classes.show', c.id)} carte={carte} empty={vide} />
     );
 
     const elevesTotal = useMemo(() => elevesDistincts(classrooms), [classrooms]);
@@ -261,7 +217,7 @@ export default function ClassesIndex({
     const videFiltre = (
         <>
             {t('Aucune classe ne correspond à ces critères.')}{' '}
-            <button type="button" onClick={reinitialiser} className="text-primary font-medium hover:underline">
+            <button type="button" onClick={reinitialiser} className="font-medium text-primary hover:underline">
                 {t('Tout effacer')}
             </button>
         </>
@@ -286,65 +242,38 @@ export default function ClassesIndex({
                     <Card className="border-primary/30">
                         <CardHeader>
                             <CardTitle className="text-base">{t('Créer une classe')}</CardTitle>
-                            <p className="text-muted-foreground text-sm">
+                            <p className="text-sm text-muted-foreground">
                                 {t("Un code d'invitation est créé avec la classe : partagez-le à vos élèves pour qu'ils la rejoignent.")}
                             </p>
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={submit} className="grid gap-4 sm:grid-cols-3">
                                 <div className="sm:col-span-1">
-                                    <label className="text-sm font-medium" htmlFor="classe-nom">
-                                        {t('Nom')}
-                                    </label>
-                                    <input
-                                        id="classe-nom"
-                                        className={inputClass}
-                                        value={form.data.name}
-                                        onChange={(e) => form.setData('name', e.target.value)}
-                                    />
+                                    <label className="text-sm font-medium" htmlFor="classe-nom">{t('Nom')}</label>
+                                    <input id="classe-nom" className={inputClass} value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />
                                     {form.errors.name && <p className="mt-1 text-xs text-rose-500">{form.errors.name}</p>}
                                 </div>
                                 <div>
-                                    <label className="text-sm font-medium" htmlFor="classe-niveau">
-                                        {t('Niveau')}
-                                    </label>
-                                    <select
-                                        id="classe-niveau"
-                                        className={inputClass}
-                                        value={form.data.level}
-                                        onChange={(e) => form.setData('level', e.target.value)}
-                                    >
+                                    <label className="text-sm font-medium" htmlFor="classe-niveau">{t('Niveau')}</label>
+                                    <select id="classe-niveau" className={inputClass} value={form.data.level} onChange={(e) => form.setData('level', e.target.value)}>
                                         <option value="">—</option>
                                         {['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((l) => (
-                                            <option key={l} value={l}>
-                                                {l}
-                                            </option>
+                                            <option key={l} value={l}>{l}</option>
                                         ))}
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="text-sm font-medium" htmlFor="classe-examen">
-                                        {t('Examen')}
-                                    </label>
-                                    <select
-                                        id="classe-examen"
-                                        className={inputClass}
-                                        value={form.data.exam_id}
-                                        onChange={(e) => form.setData('exam_id', e.target.value)}
-                                    >
+                                    <label className="text-sm font-medium" htmlFor="classe-examen">{t('Examen')}</label>
+                                    <select id="classe-examen" className={inputClass} value={form.data.exam_id} onChange={(e) => form.setData('exam_id', e.target.value)}>
                                         <option value="">{t('Défaut du centre')}</option>
                                         {exams.map((ex) => (
-                                            <option key={ex.id} value={ex.id}>
-                                                {ex.name}
-                                            </option>
+                                            <option key={ex.id} value={ex.id}>{ex.name}</option>
                                         ))}
                                     </select>
                                     {form.errors.exam_id && <p className="mt-1 text-xs text-rose-500">{form.errors.exam_id}</p>}
                                 </div>
                                 <div>
-                                    <label className="text-sm font-medium" htmlFor="classe-salle">
-                                        {t('Salle')}
-                                    </label>
+                                    <label className="text-sm font-medium" htmlFor="classe-salle">{t('Salle')}</label>
                                     <input
                                         id="classe-salle"
                                         className={inputClass}
@@ -356,9 +285,7 @@ export default function ClassesIndex({
                                     {form.errors.room && <p className="mt-1 text-xs text-rose-500">{form.errors.room}</p>}
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <label className="text-sm font-medium" htmlFor="classe-horaire">
-                                        {t('Horaire')}
-                                    </label>
+                                    <label className="text-sm font-medium" htmlFor="classe-horaire">{t('Horaire')}</label>
                                     <input
                                         id="classe-horaire"
                                         className={inputClass}
@@ -372,9 +299,7 @@ export default function ClassesIndex({
                                 {enseignants.length > 0 && (
                                     <fieldset className="sm:col-span-3">
                                         <legend className="text-sm font-medium">{t('Enseignant(s) de la classe')}</legend>
-                                        <p className="text-muted-foreground text-xs">
-                                            {t('Un enseignant peut tenir plusieurs classes. Sans choix, la classe vous est attribuée.')}
-                                        </p>
+                                        <p className="text-xs text-muted-foreground">{t('Un enseignant peut tenir plusieurs classes. Sans choix, la classe vous est attribuée.')}</p>
                                         <div className="mt-2 flex flex-wrap gap-2">
                                             {enseignants.map((p) => {
                                                 const actif = form.data.teacher_ids.includes(p.id);
@@ -383,19 +308,10 @@ export default function ClassesIndex({
                                                         key={p.id}
                                                         type="button"
                                                         aria-pressed={actif}
-                                                        onClick={() =>
-                                                            form.setData(
-                                                                'teacher_ids',
-                                                                actif
-                                                                    ? form.data.teacher_ids.filter((x) => x !== p.id)
-                                                                    : [...form.data.teacher_ids, p.id],
-                                                            )
-                                                        }
+                                                        onClick={() => form.setData('teacher_ids', actif ? form.data.teacher_ids.filter((x) => x !== p.id) : [...form.data.teacher_ids, p.id])}
                                                         className={`rounded-full border px-3 py-1.5 text-sm font-medium transition ${actif ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background hover:border-primary/50'}`}
                                                     >
-                                                        {actif ? '✓ ' : ''}
-                                                        {p.name}
-                                                        {p.role === 'center_admin' ? t(' (responsable)') : ''}
+                                                        {actif ? '✓ ' : ''}{p.name}{p.role === 'center_admin' ? t(' (responsable)') : ''}
                                                     </button>
                                                 );
                                             })}
@@ -403,9 +319,7 @@ export default function ClassesIndex({
                                     </fieldset>
                                 )}
                                 <div className="flex gap-2 sm:col-span-3">
-                                    <Button type="submit" disabled={form.processing}>
-                                        {form.processing ? t('Création…') : t('Créer la classe')}
-                                    </Button>
+                                    <Button type="submit" disabled={form.processing}>{form.processing ? t('Création…') : t('Créer la classe')}</Button>
                                     <Button type="button" variant="ghost" onClick={() => setShowForm(false)}>
                                         {t('Annuler')}
                                     </Button>
@@ -421,9 +335,7 @@ export default function ClassesIndex({
                             icone={School}
                             illustration="/illustrations/centre/premiere-classe.webp"
                             titre={t("Aucune classe pour l'instant")}
-                            texte={t(
-                                "Créez votre première classe : vous obtenez un code d'invitation à partager, et vos élèves la rejoignent en quelques secondes.",
-                            )}
+                            texte={t("Créez votre première classe : vous obtenez un code d'invitation à partager, et vos élèves la rejoignent en quelques secondes.")}
                             action={
                                 <Button onClick={() => setShowForm(true)}>
                                     <Plus className="mr-1.5 h-4 w-4" /> {t('Créer ma première classe')}
@@ -435,19 +347,8 @@ export default function ClassesIndex({
                     <>
                         <div className="grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
                             <CarteKpi icone={School} ton="primaire" libelle={t('Classes')} valeur={classrooms.length} />
-                            <CarteKpi
-                                icone={Users}
-                                ton="succes"
-                                libelle={t('Élèves inscrits')}
-                                valeur={elevesTotal}
-                                detail={t('Comptés une fois chacun')}
-                            />
-                            <CarteKpi
-                                icone={Armchair}
-                                ton={seatsAvailable > 0 ? 'neutre' : 'alerte'}
-                                libelle={t('Sièges disponibles')}
-                                valeur={seatsAvailable}
-                            />
+                            <CarteKpi icone={Users} ton="succes" libelle={t('Élèves inscrits')} valeur={elevesTotal} detail={t('Comptés une fois chacun')} />
+                            <CarteKpi icone={Armchair} ton={seatsAvailable > 0 ? 'neutre' : 'alerte'} libelle={t('Sièges disponibles')} valeur={seatsAvailable} />
                             <CarteKpi
                                 icone={UserX}
                                 ton={sansEnseignant ? 'alerte' : 'neutre'}
@@ -466,16 +367,8 @@ export default function ClassesIndex({
                             filtres={FILTRES.map((nom) => ({
                                 nom,
                                 libelle: CRITERES[nom].libelle,
-                                tous: {
-                                    langue: t('Toutes les langues'),
-                                    niveau: t('Tous les niveaux'),
-                                    salle: t('Toutes les salles'),
-                                    enseignant: t('Tous les enseignants'),
-                                }[nom],
-                                options: optionsDe(classrooms, CRITERES[nom].etiquettes, {
-                                    mode: CRITERES[nom].mode,
-                                    libelleSans: CRITERES[nom].sans,
-                                }),
+                                tous: { langue: t('Toutes les langues'), niveau: t('Tous les niveaux'), salle: t('Toutes les salles'), enseignant: t('Tous les enseignants') }[nom],
+                                options: optionsDe(classrooms, CRITERES[nom].etiquettes, { mode: CRITERES[nom].mode, libelleSans: CRITERES[nom].sans }),
                             }))}
                             valeurs={etat}
                             onFiltre={(nom, v) => poser(nom as (typeof VUE)[number], v)}
@@ -486,11 +379,8 @@ export default function ClassesIndex({
                         />
 
                         {filtrees.length !== classrooms.length && filtrees.length > 0 && (
-                            <p className="text-muted-foreground px-1 text-xs">
-                                {t(Math.abs(filtrees.length) > 1 ? '{n} classes sur {total}' : '{n} classe sur {total}', {
-                                    n: filtrees.length,
-                                    total: classrooms.length,
-                                })}
+                            <p className="px-1 text-xs text-muted-foreground">
+                                {t(Math.abs(filtrees.length) > 1 ? '{n} classes sur {total}' : '{n} classe sur {total}', { n: filtrees.length, total: classrooms.length })}
                             </p>
                         )}
 
@@ -504,15 +394,8 @@ export default function ClassesIndex({
                                         <section key={g.cle} className="space-y-2">
                                             <EnTeteGroupe
                                                 titre={g.libelle}
-                                                icone={
-                                                    etat.groupe === 'langue' && premiere?.langue ? (
-                                                        <Drapeau emoji={premiere.langue.drapeau} />
-                                                    ) : undefined
-                                                }
-                                                details={[
-                                                    compte(t, g.lignes.length, '{n} classe', '{n} classes'),
-                                                    compte(t, eleves, '{n} élève', '{n} élèves'),
-                                                ]}
+                                                icone={etat.groupe === 'langue' && premiere?.langue ? <Drapeau emoji={premiere.langue.drapeau} /> : undefined}
+                                                details={[compte(t, g.lignes.length, '{n} classe', '{n} classes'), compte(t, eleves, '{n} élève', '{n} élèves')]}
                                             />
                                             {tableau(g.lignes, null)}
                                         </section>

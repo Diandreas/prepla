@@ -1,8 +1,8 @@
+import { useForm } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useT } from '@/lib/i18n/traduire';
-import { useForm } from '@inertiajs/react';
 
 export type ContenuEleves = 'libre' | 'centre';
 
@@ -15,7 +15,7 @@ const CHOIX: { valeur: ContenuEleves; titre: string; detail: string }[] = [
     {
         valeur: 'centre',
         titre: 'Parcours créé par le centre',
-        detail: 'Vous construisez le parcours de chaque classe (fiche de la classe, « Parcours »), avec vos exercices ou ceux de la banque PrePla. Vos élèves suivent vos devoirs puis ce parcours, étape par étape. La pratique libre, le parcours personnel et les outils IA PrePla leur sont masqués.',
+        detail: "Vous construisez le parcours de chaque classe (fiche de la classe, « Parcours »), avec vos exercices ou ceux de la banque PrePla. Vos élèves suivent vos devoirs puis ce parcours, étape par étape. La pratique libre, le parcours personnel et les outils IA PrePla leur sont masqués.",
     },
 ];
 
@@ -37,10 +37,8 @@ export default function ReglageContenuEleves({ valeur }: { valeur: ContenuEleves
         <Card id="contenu-eleves" className="scroll-mt-20">
             <CardHeader className="pb-2">
                 <CardTitle className="text-base">{t('Parcours des élèves')}</CardTitle>
-                <p className="text-muted-foreground text-xs">
-                    {t(
-                        "Vous pouvez garder le parcours PrePla par défaut ou créer le parcours vous-mêmes. Dans les deux cas, l'accueil de vos élèves leur montre d'abord leur devoir en retard ou leur prochain devoir, et leur examen et leur niveau viennent de leur classe : ils n'ont pas d'objectif à choisir eux-mêmes.",
-                    )}
+                <p className="text-xs text-muted-foreground">
+                    {t("Vous pouvez garder le parcours PrePla par défaut ou créer le parcours vous-mêmes. Dans les deux cas, l'accueil de vos élèves leur montre d'abord leur devoir en retard ou leur prochain devoir, et leur examen et leur niveau viennent de leur classe : ils n'ont pas d'objectif à choisir eux-mêmes.")}
                 </p>
             </CardHeader>
             <CardContent>
@@ -63,11 +61,9 @@ export default function ReglageContenuEleves({ valeur }: { valeur: ContenuEleves
                                 <span className="text-sm">
                                     <span className="font-medium">
                                         {t(c.titre)}
-                                        {c.valeur === 'libre' && (
-                                            <span className="text-muted-foreground ml-1.5 text-xs font-normal">{t('(par défaut)')}</span>
-                                        )}
+                                        {c.valeur === 'libre' && <span className="ml-1.5 text-xs font-normal text-muted-foreground">{t('(par défaut)')}</span>}
                                     </span>
-                                    <span className="text-muted-foreground block text-xs">{t(c.detail)}</span>
+                                    <span className="block text-xs text-muted-foreground">{t(c.detail)}</span>
                                 </span>
                             </label>
                         ))}

@@ -1,7 +1,7 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { avecMarque, instanceCourante } from '@/lib/instance';
-import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { router, useForm } from '@inertiajs/react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 export interface MobileMoney {
     orange: string;
@@ -82,53 +82,36 @@ export default function PaiementMobileMoney({ mobileMoney }: { mobileMoney: Mobi
         <>
             <ol className="space-y-4 text-sm">
                 <li className="flex gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-amber-950">
-                        1
-                    </span>
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-amber-950">1</span>
                     <div className="min-w-0 flex-1 space-y-2">
                         <p className="font-semibold">Envoie {fcfa(montant)} à l'un de ces numéros</p>
                         <div className="grid gap-2 sm:grid-cols-2">
-                            {(
-                                [
-                                    ['orange', 'Orange Money', mobileMoney.orange],
-                                    ['mtn', 'MTN MoMo', mobileMoney.mtn],
-                                ] as const
-                            ).map(([cle, nom, num]) => (
+                            {([['orange', 'Orange Money', mobileMoney.orange], ['mtn', 'MTN MoMo', mobileMoney.mtn]] as const).map(([cle, nom, num]) => (
                                 <button
                                     key={cle}
                                     type="button"
-                                    onClick={() => {
-                                        setMoyen(cle);
-                                        copier(numero(num));
-                                    }}
+                                    onClick={() => { setMoyen(cle); copier(numero(num)); }}
                                     aria-pressed={moyen === cle}
                                     className={`rounded-xl border-2 px-3 py-2 text-left transition ${moyen === cle ? (cle === 'orange' ? 'border-orange-500 bg-orange-50 dark:bg-orange-950/30' : 'border-yellow-400 bg-yellow-50 dark:bg-yellow-950/30') : 'border-border'}`}
                                 >
-                                    <span className="text-muted-foreground block text-xs font-bold tracking-wide uppercase">{nom}</span>
+                                    <span className="block text-xs font-bold uppercase tracking-wide text-muted-foreground">{nom}</span>
                                     <span className="block text-lg font-black tabular-nums">{numero(num)}</span>
-                                    <span className="text-muted-foreground block text-xs">
-                                        {copie === numero(num) ? 'Numéro copié ✓' : 'Toucher pour copier'}
-                                    </span>
+                                    <span className="block text-xs text-muted-foreground">{copie === numero(num) ? 'Numéro copié ✓' : 'Toucher pour copier'}</span>
                                 </button>
                             ))}
                         </div>
                     </div>
                 </li>
                 <li className="flex gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-amber-950">
-                        2
-                    </span>
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-amber-950">2</span>
                     <p className="font-semibold">Fais une capture d'écran du message de confirmation du paiement.</p>
                 </li>
                 <li className="flex gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-amber-950">
-                        3
-                    </span>
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-amber-950">3</span>
                     <div className="min-w-0 flex-1 space-y-2">
                         <p className="font-semibold">Envoie la capture sur WhatsApp, avec l'e-mail de ton compte</p>
-                        <p className="text-muted-foreground text-xs">
-                            Ton e-mail : <span className="text-foreground font-semibold">{mobileMoney.email}</span>. Le message est déjà écrit, il te
-                            reste à joindre la capture.
+                        <p className="text-xs text-muted-foreground">
+                            Ton e-mail : <span className="font-semibold text-foreground">{mobileMoney.email}</span>. Le message est déjà écrit, il te reste à joindre la capture.
                         </p>
                         <a
                             href={lienWhatsapp}
@@ -138,12 +121,12 @@ export default function PaiementMobileMoney({ mobileMoney }: { mobileMoney: Mobi
                         >
                             Envoyer la capture sur WhatsApp
                         </a>
-                        <p className="text-muted-foreground text-center text-xs">WhatsApp : {numero(mobileMoney.whatsapp.replace(/^237/, ''))}</p>
+                        <p className="text-center text-xs text-muted-foreground">WhatsApp : {numero(mobileMoney.whatsapp.replace(/^237/, ''))}</p>
                     </div>
                 </li>
             </ol>
 
-            <p className="bg-muted/60 text-muted-foreground rounded-xl px-3 py-2 text-center text-xs">
+            <p className="rounded-xl bg-muted/60 px-3 py-2 text-center text-xs text-muted-foreground">
                 Ton accès {instanceCourante().nom} Plus est activé dès réception, en quelques minutes en journée. Recharge cette page pour le voir.
             </p>
         </>
@@ -153,35 +136,19 @@ export default function PaiementMobileMoney({ mobileMoney }: { mobileMoney: Mobi
         <Card className="border-2 border-amber-400/70 shadow-lg">
             <CardHeader>
                 <CardTitle className="text-xl font-black">Payer par Mobile Money</CardTitle>
-                <CardDescription>
-                    {fapshi ? 'Orange Money ou MTN MoMo · accès ouvert tout de suite' : 'Orange Money ou MTN MoMo · activation en quelques minutes'}
-                </CardDescription>
+                <CardDescription>{fapshi ? 'Orange Money ou MTN MoMo · accès ouvert tout de suite' : 'Orange Money ou MTN MoMo · activation en quelques minutes'}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
                 <div className="flex gap-2">
-                    <button
-                        type="button"
-                        aria-pressed={formule === 'mensuel'}
-                        onClick={() => setFormule('mensuel')}
-                        className={choix(formule === 'mensuel')}
-                    >
-                        {code && plein && plein.mensuel !== mobileMoney.prix.mensuel && (
-                            <div className="text-muted-foreground text-xs line-through">{fcfa(plein.mensuel)}</div>
-                        )}
+                    <button type="button" aria-pressed={formule === 'mensuel'} onClick={() => setFormule('mensuel')} className={choix(formule === 'mensuel')}>
+                        {code && plein && plein.mensuel !== mobileMoney.prix.mensuel && <div className="text-xs text-muted-foreground line-through">{fcfa(plein.mensuel)}</div>}
                         <div className="text-xl font-black text-amber-600">{fcfa(mobileMoney.prix.mensuel)}</div>
-                        <div className="text-muted-foreground text-xs">1 mois</div>
+                        <div className="text-xs text-muted-foreground">1 mois</div>
                     </button>
-                    <button
-                        type="button"
-                        aria-pressed={formule === 'annuel'}
-                        onClick={() => setFormule('annuel')}
-                        className={choix(formule === 'annuel')}
-                    >
-                        {code && plein && plein.annuel !== mobileMoney.prix.annuel && (
-                            <div className="text-muted-foreground text-xs line-through">{fcfa(plein.annuel)}</div>
-                        )}
+                    <button type="button" aria-pressed={formule === 'annuel'} onClick={() => setFormule('annuel')} className={choix(formule === 'annuel')}>
+                        {code && plein && plein.annuel !== mobileMoney.prix.annuel && <div className="text-xs text-muted-foreground line-through">{fcfa(plein.annuel)}</div>}
                         <div className="text-xl font-black text-amber-600">{fcfa(mobileMoney.prix.annuel)}</div>
-                        <div className="text-muted-foreground text-xs">1 an</div>
+                        <div className="text-xs text-muted-foreground">1 an</div>
                     </button>
                 </div>
 
@@ -197,13 +164,9 @@ export default function PaiementMobileMoney({ mobileMoney }: { mobileMoney: Mobi
                                 onChange={(e) => form.setData('code', e.target.value.toUpperCase())}
                                 placeholder="Code promo (facultatif)"
                                 aria-label="Code promo"
-                                className="border-border bg-background h-11 min-w-0 flex-1 rounded-xl border px-3 text-sm font-semibold tracking-wide uppercase"
+                                className="h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm font-semibold uppercase tracking-wide"
                             />
-                            <button
-                                type="submit"
-                                disabled={!form.data.code || form.processing}
-                                className="bg-foreground text-background h-11 rounded-xl px-4 text-sm font-bold disabled:opacity-40"
-                            >
+                            <button type="submit" disabled={!form.data.code || form.processing} className="h-11 rounded-xl bg-foreground px-4 text-sm font-bold text-background disabled:opacity-40">
                                 Appliquer
                             </button>
                         </div>
@@ -216,13 +179,9 @@ export default function PaiementMobileMoney({ mobileMoney }: { mobileMoney: Mobi
                         {enAttente && (
                             <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-900/50 dark:bg-amber-950/30">
                                 <p className="font-semibold text-amber-900 dark:text-amber-200">
-                                    Tu as déjà un paiement commencé : {fcfa(enAttente.montant)} pour{' '}
-                                    {enAttente.formule === 'annuel' ? '1 an' : '1 mois'}.
+                                    Tu as déjà un paiement commencé : {fcfa(enAttente.montant)} pour {enAttente.formule === 'annuel' ? '1 an' : '1 mois'}.
                                 </p>
-                                <a
-                                    href={enAttente.lien}
-                                    className="mt-1 inline-flex min-h-11 items-center font-bold text-amber-800 underline dark:text-amber-300"
-                                >
+                                <a href={enAttente.lien} className="mt-1 inline-flex min-h-11 items-center font-bold text-amber-800 underline dark:text-amber-300">
                                     Reprendre mon paiement →
                                 </a>
                             </div>
@@ -233,24 +192,21 @@ export default function PaiementMobileMoney({ mobileMoney }: { mobileMoney: Mobi
                                 type="button"
                                 onClick={payerAvecFapshi}
                                 disabled={envoi}
-                                className="bg-primary text-primary-foreground hover:bg-primary/90 flex h-12 w-full items-center justify-center rounded-2xl px-4 text-base font-black shadow-md transition disabled:opacity-60"
+                                className="flex h-12 w-full items-center justify-center rounded-2xl bg-primary px-4 text-base font-black text-primary-foreground shadow-md transition hover:bg-primary/90 disabled:opacity-60"
                             >
                                 {envoi ? 'Ouverture du paiement…' : `Payer ${fcfa(montant)} par Orange Money ou MTN MoMo`}
                             </button>
-                            <p className="text-muted-foreground text-center text-xs">
-                                Sur la page sécurisée Fapshi, choisis Orange Money (ou MTN MoMo) et valide sur ton téléphone avec ton code secret. Ton
-                                accès s'ouvre tout de suite.
+                            <p className="text-center text-xs text-muted-foreground">
+                                Sur la page sécurisée Fapshi, choisis Orange Money (ou MTN MoMo) et valide sur ton téléphone avec ton code secret. Ton accès s'ouvre tout de suite.
                             </p>
                         </div>
 
-                        <details className="group border-border rounded-xl border">
-                            <summary className="text-muted-foreground flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold">
+                        <details className="group rounded-xl border border-border">
+                            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold text-muted-foreground">
                                 Ça ne marche pas ? Paie à la main via WhatsApp
-                                <span aria-hidden className="transition group-open:rotate-180">
-                                    ▾
-                                </span>
+                                <span aria-hidden className="transition group-open:rotate-180">▾</span>
                             </summary>
-                            <div className="border-border space-y-4 border-t p-3">{etapesManuelles}</div>
+                            <div className="space-y-4 border-t border-border p-3">{etapesManuelles}</div>
                         </details>
                     </>
                 ) : (

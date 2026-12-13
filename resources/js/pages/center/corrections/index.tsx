@@ -1,8 +1,8 @@
-import { EnTetePage, EtatVide } from '@/components/center/liste-centre';
-import AppLayout from '@/layouts/app-layout';
-import { useT } from '@/lib/i18n/traduire';
 import { Head, Link, router } from '@inertiajs/react';
 import { ClipboardCheck } from 'lucide-react';
+import AppLayout from '@/layouts/app-layout';
+import { EnTetePage, EtatVide } from '@/components/center/liste-centre';
+import { useT } from '@/lib/i18n/traduire';
 
 interface Production {
     id: number;
@@ -42,7 +42,7 @@ export default function ACorriger({ productions, classes, filtres }: Props) {
                 />
 
                 <div className="flex flex-wrap items-center gap-3">
-                    <div className="border-border inline-flex rounded-lg border p-1" role="tablist">
+                    <div className="inline-flex rounded-lg border border-border p-1" role="tablist">
                         {(['a_corriger', 'revues'] as const).map((vue) => (
                             <button
                                 key={vue}
@@ -59,7 +59,7 @@ export default function ACorriger({ productions, classes, filtres }: Props) {
                     <label className="flex items-center gap-2 text-sm">
                         <span className="text-muted-foreground">{t('Classe')}</span>
                         <select
-                            className="border-border bg-background rounded-md border px-2 py-1.5 text-sm"
+                            className="rounded-md border border-border bg-background px-2 py-1.5 text-sm"
                             value={filtres.classe ?? ''}
                             onChange={(e) => filtrer({ classe: e.target.value ? Number(e.target.value) : null })}
                         >
@@ -86,16 +86,12 @@ export default function ACorriger({ productions, classes, filtres }: Props) {
                             <li key={p.id}>
                                 <Link
                                     href={`/center/corrections/${p.id}`}
-                                    className="border-border bg-card hover:border-primary/40 flex flex-col gap-2 rounded-xl border p-4 transition sm:flex-row sm:items-center sm:justify-between"
+                                    className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 transition hover:border-primary/40 sm:flex-row sm:items-center sm:justify-between"
                                 >
                                     <div className="min-w-0">
                                         <p className="truncate font-semibold">{p.eleve}</p>
-                                        <p className="text-muted-foreground text-sm">
-                                            {[
-                                                p.competence === 'speaking' ? t('Oral') : t('Écrit'),
-                                                p.examen,
-                                                p.date ? new Date(p.date).toLocaleDateString(locale) : null,
-                                            ]
+                                        <p className="text-sm text-muted-foreground">
+                                            {[p.competence === 'speaking' ? t('Oral') : t('Écrit'), p.examen, p.date ? new Date(p.date).toLocaleDateString(locale) : null]
                                                 .filter(Boolean)
                                                 .join(' · ')}
                                         </p>

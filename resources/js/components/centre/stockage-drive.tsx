@@ -1,13 +1,12 @@
+import axios from 'axios';
+import { Cloud, FileText, FolderOpen, Trash2, Upload, Video } from 'lucide-react';
+import { useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { choisirDansDrive, enregistrerDepuisDrive, envoyerVersDrive, type EtatDrive } from '@/lib/drive';
 import { useT } from '@/lib/i18n/traduire';
 import { messageErreur, SOURCES_PROPOSEES, type FicheMedia } from '@/lib/mediatheque';
-import axios from 'axios';
-import { Cloud, FileText, FolderOpen, Trash2, Upload, Video } from 'lucide-react';
-import { useId, useRef, useState } from 'react';
 
-const champ =
-    'min-h-11 w-full rounded-lg border border-border bg-background px-3 text-base sm:text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
+const champ = 'min-h-11 w-full rounded-lg border border-border bg-background px-3 text-base sm:text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
 
 /** Encart affiche quand le Drive n'est pas connecte : l'envoi local reste possible. */
 export function EncartConnecterDrive({ drive }: { drive: EtatDrive }) {
@@ -20,10 +19,7 @@ export function EncartConnecterDrive({ drive }: { drive: EtatDrive }) {
                 <p>{t('Vos fichiers restent chez vous, sans limite de taille côté PrePla, et vos contenus y sont sauvegardés chaque semaine.')}</p>
             </div>
             {drive.peut_connecter ? (
-                <a
-                    href={route('center.google.connect')}
-                    className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold"
-                >
+                <a href={route('center.google.connect')} className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
                     {t('Connecter Google Drive')}
                 </a>
             ) : (
@@ -43,12 +39,7 @@ interface Envoi {
  * Le Drive connecte : envoyer des videos, audios ou PDF directement dans le
  * Drive du centre, ou choisir des fichiers qui y sont deja.
  */
-export function PanneauDrive({
-    drive,
-    fichiers,
-    onAjout,
-    onRetrait,
-}: {
+export function PanneauDrive({ drive, fichiers, onAjout, onRetrait }: {
     drive: EtatDrive;
     fichiers: FicheMedia[];
     onAjout: (f: FicheMedia) => void;
@@ -83,11 +74,7 @@ export function PanneauDrive({
             setEnvois((e) => [...e, { nom: f.name, progression: 0 }]);
             const maj = (m: Partial<Envoi>) => setEnvois((e) => e.map((x) => (x.nom === f.name ? { ...x, ...m } : x)));
             try {
-                const fiche = await envoyerVersDrive(
-                    f,
-                    { title: f.name.replace(/\.[^.]+$/, ''), source_rights: source.trim(), rights_certified: true },
-                    (p) => maj({ progression: p }),
-                );
+                const fiche = await envoyerVersDrive(f, { title: f.name.replace(/\.[^.]+$/, ''), source_rights: source.trim(), rights_certified: true }, (p) => maj({ progression: p }));
                 onAjout(fiche);
                 setEnvois((e) => e.filter((x) => x.nom !== f.name));
             } catch (e) {
@@ -103,13 +90,7 @@ export function PanneauDrive({
         setOccupe(true);
         try {
             for (const doc of await choisirDansDrive()) {
-                onAjout(
-                    await enregistrerDepuisDrive(doc.id, {
-                        title: doc.name.replace(/\.[^.]+$/, ''),
-                        source_rights: source.trim(),
-                        rights_certified: true,
-                    }),
-                );
+                onAjout(await enregistrerDepuisDrive(doc.id, { title: doc.name.replace(/\.[^.]+$/, ''), source_rights: source.trim(), rights_certified: true }));
             }
         } catch (e) {
             setErreur(messageErreur(e) ?? t('Google Drive ne répond pas.'));
@@ -128,44 +109,24 @@ export function PanneauDrive({
     }
 
     return (
-        <section aria-labelledby={`${id}-titre`} className="border-border bg-card space-y-4 rounded-2xl border p-4">
+        <section aria-labelledby={`${id}-titre`} className="space-y-4 rounded-2xl border border-border bg-card p-4">
             <div className="flex items-start gap-2">
-                <Cloud className="text-primary mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                <Cloud className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
                 <div className="min-w-0">
-                    <h2 id={`${id}-titre`} className="font-semibold">
-                        {t('Votre Google Drive')}
-                    </h2>
-                    <p className="text-muted-foreground text-xs">
-                        {t('Connecté à {email}. Les fichiers vont directement dans votre Drive, sans passer par PrePla.', {
-                            email: drive.email ?? '',
-                        })}
-                    </p>
+                    <h2 id={`${id}-titre`} className="font-semibold">{t('Votre Google Drive')}</h2>
+                    <p className="text-xs text-muted-foreground">{t('Connecté à {email}. Les fichiers vont directement dans votre Drive, sans passer par PrePla.', { email: drive.email ?? '' })}</p>
                 </div>
             </div>
 
             <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
-                {t(
-                    'Attention : pour que vos élèves puissent les lire, chaque fichier ajouté ici devient lisible par toute personne qui a son lien. N’ajoutez pas de document confidentiel.',
-                )}
+                {t('Attention : pour que vos élèves puissent les lire, chaque fichier ajouté ici devient lisible par toute personne qui a son lien. N’ajoutez pas de document confidentiel.')}
             </p>
 
             <div>
-                <label htmlFor={`${id}-source`} className="text-sm font-medium">
-                    {t('Source et droits')} <span className="text-rose-600">*</span>
-                </label>
-                <input
-                    id={`${id}-source`}
-                    list={`${id}-sources`}
-                    className={`${champ} mt-1`}
-                    value={source}
-                    maxLength={255}
-                    placeholder={t('ex. enregistrement du centre, sujet sous licence')}
-                    onChange={(e) => setSource(e.target.value)}
-                />
+                <label htmlFor={`${id}-source`} className="text-sm font-medium">{t('Source et droits')} <span className="text-rose-600">*</span></label>
+                <input id={`${id}-source`} list={`${id}-sources`} className={`${champ} mt-1`} value={source} maxLength={255} placeholder={t('ex. enregistrement du centre, sujet sous licence')} onChange={(e) => setSource(e.target.value)} />
                 <datalist id={`${id}-sources`}>
-                    {SOURCES_PROPOSEES.map((s) => (
-                        <option key={s} value={t(s)} />
-                    ))}
+                    {SOURCES_PROPOSEES.map((s) => <option key={s} value={t(s)} />)}
                 </datalist>
             </div>
             <label className="flex items-start gap-2 text-sm">
@@ -190,68 +151,34 @@ export function PanneauDrive({
                     tabIndex={-1}
                     aria-hidden="true"
                     accept="video/*,audio/*,application/pdf,image/*"
-                    onChange={(e) => {
-                        if (e.target.files?.length) envoyer(e.target.files);
-                        e.target.value = '';
-                    }}
+                    onChange={(e) => { if (e.target.files?.length) envoyer(e.target.files); e.target.value = ''; }}
                 />
             </div>
 
             {envois.length > 0 && (
                 <ul className="space-y-2">
                     {envois.map((e) => (
-                        <li key={e.nom} className="border-border rounded-lg border p-2 text-sm">
+                        <li key={e.nom} className="rounded-lg border border-border p-2 text-sm">
                             <p className="truncate">{e.nom}</p>
                             {!e.erreur && (
-                                <div
-                                    className="bg-muted mt-1 h-1.5 overflow-hidden rounded-full"
-                                    role="progressbar"
-                                    aria-valuenow={e.progression}
-                                    aria-valuemin={0}
-                                    aria-valuemax={100}
-                                    aria-label={t('Envoi de {nom}', { nom: e.nom })}
-                                >
-                                    <div className="bg-primary h-full transition-all" style={{ width: `${e.progression}%` }} />
+                                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={e.progression} aria-valuemin={0} aria-valuemax={100} aria-label={t('Envoi de {nom}', { nom: e.nom })}>
+                                    <div className="h-full bg-primary transition-all" style={{ width: `${e.progression}%` }} />
                                 </div>
                             )}
-                            {e.erreur && (
-                                <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
-                                    {e.erreur}
-                                </p>
-                            )}
+                            {e.erreur && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{e.erreur}</p>}
                         </li>
                     ))}
                 </ul>
             )}
-            {erreur && (
-                <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
-                    {erreur}
-                </p>
-            )}
+            {erreur && <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">{erreur}</p>}
 
             {fichiers.length > 0 && (
                 <ul className="space-y-2">
                     {fichiers.map((m) => (
-                        <li key={m.id} className="border-border flex items-center gap-2 rounded-lg border p-2 text-sm">
-                            {m.type === 'video' ? (
-                                <Video className="h-4 w-4 shrink-0" aria-hidden="true" />
-                            ) : (
-                                <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
-                            )}
-                            <a
-                                href={m.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="min-w-0 flex-1 truncate font-medium underline-offset-2 hover:underline"
-                            >
-                                {m.title}
-                            </a>
-                            <button
-                                type="button"
-                                onClick={() => retirer(m)}
-                                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"
-                                aria-label={t('Retirer « {nom} »', { nom: m.title })}
-                            >
+                        <li key={m.id} className="flex items-center gap-2 rounded-lg border border-border p-2 text-sm">
+                            {m.type === 'video' ? <Video className="h-4 w-4 shrink-0" aria-hidden="true" /> : <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                            <a href={m.url} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate font-medium underline-offset-2 hover:underline">{m.title}</a>
+                            <button type="button" onClick={() => retirer(m)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40" aria-label={t('Retirer « {nom} »', { nom: m.title })}>
                                 <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </button>
                         </li>

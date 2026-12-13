@@ -8,8 +8,11 @@ export function usePushNotifications(vapidKey?: string) {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const isSupported =
-        typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && Boolean(vapidKey);
+    const isSupported = typeof window !== 'undefined'
+        && 'serviceWorker' in navigator
+        && 'PushManager' in window
+        && 'Notification' in window
+        && Boolean(vapidKey);
 
     useEffect(() => {
         if (!isSupported) {
@@ -50,7 +53,7 @@ export function usePushNotifications(vapidKey?: string) {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    Accept: 'application/json',
+                    'Accept': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '',
                 },
                 body: JSON.stringify(subJson),
@@ -84,7 +87,7 @@ export function usePushNotifications(vapidKey?: string) {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',
-                    Accept: 'application/json',
+                    'Accept': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '',
                 },
                 body: JSON.stringify({ endpoint: sub.endpoint }),

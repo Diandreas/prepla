@@ -89,283 +89,136 @@
 }
 
 @keyframes fade-in {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 @keyframes slide-up {
-    from {
-        opacity: 0;
-        transform: translateY(16px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes slide-down {
-    from {
-        opacity: 0;
-        transform: translateY(-10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes scale-in {
-    from {
-        opacity: 0;
-        transform: scale(0.95);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes float {
-    0%,
-    100% {
-        transform: translateY(0px);
-    }
-    50% {
-        transform: translateY(-10px);
-    }
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
 }
 
 @keyframes pulse-soft {
-    0%,
-    100% {
-        opacity: 1;
-    }
-    50% {
-        opacity: 0.6;
-    }
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
 }
 
 @keyframes shimmer {
-    0% {
-        background-position: -200% center;
-    }
-    100% {
-        background-position: 200% center;
-    }
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
 }
 
 @keyframes bounce-soft {
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-    50% {
-        transform: translateY(-4px);
-    }
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
 }
 
 @keyframes glow-pulse {
-    0%,
-    100% {
-        box-shadow:
-            0 0 5px rgba(74, 144, 226, 0.3),
-            0 0 20px rgba(74, 144, 226, 0.15);
+    0%, 100% {
+        box-shadow: 0 0 5px rgba(74, 144, 226, 0.3), 0 0 20px rgba(74, 144, 226, 0.15);
     }
     50% {
-        box-shadow:
-            0 0 15px rgba(74, 144, 226, 0.5),
-            0 0 40px rgba(74, 144, 226, 0.25);
+        box-shadow: 0 0 15px rgba(74, 144, 226, 0.5), 0 0 40px rgba(74, 144, 226, 0.25);
     }
 }
 
 @keyframes confetti-pop {
-    0% {
-        opacity: 0;
-        transform: scale(0.3) rotate(-15deg);
-    }
-    50% {
-        opacity: 1;
-        transform: scale(1.1) rotate(5deg);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1) rotate(0deg);
-    }
+    0% { opacity: 0; transform: scale(0.3) rotate(-15deg); }
+    50% { opacity: 1; transform: scale(1.1) rotate(5deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
 }
 
 @keyframes slide-in-left {
-    from {
-        opacity: 0;
-        transform: translateX(-40px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
+    from { opacity: 0; transform: translateX(-40px); }
+    to { opacity: 1; transform: translateX(0); }
 }
 
 @keyframes slide-in-right {
-    from {
-        opacity: 0;
-        transform: translateX(40px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: translateX(0); }
 }
 
 @keyframes gradient-shift {
-    0% {
-        background-position: 0% 50%;
-    }
-    50% {
-        background-position: 100% 50%;
-    }
-    100% {
-        background-position: 0% 50%;
-    }
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
 }
 
 @keyframes wiggle {
-    0%,
-    100% {
-        transform: rotate(0deg);
-    }
-    15% {
-        transform: rotate(-6deg);
-    }
-    30% {
-        transform: rotate(5deg);
-    }
-    45% {
-        transform: rotate(-4deg);
-    }
-    60% {
-        transform: rotate(3deg);
-    }
-    75% {
-        transform: rotate(-2deg);
-    }
-    90% {
-        transform: rotate(1deg);
-    }
+    0%, 100% { transform: rotate(0deg); }
+    15% { transform: rotate(-6deg); }
+    30% { transform: rotate(5deg); }
+    45% { transform: rotate(-4deg); }
+    60% { transform: rotate(3deg); }
+    75% { transform: rotate(-2deg); }
+    90% { transform: rotate(1deg); }
 }
 
 @keyframes celebrate {
-    0% {
-        opacity: 0;
-        transform: scale(0.5) translateY(20px);
-    }
-    40% {
-        opacity: 1;
-        transform: scale(1.15) translateY(-6px);
-    }
-    60% {
-        transform: scale(0.95) translateY(2px);
-    }
-    80% {
-        transform: scale(1.02) translateY(-1px);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
+    0% { opacity: 0; transform: scale(0.5) translateY(20px); }
+    40% { opacity: 1; transform: scale(1.15) translateY(-6px); }
+    60% { transform: scale(0.95) translateY(2px); }
+    80% { transform: scale(1.02) translateY(-1px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 @keyframes progress-fill {
-    from {
-        width: 0%;
-    }
-    to {
-        width: var(--progress-width, 100%);
-    }
+    from { width: 0%; }
+    to { width: var(--progress-width, 100%); }
 }
 
 @keyframes sparkle {
-    0%,
-    100% {
-        opacity: 0.4;
-        transform: scale(0.8) rotate(0deg);
-    }
-    50% {
-        opacity: 1;
-        transform: scale(1.2) rotate(180deg);
-    }
+    0%, 100% { opacity: 0.4; transform: scale(0.8) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.2) rotate(180deg); }
 }
 
 @keyframes tilt-in {
-    from {
-        opacity: 0;
-        transform: perspective(800px) rotateY(-15deg) rotateX(8deg) translateZ(-30px);
-    }
-    to {
-        opacity: 1;
-        transform: perspective(800px) rotateY(0) rotateX(0) translateZ(0);
-    }
+    from { opacity: 0; transform: perspective(800px) rotateY(-15deg) rotateX(8deg) translateZ(-30px); }
+    to { opacity: 1; transform: perspective(800px) rotateY(0) rotateX(0) translateZ(0); }
 }
 
 @keyframes ripple {
-    0% {
-        transform: scale(0);
-        opacity: 0.6;
-    }
-    100% {
-        transform: scale(2.5);
-        opacity: 0;
-    }
+    0% { transform: scale(0); opacity: 0.6; }
+    100% { transform: scale(2.5); opacity: 0; }
 }
 
 @keyframes typewriter {
-    from {
-        width: 0;
-    }
-    to {
-        width: 100%;
-    }
+    from { width: 0; }
+    to { width: 100%; }
 }
 
 @keyframes counter-up {
-    from {
-        opacity: 0;
-        transform: translateY(8px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes shimmer-slide {
-    0% {
-        transform: translateX(-100%);
-    }
-    100% {
-        transform: translateX(100%);
-    }
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
 }
 
 @keyframes ring-glow-pulse {
-    0%,
-    100% {
-        box-shadow: 0 0 0 0 rgba(74, 144, 226, 0.4);
-    }
-    50% {
-        box-shadow: 0 0 0 6px rgba(74, 144, 226, 0);
-    }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(74, 144, 226, 0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(74, 144, 226, 0); }
 }
 
 @keyframes badge-ping {
-    75%,
-    100% {
-        transform: scale(1.8);
-        opacity: 0;
-    }
+    75%, 100% { transform: scale(1.8); opacity: 0; }
 }
 
 /*
@@ -393,8 +246,8 @@
        #4A90E2 (--sky) reste la couleur de marque, sans texte pose dessus. */
     /* Fond neutre  #F5F7FA → hsl(216, 33%, 97%) (le gris perle tirait au vert) */
 
-    --background: hsl(0, 0%, 100%); /* Blanc : fond propre, les cartes se detachent par leur filet */
-    --foreground: hsl(218, 47%, 19%); /* Oxford Blue */
+    --background: hsl(0, 0%, 100%);         /* Blanc : fond propre, les cartes se detachent par leur filet */
+    --foreground: hsl(218, 47%, 19%);       /* Oxford Blue */
     --card: hsl(0, 0%, 100%);
     --card-foreground: hsl(218, 47%, 19%);
     --popover: hsl(0, 0%, 100%);
@@ -411,7 +264,7 @@
     --muted: hsl(216, 25%, 95%);
     /* 5,8:1 sur le gris clair des badges, 6,6:1 sur le blanc (l'ancien 45 % : 4,7:1). */
     --muted-foreground: hsl(218, 22%, 39%);
-    --accent: hsl(37, 91%, 55%); /* Gold        */
+    --accent: hsl(37, 91%, 55%);            /* Gold        */
     /* Sur l'or, un texte marine (8,4:1) : le blanc n'y tenait qu'a 2:1. */
     --accent-foreground: hsl(218, 47%, 19%);
     /* Rouge fonce : 5,9:1 avec le blanc (l'ancien rouge vif, 3,8:1). */
@@ -420,9 +273,9 @@
     --border: hsl(218, 20%, 88%);
     --input: hsl(218, 20%, 90%);
     --ring: #1f5fb8;
-    --chart-1: hsl(212, 72%, 59%); /* Sky Blue    */
-    --chart-2: hsl(37, 91%, 55%); /* Gold        */
-    --chart-3: hsl(218, 47%, 19%); /* Oxford Blue */
+    --chart-1: hsl(212, 72%, 59%);          /* Sky Blue    */
+    --chart-2: hsl(37, 91%, 55%);           /* Gold        */
+    --chart-3: hsl(218, 47%, 19%);          /* Oxford Blue */
     --chart-4: hsl(152, 55%, 45%);
     --chart-5: hsl(0, 72%, 55%);
     --radius: 0.75rem;
@@ -436,10 +289,10 @@
     --sidebar-ring: hsl(215, 71%, 42%);
 
     /* Brand color custom properties (use anywhere) */
-    --oxford: #1a2b48;
-    --sky: #4a90e2;
-    --gold: #f5a623;
-    --pearl: #f4f7f6;
+    --oxford: #1A2B48;
+    --sky: #4A90E2;
+    --gold: #F5A623;
+    --pearl: #F4F7F6;
 
     /* Gabarit de l'appli sur telephone : une seule source pour les hauteurs
        des barres, que tout ce qui est fixe en bas (aide, invites PWA, barres
@@ -458,13 +311,13 @@
 }
 
 .dark {
-    --background: hsl(218, 47%, 12%); /* Deep Oxford */
+    --background: hsl(218, 47%, 12%);       /* Deep Oxford */
     --foreground: hsl(210, 40%, 94%);
     --card: hsl(218, 40%, 16%);
     --card-foreground: hsl(210, 40%, 94%);
     --popover: hsl(218, 40%, 16%);
     --popover-foreground: hsl(210, 40%, 94%);
-    --primary: hsl(212, 72%, 65%); /* Lighter Sky Blue */
+    --primary: hsl(212, 72%, 65%);          /* Lighter Sky Blue */
     /* En sombre, le bleu clair porte un texte marine (6,9:1) ; le blanc n'y
        tenait qu'a 2,7:1. */
     --primary-foreground: #0b1322;
@@ -478,7 +331,7 @@
     --muted: hsl(218, 30%, 20%);
     /* 5:1 sur le gris fonce des badges (l'ancien 60 % : 4,4:1). */
     --muted-foreground: hsl(218, 22%, 66%);
-    --accent: hsl(37, 91%, 55%); /* Gold stays */
+    --accent: hsl(37, 91%, 55%);            /* Gold stays */
     --accent-foreground: hsl(218, 47%, 12%);
     /* 4,9:1 avec le blanc (l'ancien rouge, 3,8:1). */
     --destructive: hsl(0, 72%, 50%);
@@ -513,12 +366,12 @@
     /* These raster assets are full-color illustrations, not monochrome glyphs.
        Override legacy inline whitening filters too: they erase the artwork.
        Monochrome assets must explicitly opt in to theme recoloring. */
-    .dark img[src^='/icons/']:not([data-monochrome='true']),
+    .dark img[src^="/icons/"]:not([data-monochrome="true"]),
     .dark img.icon-color {
         filter: none !important;
     }
 
-    .dark img[src^='/icons/'][data-monochrome='true'] {
+    .dark img[src^="/icons/"][data-monochrome="true"] {
         filter: brightness(0) invert(1);
     }
 }
@@ -590,27 +443,13 @@
     }
 
     /* Stagger delays */
-    .delay-100 {
-        animation-delay: 100ms;
-    }
-    .delay-150 {
-        animation-delay: 150ms;
-    }
-    .delay-200 {
-        animation-delay: 200ms;
-    }
-    .delay-300 {
-        animation-delay: 300ms;
-    }
-    .delay-400 {
-        animation-delay: 400ms;
-    }
-    .delay-500 {
-        animation-delay: 500ms;
-    }
-    .delay-600 {
-        animation-delay: 600ms;
-    }
+    .delay-100 { animation-delay: 100ms; }
+    .delay-150 { animation-delay: 150ms; }
+    .delay-200 { animation-delay: 200ms; }
+    .delay-300 { animation-delay: 300ms; }
+    .delay-400 { animation-delay: 400ms; }
+    .delay-500 { animation-delay: 500ms; }
+    .delay-600 { animation-delay: 600ms; }
 
     /* Glass effect */
     .glass {
@@ -625,7 +464,7 @@
 
     /* Gradient text */
     .gradient-text {
-        background: linear-gradient(135deg, #4a90e2, #1a2b48, #f5a623);
+        background: linear-gradient(135deg, #4A90E2, #1A2B48, #F5A623);
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
@@ -636,9 +475,7 @@
         background: linear-gradient(135deg, #ffffff 0%, #f0f4f8 100%);
         border: 2px solid #e5e7eb;
         box-shadow: 0 4px 0 0 #d1d5db;
-        transition:
-            box-shadow 0.12s cubic-bezier(0.2, 0.8, 0.4, 1),
-            transform 0.12s cubic-bezier(0.2, 0.8, 0.4, 1);
+        transition: box-shadow 0.12s cubic-bezier(.2,.8,.4,1), transform 0.12s cubic-bezier(.2,.8,.4,1);
     }
     .card-premium:hover {
         transform: translateY(-2px);
@@ -659,16 +496,14 @@
         position: relative;
         border: 1px solid transparent;
         background-clip: padding-box;
-        transition:
-            box-shadow 0.4s ease,
-            transform 0.3s ease;
+        transition: box-shadow 0.4s ease, transform 0.3s ease;
     }
     .card-glow::before {
         content: '';
         position: absolute;
         inset: -2px;
         border-radius: inherit;
-        background: linear-gradient(135deg, #4a90e2, #f5a623, #1a2b48, #4a90e2);
+        background: linear-gradient(135deg, #4A90E2, #F5A623, #1A2B48, #4A90E2);
         background-size: 300% 300%;
         z-index: -1;
         opacity: 0;
@@ -695,22 +530,25 @@
         inset: 0;
         padding: 2px;
         border-radius: inherit;
-        background: linear-gradient(135deg, #4a90e2, #f5a623, #1a2b48, #4a90e2);
+        background: linear-gradient(135deg, #4A90E2, #F5A623, #1A2B48, #4A90E2);
         background-size: 300% 300%;
         animation: gradient-shift 4s ease infinite;
-        mask:
-            linear-gradient(#fff 0 0) content-box,
-            linear-gradient(#fff 0 0);
-        -webkit-mask:
-            linear-gradient(#fff 0 0) content-box,
-            linear-gradient(#fff 0 0);
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
         mask-composite: exclude;
         -webkit-mask-composite: xor;
     }
 
     /* Shimmering text effect */
     .text-shimmer {
-        background: linear-gradient(110deg, #4a90e2 0%, #f5a623 30%, #1a2b48 50%, #f5a623 70%, #4a90e2 100%);
+        background: linear-gradient(
+            110deg,
+            #4A90E2 0%,
+            #F5A623 30%,
+            #1A2B48 50%,
+            #F5A623 70%,
+            #4A90E2 100%
+        );
         background-size: 200% 100%;
         -webkit-background-clip: text;
         background-clip: text;
@@ -720,28 +558,34 @@
 
     /* Smooth lift on hover with shadow */
     .hover-lift {
-        transition:
-            transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
-            box-shadow 0.3s ease;
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
     }
     .hover-lift:hover {
         transform: translateY(-4px);
-        box-shadow:
-            0 12px 28px rgba(74, 144, 226, 0.15),
-            0 4px 10px rgba(0, 0, 0, 0.06);
+        box-shadow: 0 12px 28px rgba(74, 144, 226, 0.15), 0 4px 10px rgba(0, 0, 0, 0.06);
     }
 
     /* Premium glassmorphism */
     .glass-premium {
         backdrop-filter: blur(24px) saturate(180%);
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.6) 50%, rgba(244, 247, 246, 0.5) 100%);
+        background: linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.8) 0%,
+            rgba(255, 255, 255, 0.6) 50%,
+            rgba(244, 247, 246, 0.5) 100%
+        );
         border: 1px solid rgba(255, 255, 255, 0.6);
         box-shadow:
             0 8px 32px rgba(74, 144, 226, 0.08),
             inset 0 1px 0 rgba(255, 255, 255, 0.8);
     }
     .dark .glass-premium {
-        background: linear-gradient(135deg, rgba(15, 20, 35, 0.75) 0%, rgba(18, 25, 45, 0.6) 50%, rgba(26, 43, 72, 0.5) 100%);
+        background: linear-gradient(
+            135deg,
+            rgba(15, 20, 35, 0.75) 0%,
+            rgba(18, 25, 45, 0.6) 50%,
+            rgba(26, 43, 72, 0.5) 100%
+        );
         border-color: rgba(74, 144, 226, 0.15);
         box-shadow:
             0 8px 32px rgba(0, 0, 0, 0.3),
@@ -779,22 +623,30 @@
         position: absolute;
         inset: 0;
         width: 50%;
-        background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.4) 50%, transparent 100%);
+        background: linear-gradient(
+            90deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.4) 50%,
+            transparent 100%
+        );
         animation: shimmer-slide 1.8s ease-in-out infinite;
     }
     .dark .progress-bar-animated {
         background: hsl(218, 30%, 20%);
     }
     .dark .progress-bar-animated::after {
-        background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 50%, transparent 100%);
+        background: linear-gradient(
+            90deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.08) 50%,
+            transparent 100%
+        );
     }
 
     /* 3D perspective hover effect */
     .card-3d {
         perspective: 800px;
-        transition:
-            transform 0.4s ease,
-            box-shadow 0.4s ease;
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
         transform-style: preserve-3d;
     }
     .card-3d:hover {
@@ -805,18 +657,10 @@
     }
 
     /* Extended stagger delays */
-    .delay-700 {
-        animation-delay: 700ms;
-    }
-    .delay-800 {
-        animation-delay: 800ms;
-    }
-    .delay-900 {
-        animation-delay: 900ms;
-    }
-    .delay-1000 {
-        animation-delay: 1000ms;
-    }
+    .delay-700 { animation-delay: 700ms; }
+    .delay-800 { animation-delay: 800ms; }
+    .delay-900 { animation-delay: 900ms; }
+    .delay-1000 { animation-delay: 1000ms; }
 
     /* ══════════════════════════════════════════════════ */
     /* ══  Duolingo-style global reusable components  ══ */
@@ -827,73 +671,46 @@
         background: var(--card);
         border: 1px solid var(--border);
         border-radius: 1.25rem;
-        box-shadow:
-            0 3px 0 #172d4a09,
-            0 8px 24px #172d4a06;
-        transition:
-            transform 0.18s ease,
-            box-shadow 0.18s ease;
+        box-shadow: 0 3px 0 #172d4a09, 0 8px 24px #172d4a06;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
     @media (hover: hover) {
-        a.duo-card:hover,
-        button.duo-card:hover {
+        a.duo-card:hover, button.duo-card:hover {
             transform: translateY(-2px);
-            box-shadow:
-                0 4px 0 #172d4a09,
-                0 12px 28px #172d4a10;
+            box-shadow: 0 4px 0 #172d4a09, 0 12px 28px #172d4a10;
         }
     }
-    a.duo-card:active,
-    button.duo-card:active {
+    a.duo-card:active, button.duo-card:active {
         transform: translateY(1px);
     }
     .dark .duo-card {
         background: var(--card);
         border-color: var(--border);
-        box-shadow:
-            0 3px 0 #0002,
-            0 8px 24px #0002;
+        box-shadow: 0 3px 0 #0002, 0 8px 24px #0002;
     }
     @media (prefers-reduced-motion: reduce) {
-        .duo-card {
-            transition: none;
-        }
-        a.duo-card:hover,
-        button.duo-card:hover,
-        a.duo-card:active,
-        button.duo-card:active {
-            transform: none;
-        }
+        .duo-card { transition: none; }
+        a.duo-card:hover, button.duo-card:hover, a.duo-card:active, button.duo-card:active { transform: none; }
     }
 
     /* Confetti burst (CSS only) — pieces fall from the top with a little drift. */
     @keyframes confetti-fall {
-        0% {
-            transform: translateY(-12vh) translateX(0) rotate(0deg);
-            opacity: 1;
-        }
-        100% {
-            transform: translateY(110vh) translateX(var(--drift, 0)) rotate(var(--rot, 360deg));
-            opacity: 0.9;
-        }
+        0%   { transform: translateY(-12vh) translateX(0) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(110vh) translateX(var(--drift, 0)) rotate(var(--rot, 360deg)); opacity: 0.9; }
     }
     .confetti-piece {
         position: absolute;
         top: 0;
         border-radius: 2px;
         animation-name: confetti-fall;
-        animation-timing-function: cubic-bezier(0.3, 0.6, 0.6, 1);
+        animation-timing-function: cubic-bezier(.3,.6,.6,1);
         animation-fill-mode: forwards;
     }
 
     /* Skeleton shimmer (a bit richer than plain pulse) */
     @keyframes skeleton-shimmer {
-        0% {
-            background-position: -200% 0;
-        }
-        100% {
-            background-position: 200% 0;
-        }
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
     }
     .skeleton-shimmer {
         background: linear-gradient(90deg, var(--muted) 25%, color-mix(in srgb, var(--muted) 60%, transparent) 50%, var(--muted) 75%);
@@ -901,99 +718,54 @@
         animation: skeleton-shimmer 1.4s ease-in-out infinite;
     }
     @media (prefers-reduced-motion: reduce) {
-        .skeleton-shimmer {
-            animation: none;
-        }
+        .skeleton-shimmer { animation: none; }
     }
 
     /* Answer feedback animations */
     @keyframes answer-shake {
-        0%,
-        100% {
-            transform: translateX(0);
-        }
-        20% {
-            transform: translateX(-7px);
-        }
-        40% {
-            transform: translateX(7px);
-        }
-        60% {
-            transform: translateX(-5px);
-        }
-        80% {
-            transform: translateX(5px);
-        }
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-7px); }
+        40% { transform: translateX(7px); }
+        60% { transform: translateX(-5px); }
+        80% { transform: translateX(5px); }
     }
     /* Secousse breve : 250 ms, le temps de dire « non » sans punir. */
-    .answer-shake {
-        animation: answer-shake var(--duree-lente) var(--courbe-secousse);
-    }
+    .answer-shake { animation: answer-shake var(--duree-lente) var(--courbe-secousse); }
 
     /* Squash & stretch : la carte s'ecrase un peu puis s'etire avant de se
        reposer. Assez net pour se sentir, assez court pour ne pas gener. */
     @keyframes answer-pop {
-        0% {
-            transform: scale(1, 1);
-        }
-        30% {
-            transform: scale(1.04, 0.96);
-        }
-        60% {
-            transform: scale(0.98, 1.03);
-        }
-        100% {
-            transform: scale(1, 1);
-        }
+        0% { transform: scale(1, 1); }
+        30% { transform: scale(1.04, 0.96); }
+        60% { transform: scale(0.98, 1.03); }
+        100% { transform: scale(1, 1); }
     }
-    .answer-pop {
-        animation: answer-pop var(--duree-lente) var(--courbe-rebond);
-    }
+    .answer-pop { animation: answer-pop var(--duree-lente) var(--courbe-rebond); }
 
     /* Count-up / value bump when a number changes (XP, streak) */
     @keyframes value-bump {
-        0% {
-            transform: scale(1);
-        }
-        40% {
-            transform: scale(1.35);
-        }
-        100% {
-            transform: scale(1);
-        }
+        0% { transform: scale(1); }
+        40% { transform: scale(1.35); }
+        100% { transform: scale(1); }
     }
-    .value-bump {
-        animation: value-bump 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
+    .value-bump { animation: value-bump 0.4s cubic-bezier(.34,1.56,.64,1); }
 
     @media (prefers-reduced-motion: reduce) {
-        .answer-shake,
-        .answer-pop,
-        .value-bump {
-            animation: none;
-        }
+        .answer-shake, .answer-pop, .value-bump { animation: none; }
     }
 
     /* Page transition — subtle fade + slide-up replayed on each navigation
        (the content div is re-keyed by URL). Respects reduced-motion. */
     @keyframes page-enter {
-        from {
-            opacity: 0;
-            transform: translateY(8px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        from { opacity: 0; transform: translateY(8px); }
+        to   { opacity: 1; transform: translateY(0); }
     }
     .page-transition {
         /* Kept short so prefetched navigations feel instant/native, not animated. */
         animation: page-enter 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @media (prefers-reduced-motion: reduce) {
-        .page-transition {
-            animation: none;
-        }
+        .page-transition { animation: none; }
     }
 
     /* Duo Press – makes any clickable element feel like a Duolingo 3D button.
@@ -1007,10 +779,9 @@
     .duo-press {
         --duo-shadow: var(--border);
         cursor: pointer;
-        transition:
-            transform 0.12s cubic-bezier(0.2, 0.8, 0.4, 1),
-            box-shadow 0.12s cubic-bezier(0.2, 0.8, 0.4, 1),
-            filter 0.12s ease;
+        transition: transform 0.12s cubic-bezier(.2,.8,.4,1),
+                    box-shadow 0.12s cubic-bezier(.2,.8,.4,1),
+                    filter 0.12s ease;
     }
     /* Pas de regle « .dark .duo-press » : --border a deja sa valeur sombre. */
     @media (hover: hover) and (pointer: fine) {
@@ -1087,10 +858,9 @@
         border-radius: 0.875rem;
         box-shadow: 0 3px 0 0 #e5e7eb;
         cursor: pointer;
-        transition:
-            transform 0.12s cubic-bezier(0.2, 0.8, 0.4, 1),
-            box-shadow 0.12s cubic-bezier(0.2, 0.8, 0.4, 1),
-            background 0.12s ease;
+        transition: transform 0.12s cubic-bezier(.2,.8,.4,1),
+                    box-shadow 0.12s cubic-bezier(.2,.8,.4,1),
+                    background 0.12s ease;
     }
     .duo-row:hover {
         transform: translateY(-2px);
@@ -1113,9 +883,7 @@
         border: 2px solid #e5e7eb;
         border-radius: 0.75rem;
         box-shadow: 0 3px 0 0 #d1d5db;
-        transition:
-            transform 0.1s ease,
-            box-shadow 0.1s ease;
+        transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
     /* Pas de soulevement colle apres un toucher sur telephone. */
     @media (hover: none) {
@@ -1147,10 +915,9 @@
         background: #1f5fb8;
         box-shadow: 0 5px 0 0 #154685;
         cursor: pointer;
-        transition:
-            transform 0.12s cubic-bezier(0.2, 0.8, 0.4, 1),
-            box-shadow 0.12s cubic-bezier(0.2, 0.8, 0.4, 1),
-            filter 0.12s ease;
+        transition: transform 0.12s cubic-bezier(.2,.8,.4,1),
+                    box-shadow 0.12s cubic-bezier(.2,.8,.4,1),
+                    filter 0.12s ease;
     }
     .duo-btn-primary:hover {
         transform: translateY(-2px);
@@ -1172,7 +939,7 @@
         padding: 0.75rem 1.5rem;
         font-weight: 800;
         font-size: 0.875rem;
-        color: #1a2b48;
+        color: #1A2B48;
         text-transform: uppercase;
         letter-spacing: 0.04em;
         border: 2px solid #e5e7eb;
@@ -1180,9 +947,8 @@
         background: #ffffff;
         box-shadow: 0 4px 0 0 #d1d5db;
         cursor: pointer;
-        transition:
-            transform 0.12s cubic-bezier(0.2, 0.8, 0.4, 1),
-            box-shadow 0.12s cubic-bezier(0.2, 0.8, 0.4, 1);
+        transition: transform 0.12s cubic-bezier(.2,.8,.4,1),
+                    box-shadow 0.12s cubic-bezier(.2,.8,.4,1);
     }
     .duo-btn-secondary:hover {
         transform: translateY(-2px);
@@ -1200,7 +966,7 @@
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.12em;
-        color: #1a2b48;
+        color: #1A2B48;
         opacity: 0.5;
     }
 
@@ -1212,15 +978,13 @@
         overflow: hidden;
         border-radius: 999px;
         background: #e5e7eb;
-        box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.08);
+        box-shadow: inset 0 3px 0 rgba(0,0,0,0.08);
     }
     .duo-progress-fill {
         height: 100%;
         border-radius: 999px;
-        background: linear-gradient(180deg, #5ba0f0 0%, #4a90e2 40%, #3a80d2 100%);
-        box-shadow:
-            inset 0 -3px 0 rgba(0, 0, 0, 0.15),
-            inset 0 2px 0 rgba(255, 255, 255, 0.3);
+        background: linear-gradient(180deg, #5BA0F0 0%, #4A90E2 40%, #3A80D2 100%);
+        box-shadow: inset 0 -3px 0 rgba(0,0,0,0.15), inset 0 2px 0 rgba(255,255,255,0.3);
         transition: width 1s ease-out;
     }
 
@@ -1237,7 +1001,7 @@
 
     /* Duo Gold accent for achievements/highlights */
     .duo-gold {
-        color: #f5a623;
+        color: #F5A623;
     }
     .duo-gold-bg {
         background: rgba(245, 166, 35, 0.1);
@@ -1246,22 +1010,11 @@
 
 /* PrePla Kids : la carte secoue doucement quand la reponse est fausse. */
 @keyframes shake {
-    0%,
-    100% {
-        transform: translateX(0);
-    }
-    20% {
-        transform: translateX(-10px);
-    }
-    40% {
-        transform: translateX(10px);
-    }
-    60% {
-        transform: translateX(-6px);
-    }
-    80% {
-        transform: translateX(6px);
-    }
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-10px); }
+    40% { transform: translateX(10px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
 }
 
 /* ── Systeme de mouvement commun ─────────────────────────────────────────
@@ -1279,76 +1032,35 @@
 
 /* La coche de la bonne reponse : anticipation (elle se tasse) puis rebond. */
 @keyframes coche-pop {
-    0% {
-        transform: scale(0.4, 0.4);
-        opacity: 0;
-    }
-    45% {
-        transform: scale(1.18, 0.88);
-        opacity: 1;
-    }
-    70% {
-        transform: scale(0.94, 1.08);
-    }
-    100% {
-        transform: scale(1, 1);
-    }
+    0% { transform: scale(0.4, 0.4); opacity: 0; }
+    45% { transform: scale(1.18, 0.88); opacity: 1; }
+    70% { transform: scale(0.94, 1.08); }
+    100% { transform: scale(1, 1); }
 }
-.coche-pop {
-    animation: coche-pop var(--duree-lente) var(--courbe-rebond) both;
-}
+.coche-pop { animation: coche-pop var(--duree-lente) var(--courbe-rebond) both; }
 
 /* « +N XP » qui monte vers le compteur puis s'efface (follow-through). */
 @keyframes xp-envol {
-    0% {
-        transform: translateY(8px) scale(0.9);
-        opacity: 0;
-    }
-    25% {
-        transform: translateY(0) scale(1.1);
-        opacity: 1;
-    }
-    100% {
-        transform: translateY(-36px) scale(1);
-        opacity: 0;
-    }
+    0% { transform: translateY(8px) scale(0.9); opacity: 0; }
+    25% { transform: translateY(0) scale(1.1); opacity: 1; }
+    100% { transform: translateY(-36px) scale(1); opacity: 0; }
 }
-.xp-envol {
-    animation: xp-envol 900ms var(--courbe-standard) forwards;
-    pointer-events: none;
-}
+.xp-envol { animation: xp-envol 900ms var(--courbe-standard) forwards; pointer-events: none; }
 
 /* Entree du renard : pose a pose, il saute, s'ecrase en touchant le sol, se redresse. */
 @keyframes renard-entree {
-    0% {
-        transform: translateY(16px) scale(0.92, 1.06);
-        opacity: 0;
-    }
-    40% {
-        transform: translateY(-10px) scale(0.96, 1.05);
-        opacity: 1;
-    }
-    65% {
-        transform: translateY(0) scale(1.06, 0.94);
-    }
-    85% {
-        transform: translateY(-2px) scale(0.99, 1.01);
-    }
-    100% {
-        transform: translateY(0) scale(1, 1);
-    }
+    0% { transform: translateY(16px) scale(0.92, 1.06); opacity: 0; }
+    40% { transform: translateY(-10px) scale(0.96, 1.05); opacity: 1; }
+    65% { transform: translateY(0) scale(1.06, 0.94); }
+    85% { transform: translateY(-2px) scale(0.99, 1.01); }
+    100% { transform: translateY(0) scale(1, 1); }
 }
-.renard-entree {
-    animation: renard-entree 600ms var(--courbe-standard) both;
-    transform-origin: 50% 100%;
-}
+.renard-entree { animation: renard-entree 600ms var(--courbe-standard) both; transform-origin: 50% 100%; }
 
 /* Anticipation uniforme : le bouton commun (components/ui/button) porte
    .appui et s'enfonce un peu sous le doigt ; les choix d'exercice ont deja
    .duo-press. */
-.appui:not(:disabled):active {
-    transform: scale(0.97);
-}
+.appui:not(:disabled):active { transform: scale(0.97); }
 
 /* Mouvement reduit : on coupe seulement les animations decoratives (rebond,
    secousse, confettis, entree du renard, envol d'XP). Les indicateurs de
@@ -1356,36 +1068,13 @@
    tourner : ils disent a l'eleve que quelque chose se passe. Les changements
    d'etat restent (couleurs, icones, textes). */
 @media (prefers-reduced-motion: reduce) {
-    .coche-pop,
-    .xp-envol,
-    .renard-entree,
-    .confetti-piece,
-    .answer-shake,
-    .answer-pop,
-    .value-bump,
-    .animate-bounce,
-    .animate-bounce-soft,
-    .animate-wiggle,
-    .animate-celebrate,
-    .animate-confetti-pop,
-    .animate-float,
-    .animate-sparkle,
-    .animate-tilt-in {
+    .coche-pop, .xp-envol, .renard-entree, .confetti-piece, .answer-shake, .answer-pop, .value-bump,
+    .animate-bounce, .animate-bounce-soft, .animate-wiggle, .animate-celebrate, .animate-confetti-pop,
+    .animate-float, .animate-sparkle, .animate-tilt-in {
         animation: none !important;
     }
-    .coche-pop,
-    .renard-entree,
-    .appui:active {
-        transform: none !important;
-    }
-    .xp-envol,
-    .confetti-piece {
-        opacity: 0;
-    }
-    .xp-vers-compteur {
-        display: none !important;
-    }
-    html {
-        scroll-behavior: auto !important;
-    }
+    .coche-pop, .renard-entree, .appui:active { transform: none !important; }
+    .xp-envol, .confetti-piece { opacity: 0; }
+    .xp-vers-compteur { display: none !important; }
+    html { scroll-behavior: auto !important; }
 }

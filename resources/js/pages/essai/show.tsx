@@ -1,5 +1,5 @@
-import { ExercisePlayer } from '@/components/exercises/exercise-player';
 import ExerciseLayout from '@/layouts/exercise-layout';
+import { ExercisePlayer } from '@/components/exercises/exercise-player';
 import type { ExerciseRecord } from '@/types';
 
 interface Props {

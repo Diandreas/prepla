@@ -17,14 +17,7 @@ interface Etat {
     reponse: any;
     correction: { statut: string | null; ia: any; commentaire: string | null; note: number | null } | null;
 }
-export interface BlocEleve {
-    id: number;
-    type: string;
-    titre: string | null;
-    obligatoire: boolean;
-    contenu: any;
-    etat: Etat | null;
-}
+export interface BlocEleve { id: number; type: string; titre: string | null; obligatoire: boolean; contenu: any; etat: Etat | null }
 interface Props {
     apercu: boolean;
     parcours: { id: number; titre: string };
@@ -43,8 +36,7 @@ const ETAT_VIDE: Etat = { fait: false, score: null, ecoutes: 0, pourcentage_vu: 
 const A_LIRE = ['consigne', 'texte', 'vocabulaire', 'video', 'audio', 'document'];
 
 /** Video televersee (hors Drive) : validee au pourcentage vu, envoye au serveur. */
-const videoFichier = (b: BlocEleve | undefined) =>
-    b?.type === 'video' && b.contenu?.source === 'media' && Boolean(b.contenu?.media) && !b.contenu?.media?.drive;
+const videoFichier = (b: BlocEleve | undefined) => b?.type === 'video' && b.contenu?.source === 'media' && Boolean(b.contenu?.media) && !b.contenu?.media?.drive;
 
 /** Video integree (YouTube, Vimeo, Drive) : on ne mesure pas le visionnage, on attend la part de la duree demandee. */
 const attenteVideo = (b: BlocEleve | undefined) =>
@@ -88,13 +80,7 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl, sui
         }
         try {
             const r = await appel<any>(`/mes-cours/blocs/${b.id}`, 'POST', corps);
-            majEtat(b.id, {
-                fait: r.fait,
-                score: r.score,
-                ecoutes: r.ecoutes,
-                pourcentage_vu: r.pourcentage_vu,
-                ...(r.correction ? { correction: r.correction } : {}),
-            });
+            majEtat(b.id, { fait: r.fait, score: r.score, ecoutes: r.ecoutes, pourcentage_vu: r.pourcentage_vu, ...(r.correction ? { correction: r.correction } : {}) });
             return r;
         } catch (e) {
             setErreur((e as Error).message);
@@ -145,11 +131,10 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl, sui
             <Head title={seance.titre} />
 
             {/* ── Barre de seance : fermer, titre, « 3/8 », progression segmentee ── */}
-            <header className="border-border/70 bg-background/90 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+            <header className="fixed inset-x-0 top-0 z-40 border-b border-border/70 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
                 {apercu && (
                     <p className="flex h-6 items-center justify-center gap-1.5 bg-amber-100 px-3 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-                        <Eye className="size-3.5 shrink-0" />{' '}
-                        <span className="truncate">{t('courses.preview_short', 'Aperçu élève : rien n’est enregistré')}</span>
+                        <Eye className="size-3.5 shrink-0" /> <span className="truncate">{t('courses.preview_short', 'Aperçu élève : rien n’est enregistré')}</span>
                     </p>
                 )}
                 <div className="mx-auto flex h-11 max-w-[720px] items-center gap-1 px-1 md:px-0">
@@ -157,13 +142,13 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl, sui
                         href={retourUrl}
                         aria-label={apercu ? t('courses.close_preview', 'Fermer l’aperçu') : t('courses.back_to_path', 'Retour au parcours')}
                         title={parcours.titre}
-                        className="text-foreground hover:bg-muted focus-visible:ring-ring relative z-10 grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                        className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <X className="size-5" aria-hidden="true" />
                     </Link>
                     <h1 className="min-w-0 flex-1 truncate text-[15px] font-semibold">{seance.titre}</h1>
                     {blocs.length > 0 && (
-                        <span className="text-muted-foreground shrink-0 px-2 text-[13px] font-medium tabular-nums">
+                        <span className="shrink-0 px-2 text-[13px] font-medium tabular-nums text-muted-foreground">
                             {terminee ? blocs.filter((b) => etats[b.id]?.fait).length : index + 1}/{blocs.length}
                         </span>
                     )}
@@ -183,16 +168,13 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl, sui
                                         aria-current={i === index && !terminee ? 'step' : undefined}
                                         aria-label={`${t('courses.step_n', 'Étape {{n}}', { n: i + 1 })} : ${nom}${fait ? ` (${t('courses.done', 'Fait')})` : ''}${!ouvert ? ` (${t('courses.locked', 'Verrouillée')})` : ''}`}
                                         title={nom}
-                                        className="relative flex h-6 w-full items-center after:absolute after:inset-x-0 after:-top-3.5 after:-bottom-1.5 after:content-[''] disabled:cursor-not-allowed"
+                                        className="relative flex h-6 w-full items-center disabled:cursor-not-allowed after:absolute after:inset-x-0 after:-top-3.5 after:-bottom-1.5 after:content-['']"
                                     >
                                         <span
                                             className={`block h-1 w-full rounded-full transition-colors ${i === index && !terminee ? 'bg-primary' : fait ? 'bg-emerald-500' : ouvert ? 'bg-muted-foreground/25' : 'bg-muted-foreground/10'}`}
                                         />
                                         {!ouvert && (
-                                            <Lock
-                                                className="bg-background text-muted-foreground absolute top-1/2 left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full"
-                                                aria-hidden="true"
-                                            />
+                                            <Lock className="absolute left-1/2 top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-background text-muted-foreground" aria-hidden="true" />
                                         )}
                                     </button>
                                 </li>
@@ -206,10 +188,10 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl, sui
                 {terminee ? (
                     <FinDeSeance blocs={blocs} etats={etats} />
                 ) : blocs.length === 0 ? (
-                    <p className="text-muted-foreground px-4 pt-3 text-sm">{t('courses.empty_session', 'Cette séance est vide pour le moment.')}</p>
+                    <p className="px-4 pt-3 text-sm text-muted-foreground">{t('courses.empty_session', 'Cette séance est vide pour le moment.')}</p>
                 ) : (
                     <section
-                        className="animate-in fade-in slide-in-from-right-2 md:bg-card px-4 pt-3 duration-200 motion-reduce:animate-none md:rounded-xl md:border md:p-6"
+                        className="px-4 pt-3 duration-200 animate-in fade-in slide-in-from-right-2 motion-reduce:animate-none md:rounded-xl md:border md:bg-card md:p-6"
                         key={bloc.id}
                         aria-labelledby={`bloc-${bloc.id}`}
                     >
@@ -219,8 +201,8 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl, sui
                                 id={`bloc-${bloc.id}`}
                                 className={
                                     bloc.type === 'texte'
-                                        ? 'text-muted-foreground min-w-0 flex-1 text-xs leading-5 font-semibold tracking-wide uppercase'
-                                        : 'min-w-0 flex-1 text-[17px] leading-snug font-semibold'
+                                        ? 'min-w-0 flex-1 text-xs font-semibold uppercase leading-5 tracking-wide text-muted-foreground'
+                                        : 'min-w-0 flex-1 text-[17px] font-semibold leading-snug'
                                 }
                             >
                                 {bloc.titre || t(`courses.type.${bloc.type}`, LIBELLES[bloc.type] ?? bloc.type)}
@@ -230,9 +212,7 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl, sui
                                     <Check className="size-3" aria-hidden="true" /> {t('courses.done', 'Fait')}
                                 </span>
                             ) : !bloc.obligatoire ? (
-                                <span className="bg-muted text-muted-foreground mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-xs">
-                                    {t('courses.optional', 'Facultatif')}
-                                </span>
+                                <span className="mt-0.5 shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{t('courses.optional', 'Facultatif')}</span>
                             ) : null}
                         </div>
                         <LecteurBloc bloc={bloc} etat={etats[bloc.id] ?? ETAT_VIDE} envoyer={envoyer} apercu={apercu} />
@@ -243,88 +223,51 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl, sui
             {/* ── Barre d'action, collee en bas, hors de la section animee (un parent
                 transforme deviendrait le repere du position:fixed). ── */}
             {terminee ? (
-                <BarreFin suivanteUrl={suivanteUrl} retourUrl={retourUrl} revoir={() => aller(0)} />
-            ) : (
-                blocs.length > 0 && (
-                    <BarreAction
-                        bloc={bloc}
-                        etat={etats[bloc.id] ?? ETAT_VIDE}
-                        apercu={apercu}
-                        index={index}
-                        dernier={dernier}
-                        finie={finie}
-                        suivantOuvert={dernier || accessible(index + 1)}
-                        reste={reste}
-                        envoi={envoi}
-                        erreur={erreur}
-                        precedent={() => aller(index - 1)}
-                        suivant={suivant}
-                        valider={validerPuisAvancer}
-                        envoyer={envoyer}
-                    />
-                )
+                <BarreFin
+                    suivanteUrl={suivanteUrl}
+                    retourUrl={retourUrl}
+                    revoir={() => aller(0)}
+                />
+            ) : blocs.length > 0 && (
+                <BarreAction
+                    bloc={bloc}
+                    etat={etats[bloc.id] ?? ETAT_VIDE}
+                    apercu={apercu}
+                    index={index}
+                    dernier={dernier}
+                    finie={finie}
+                    suivantOuvert={dernier || accessible(index + 1)}
+                    reste={reste}
+                    envoi={envoi}
+                    erreur={erreur}
+                    precedent={() => aller(index - 1)}
+                    suivant={suivant}
+                    valider={validerPuisAvancer}
+                    envoyer={envoyer}
+                />
             )}
         </AppLayout>
     );
 }
 
 export const LIBELLES: Record<string, string> = {
-    texte: 'Texte',
-    video: 'Vidéo',
-    audio: 'Audio',
-    document: 'Document',
-    exercice: 'Exercice',
-    quiz: 'Quiz',
-    ecrit: 'Production écrite',
-    oral: 'Production orale',
-    vocabulaire: 'Vocabulaire',
-    lien: 'Lien',
-    consigne: 'Consigne',
-    live: 'Séance live',
+    texte: 'Texte', video: 'Vidéo', audio: 'Audio', document: 'Document', exercice: 'Exercice', quiz: 'Quiz',
+    ecrit: 'Production écrite', oral: 'Production orale', vocabulaire: 'Vocabulaire', lien: 'Lien', consigne: 'Consigne', live: 'Séance live',
 };
 
 type Envoyer = (b: BlocEleve, corps: Record<string, unknown> | FormData) => Promise<any>;
 
 /** Le seul bouton principal de l'ecran, avec Precedent en icone a gauche. */
 function BarreAction({
-    bloc,
-    etat,
-    apercu,
-    index,
-    dernier,
-    finie,
-    suivantOuvert,
-    reste,
-    envoi,
-    erreur,
-    precedent,
-    suivant,
-    valider,
-    envoyer,
+    bloc, etat, apercu, index, dernier, finie, suivantOuvert, reste, envoi, erreur, precedent, suivant, valider, envoyer,
 }: {
-    bloc: BlocEleve;
-    etat: Etat;
-    apercu: boolean;
-    index: number;
-    dernier: boolean;
-    finie: boolean;
-    suivantOuvert: boolean;
-    reste: number;
-    envoi: boolean;
-    erreur: string | null;
-    precedent: () => void;
-    suivant: () => void;
-    valider: () => void;
-    envoyer: Envoyer;
+    bloc: BlocEleve; etat: Etat; apercu: boolean; index: number; dernier: boolean; finie: boolean; suivantOuvert: boolean; reste: number;
+    envoi: boolean; erreur: string | null; precedent: () => void; suivant: () => void; valider: () => void; envoyer: Envoyer;
 }) {
     const { t } = useTranslation();
     const c = bloc.contenu ?? {};
     const principal = 'h-12 min-w-0 flex-1 rounded-xl text-base font-semibold [&_svg]:size-5';
-    const libelleSuivant = dernier
-        ? finie
-            ? t('courses.finish', 'Terminer')
-            : t('courses.back_to_path', 'Retour au parcours')
-        : t('courses.next', 'Suivant');
+    const libelleSuivant = dernier ? (finie ? t('courses.finish', 'Terminer') : t('courses.back_to_path', 'Retour au parcours')) : t('courses.next', 'Suivant');
     const flecheSuivant = dernier ? <Check aria-hidden="true" /> : <ArrowRight aria-hidden="true" />;
     // Bouton « passer » en icone : blocs a lien encore non faits, et video en
     // attente (sans lui, une video facultative bloquait l'etape suivante).
@@ -396,9 +339,7 @@ function BarreAction({
             <Button asChild className={principal}>
                 <a href={c.url} target="_blank" rel="noopener noreferrer" onClick={() => envoyer(bloc, { action: 'terminer' })}>
                     {bloc.type === 'live' ? <Video aria-hidden="true" /> : <ExternalLink aria-hidden="true" />}
-                    <span className="truncate">
-                        {bloc.type === 'live' ? t('courses.join_live', 'Rejoindre la séance live') : t('courses.open_link', 'Ouvrir le lien')}
-                    </span>
+                    <span className="truncate">{bloc.type === 'live' ? t('courses.join_live', 'Rejoindre la séance live') : t('courses.open_link', 'Ouvrir le lien')}</span>
                 </a>
             </Button>
         );
@@ -410,12 +351,9 @@ function BarreAction({
     }
 
     return (
-        <nav
-            className="border-border/70 bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl"
-            aria-label={t('courses.step_actions', 'Actions de l’étape')}
-        >
+        <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/90 backdrop-blur-xl" aria-label={t('courses.step_actions', 'Actions de l’étape')}>
             {erreur && (
-                <p className="text-destructive mx-auto max-w-[720px] px-4 pt-2 text-sm" role="alert">
+                <p className="mx-auto max-w-[720px] px-4 pt-2 text-sm text-destructive" role="alert">
                     {erreur}
                 </p>
             )}
@@ -454,14 +392,11 @@ function BarreAction({
 function FinDeSeance({ blocs, etats }: { blocs: BlocEleve[]; etats: Record<number, Etat> }) {
     const { t } = useTranslation();
     const faites = blocs.filter((b) => etats[b.id]?.fait).length;
-    const scores = blocs
-        .filter((b) => b.type === 'quiz')
-        .map((b) => etats[b.id]?.score)
-        .filter((n): n is number => n !== null && n !== undefined);
+    const scores = blocs.filter((b) => b.type === 'quiz').map((b) => etats[b.id]?.score).filter((n): n is number => n !== null && n !== undefined);
     const score = scores.length ? Math.round(scores.reduce((a, n) => a + n, 0) / scores.length) : null;
     return (
         <section
-            className="animate-in fade-in zoom-in-95 flex flex-col items-center px-4 pt-6 text-center duration-300 motion-reduce:animate-none md:pt-10"
+            className="flex flex-col items-center px-4 pt-6 text-center duration-300 animate-in fade-in zoom-in-95 motion-reduce:animate-none md:pt-10"
             aria-labelledby="fin-seance"
             aria-live="polite"
         >
@@ -473,18 +408,16 @@ function FinDeSeance({ blocs, etats }: { blocs: BlocEleve[]; etats: Record<numbe
             <h2 id="fin-seance" className="mt-3 text-2xl font-bold tracking-tight">
                 {t('courses.session_done_title', 'Séance terminée !')}
             </h2>
-            <p className="text-muted-foreground mt-1 text-[15px]">{t('courses.session_done_text', 'Beau travail ! Continue comme ça.')}</p>
+            <p className="mt-1 text-[15px] text-muted-foreground">{t('courses.session_done_text', 'Beau travail ! Continue comme ça.')}</p>
             <dl className="mt-5 flex items-stretch justify-center gap-3">
-                <div className="bg-muted/60 min-w-28 rounded-2xl px-4 py-3">
-                    <dt className="text-muted-foreground text-xs">{t('courses.steps_done_label', 'Étapes faites')}</dt>
-                    <dd className="text-xl font-bold tabular-nums">
-                        {faites}/{blocs.length}
-                    </dd>
+                <div className="min-w-28 rounded-2xl bg-muted/60 px-4 py-3">
+                    <dt className="text-xs text-muted-foreground">{t('courses.steps_done_label', 'Étapes faites')}</dt>
+                    <dd className="text-xl font-bold tabular-nums">{faites}/{blocs.length}</dd>
                 </div>
                 {score !== null && (
                     <div className="min-w-28 rounded-2xl bg-emerald-50 px-4 py-3 dark:bg-emerald-950/50">
                         <dt className="text-xs text-emerald-800 dark:text-emerald-300">{t('courses.quiz_score_label', 'Quiz')}</dt>
-                        <dd className="text-xl font-bold text-emerald-800 tabular-nums dark:text-emerald-300">{score} %</dd>
+                        <dd className="text-xl font-bold tabular-nums text-emerald-800 dark:text-emerald-300">{score} %</dd>
                     </div>
                 )}
             </dl>
@@ -496,19 +429,13 @@ function FinDeSeance({ blocs, etats }: { blocs: BlocEleve[]; etats: Record<numbe
 function BarreFin({ suivanteUrl, retourUrl, revoir }: { suivanteUrl: string | null; retourUrl: string; revoir: () => void }) {
     const { t } = useTranslation();
     const principal = 'h-12 w-full rounded-xl text-base font-semibold [&_svg]:size-5';
-    const secondaire =
-        'inline-flex min-h-11 items-center justify-center px-3 text-sm font-medium text-primary-texte hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg';
+    const secondaire = 'inline-flex min-h-11 items-center justify-center px-3 text-sm font-medium text-primary-texte hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg';
     return (
-        <nav
-            className="border-border/70 bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl"
-            aria-label={t('courses.step_actions', 'Actions de l’étape')}
-        >
+        <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/90 backdrop-blur-xl" aria-label={t('courses.step_actions', 'Actions de l’étape')}>
             <div className="mx-auto flex max-w-[720px] flex-col items-stretch px-4 pt-2 pb-[calc(0.25rem+env(safe-area-inset-bottom))]">
                 <Button asChild className={principal}>
                     <Link href={suivanteUrl ?? retourUrl}>
-                        <span className="truncate">
-                            {suivanteUrl ? t('courses.next_session', 'Séance suivante') : t('courses.back_to_path', 'Retour au parcours')}
-                        </span>
+                        <span className="truncate">{suivanteUrl ? t('courses.next_session', 'Séance suivante') : t('courses.back_to_path', 'Retour au parcours')}</span>
                         <ArrowRight aria-hidden="true" />
                     </Link>
                 </Button>
@@ -530,7 +457,7 @@ function Html({ html }: { html: string }) {
     // Contenu assaini par le serveur (App\Services\Cours\HtmlAssaini).
     return (
         <div
-            className="prose prose-sm sm:prose-base dark:prose-invert prose-headings:mb-2 prose-headings:mt-3 prose-h2:text-lg prose-h3:text-base prose-p:my-2 prose-p:leading-relaxed prose-a:text-primary-texte prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5 prose-img:my-3 prose-img:max-w-full prose-img:rounded-lg max-w-none [&>:first-child]:mt-0"
+            className="prose prose-sm max-w-none sm:prose-base dark:prose-invert prose-headings:mb-2 prose-headings:mt-3 prose-h2:text-lg prose-h3:text-base prose-p:my-2 prose-p:leading-relaxed prose-a:text-primary-texte prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5 prose-img:my-3 prose-img:max-w-full prose-img:rounded-lg [&>:first-child]:mt-0"
             dangerouslySetInnerHTML={{ __html: html }}
         />
     );
@@ -550,9 +477,7 @@ function LecteurBloc({ bloc, etat, envoyer, apercu }: { bloc: BlocEleve; etat: E
         case 'document':
             return (
                 <>
-                    {!c.media ? (
-                        <p className="text-muted-foreground text-sm">{t('courses.no_file', 'Aucun fichier.')}</p>
-                    ) : c.media.drive || c.media.type !== 'image' ? (
+                    {!c.media ? <p className="text-sm text-muted-foreground">{t('courses.no_file', 'Aucun fichier.')}</p> : c.media.drive || c.media.type !== 'image' ? (
                         // Hauteur = l'ecran moins les deux barres et le titre du bloc.
                         <iframe
                             src={c.media.drive ? c.media.url : `${c.media.url}${c.telechargeable ? '' : '#toolbar=0'}`}
@@ -568,11 +493,7 @@ function LecteurBloc({ bloc, etat, envoyer, apercu }: { bloc: BlocEleve; etat: E
                         />
                     )}
                     {c.media && c.telechargeable && !c.media.drive && (
-                        <a
-                            href={c.media.url}
-                            download
-                            className="text-primary-texte mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium hover:underline"
-                        >
+                        <a href={c.media.url} download className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary-texte hover:underline">
                             <Download className="size-4" /> {t('courses.download', 'Télécharger')}
                         </a>
                     )}
@@ -581,15 +502,11 @@ function LecteurBloc({ bloc, etat, envoyer, apercu }: { bloc: BlocEleve; etat: E
         case 'exercice':
             return (
                 <div className="space-y-2 text-[15px]">
-                    {c.seuil && (
-                        <p className="text-muted-foreground">{t('courses.exercise_threshold', 'À réussir avec au moins {{n}} %.', { n: c.seuil })}</p>
-                    )}
+                    {c.seuil && <p className="text-muted-foreground">{t('courses.exercise_threshold', 'À réussir avec au moins {{n}} %.', { n: c.seuil })}</p>}
                     {etat.score !== null && <p>{t('courses.best_score', 'Meilleur score : {{n}} %', { n: etat.score })}</p>}
                     {c.exercise_id ? (
                         apercu ? (
-                            <p className="text-muted-foreground text-sm">
-                                {t('courses.exercise_preview', 'L’élève ouvre ici l’exercice n° {{id}}.', { id: c.exercise_id })}
-                            </p>
+                            <p className="text-sm text-muted-foreground">{t('courses.exercise_preview', 'L’élève ouvre ici l’exercice n° {{id}}.', { id: c.exercise_id })}</p>
                         ) : (
                             etat.fait && (
                                 <Button asChild variant="outline" className="h-11">
@@ -600,7 +517,7 @@ function LecteurBloc({ bloc, etat, envoyer, apercu }: { bloc: BlocEleve; etat: E
                             )
                         )
                     ) : (
-                        <p className="text-muted-foreground text-sm">{t('courses.no_exercise', 'Aucun exercice choisi.')}</p>
+                        <p className="text-sm text-muted-foreground">{t('courses.no_exercise', 'Aucun exercice choisi.')}</p>
                     )}
                 </div>
             );
@@ -613,11 +530,9 @@ function LecteurBloc({ bloc, etat, envoyer, apercu }: { bloc: BlocEleve; etat: E
         case 'vocabulaire':
             return (
                 <>
-                    <p className="text-muted-foreground mb-2 text-xs">{t('courses.flip_hint', 'Touche une carte pour voir la traduction.')}</p>
+                    <p className="mb-2 text-xs text-muted-foreground">{t('courses.flip_hint', 'Touche une carte pour voir la traduction.')}</p>
                     <div className="grid grid-cols-2 gap-2">
-                        {(c.mots ?? []).map((m: any, i: number) => (
-                            <Flashcard key={i} mot={m} />
-                        ))}
+                        {(c.mots ?? []).map((m: any, i: number) => <Flashcard key={i} mot={m} />)}
                     </div>
                 </>
             );
@@ -625,10 +540,10 @@ function LecteurBloc({ bloc, etat, envoyer, apercu }: { bloc: BlocEleve; etat: E
             if (!c.url) return null;
             const apercuLien = (
                 <>
-                    <ExternalLink className="text-primary size-5 shrink-0" aria-hidden="true" />
+                    <ExternalLink className="size-5 shrink-0 text-primary" aria-hidden="true" />
                     <span className="min-w-0">
                         <span className="block truncate font-medium">{c.libelle || c.url}</span>
-                        {c.libelle && <span className="text-muted-foreground block truncate text-xs">{c.url}</span>}
+                        {c.libelle && <span className="block truncate text-xs text-muted-foreground">{c.url}</span>}
                     </span>
                 </>
             );
@@ -639,26 +554,22 @@ function LecteurBloc({ bloc, etat, envoyer, apercu }: { bloc: BlocEleve; etat: E
                     href={c.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-muted/50 hover:bg-muted flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-[15px] transition-colors"
+                    className="flex min-h-11 items-center gap-3 rounded-xl bg-muted/50 px-3 py-2 text-[15px] transition-colors hover:bg-muted"
                 >
                     {apercuLien}
                 </a>
             ) : (
-                <div className="bg-muted/50 flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-[15px]">{apercuLien}</div>
+                <div className="flex min-h-11 items-center gap-3 rounded-xl bg-muted/50 px-3 py-2 text-[15px]">{apercuLien}</div>
             );
         }
         case 'consigne':
-            return (
-                <blockquote className="border-primary/50 border-l-[3px] pl-3 text-[15px] leading-relaxed whitespace-pre-line">{c.texte}</blockquote>
-            );
+            return <blockquote className="whitespace-pre-line border-l-[3px] border-primary/50 pl-3 text-[15px] leading-relaxed">{c.texte}</blockquote>;
         case 'live': {
             const date = c.date ? new Date(c.date) : null;
             return (
                 <div className="space-y-2 text-[15px]">
                     {date && <p>{t('courses.live_at', 'Rendez-vous le {{date}}', { date: date.toLocaleString() })}</p>}
-                    {!c.url && (
-                        <p className="text-muted-foreground text-sm">{t('courses.live_link_soon', 'Le lien sera communiqué par ton enseignant.')}</p>
-                    )}
+                    {!c.url && <p className="text-sm text-muted-foreground">{t('courses.live_link_soon', 'Le lien sera communiqué par ton enseignant.')}</p>}
                 </div>
             );
         }
@@ -675,14 +586,7 @@ function LecteurVideo({ bloc, etat, envoyer }: { bloc: BlocEleve; etat: Etat; en
     const vuMax = useRef(0);
     // Le bouton « J'ai regarde » est dans la barre du bas (compte a rebours remonte dans Seance).
     const fichier = videoFichier(bloc);
-    const src =
-        c.source === 'youtube' && c.video_id
-            ? `https://www.youtube-nocookie.com/embed/${c.video_id}`
-            : c.source === 'vimeo' && c.video_id
-              ? `https://player.vimeo.com/video/${c.video_id}`
-              : c.media?.drive
-                ? c.media.url
-                : null;
+    const src = c.source === 'youtube' && c.video_id ? `https://www.youtube-nocookie.com/embed/${c.video_id}` : c.source === 'vimeo' && c.video_id ? `https://player.vimeo.com/video/${c.video_id}` : c.media?.drive ? c.media.url : null;
 
     return (
         <div className="space-y-2">
@@ -709,21 +613,13 @@ function LecteurVideo({ bloc, etat, envoyer }: { bloc: BlocEleve; etat: Etat; en
                 />
             ) : src ? (
                 <div className="-mx-4 aspect-video overflow-hidden bg-black md:mx-0 md:rounded-lg">
-                    <iframe
-                        src={src}
-                        title={bloc.titre ?? 'video'}
-                        className="size-full"
-                        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                        allowFullScreen
-                    />
+                    <iframe src={src} title={bloc.titre ?? 'video'} className="size-full" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
                 </div>
             ) : (
-                <p className="text-muted-foreground text-sm">{t('courses.no_video', 'Aucune vidéo.')}</p>
+                <p className="text-sm text-muted-foreground">{t('courses.no_video', 'Aucune vidéo.')}</p>
             )}
             {seuil > 0 && fichier && !etat.fait && (
-                <p className="text-muted-foreground text-xs">
-                    {t('courses.watch_threshold', 'Regarde au moins {{n}} % de la vidéo pour la valider.', { n: seuil })}
-                </p>
+                <p className="text-xs text-muted-foreground">{t('courses.watch_threshold', 'Regarde au moins {{n}} % de la vidéo pour la valider.', { n: seuil })}</p>
             )}
         </div>
     );
@@ -742,7 +638,7 @@ function LecteurAudio({ bloc, etat, envoyer }: { bloc: BlocEleve; etat: Etat; en
         <div className="space-y-2">
             <div className="flex items-center gap-2">
                 {!c.media ? (
-                    <p className="text-muted-foreground text-sm">{t('courses.no_audio', 'Aucun audio.')}</p>
+                    <p className="text-sm text-muted-foreground">{t('courses.no_audio', 'Aucun audio.')}</p>
                 ) : c.media.drive ? (
                     <iframe src={c.media.url} title={c.media.titre} className="h-24 w-full rounded border" />
                 ) : (
@@ -770,32 +666,18 @@ function LecteurAudio({ bloc, etat, envoyer }: { bloc: BlocEleve; etat: Etat; en
                     />
                 )}
                 {max !== null && (
-                    <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
-                        {t('courses.listens', 'Écoutes : {{n}} / {{max}}', { n: etat.ecoutes, max })}
-                    </span>
+                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{t('courses.listens', 'Écoutes : {{n}} / {{max}}', { n: etat.ecoutes, max })}</span>
                 )}
             </div>
             {c.mode_texte !== 'aucun' && c.texte_html && (
                 <div>
                     {c.mode_texte === 'transcription' && (
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="text-primary-texte -ml-3 h-11"
-                            onClick={() => setTexteVisible((v) => !v)}
-                            aria-expanded={texteVisible}
-                        >
+                        <Button variant="ghost" size="sm" className="-ml-3 h-11 text-primary-texte" onClick={() => setTexteVisible((v) => !v)} aria-expanded={texteVisible}>
                             {texteVisible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                            {texteVisible
-                                ? t('courses.hide_transcript', 'Masquer la transcription')
-                                : t('courses.show_transcript', 'Afficher la transcription')}
+                            {texteVisible ? t('courses.hide_transcript', 'Masquer la transcription') : t('courses.show_transcript', 'Afficher la transcription')}
                         </Button>
                     )}
-                    {texteVisible && (
-                        <div className="mt-1">
-                            <Html html={c.texte_html} />
-                        </div>
-                    )}
+                    {texteVisible && <div className="mt-1"><Html html={c.texte_html} /></div>}
                 </div>
             )}
         </div>
@@ -803,29 +685,14 @@ function LecteurAudio({ bloc, etat, envoyer }: { bloc: BlocEleve; etat: Etat; en
 }
 
 /** Un choix de quiz : bouton pleine largeur d'au moins 44 px, etat coche visible. */
-function Choix({
-    nom,
-    coche,
-    onChoisir,
-    children,
-    centre = false,
-}: {
-    nom: string;
-    coche: boolean;
-    onChoisir: () => void;
-    children: ReactNode;
-    centre?: boolean;
-}) {
+function Choix({ nom, coche, onChoisir, children, centre = false }: { nom: string; coche: boolean; onChoisir: () => void; children: ReactNode; centre?: boolean }) {
     return (
         <label
-            className={`hover:bg-muted/50 has-[:focus-visible]:ring-ring flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-[15px] leading-snug transition-colors has-[:focus-visible]:ring-2 ${centre ? 'justify-center' : ''} ${coche ? 'border-primary bg-primary/10 font-medium' : 'border-border'}`}
+            className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-[15px] leading-snug transition-colors hover:bg-muted/50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${centre ? 'justify-center' : ''} ${coche ? 'border-primary bg-primary/10 font-medium' : 'border-border'}`}
         >
             <input type="radio" name={nom} checked={coche} onChange={onChoisir} className="sr-only" />
-            <span
-                className={`grid size-5 shrink-0 place-items-center rounded-full border-2 ${coche ? 'border-primary' : 'border-muted-foreground/40'}`}
-                aria-hidden="true"
-            >
-                {coche && <span className="bg-primary size-2.5 rounded-full" />}
+            <span className={`grid size-5 shrink-0 place-items-center rounded-full border-2 ${coche ? 'border-primary' : 'border-muted-foreground/40'}`} aria-hidden="true">
+                {coche && <span className="size-2.5 rounded-full bg-primary" />}
             </span>
             {children}
         </label>
@@ -835,9 +702,7 @@ function Choix({
 function LecteurQuiz({ bloc, etat, envoyer, apercu }: { bloc: BlocEleve; etat: Etat; envoyer: Envoyer; apercu: boolean }) {
     const { t } = useTranslation();
     const questions: any[] = bloc.contenu.questions ?? [];
-    const [reponses, setReponses] = useState<any[]>(() =>
-        questions.map((q) => (q.type === 'trous' ? q.segments.filter((s: any) => s === null).map(() => '') : null)),
-    );
+    const [reponses, setReponses] = useState<any[]>(() => questions.map((q) => (q.type === 'trous' ? q.segments.filter((s: any) => s === null).map(() => '') : null)));
     const [resultat, setResultat] = useState<{ score: number; reussi: boolean; details: boolean[] } | null>(null);
     const [envoi, setEnvoi] = useState(false);
     const fixer = (i: number, v: any) => setReponses((r) => r.map((x, j) => (j === i ? v : x)));
@@ -871,23 +736,16 @@ function LecteurQuiz({ bloc, etat, envoyer, apercu }: { bloc: BlocEleve; etat: E
                                             aria-label={t('courses.blank', 'Trou {{n}}', { n: n + 1 })}
                                             autoCapitalize="off"
                                             autoComplete="off"
-                                            className="border-input bg-background focus-visible:ring-ring mx-1 h-10 w-28 rounded-lg border px-2 text-center text-base focus-visible:ring-2 focus-visible:outline-none"
+                                            className="mx-1 h-10 w-28 rounded-lg border border-input bg-background px-2 text-center text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             value={reponses[i]?.[n] ?? ''}
-                                            onChange={(e) =>
-                                                fixer(
-                                                    i,
-                                                    (reponses[i] as string[]).map((x, m) => (m === n ? e.target.value : x)),
-                                                )
-                                            }
+                                            onChange={(e) => fixer(i, (reponses[i] as string[]).map((x, m) => (m === n ? e.target.value : x)))}
                                         />
                                     );
                                 });
                             })()}
                         </p>
                     ) : (
-                        <legend className="mb-2 text-[15px] leading-snug font-medium">
-                            {i + 1}. {q.enonce}
-                        </legend>
+                        <legend className="mb-2 text-[15px] font-medium leading-snug">{i + 1}. {q.enonce}</legend>
                     )}
                     {q.type === 'qcm' && (
                         <div className="space-y-2">
@@ -913,28 +771,21 @@ function LecteurQuiz({ bloc, etat, envoyer, apercu }: { bloc: BlocEleve; etat: E
                 <Button type="submit" variant={etat.fait ? 'outline' : 'default'} className="h-11 px-6" disabled={envoi}>
                     {t('courses.check', 'Vérifier')}
                 </Button>
-                <span className="text-muted-foreground text-xs">
-                    {t('courses.quiz_threshold', 'Réussite à partir de {{n}} %.', { n: bloc.contenu.seuil })}
-                </span>
+                <span className="text-xs text-muted-foreground">{t('courses.quiz_threshold', 'Réussite à partir de {{n}} %.', { n: bloc.contenu.seuil })}</span>
             </div>
-            {apercu && <p className="text-muted-foreground text-xs">{t('courses.preview_quiz', 'En aperçu, le quiz n’est pas corrigé.')}</p>}
+            {apercu && <p className="text-xs text-muted-foreground">{t('courses.preview_quiz', 'En aperçu, le quiz n’est pas corrigé.')}</p>}
             {(resultat || etat.score !== null) && (
                 <div
-                    className={`flex items-center gap-2 rounded-lg py-1 pr-3 text-sm font-medium ${instanceCourante().mascotte ? 'pl-1' : 'py-2 pl-3'} ${(resultat ? resultat.reussi : etat.fait) ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-amber-50 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200'}`}
+                    className={`flex items-center gap-2 rounded-lg py-1 pr-3 text-sm font-medium ${instanceCourante().mascotte ? 'pl-1' : 'pl-3 py-2'} ${(resultat ? resultat.reussi : etat.fait) ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-amber-50 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200'}`}
                     role="status"
                 >
-                    <Renard
-                        pose={(resultat ? resultat.reussi : etat.fait) ? 'bravo' : 'encourage'}
-                        size={48}
-                        decoratif
-                        className="mx-0 shrink-0 drop-shadow-none"
-                    />
+                    <Renard pose={(resultat ? resultat.reussi : etat.fait) ? 'bravo' : 'encourage'} size={48} decoratif className="mx-0 shrink-0 drop-shadow-none" />
                     <p className="min-w-0 flex-1">
-                        {resultat
-                            ? resultat.reussi
-                                ? t('courses.quiz_passed', 'Réussi : {{n}} %', { n: resultat.score })
-                                : t('courses.quiz_failed', '{{n}} % : pas encore le seuil, réessayez.', { n: resultat.score })
-                            : t('courses.best_score', 'Meilleur score : {{n}} %', { n: etat.score })}
+                    {resultat
+                        ? resultat.reussi
+                            ? t('courses.quiz_passed', 'Réussi : {{n}} %', { n: resultat.score })
+                            : t('courses.quiz_failed', '{{n}} % : pas encore le seuil, réessayez.', { n: resultat.score })
+                        : t('courses.best_score', 'Meilleur score : {{n}} %', { n: etat.score })}
                     </p>
                 </div>
             )}
@@ -947,25 +798,18 @@ function Correction({ etat }: { etat: Etat }) {
     const c = etat.correction;
     if (!c) return null;
     return (
-        <div className={`bg-muted/60 flex items-start gap-2 rounded-lg py-2 pr-3 text-sm ${instanceCourante().mascotte ? 'pl-2' : 'pl-3'}`}>
+        <div className={`flex items-start gap-2 rounded-lg bg-muted/60 py-2 pr-3 text-sm ${instanceCourante().mascotte ? 'pl-2' : 'pl-3'}`}>
             <Renard pose={c.statut === 'corrige' ? 'bravo' : 'merci'} size={48} decoratif className="mx-0 shrink-0 drop-shadow-none" />
             <div className="min-w-0 flex-1 space-y-1 self-center">
-                {c.statut === 'corrige' ? (
-                    <>
-                        <p className="font-medium">
-                            {t('courses.teacher_feedback', 'Correction de ton enseignant')}
-                            {c.note !== null ? ` · ${c.note}/20` : ''}
-                        </p>
-                        {c.commentaire && <p className="whitespace-pre-line">{c.commentaire}</p>}
-                    </>
-                ) : (
-                    <p>{t('courses.waiting_teacher', 'Envoyé : ton enseignant va corriger.')}</p>
-                )}
-                {c.ia?.feedback && (
-                    <p className="text-muted-foreground line-clamp-6">
-                        <span className="font-medium">{t('courses.ai_feedback', 'Premier avis automatique')} :</span> {String(c.ia.feedback)}
-                    </p>
-                )}
+            {c.statut === 'corrige' ? (
+                <>
+                    <p className="font-medium">{t('courses.teacher_feedback', 'Correction de ton enseignant')}{c.note !== null ? ` · ${c.note}/20` : ''}</p>
+                    {c.commentaire && <p className="whitespace-pre-line">{c.commentaire}</p>}
+                </>
+            ) : (
+                <p>{t('courses.waiting_teacher', 'Envoyé : ton enseignant va corriger.')}</p>
+            )}
+            {c.ia?.feedback && <p className="line-clamp-6 text-muted-foreground"><span className="font-medium">{t('courses.ai_feedback', 'Premier avis automatique')} :</span> {String(c.ia.feedback)}</p>}
             </div>
         </div>
     );
@@ -974,12 +818,9 @@ function Correction({ etat }: { etat: Etat }) {
 /** Pendant l'envoi d'une production : le renard lit ou ecoute (l'analyse automatique peut prendre quelques secondes). */
 function AttenteProduction({ pose, texte }: { pose: 'reflechit' | 'ecoute'; texte: string }) {
     return (
-        <div
-            className={`bg-muted/60 flex items-center gap-2 rounded-lg py-1 pr-3 text-sm ${instanceCourante().mascotte ? 'pl-1' : 'pl-3'}`}
-            role="status"
-        >
+        <div className={`flex items-center gap-2 rounded-lg bg-muted/60 py-1 pr-3 text-sm ${instanceCourante().mascotte ? 'pl-1' : 'pl-3'}`} role="status">
             <Renard pose={pose} size={48} decoratif className="mx-0 shrink-0 drop-shadow-none" />
-            <p className="text-muted-foreground min-w-0 flex-1 py-2">{texte}</p>
+            <p className="min-w-0 flex-1 py-2 text-muted-foreground">{texte}</p>
         </div>
     );
 }
@@ -1001,38 +842,25 @@ function ProductionEcrite({ bloc, etat, envoyer }: { bloc: BlocEleve; etat: Etat
                 setEnvoi(false);
             }}
         >
-            <p className="text-[15px] leading-relaxed whitespace-pre-line">{c.consigne}</p>
+            <p className="whitespace-pre-line text-[15px] leading-relaxed">{c.consigne}</p>
             {/* 16 px : en dessous, l'iPhone zoome ; la zone grandit avec le texte. */}
             <textarea
                 value={texte}
                 onChange={(e) => setTexte(e.target.value)}
                 rows={6}
-                className="border-input bg-background focus-visible:ring-ring block [field-sizing:content] max-h-[50dvh] min-h-36 w-full resize-none rounded-xl border p-3 text-base leading-relaxed focus-visible:ring-2 focus-visible:outline-none"
+                className="block max-h-[50dvh] min-h-36 w-full resize-none rounded-xl border border-input bg-background p-3 text-base leading-relaxed [field-sizing:content] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label={t('courses.your_text', 'Ton texte')}
             />
             <div className="flex items-center justify-between gap-3">
-                <span
-                    className={`text-xs tabular-nums ${dansLaFourchette ? 'font-medium text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'}`}
-                    aria-live="polite"
-                >
+                <span className={`text-xs tabular-nums ${dansLaFourchette ? 'font-medium text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'}`} aria-live="polite">
                     {t('courses.word_count', '{{n}} mots', { n: mots })}
-                    {c.mots_min && c.mots_max
-                        ? ` · ${c.mots_min}–${c.mots_max}`
-                        : c.mots_min
-                          ? ` · min ${c.mots_min}`
-                          : c.mots_max
-                            ? ` · max ${c.mots_max}`
-                            : ''}
+                    {c.mots_min && c.mots_max ? ` · ${c.mots_min}–${c.mots_max}` : c.mots_min ? ` · min ${c.mots_min}` : c.mots_max ? ` · max ${c.mots_max}` : ''}
                 </span>
                 <Button type="submit" variant={etat.fait ? 'outline' : 'default'} className="h-11 px-6" disabled={envoi || mots === 0}>
                     {etat.fait ? t('courses.resend', 'Renvoyer') : t('courses.send', 'Envoyer')}
                 </Button>
             </div>
-            {envoi ? (
-                <AttenteProduction pose="reflechit" texte={t('courses.reading_text', 'Je lis ton texte, un instant…')} />
-            ) : (
-                <Correction etat={etat} />
-            )}
+            {envoi ? <AttenteProduction pose="reflechit" texte={t('courses.reading_text', 'Je lis ton texte, un instant…')} /> : <Correction etat={etat} />}
         </form>
     );
 }
@@ -1070,14 +898,10 @@ function ProductionOrale({ bloc, etat, envoyer }: { bloc: BlocEleve; etat: Etat;
             r.start();
             setSecondes(0);
             setEnregistre(true);
-            minuterie.current = window.setInterval(
-                () =>
-                    setSecondes((s) => {
-                        if (s + 1 >= max) arreter();
-                        return s + 1;
-                    }),
-                1000,
-            );
+            minuterie.current = window.setInterval(() => setSecondes((s) => {
+                if (s + 1 >= max) arreter();
+                return s + 1;
+            }), 1000);
         } catch {
             setErreurMicro(t('courses.mic_error', 'Micro indisponible : autorisez l’accès au micro.'));
         }
@@ -1085,34 +909,24 @@ function ProductionOrale({ bloc, etat, envoyer }: { bloc: BlocEleve; etat: Etat;
 
     return (
         <div className="space-y-3">
-            <p className="text-[15px] leading-relaxed whitespace-pre-line">{c.consigne}</p>
+            <p className="whitespace-pre-line text-[15px] leading-relaxed">{c.consigne}</p>
             {/* Un gros bouton micro rond : le chrono s'affiche dessous pendant l'enregistrement. */}
             <div className="flex flex-col items-center gap-1.5 py-1">
                 <button
                     type="button"
                     onClick={enregistre ? arreter : demarrer}
-                    aria-label={
-                        enregistre
-                            ? t('courses.stop', 'Arrêter')
-                            : blob
-                              ? t('courses.record_again', 'Recommencer')
-                              : t('courses.record', 'Enregistrer')
-                    }
-                    className={`focus-visible:ring-ring grid size-16 place-items-center rounded-full shadow-sm transition-transform focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 ${enregistre ? 'bg-destructive animate-pulse text-white motion-reduce:animate-none' : blob ? 'border-primary bg-background text-primary border-2' : 'bg-primary text-primary-foreground'}`}
+                    aria-label={enregistre ? t('courses.stop', 'Arrêter') : blob ? t('courses.record_again', 'Recommencer') : t('courses.record', 'Enregistrer')}
+                    className={`grid size-16 place-items-center rounded-full shadow-sm transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${enregistre ? 'animate-pulse bg-destructive text-white motion-reduce:animate-none' : blob ? 'border-2 border-primary bg-background text-primary' : 'bg-primary text-primary-foreground'}`}
                 >
                     {enregistre ? <Square className="size-6" fill="currentColor" /> : <Mic className="size-7" />}
                 </button>
-                <p className="text-muted-foreground text-xs tabular-nums">
+                <p className="text-xs tabular-nums text-muted-foreground">
                     {enregistre
                         ? `${t('courses.stop', 'Arrêter')} · ${secondes} / ${max} s`
                         : `${blob ? t('courses.record_again', 'Recommencer') : t('courses.record', 'Enregistrer')} · ${t('courses.max_duration', 'Durée maximale : {{n}} s', { n: max })}`}
                 </p>
             </div>
-            {erreurMicro && (
-                <p className="text-destructive text-sm" role="alert">
-                    {erreurMicro}
-                </p>
-            )}
+            {erreurMicro && <p className="text-sm text-destructive" role="alert">{erreurMicro}</p>}
             {apercuUrl && <audio controls src={apercuUrl} className="h-11 w-full" />}
             {blob && (
                 <Button
@@ -1132,11 +946,7 @@ function ProductionOrale({ bloc, etat, envoyer }: { bloc: BlocEleve; etat: Etat;
                 </Button>
             )}
             {etat.reponse?.audio_url && !blob && <audio controls src={etat.reponse.audio_url} className="h-11 w-full" />}
-            {envoi ? (
-                <AttenteProduction pose="ecoute" texte={t('courses.listening_audio', 'J’écoute ton enregistrement…')} />
-            ) : (
-                <Correction etat={etat} />
-            )}
+            {envoi ? <AttenteProduction pose="ecoute" texte={t('courses.listening_audio', 'J’écoute ton enregistrement…')} /> : <Correction etat={etat} />}
         </div>
     );
 }
@@ -1148,16 +958,16 @@ function Flashcard({ mot }: { mot: { mot: string; traduction: string; exemple?: 
             type="button"
             onClick={() => setRetournee((r) => !r)}
             aria-pressed={retournee}
-            className={`focus-visible:ring-ring relative min-h-16 rounded-xl px-3 py-2 pr-7 text-left transition focus-visible:ring-2 focus-visible:outline-none active:scale-[.98] ${retournee ? 'bg-primary/10' : 'bg-muted/60 hover:bg-muted'}`}
+            className={`relative min-h-16 rounded-xl px-3 py-2 pr-7 text-left transition active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${retournee ? 'bg-primary/10' : 'bg-muted/60 hover:bg-muted'}`}
         >
-            <RotateCw className="text-muted-foreground absolute top-2 right-2 size-3.5" aria-hidden="true" />
+            <RotateCw className="absolute right-2 top-2 size-3.5 text-muted-foreground" aria-hidden="true" />
             {retournee ? (
                 <>
-                    <span className="text-primary-texte block text-[15px] leading-snug font-semibold">{mot.traduction}</span>
-                    {mot.exemple && <span className="text-muted-foreground mt-0.5 line-clamp-2 block text-xs leading-snug">{mot.exemple}</span>}
+                    <span className="block text-[15px] font-semibold leading-snug text-primary-texte">{mot.traduction}</span>
+                    {mot.exemple && <span className="mt-0.5 line-clamp-2 block text-xs leading-snug text-muted-foreground">{mot.exemple}</span>}
                 </>
             ) : (
-                <span className="block text-[15px] leading-snug font-semibold">{mot.mot}</span>
+                <span className="block text-[15px] font-semibold leading-snug">{mot.mot}</span>
             )}
         </button>
     );

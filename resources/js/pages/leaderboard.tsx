@@ -1,7 +1,7 @@
 import { Illustration } from '@/components/illustration';
+import { Head } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import type { LeaderboardEntry } from '@/types';
-import { Head } from '@inertiajs/react';
 import { Trophy } from 'lucide-react';
 
 interface Props {
@@ -10,7 +10,11 @@ interface Props {
 }
 
 // Or, argent, bronze : la couleur du rang suffit, sans podium qui prend un demi-écran.
-const medailles = ['bg-amber-400 text-amber-950', 'bg-slate-300 text-slate-900', 'bg-orange-400 text-orange-950'];
+const medailles = [
+    'bg-amber-400 text-amber-950',
+    'bg-slate-300 text-slate-900',
+    'bg-orange-400 text-orange-950',
+];
 
 export default function Leaderboard({ entries, currentUserId }: Props) {
     const monRang = entries.findIndex((entry) => entry.user_id === currentUserId);
@@ -48,9 +52,7 @@ export default function Leaderboard({ entries, currentUserId }: Props) {
                                     aria-current={moi ? 'true' : undefined}
                                     className={`flex min-h-14 items-center gap-3 px-3 py-2 ${moi ? 'bg-primary/5' : ''}`}
                                 >
-                                    <span
-                                        className={`w-6 text-center text-sm font-black tabular-nums ${i < 3 ? 'text-foreground' : 'text-muted-foreground'}`}
-                                    >
+                                    <span className={`w-6 text-center text-sm font-black tabular-nums ${i < 3 ? 'text-foreground' : 'text-muted-foreground'}`}>
                                         {i + 1}
                                     </span>
                                     <span

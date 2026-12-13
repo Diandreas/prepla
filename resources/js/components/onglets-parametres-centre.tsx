@@ -1,7 +1,7 @@
-import { useT } from '@/lib/i18n/traduire';
-import type { MenusDisponibles } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, Gift, KeyRound, LayoutGrid, Palette } from 'lucide-react';
+import type { MenusDisponibles } from '@/types';
+import { useT } from '@/lib/i18n/traduire';
 
 type Onglet = { titre: string; url: string; icone: typeof Palette; present: boolean };
 
@@ -37,7 +37,7 @@ export default function OngletsParametresCentre() {
             {!surLAccueil && (
                 <Link
                     href="/center/parametres"
-                    className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs font-medium"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
                 >
                     <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     {t('Paramètres du centre')}
@@ -45,7 +45,7 @@ export default function OngletsParametresCentre() {
             )}
             {/* Defilement horizontal sur telephone plutot qu'un debordement de la page. */}
             <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-                <ul className="border-border bg-card flex w-max min-w-full gap-1 rounded-xl border p-1">
+                <ul className="flex w-max min-w-full gap-1 rounded-xl border border-border bg-card p-1">
                     {visibles.map((o) => {
                         const actif = url === o.url || url.startsWith(o.url + '/');
                         const Icone = o.icone;

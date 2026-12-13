@@ -1,24 +1,13 @@
+import { Link } from '@inertiajs/react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import KidsLayout, { type ProfilEnfant, RENARD, Renard, TXT, Visuel } from '@/layouts/kids-layout';
 import { formatEnregistrement, nomFichierAudio } from '@/lib/format-audio';
 import { getCachedTtsUrl, rememberTtsUrl } from '@/lib/tts-cache';
-import { Link } from '@inertiajs/react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 // pinyin : en chinois, l'aide de lecture affichee sous les caracteres. La voix lit « mot », jamais le pinyin.
-interface Mot {
-    image: string;
-    fichier?: string | null;
-    mot: string;
-    pinyin?: string | null;
-    aide: string | null;
-}
+interface Mot { image: string; fichier?: string | null; mot: string; pinyin?: string | null; aide: string | null }
 type Activite = 'decouvrir' | 'ecoute' | 'lis' | 'paires' | 'dis';
-interface Fin {
-    etoiles: number;
-    gagnees: number;
-    total: number;
-    serie: number;
-}
+interface Fin { etoiles: number; gagnees: number; total: number; serie: number }
 
 const ORDRE: Activite[] = ['decouvrir', 'ecoute', 'lis', 'paires', 'dis'];
 
@@ -43,8 +32,7 @@ function son(juste: boolean) {
         const ctx = new Ctx();
         const notes = juste ? [660, 880] : [220, 180];
         notes.forEach((f, i) => {
-            const o = ctx.createOscillator(),
-                g = ctx.createGain();
+            const o = ctx.createOscillator(), g = ctx.createGain();
             o.type = juste ? 'triangle' : 'sine';
             o.frequency.value = f;
             g.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.12);
@@ -55,9 +43,7 @@ function son(juste: boolean) {
             o.stop(ctx.currentTime + i * 0.12 + 0.25);
         });
         setTimeout(() => ctx.close(), 800);
-    } catch {
-        /* pas de son : le jeu continue */
-    }
+    } catch { /* pas de son : le jeu continue */ }
 }
 
 const LOCALES: Record<string, string> = { en: 'en-GB', fr: 'fr-FR', de: 'de-DE', es: 'es-ES', it: 'it-IT', zh: 'zh-CN' };
@@ -74,10 +60,8 @@ function voixNavigateur(court: string): SpeechSynthesisVoice | undefined {
     const voix = window.speechSynthesis.getVoices();
     const locale = (LOCALES[court] ?? '').toLowerCase();
     const norme = (v: SpeechSynthesisVoice) => v.lang.replace('_', '-').toLowerCase();
-    return (
-        voix.find((v) => norme(v) === locale) ??
-        voix.find((v) => norme(v).startsWith(`${court}-`) || norme(v) === court || (court === 'zh' && norme(v).startsWith('cmn')))
-    );
+    return voix.find((v) => norme(v) === locale)
+        ?? voix.find((v) => norme(v).startsWith(`${court}-`) || norme(v) === court || (court === 'zh' && norme(v).startsWith('cmn')));
 }
 
 /** Les langues que la voix du serveur a refusees (422) : on ne les lui redemande plus. */
@@ -102,13 +86,8 @@ async function chercherVoix(texte: string, lang: string): Promise<string | null>
         });
         if (res.status === 422) languesRefusees.add(court);
         const data = res.ok ? await res.json() : null;
-        if (typeof data?.audio_url === 'string') {
-            rememberTtsUrl(texte, lang, data.audio_url);
-            return data.audio_url;
-        }
-    } catch {
-        /* la voix du navigateur prendra le relais */
-    }
+        if (typeof data?.audio_url === 'string') { rememberTtsUrl(texte, lang, data.audio_url); return data.audio_url; }
+    } catch { /* la voix du navigateur prendra le relais */ }
     return null;
 }
 
@@ -119,83 +98,51 @@ function useVoix(lang: string, textes: string[]) {
         let annule = false;
         // Chrome charge ses voix en arriere-plan : les demander tot les rend pretes au premier mot.
         if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
-        (async () => {
-            for (const tx of textes) {
-                if (annule) break;
-                await chercherVoix(tx, lang);
-            }
-        })();
-        return () => {
-            annule = true;
-        };
+        (async () => { for (const tx of textes) { if (annule) break; await chercherVoix(tx, lang); } })();
+        return () => { annule = true; };
     }, [lang, textes]);
 
-    return useCallback(
-        async (texte: string) => {
-            audio.current?.pause();
-            const url = await chercherVoix(texte, lang);
-            if (url) {
-                audio.current = new Audio(url);
-                audio.current.play().catch(() => {});
-                return;
-            }
-            if ('speechSynthesis' in window) {
-                const court = langueCourte(lang);
-                const u = new SpeechSynthesisUtterance(texte);
-                u.lang = LOCALES[court] ?? 'en-GB';
-                const voix = voixNavigateur(court);
-                if (voix) u.voice = voix;
-                u.rate = 0.85;
-                window.speechSynthesis.cancel();
-                window.speechSynthesis.speak(u);
-            }
-        },
-        [lang],
-    );
+    return useCallback(async (texte: string) => {
+        audio.current?.pause();
+        const url = await chercherVoix(texte, lang);
+        if (url) {
+            audio.current = new Audio(url);
+            audio.current.play().catch(() => {});
+            return;
+        }
+        if ('speechSynthesis' in window) {
+            const court = langueCourte(lang);
+            const u = new SpeechSynthesisUtterance(texte);
+            u.lang = LOCALES[court] ?? 'en-GB';
+            const voix = voixNavigateur(court);
+            if (voix) u.voice = voix;
+            u.rate = 0.85;
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(u);
+        }
+    }, [lang]);
 }
 
 function Etoiles({ n, grand = false }: { n: number; grand?: boolean }) {
     return (
         <span className={grand ? 'text-6xl' : 'text-2xl'}>
             {[0, 1, 2].map((i) => (
-                <span
-                    key={i}
-                    className={`inline-block transition ${i < n ? 'animate-[bounce_1s_ease-in-out_2]' : 'opacity-20 grayscale'}`}
-                    style={{ animationDelay: `${i * 150}ms` }}
-                >
-                    ⭐
-                </span>
+                <span key={i} className={`inline-block transition ${i < n ? 'animate-[bounce_1s_ease-in-out_2]' : 'opacity-20 grayscale'}`} style={{ animationDelay: `${i * 150}ms` }}>⭐</span>
             ))}
         </span>
     );
 }
 
 // ---------------------------------------------------------------- Decouvre
-function Decouvrir({
-    mots,
-    dire,
-    t,
-    onFin,
-}: {
-    mots: Mot[];
-    dire: (s: string) => void;
-    t: typeof TXT.fr;
-    onFin: (score: number, rates: string[]) => void;
-}) {
+function Decouvrir({ mots, dire, t, onFin }: { mots: Mot[]; dire: (s: string) => void; t: typeof TXT.fr; onFin: (score: number, rates: string[]) => void }) {
     const [i, setI] = useState(0);
     const m = mots[i];
-    useEffect(() => {
-        dire(m.mot);
-    }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => { dire(m.mot); }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
 
     return (
         <div className="space-y-5 text-center">
             <p className="text-lg font-bold text-slate-600">{t.decouvre}</p>
-            <button
-                type="button"
-                onClick={() => dire(m.mot)}
-                className="mx-auto flex w-full max-w-sm flex-col items-center gap-3 rounded-[2.5rem] bg-white p-8 shadow-xl transition active:scale-95"
-            >
+            <button type="button" onClick={() => dire(m.mot)} className="mx-auto flex w-full max-w-sm flex-col items-center gap-3 rounded-[2.5rem] bg-white p-8 shadow-xl transition active:scale-95">
                 <Visuel image={m.image} fichier={m.fichier} className="h-44 w-44" texte="text-[8rem]" />
                 <span className="text-4xl font-black">{m.mot}</span>
                 {m.pinyin && <span className="text-2xl font-bold text-sky-600">{m.pinyin}</span>}
@@ -203,9 +150,7 @@ function Decouvrir({
                 <span className="rounded-full bg-sky-100 px-4 py-1.5 text-sm font-bold text-sky-700">🔊 {t.reecouter}</span>
             </button>
             <div className="flex justify-center gap-1.5">
-                {mots.map((_, k) => (
-                    <span key={k} className={`h-2.5 w-2.5 rounded-full ${k <= i ? 'bg-sky-500' : 'bg-white'}`} />
-                ))}
+                {mots.map((_, k) => <span key={k} className={`h-2.5 w-2.5 rounded-full ${k <= i ? 'bg-sky-500' : 'bg-white'}`} />)}
             </div>
             <button
                 type="button"
@@ -219,31 +164,14 @@ function Decouvrir({
 }
 
 // ---------------------------------------------------------------- Ecoute / Lis
-function Quiz({
-    mots,
-    dire,
-    t,
-    lecture,
-    onFin,
-}: {
-    mots: Mot[];
-    dire: (s: string) => void;
-    t: typeof TXT.fr;
-    lecture: boolean;
-    onFin: (score: number, rates: string[]) => void;
-}) {
-    const tours = useMemo(
-        () => melanger(mots).map((cible) => ({ cible, choix: melanger([cible, ...melanger(mots.filter((x) => x.mot !== cible.mot)).slice(0, 3)]) })),
-        [mots],
-    );
+function Quiz({ mots, dire, t, lecture, onFin }: { mots: Mot[]; dire: (s: string) => void; t: typeof TXT.fr; lecture: boolean; onFin: (score: number, rates: string[]) => void }) {
+    const tours = useMemo(() => melanger(mots).map((cible) => ({ cible, choix: melanger([cible, ...melanger(mots.filter((x) => x.mot !== cible.mot)).slice(0, 3)]) })), [mots]);
     const [i, setI] = useState(0);
     const [rates, setRates] = useState<string[]>([]);
     const [faux, setFaux] = useState<string | null>(null);
     const [juste, setJuste] = useState<string | null>(null);
     const tour = tours[i];
-    useEffect(() => {
-        if (!lecture) dire(tour.cible.mot);
-    }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => { if (!lecture) dire(tour.cible.mot); }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const choisir = (m: Mot) => {
         if (juste) return;
@@ -252,8 +180,7 @@ function Quiz({
             setJuste(m.mot);
             if (lecture) dire(m.mot);
             setTimeout(() => {
-                setJuste(null);
-                setFaux(null);
+                setJuste(null); setFaux(null);
                 if (i < tours.length - 1) setI(i + 1);
                 else {
                     const manques = rates.length;
@@ -280,12 +207,7 @@ function Quiz({
                     {tour.cible.pinyin && <p className="mt-2 text-2xl font-bold text-sky-600">{tour.cible.pinyin}</p>}
                 </div>
             ) : (
-                <button
-                    type="button"
-                    onClick={() => dire(tour.cible.mot)}
-                    className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-sky-700 text-6xl text-white shadow-[0_6px_0_0_#0c4a6e] active:translate-y-1 active:shadow-none"
-                    aria-label={t.reecouter}
-                >
+                <button type="button" onClick={() => dire(tour.cible.mot)} className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-sky-700 text-6xl text-white shadow-[0_6px_0_0_#0c4a6e] active:translate-y-1 active:shadow-none" aria-label={t.reecouter}>
                     🔊
                 </button>
             )}
@@ -345,19 +267,7 @@ type EtatDis = 'pret' | 'ecoute' | 'envoi' | 'juste' | 'faux' | 'panne' | 'silen
  * dit ; le serveur transcrit et compare. Trois essais par mot, puis on continue.
  * Une panne d'ecoute n'est jamais comptee comme une erreur de l'enfant.
  */
-function Dis({
-    mots,
-    dire,
-    t,
-    theme,
-    onFin,
-}: {
-    mots: Mot[];
-    dire: (s: string) => void;
-    t: typeof TXT.fr;
-    theme: string;
-    onFin: (score: number, rates: string[]) => void;
-}) {
+function Dis({ mots, dire, t, theme, onFin }: { mots: Mot[]; dire: (s: string) => void; t: typeof TXT.fr; theme: string; onFin: (score: number, rates: string[]) => void }) {
     const tours = useMemo(() => melanger(mots.map((m, index) => ({ ...m, index }))).slice(0, 6), [mots]);
     const [i, setI] = useState(0);
     const [essai, setEssai] = useState(0);
@@ -381,13 +291,10 @@ function Dis({
         const listeRates = motRate ? [...rates, motRate] : rates;
         setReussis(nbOk);
         setRates(listeRates);
-        setTimeout(
-            () => {
-                if (i < tours.length - 1) setI(i + 1);
-                else onFin(Math.round((nbOk / tours.length) * 100), listeRates);
-            },
-            ok ? 1100 : 1600,
-        );
+        setTimeout(() => {
+            if (i < tours.length - 1) setI(i + 1);
+            else onFin(Math.round((nbOk / tours.length) * 100), listeRates);
+        }, ok ? 1100 : 1600);
     };
 
     const parler = async () => {
@@ -454,12 +361,8 @@ function Dis({
             <div className="mx-auto max-w-md space-y-4 rounded-[2rem] bg-white p-6 text-center shadow-lg">
                 <p className="text-6xl">🎤</p>
                 <p className="text-lg font-bold text-slate-700">{t.micro}</p>
-                <button type="button" onClick={() => setMicroKo(false)} className="h-12 w-full rounded-2xl bg-sky-700 font-black text-white">
-                    {t.reessaie}
-                </button>
-                <button type="button" onClick={() => onFin(0, [])} className="font-bold text-slate-500">
-                    {t.passer}
-                </button>
+                <button type="button" onClick={() => setMicroKo(false)} className="h-12 w-full rounded-2xl bg-sky-700 font-black text-white">{t.reessaie}</button>
+                <button type="button" onClick={() => onFin(0, [])} className="font-bold text-slate-500">{t.passer}</button>
             </div>
         );
     }
@@ -498,48 +401,26 @@ function Dis({
                 {etat === 'faux' && (
                     <p className="text-rose-600">
                         {essai >= 3 ? t.onContinue : t.reessaie}
-                        {entendu && (
-                            <span className="block text-sm font-semibold text-slate-500">
-                                {t.entendu} : « {entendu} »
-                            </span>
-                        )}
+                        {entendu && <span className="block text-sm font-semibold text-slate-500">{t.entendu} : « {entendu} »</span>}
                     </p>
                 )}
                 {etat === 'panne' && <p className="text-amber-600">{t.panne}</p>}
                 {etat === 'silence' && <p className="text-amber-600">{t.silence}</p>}
             </div>
             {etat === 'faux' && essai < 3 && (
-                <button type="button" onClick={() => suivant(false, tour.mot)} className="text-sm font-bold text-slate-400">
-                    {t.passer}
-                </button>
+                <button type="button" onClick={() => suivant(false, tour.mot)} className="text-sm font-bold text-slate-400">{t.passer}</button>
             )}
         </div>
     );
 }
 
 // ---------------------------------------------------------------- Memory
-function Paires({
-    mots,
-    dire,
-    t,
-    onFin,
-}: {
-    mots: Mot[];
-    dire: (s: string) => void;
-    t: typeof TXT.fr;
-    onFin: (score: number, rates: string[]) => void;
-}) {
+function Paires({ mots, dire, t, onFin }: { mots: Mot[]; dire: (s: string) => void; t: typeof TXT.fr; onFin: (score: number, rates: string[]) => void }) {
     const choisis = useMemo(() => melanger(mots).slice(0, 6), [mots]);
-    const cartes = useMemo(
-        () =>
-            melanger(
-                choisis.flatMap((m, k) => [
-                    { id: `i${k}`, cle: m.mot, face: m.image, fichier: m.fichier, pinyin: null, image: true },
-                    { id: `m${k}`, cle: m.mot, face: m.mot, fichier: null, pinyin: m.pinyin ?? null, image: false },
-                ]),
-            ),
-        [choisis],
-    );
+    const cartes = useMemo(() => melanger(choisis.flatMap((m, k) => [
+        { id: `i${k}`, cle: m.mot, face: m.image, fichier: m.fichier, pinyin: null, image: true },
+        { id: `m${k}`, cle: m.mot, face: m.mot, fichier: null, pinyin: m.pinyin ?? null, image: false },
+    ])), [choisis]);
     const [ouvertes, setOuvertes] = useState<string[]>([]);
     const [trouvees, setTrouvees] = useState<string[]>([]);
     const [essais, setEssais] = useState(0);
@@ -569,9 +450,7 @@ function Paires({
     return (
         <div className="space-y-5 text-center">
             <p className="text-lg font-bold text-slate-600">{t.paires}</p>
-            <p className="text-sm font-bold text-slate-500">
-                {essais} {t.essais}
-            </p>
+            <p className="text-sm font-bold text-slate-500">{essais} {t.essais}</p>
             <div className="mx-auto grid max-w-2xl grid-cols-3 gap-3 sm:grid-cols-4">
                 {cartes.map((c) => {
                     const visible = ouvertes.includes(c.id) || trouvees.includes(c.cle);
@@ -583,11 +462,9 @@ function Paires({
                             className={`flex aspect-[4/5] items-center justify-center rounded-3xl p-2 shadow-[0_5px_0_0_rgba(0,0,0,0.1)] transition ${visible ? 'bg-white' : 'bg-gradient-to-br from-amber-300 to-orange-400'} ${trouvees.includes(c.cle) ? 'opacity-60 ring-4 ring-emerald-400' : ''}`}
                         >
                             {visible ? (
-                                c.image ? (
-                                    <Visuel image={c.face} fichier={c.fichier} className="h-4/5 w-4/5" texte="text-6xl" />
-                                ) : (
+                                c.image ? <Visuel image={c.face} fichier={c.fichier} className="h-4/5 w-4/5" texte="text-6xl" /> : (
                                     <span className="flex flex-col items-center">
-                                        <span className="text-xl leading-tight font-black sm:text-2xl">{c.face}</span>
+                                        <span className="text-xl font-black leading-tight sm:text-2xl">{c.face}</span>
                                         {c.pinyin && <span className="text-sm font-bold text-sky-600">{c.pinyin}</span>}
                                     </span>
                                 )
@@ -606,18 +483,8 @@ function Paires({
  * Un jeu d'un theme. A la fin, la partie est envoyee au serveur, qui rend les
  * etoiles gagnees : l'ecran de fin les montre sans quitter la page.
  */
-export default function Jeu({
-    enfant,
-    theme,
-    activite,
-    mots,
-    tts,
-}: {
-    enfant: ProfilEnfant;
-    theme: { slug: string; nom: string; couleur: string };
-    activite: Activite;
-    mots: Mot[];
-    tts: string;
+export default function Jeu({ enfant, theme, activite, mots, tts }: {
+    enfant: ProfilEnfant; theme: { slug: string; nom: string; couleur: string }; activite: Activite; mots: Mot[]; tts: string;
 }) {
     const t = TXT[enfant.aide];
     const textes = useMemo(() => mots.map((m) => m.mot), [mots]);
@@ -633,32 +500,17 @@ export default function Jeu({
         try {
             const res = await fetch(route('kids.resultat'), {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
-                    'X-XSRF-TOKEN': csrf(),
-                    'X-Requested-With': 'XMLHttpRequest',
-                },
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-XSRF-TOKEN': csrf(), 'X-Requested-With': 'XMLHttpRequest' },
                 body: JSON.stringify({ theme: theme.slug, activite, score, duree, mots_rates: rates }),
             });
             const data: Fin = await res.json();
             setFin({ ...data, score });
             setProfil((p) => ({ ...p, etoiles: data.total, serie: data.serie }));
         } catch {
-            setFin({
-                etoiles: score >= 90 ? 3 : score >= 70 ? 2 : score >= 40 ? 1 : 0,
-                gagnees: 0,
-                total: profil.etoiles,
-                serie: profil.serie,
-                score,
-            });
+            setFin({ etoiles: score >= 90 ? 3 : score >= 70 ? 2 : score >= 40 ? 1 : 0, gagnees: 0, total: profil.etoiles, serie: profil.serie, score });
         }
     };
-    const rejouer = () => {
-        setFin(null);
-        debut.current = Date.now();
-        setPartie((n) => n + 1);
-    };
+    const rejouer = () => { setFin(null); debut.current = Date.now(); setPartie((n) => n + 1); };
 
     return (
         <KidsLayout titre={theme.nom} enfant={profil} retour={route('kids.theme', theme.slug)}>
@@ -667,30 +519,15 @@ export default function Jeu({
                     <Renard pose={fin.etoiles > 0 ? 'bravo' : 'encore'} className="mx-auto h-32 w-auto object-contain" />
                     <p className="text-4xl font-black">{fin.etoiles === 3 ? t.superbe : fin.etoiles > 0 ? t.bravo : t.encore}</p>
                     <Etoiles n={fin.etoiles} grand />
-                    {fin.gagnees > 0 && (
-                        <p className="text-lg font-black text-amber-600">
-                            +{fin.gagnees} {t.nouvelles}
-                        </p>
-                    )}
+                    {fin.gagnees > 0 && <p className="text-lg font-black text-amber-600">+{fin.gagnees} {t.nouvelles}</p>}
                     <div className="flex flex-col gap-3">
                         {suivant && (
-                            <Link
-                                href={route('kids.jeu', [theme.slug, suivant])}
-                                className="flex h-14 items-center justify-center rounded-2xl bg-amber-400 text-xl font-black text-amber-950 shadow-[0_5px_0_0_#d97706]"
-                            >
+                            <Link href={route('kids.jeu', [theme.slug, suivant])} className="flex h-14 items-center justify-center rounded-2xl bg-amber-400 text-xl font-black text-amber-950 shadow-[0_5px_0_0_#d97706]">
                                 {t.suivant} →
                             </Link>
                         )}
-                        <button
-                            type="button"
-                            onClick={rejouer}
-                            className="h-14 rounded-2xl bg-sky-700 text-xl font-black text-white shadow-[0_5px_0_0_#0c4a6e]"
-                        >
-                            ↻ {t.rejouer}
-                        </button>
-                        <Link href={route('kids.theme', theme.slug)} className="font-bold text-slate-500">
-                            {t.retourTheme}
-                        </Link>
+                        <button type="button" onClick={rejouer} className="h-14 rounded-2xl bg-sky-700 text-xl font-black text-white shadow-[0_5px_0_0_#0c4a6e]">↻ {t.rejouer}</button>
+                        <Link href={route('kids.theme', theme.slug)} className="font-bold text-slate-500">{t.retourTheme}</Link>
                     </div>
                 </div>
             ) : (

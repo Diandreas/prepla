@@ -1,30 +1,11 @@
 import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, usePage } from '@inertiajs/react';
-import type { TFunction } from 'i18next';
 import {
-    ArrowLeft,
-    BookA,
-    CheckCircle2,
-    ChevronRight,
-    Circle,
-    CircleDot,
-    Clock,
-    File,
-    FileText,
-    Headphones,
-    Link2,
-    ListChecks,
-    Lock,
-    Mic,
-    PenLine,
-    Play,
-    PlayCircle,
-    StickyNote,
-    Target,
-    Video,
+    ArrowLeft, BookA, CheckCircle2, ChevronRight, Circle, CircleDot, Clock, File, FileText, Headphones, Link2, ListChecks, Lock, Mic, PenLine, Play, PlayCircle, StickyNote, Target, Video,
     type LucideIcon,
 } from 'lucide-react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { LIBELLES } from './seance';
 
@@ -57,19 +38,8 @@ export interface ParcoursEleve {
 
 /** Une icone par type de bloc, pour resumer une seance sans phrase. */
 export const ICONES: Record<string, LucideIcon> = {
-    consigne: StickyNote,
-    texte: FileText,
-    vocabulaire: BookA,
-    video: PlayCircle,
-    audio: Headphones,
-    audio_texte: Headphones,
-    document: File,
-    exercice: Target,
-    quiz: ListChecks,
-    ecrit: PenLine,
-    oral: Mic,
-    lien: Link2,
-    live: Video,
+    consigne: StickyNote, texte: FileText, vocabulaire: BookA, video: PlayCircle, audio: Headphones, audio_texte: Headphones, document: File,
+    exercice: Target, quiz: ListChecks, ecrit: PenLine, oral: Mic, lien: Link2, live: Video,
 };
 
 /** 3 ou 4 icones de types, puis « +N ». */
@@ -78,12 +48,7 @@ export function IconesTypes({ types, max = 4 }: { types: string[]; max?: number 
     const montres = types.length > max ? types.slice(0, max - 1) : types;
     const reste = types.length - montres.length;
     return (
-        <span
-            className="inline-flex shrink-0 items-center gap-1"
-            title={types
-                .map((ty) => (ty === 'audio_texte' ? t('courses.type.audio_text', 'audio + texte') : t(`courses.type.${ty}`, LIBELLES[ty] ?? ty)))
-                .join(', ')}
-        >
+        <span className="inline-flex shrink-0 items-center gap-1" title={types.map((ty) => (ty === 'audio_texte' ? t('courses.type.audio_text', 'audio + texte') : t(`courses.type.${ty}`, LIBELLES[ty] ?? ty))).join(', ')}>
             {montres.map((ty, i) => {
                 const Icone = ICONES[ty] ?? Circle;
                 return <Icone key={i} className="size-3.5" aria-hidden="true" />;
@@ -114,7 +79,7 @@ export function ProchainCours({ parcours }: { parcours: ParcoursEleve }) {
     return (
         <Link
             href={`/mes-cours/seances/${p.id}`}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring flex min-h-16 items-center gap-3 rounded-2xl px-3 py-2.5 transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+            className="flex min-h-16 items-center gap-3 rounded-2xl bg-primary px-3 py-2.5 text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/20" aria-hidden="true">
                 <Play className="size-5" fill="currentColor" />
@@ -126,7 +91,7 @@ export function ProchainCours({ parcours }: { parcours: ParcoursEleve }) {
                 </span>
                 <span className="block truncate text-[15px] font-semibold">{p.titre}</span>
             </span>
-            <span className="text-primary shrink-0 rounded-full bg-white px-3 py-1.5 text-sm font-semibold">
+            <span className="shrink-0 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-primary">
                 {p.blocs_faits > 0 ? t('courses.resume', 'Reprendre') : t('courses.start', 'Commencer')}
             </span>
         </Link>
@@ -143,22 +108,18 @@ function LigneSeance({ s }: { s: SeanceDuParcours }) {
                 <CheckCircle2 className="size-5 shrink-0 text-emerald-600" aria-label={t('courses.done', 'Fait')} />
             ) : s.ouverte && s.blocs_faits > 0 ? (
                 // Seance commencee : un point au centre distingue « en cours » de « pas commencee ».
-                <CircleDot className="text-primary size-5 shrink-0" aria-label={t('courses.in_progress', 'En cours')} />
+                <CircleDot className="size-5 shrink-0 text-primary" aria-label={t('courses.in_progress', 'En cours')} />
             ) : s.ouverte ? (
-                <Circle className="text-primary size-5 shrink-0" aria-hidden="true" />
+                <Circle className="size-5 shrink-0 text-primary" aria-hidden="true" />
             ) : (
-                <Lock className="text-muted-foreground size-5 shrink-0" aria-label={t('courses.locked', 'Verrouillée')} />
+                <Lock className="size-5 shrink-0 text-muted-foreground" aria-label={t('courses.locked', 'Verrouillée')} />
             )}
             <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5">
                     <span className="truncate text-[15px] font-medium">{s.titre}</span>
-                    {!s.obligatoire && (
-                        <span className="bg-muted text-muted-foreground shrink-0 rounded-full px-1.5 py-0.5 text-xs">
-                            {t('courses.optional', 'Facultatif')}
-                        </span>
-                    )}
+                    {!s.obligatoire && <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">{t('courses.optional', 'Facultatif')}</span>}
                 </span>
-                <span className="text-muted-foreground mt-0.5 flex items-center gap-1.5 text-xs">
+                <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
                     {cadenas ? (
                         <span className="truncate">{cadenas}</span>
                     ) : (
@@ -169,25 +130,20 @@ function LigneSeance({ s }: { s: SeanceDuParcours }) {
                             {s.limite_at && !s.finie && (
                                 <span className={`inline-flex min-w-0 items-center gap-1 ${s.en_retard ? 'text-destructive' : ''}`}>
                                     · <Clock className="size-3 shrink-0" aria-hidden="true" />
-                                    <span className="truncate">
-                                        {t('courses.deadline', 'À faire avant le {{date}}', { date: new Date(s.limite_at).toLocaleDateString() })}
-                                    </span>
+                                    <span className="truncate">{t('courses.deadline', 'À faire avant le {{date}}', { date: new Date(s.limite_at).toLocaleDateString() })}</span>
                                 </span>
                             )}
                         </>
                     )}
                 </span>
             </span>
-            {s.ouverte && <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />}
+            {s.ouverte && <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />}
         </>
     );
     return (
         <li>
             {s.ouverte ? (
-                <Link
-                    href={`/mes-cours/seances/${s.id}`}
-                    className="hover:bg-muted/50 focus-visible:bg-muted/50 flex min-h-14 items-center gap-3 px-3 py-2 transition-colors focus-visible:outline-none"
-                >
+                <Link href={`/mes-cours/seances/${s.id}`} className="flex min-h-14 items-center gap-3 px-3 py-2 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none">
                     {contenu}
                 </Link>
             ) : (
@@ -205,61 +161,44 @@ export default function Parcours({ parcours }: { parcours: ParcoursEleve }) {
     return (
         <AppLayout>
             <Head title={parcours.titre} />
-            <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pt-2 pb-4 md:p-6">
+            <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pb-4 pt-2 md:p-6">
                 <header>
                     <div className="flex items-center gap-1">
                         <Link
                             href="/mes-cours"
                             aria-label={t('courses.my_courses', 'Mes cours')}
                             title={t('courses.my_courses', 'Mes cours')}
-                            className="text-muted-foreground hover:bg-muted hover:text-foreground -ml-3 grid size-11 shrink-0 place-items-center rounded-full transition-colors"
+                            className="-ml-3 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                         >
                             <ArrowLeft className="size-5" />
                         </Link>
                         <h1 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight">{parcours.titre}</h1>
                     </div>
-                    {parcours.description && <p className="text-muted-foreground line-clamp-2 text-sm">{parcours.description}</p>}
+                    {parcours.description && <p className="line-clamp-2 text-sm text-muted-foreground">{parcours.description}</p>}
                     <div className="mt-2 flex items-center gap-3">
                         <div
-                            className="bg-primary/15 dark:bg-foreground/20 h-1.5 flex-1 overflow-hidden rounded-full"
+                            className="h-1.5 flex-1 overflow-hidden rounded-full bg-primary/15 dark:bg-foreground/20"
                             role="progressbar"
                             aria-valuenow={pct}
                             aria-valuemin={0}
                             aria-valuemax={100}
-                            aria-label={t('courses.sessions_done', '{{done}} / {{total}} séances terminées', {
-                                done: parcours.finies,
-                                total: parcours.total,
-                            })}
+                            aria-label={t('courses.sessions_done', '{{done}} / {{total}} séances terminées', { done: parcours.finies, total: parcours.total })}
                         >
-                            <div className="bg-primary h-full rounded-full" style={{ width: `${pct}%` }} />
+                            <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
                         </div>
-                        <span className="text-muted-foreground shrink-0 text-xs font-medium tabular-nums">
-                            {parcours.finies}/{parcours.total}
-                        </span>
+                        <span className="shrink-0 text-xs font-medium tabular-nums text-muted-foreground">{parcours.finies}/{parcours.total}</span>
                     </div>
                 </header>
 
-                {flash?.error && (
-                    <div
-                        className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200"
-                        role="alert"
-                    >
-                        {flash.error}
-                    </div>
-                )}
+                {flash?.error && <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200" role="alert">{flash.error}</div>}
 
                 {parcours.termine ? (
                     // A la place du « Prochain cours » : le renard fete le parcours fini.
-                    <div
-                        className="flex min-h-16 items-center gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 py-1.5 pr-3 pl-1.5 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
-                        role="status"
-                    >
+                    <div className="flex min-h-16 items-center gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 py-1.5 pl-1.5 pr-3 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300" role="status">
                         <Renard pose="bravo" size={64} decoratif className="mx-0 shrink-0 drop-shadow-none" />
                         <div className="min-w-0 flex-1 py-1.5">
                             <p className="text-[15px] font-semibold">{t('courses.path_done_title', 'Bravo, parcours terminé !')}</p>
-                            <p className="text-xs opacity-85">
-                                {t('courses.path_done_text', 'Tu as fait toutes les séances. Tu peux les revoir quand tu veux.')}
-                            </p>
+                            <p className="text-xs opacity-85">{t('courses.path_done_text', 'Tu as fait toutes les séances. Tu peux les revoir quand tu veux.')}</p>
                         </div>
                     </div>
                 ) : (
@@ -269,18 +208,12 @@ export default function Parcours({ parcours }: { parcours: ParcoursEleve }) {
                 {parcours.modules.map((m) => (
                     <section key={m.id} aria-labelledby={`module-${m.id}`}>
                         <div className="mb-1.5 flex items-baseline justify-between gap-2 px-1">
-                            <h2 id={`module-${m.id}`} className="min-w-0 truncate text-base font-semibold">
-                                {m.titre}
-                            </h2>
-                            <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
-                                {m.finies}/{m.total}
-                            </span>
+                            <h2 id={`module-${m.id}`} className="min-w-0 truncate text-base font-semibold">{m.titre}</h2>
+                            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{m.finies}/{m.total}</span>
                         </div>
-                        {m.description && <p className="text-muted-foreground mb-1.5 line-clamp-2 px-1 text-sm">{m.description}</p>}
-                        <ul className="bg-card divide-y overflow-hidden rounded-xl border">
-                            {m.seances.map((s) => (
-                                <LigneSeance key={s.id} s={s} />
-                            ))}
+                        {m.description && <p className="mb-1.5 line-clamp-2 px-1 text-sm text-muted-foreground">{m.description}</p>}
+                        <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+                            {m.seances.map((s) => <LigneSeance key={s.id} s={s} />)}
                         </ul>
                     </section>
                 ))}

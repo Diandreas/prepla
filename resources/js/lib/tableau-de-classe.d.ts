@@ -1,12 +1,5 @@
-export interface Variation {
-    texte: string;
-    sens: 'hausse' | 'baisse' | 'stable' | 'nouveau';
-}
-export interface PointCourbe {
-    x: number;
-    y: number | null;
-    valeur: number | null | undefined;
-}
+export interface Variation { texte: string; sens: 'hausse' | 'baisse' | 'stable' | 'nouveau' }
+export interface PointCourbe { x: number; y: number | null; valeur: number | null | undefined }
 export function initiales(nom: string | null | undefined): string;
 export function prenom(nom: string | null | undefined): string;
 export function variation(actuel: number, avant: number): Variation | null;

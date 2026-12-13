@@ -27,14 +27,12 @@ export function SentenceCompletion({ question, onAnswer, selectedAnswer, disable
 
     // ─── Choice mode: the generator gave options → pick a letter (A/B/C/D) ───
     if (hasOptions) {
-        const correct = String(question.correct_answer ?? '')
-            .trim()
-            .toUpperCase();
+        const correct = String(question.correct_answer ?? '').trim().toUpperCase();
         return (
             <div className="space-y-4">
                 <p data-enonce className="lecteur-enonce leading-relaxed">
                     {parts[0]}
-                    <span className="border-primary mx-1 inline-block min-w-[120px] border-b-2 px-1 text-center font-bold">
+                    <span className="inline-block min-w-[120px] border-b-2 border-primary mx-1 px-1 text-center font-bold">
                         {(() => {
                             const sel = selectedAnswer ?? '';
                             const idx = sel.length === 1 ? sel.toUpperCase().charCodeAt(0) - 65 : -1;
@@ -71,7 +69,9 @@ export function SentenceCompletion({ question, onAnswer, selectedAnswer, disable
         <div className="space-y-4">
             <p data-enonce className="lecteur-enonce leading-relaxed">
                 {parts[0]}
-                <span className="border-primary mx-1 inline-block min-w-[120px] border-b-2 px-1">{selectedAnswer || value || ' '}</span>
+                <span className="inline-block min-w-[120px] border-b-2 border-primary mx-1 px-1">
+                    {selectedAnswer || value || ' '}
+                </span>
                 {parts.slice(1).join(' ___ ')}
             </p>
             <input

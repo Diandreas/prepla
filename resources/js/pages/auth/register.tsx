@@ -2,13 +2,13 @@ import { instanceCourante } from '@/lib/instance';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
-import GoogleButton from '@/components/google-button';
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/auth-layout';
+import GoogleButton from '@/components/google-button';
 import { AUTH_BUTTON, AUTH_GOOGLE, AUTH_INPUT, OrSeparator, PasswordInput } from '@/layouts/auth/auth-fields';
 
 type RegisterForm = {
@@ -46,9 +46,7 @@ export default function Register() {
 
             <form className="flex flex-col gap-3" onSubmit={submit}>
                 <div className="grid gap-1.5">
-                    <Label htmlFor="name" className="text-[14px]">
-                        Nom complet
-                    </Label>
+                    <Label htmlFor="name" className="text-[14px]">Nom complet</Label>
                     <Input
                         id="name"
                         type="text"
@@ -65,9 +63,7 @@ export default function Register() {
                 </div>
 
                 <div className="grid gap-1.5">
-                    <Label htmlFor="email" className="text-[14px]">
-                        Adresse e-mail
-                    </Label>
+                    <Label htmlFor="email" className="text-[14px]">Adresse e-mail</Label>
                     <Input
                         id="email"
                         type="email"
@@ -85,9 +81,7 @@ export default function Register() {
                 </div>
 
                 <div className="grid gap-1.5">
-                    <Label htmlFor="phone" className="text-[14px]">
-                        Numéro de téléphone
-                    </Label>
+                    <Label htmlFor="phone" className="text-[14px]">Numéro de téléphone</Label>
                     <Input
                         id="phone"
                         type="tel"
@@ -102,7 +96,7 @@ export default function Register() {
                         aria-describedby="phone-hint"
                         className={AUTH_INPUT}
                     />
-                    <p id="phone-hint" className="text-muted-foreground text-[12px] leading-snug">
+                    <p id="phone-hint" className="text-[12px] leading-snug text-muted-foreground">
                         Pour te joindre si ton compte a un souci, et recueillir ton avis sur {instanceCourante().nom}. Jamais partagé.
                     </p>
                     <InputError message={errors.phone} />
@@ -110,9 +104,7 @@ export default function Register() {
 
                 {/* Un seul champ, avec « Afficher » : on voit ce qu'on tape, la confirmation suit. */}
                 <div className="grid gap-1.5">
-                    <Label htmlFor="password" className="text-[14px]">
-                        Mot de passe
-                    </Label>
+                    <Label htmlFor="password" className="text-[14px]">Mot de passe</Label>
                     <PasswordInput
                         id="password"
                         required
@@ -127,13 +119,11 @@ export default function Register() {
                 </div>
 
                 <Button type="submit" className={AUTH_BUTTON} tabIndex={5} disabled={processing} data-cta>
-                    {processing && (
-                        <img src="/icons/loader.png" alt="" className="animate-spin" width={16} height={16} style={{ objectFit: 'contain' }} />
-                    )}
+                    {processing && <img src="/icons/loader.png" alt="" className="animate-spin" width={16} height={16} style={{ objectFit: 'contain' }} />}
                     Créer mon compte
                 </Button>
 
-                <p className="text-muted-foreground text-center text-[15px]">
+                <p className="text-center text-[15px] text-muted-foreground">
                     Déjà un compte ?{' '}
                     <TextLink href={route('login')} tabIndex={6} className="inline-flex min-h-11 items-center font-semibold">
                         Se connecter

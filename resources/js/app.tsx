@@ -7,10 +7,10 @@ import { route as routeFn } from 'ziggy-js';
 import { PwaUpdatePrompt } from './components/pwa-update-prompt';
 import { initializeTheme } from './hooks/use-appearance';
 import { suivreLeCentreAffiche } from './lib/centre-affiche';
-import i18n from './lib/i18n/i18n';
-import { definirInstance } from './lib/instance';
 import { nomDuSiteCourant, suivreLaMarque } from './lib/marque-courante';
+import i18n from './lib/i18n/i18n';
 import { preloadAssets } from './lib/preload-assets';
+import { definirInstance } from './lib/instance';
 import type { Instance } from './types';
 
 declare global {
@@ -107,32 +107,29 @@ if ('serviceWorker' in navigator) {
         if (visiteurConnecte && !economie) {
             preloadAssets();
         }
-        navigator.serviceWorker
-            .register('/sw.js', { scope: '/' })
-            .then((reg) => {
-                const announceUpdate = () => {
-                    window.dispatchEvent(new CustomEvent('prepla:pwa-update-ready', { detail: reg }));
-                };
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).then((reg) => {
+            const announceUpdate = () => {
+                window.dispatchEvent(new CustomEvent('prepla:pwa-update-ready', { detail: reg }));
+            };
 
-                // An update may already be waiting when the page is opened.
-                if (reg.waiting && navigator.serviceWorker.controller) announceUpdate();
+            // An update may already be waiting when the page is opened.
+            if (reg.waiting && navigator.serviceWorker.controller) announceUpdate();
 
-                // Poll for updates on load and periodically.
-                reg.update().catch(() => {});
-                setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
+            // Poll for updates on load and periodically.
+            reg.update().catch(() => {});
+            setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
 
-                reg.addEventListener('updatefound', () => {
-                    const newWorker = reg.installing;
-                    if (!newWorker) return;
-                    newWorker.addEventListener('statechange', () => {
-                        // A fresh deploy is ready. Let the user decide when it is safe
-                        // to activate it rather than disrupting their current work.
-                        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                            announceUpdate();
-                        }
-                    });
+            reg.addEventListener('updatefound', () => {
+                const newWorker = reg.installing;
+                if (!newWorker) return;
+                newWorker.addEventListener('statechange', () => {
+                    // A fresh deploy is ready. Let the user decide when it is safe
+                    // to activate it rather than disrupting their current work.
+                    if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                        announceUpdate();
+                    }
                 });
-            })
-            .catch(() => {});
+            });
+        }).catch(() => {});
     });
 }

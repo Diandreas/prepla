@@ -1,44 +1,44 @@
-import { coerceOption } from '@/components/exercises/normalize-options';
-import type { ExamRecord, ExamSection } from '@/types';
 import type { FormDataConvertible } from '@inertiajs/core';
+import { coerceOption } from '@/components/exercises/normalize-options';
 import { Head, router, usePage } from '@inertiajs/react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { ExamRecord, ExamSection } from '@/types';
 
 // Icons & Components
 function Icon({ name, size = 20, className, style }: { name: string; size?: number; className?: string; style?: React.CSSProperties }) {
     return <img src={`/icons/${name}.png`} alt="" width={size} height={size} className={className} style={{ objectFit: 'contain', ...style }} />;
 }
 
-import { AcademicDiscussion } from '@/components/exercises/academic-discussion';
-import { DiagramLabeling } from '@/components/exercises/diagram-labeling';
-import { Dictation } from '@/components/exercises/dictation';
-import { EssayEditor } from '@/components/exercises/essay-editor';
-import { FlowChartCompletion } from '@/components/exercises/flow-chart-completion';
-import { FormCompletion } from '@/components/exercises/form-completion';
-import { GapFill } from '@/components/exercises/gap-fill';
-import { GappedText } from '@/components/exercises/gapped-text';
-import { GraphDescription } from '@/components/exercises/graph-description';
-import { InsertText } from '@/components/exercises/insert-text';
-import { IntegratedTask } from '@/components/exercises/integrated-task';
-import { KeyWordTransformation } from '@/components/exercises/key-word-transformation';
-import { Matching } from '@/components/exercises/matching';
 import { Mcq } from '@/components/exercises/mcq';
-import { MultipleMatching } from '@/components/exercises/multiple-matching';
-import { NoteCompletion } from '@/components/exercises/note-completion';
-import { OpenCloze } from '@/components/exercises/open-cloze';
-import { Ordering } from '@/components/exercises/ordering';
-import { RolePlay } from '@/components/exercises/role-play';
+import { TrueFalseNg } from '@/components/exercises/true-false-ng';
+import { GapFill } from '@/components/exercises/gap-fill';
+import { Matching } from '@/components/exercises/matching';
+import { EssayEditor } from '@/components/exercises/essay-editor';
 import { SentenceCompletion } from '@/components/exercises/sentence-completion';
 import { ShortAnswer } from '@/components/exercises/short-answer';
-import { ShortWriting } from '@/components/exercises/short-writing';
-import { SpeakingRecorder } from '@/components/exercises/speaking-recorder';
-import { SummaryCompletion } from '@/components/exercises/summary-completion';
-import { Synthesis } from '@/components/exercises/synthesis';
-import { TableCompletion } from '@/components/exercises/table-completion';
-import { TrueFalseNg } from '@/components/exercises/true-false-ng';
-import { VocabularyCard } from '@/components/exercises/vocabulary-card';
+import { NoteCompletion } from '@/components/exercises/note-completion';
+import { Ordering } from '@/components/exercises/ordering';
+import { Dictation } from '@/components/exercises/dictation';
+import { OpenCloze } from '@/components/exercises/open-cloze';
 import { WordFormation } from '@/components/exercises/word-formation';
+import { KeyWordTransformation } from '@/components/exercises/key-word-transformation';
+import { ShortWriting } from '@/components/exercises/short-writing';
+import { FormCompletion } from '@/components/exercises/form-completion';
+import { SummaryCompletion } from '@/components/exercises/summary-completion';
+import { TableCompletion } from '@/components/exercises/table-completion';
+import { FlowChartCompletion } from '@/components/exercises/flow-chart-completion';
+import { MultipleMatching } from '@/components/exercises/multiple-matching';
+import { InsertText } from '@/components/exercises/insert-text';
+import { GappedText } from '@/components/exercises/gapped-text';
+import { GraphDescription } from '@/components/exercises/graph-description';
+import { AcademicDiscussion } from '@/components/exercises/academic-discussion';
+import { SpeakingRecorder } from '@/components/exercises/speaking-recorder';
+import { RolePlay } from '@/components/exercises/role-play';
+import { DiagramLabeling } from '@/components/exercises/diagram-labeling';
+import { Synthesis } from '@/components/exercises/synthesis';
+import { IntegratedTask } from '@/components/exercises/integrated-task';
+import { VocabularyCard } from '@/components/exercises/vocabulary-card';
 
 interface Exercise {
     id: number;
@@ -61,16 +61,16 @@ interface Props {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each renderer declares its own question and answer shape
 const componentMap: Record<string, React.ComponentType<any>> = {
-    mcq: Mcq,
+    'mcq': Mcq,
     'true-false-ng': TrueFalseNg,
     'gap-fill': GapFill,
-    matching: Matching,
+    'matching': Matching,
     'essay-editor': EssayEditor,
     'sentence-completion': SentenceCompletion,
     'short-answer': ShortAnswer,
     'note-completion': NoteCompletion,
-    ordering: Ordering,
-    dictation: Dictation,
+    'ordering': Ordering,
+    'dictation': Dictation,
     'open-cloze': OpenCloze,
     'word-formation': WordFormation,
     'key-word-transformation': KeyWordTransformation,
@@ -87,7 +87,7 @@ const componentMap: Record<string, React.ComponentType<any>> = {
     'speaking-recorder': SpeakingRecorder,
     'role-play': RolePlay,
     'diagram-labeling': DiagramLabeling,
-    synthesis: Synthesis,
+    'synthesis': Synthesis,
     'integrated-task': IntegratedTask,
     'vocabulary-card': VocabularyCard,
 };
@@ -99,7 +99,7 @@ function ProgressDots({ total, current }: { total: number; current: number }) {
     const filledCount = total > MAX ? Math.round(ratio * capped) : current;
 
     return (
-        <div className="flex flex-wrap items-center gap-[3px]">
+        <div className="flex items-center gap-[3px] flex-wrap">
             {Array.from({ length: capped }).map((_, i) => {
                 const filled = i < filledCount;
                 const active = i === filledCount;
@@ -112,7 +112,11 @@ function ProgressDots({ total, current }: { total: number; current: number }) {
                             borderRadius: '50%',
                             display: 'block',
                             transition: 'all 0.3s cubic-bezier(.4,0,.2,1)',
-                            background: filled ? 'var(--player-accent)' : active ? 'var(--player-accent-muted)' : 'var(--player-dot-empty)',
+                            background: filled
+                                ? 'var(--player-accent)'
+                                : active
+                                ? 'var(--player-accent-muted)'
+                                : 'var(--player-dot-empty)',
                             transform: active ? 'scale(1.35)' : 'scale(1)',
                             boxShadow: active ? '0 0 0 2px var(--player-accent-muted)' : 'none',
                         }}
@@ -133,7 +137,7 @@ function ExamGlobalBanner({ totalMinutes, started, onExpire }: { totalMinutes: n
     useEffect(() => {
         if (!started) return; // ne démarre pas le chrono avant que l'utilisateur clique sur "Commencer"
         const id = setInterval(() => {
-            setRemaining((prev) => {
+            setRemaining(prev => {
                 const next = prev - 1;
                 if (next <= 0 && !calledRef.current) {
                     calledRef.current = true;
@@ -153,7 +157,7 @@ function ExamGlobalBanner({ totalMinutes, started, onExpire }: { totalMinutes: n
 
     return (
         <div
-            className="fixed top-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-2xl px-5 py-2.5 shadow-xl"
+            className="fixed top-4 left-1/2 z-50 -translate-x-1/2 flex items-center gap-3 rounded-2xl px-5 py-2.5 shadow-xl"
             style={{
                 background: isCritical ? '#ef4444' : OXFORD,
                 boxShadow: `0 4px 0 0 ${isCritical ? '#b91c1c' : '#0e1a2e'}`,
@@ -161,7 +165,7 @@ function ExamGlobalBanner({ totalMinutes, started, onExpire }: { totalMinutes: n
             }}
         >
             <img src="/icons/clock.png" alt="" width={16} height={16} style={{ filter: 'brightness(0) invert(1)' }} />
-            <span className="text-sm font-black text-white tabular-nums">
+            <span className="text-sm font-black tabular-nums text-white">
                 {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}
             </span>
             <span className="text-xs font-bold text-white/60">{t('practice.exam_mode_badge', 'Mode Examen')}</span>
@@ -189,7 +193,9 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
     const question = questions[currentQuestionIndex];
     const Component = componentMap[exercise?.exercise_type?.component_key ?? 'mcq'] ?? Mcq;
 
-    const totalQuestionsInSession = useMemo(() => exercises.reduce((acc, ex) => acc + (ex.questions?.length ?? 0), 0), [exercises]);
+    const totalQuestionsInSession = useMemo(() =>
+        exercises.reduce((acc, ex) => acc + (ex.questions?.length ?? 0), 0)
+    , [exercises]);
 
     const overallProgressCount = useMemo(() => {
         let count = 0;
@@ -202,13 +208,13 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
     // Track total time loosely (uniquement quand l'examen est lancé)
     useEffect(() => {
         if (!examStarted) return;
-        const id = setInterval(() => setTimeSpent((t) => t + 1), 1000);
+        const id = setInterval(() => setTimeSpent(t => t + 1), 1000);
         return () => clearInterval(id);
     }, [examStarted]);
 
     // Exercises may reuse question ids (q1, q2…), so answers are keyed per exercise.
     const handleAnswer = useCallback((exerciseId: number, questionId: string, answer: FormDataConvertible) => {
-        setAnswers((prev) => ({ ...prev, [`${exerciseId}::${questionId}`]: answer }));
+        setAnswers(prev => ({ ...prev, [`${exerciseId}::${questionId}`]: answer }));
     }, []);
 
     const submitExam = useCallback(() => {
@@ -219,20 +225,16 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
         }
         setSubmitError(null);
         setSubmitting(true);
-        router.post(
-            submitUrl ?? route('practice.simulate.store', exam.id),
-            {
-                answers_by_exercise: answersByExercise,
-                time_spent: timeSpent,
+        router.post(submitUrl ?? route('practice.simulate.store', exam.id), {
+            answers_by_exercise: answersByExercise,
+            time_spent: timeSpent,
+        }, {
+            forceFormData: true,
+            onError: () => {
+                setSubmitting(false);
+                setSubmitError('Aucune réponse n’a pu être envoyée. Réponds à au moins une question, puis réessaie.');
             },
-            {
-                forceFormData: true,
-                onError: () => {
-                    setSubmitting(false);
-                    setSubmitError('Aucune réponse n’a pu être envoyée. Réponds à au moins une question, puis réessaie.');
-                },
-            },
-        );
+        });
     }, [answers, exam.id, timeSpent, submitUrl]);
 
     const handleExamExpire = useCallback(() => {
@@ -250,9 +252,9 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
         setVisible(false);
         setTimeout(() => {
             if (currentQuestionIndex < questions.length - 1) {
-                setCurrentQuestionIndex((prev) => prev + 1);
+                setCurrentQuestionIndex(prev => prev + 1);
             } else {
-                setCurrentExerciseIndex((prev) => prev + 1);
+                setCurrentExerciseIndex(prev => prev + 1);
                 setCurrentQuestionIndex(0);
             }
             setVisible(true);
@@ -270,9 +272,8 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
         );
     }
 
-    const totalQuestionsAcrossExam = exercises.reduce((acc, ex) => acc + (ex.questions ?? []).length, 0);
-    const globalQuestionIndex =
-        exercises.slice(0, currentExerciseIndex).reduce((acc, ex) => acc + (ex.questions ?? []).length, 0) + currentQuestionIndex;
+    const totalQuestionsAcrossExam = exercises.reduce((acc, ex) => acc + ((ex.questions ?? []).length), 0);
+    const globalQuestionIndex = exercises.slice(0, currentExerciseIndex).reduce((acc, ex) => acc + ((ex.questions ?? []).length), 0) + currentQuestionIndex;
     const completionPct = totalQuestionsAcrossExam > 0 ? ((globalQuestionIndex + 1) / totalQuestionsAcrossExam) * 100 : 0;
 
     return (
@@ -282,19 +283,17 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
 
             {/* Immersive top bar — exam-only chrome, no app navigation */}
             {examStarted && (
-                <header className="sticky top-0 z-30 border-b border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
                     <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
                         <div className="min-w-0">
-                            <p className="flex items-center gap-1.5 text-xs font-black tracking-[0.2em] text-indigo-600 uppercase">
-                                <Icon name="file-edit" size={12} style={{}} />
+                            <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.2em] text-indigo-600">
+                                <Icon name="file-edit" size={12} style={{ }} />
                                 Mode examen
                             </p>
-                            <p className="truncate text-sm font-bold" style={{ color: OXFORD }}>
-                                {exam.name}
-                            </p>
+                            <p className="text-sm font-bold truncate" style={{ color: OXFORD }}>{exam.name}</p>
                         </div>
-                        <div className="flex shrink-0 items-center gap-2">
-                            <div className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold dark:bg-slate-800">
+                        <div className="flex items-center gap-2 shrink-0">
+                            <div className="rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1 text-xs font-bold">
                                 {globalQuestionIndex + 1} / {totalQuestionsAcrossExam}
                             </div>
                         </div>
@@ -310,53 +309,42 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
 
             {/* ── Modal de pré-démarrage : explique les règles, le chrono ne démarre qu'au clic ── */}
             {!examStarted && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-                    <div className="animate-in fade-in zoom-in mx-4 max-w-md rounded-3xl bg-white p-8 text-center shadow-2xl duration-300">
-                        <div
-                            className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full"
-                            style={{ background: 'rgba(99,102,241,0.1)' }}
-                        >
-                            <img src="/icons/clock.png" alt="" width={32} height={32} style={{}} />
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+                    <div className="rounded-3xl bg-white p-8 text-center shadow-2xl max-w-md mx-4 animate-in fade-in zoom-in duration-300">
+                        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full" style={{ background: 'rgba(99,102,241,0.1)' }}>
+                            <img src="/icons/clock.png" alt="" width={32} height={32} style={{ }} />
                         </div>
                         {flashError && (
-                            <p
-                                role="alert"
-                                className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-left text-sm font-medium text-red-800"
-                            >
+                            <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-left text-sm font-medium text-red-800">
                                 {flashError}
                             </p>
                         )}
-                        <h2 className="mb-2 text-2xl font-black" style={{ color: OXFORD }}>
+                        <h2 className="text-2xl font-black mb-2" style={{ color: OXFORD }}>
                             {t('practice.exam_ready_title', 'Prêt à commencer ?')}
                         </h2>
-                        <p className="text-muted-foreground mb-1 text-sm">
+                        <p className="text-sm text-muted-foreground mb-1">
                             {t('practice.exam_ready_exam', 'Examen')} : <strong>{exam.name}</strong>
                         </p>
-                        <p className="text-muted-foreground mb-4 text-sm">
-                            {t('practice.exam_ready_duration', 'Durée')} :{' '}
-                            <strong>
-                                {totalExamsTime} {t('practice.minutes', 'minutes')}
-                            </strong>
+                        <p className="text-sm text-muted-foreground mb-4">
+                            {t('practice.exam_ready_duration', 'Durée')} : <strong>{totalExamsTime} {t('practice.minutes', 'minutes')}</strong>
                             {' · '}
-                            <strong>
-                                {totalQuestionsInSession} {t('practice.questions', 'questions')}
-                            </strong>
+                            <strong>{totalQuestionsInSession} {t('practice.questions', 'questions')}</strong>
                         </p>
-                        <div className="mb-6 space-y-2 rounded-2xl bg-slate-50 p-4 text-left text-sm">
+                        <div className="text-left bg-slate-50 rounded-2xl p-4 mb-6 text-sm space-y-2">
                             <div className="flex items-start gap-2">
-                                <span className="font-bold text-emerald-600">•</span>
+                                <span className="text-emerald-600 font-bold">•</span>
                                 <span>{t('practice.exam_rule_timer', 'Le chrono démarre dès que tu cliques sur Commencer.')}</span>
                             </div>
                             <div className="flex items-start gap-2">
-                                <span className="font-bold text-emerald-600">•</span>
+                                <span className="text-emerald-600 font-bold">•</span>
                                 <span>{t('practice.exam_rule_validate', 'Utilise le bouton Suivant en bas pour valider chaque question.')}</span>
                             </div>
                             <div className="flex items-start gap-2">
-                                <span className="font-bold text-emerald-600">•</span>
+                                <span className="text-emerald-600 font-bold">•</span>
                                 <span>{t('practice.exam_rule_submit', 'À la dernière question, le bouton devient Soumettre.')}</span>
                             </div>
                             <div className="flex items-start gap-2">
-                                <span className="font-bold text-amber-600">•</span>
+                                <span className="text-amber-600 font-bold">•</span>
                                 <span>{t('practice.exam_rule_noback', 'Tu ne pourras pas revenir en arrière une fois lancé.')}</span>
                             </div>
                         </div>
@@ -365,7 +353,7 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
                             style={{ background: OXFORD, boxShadow: '0 4px 0 0 #0e1a2e' }}
                             onClick={() => setExamStarted(true)}
                         >
-                            {t('practice.exam_start_cta', "Commencer l'examen")}
+                            {t('practice.exam_start_cta', 'Commencer l\'examen')}
                         </button>
                     </div>
                 </div>
@@ -373,12 +361,10 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
 
             {examExpired && (
                 <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/70 backdrop-blur-sm">
-                    <div className="mx-4 max-w-sm rounded-3xl bg-white p-8 text-center shadow-2xl">
-                        <img src="/icons/clock.png" alt="" width={48} height={48} className="mx-auto mb-3" style={{}} />
-                        <h2 className="text-xl font-black" style={{ color: OXFORD }}>
-                            {t('practice.exam_expired_title', 'Temps écoulé !')}
-                        </h2>
-                        <p className="text-muted-foreground mt-2 text-sm">{t('practice.exam_expired_desc', 'Tu as atteint la limite de temps.')}</p>
+                    <div className="rounded-3xl bg-white p-8 text-center shadow-2xl max-w-sm mx-4">
+                        <img src="/icons/clock.png" alt="" width={48} height={48} className="mx-auto mb-3" style={{ }} />
+                        <h2 className="text-xl font-black" style={{ color: OXFORD }}>{t('practice.exam_expired_title', 'Temps écoulé !')}</h2>
+                        <p className="mt-2 text-sm text-muted-foreground">{t('practice.exam_expired_desc', 'Tu as atteint la limite de temps.')}</p>
                         <button
                             className="mt-5 w-full rounded-xl py-3 text-sm font-black text-white"
                             style={{ background: OXFORD }}
@@ -455,41 +441,37 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
                 }
             `}</style>
 
-            <div className="player-font mx-auto max-w-2xl px-4 py-6 pt-16" style={{ paddingBottom: '120px' }}>
+            <div className="player-font mx-auto max-w-2xl py-6 px-4 pt-16" style={{ paddingBottom: '120px' }}>
+
                 {/* ── Header ── */}
                 <div style={{ marginBottom: 20 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            <div
-                                style={{
-                                    width: 36,
-                                    height: 36,
-                                    borderRadius: 10,
-                                    background: 'rgba(var(--player-accent-rgb),0.1)',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    flexShrink: 0,
-                                }}
-                            >
-                                <Icon name="book" size={18} style={{ opacity: 0.8 }} />
+                            <div style={{
+                                width: 36, height: 36,
+                                borderRadius: 10,
+                                background: 'rgba(var(--player-accent-rgb),0.1)',
+                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                flexShrink: 0,
+                            }}>
+                                <Icon name="book" size={18} style={{ opacity: 0.8, }} />
                             </div>
                             <div>
                                 <div style={{ fontWeight: 700, fontSize: '0.9375rem', lineHeight: 1.2 }}>Examen: {exam.name}</div>
-                                <div style={{ fontSize: '0.75rem', opacity: 0.5, marginTop: 2 }}>{exercise?.exercise_type?.name}</div>
+                                <div style={{ fontSize: '0.75rem', opacity: 0.5, marginTop: 2 }}>
+                                    {exercise?.exercise_type?.name}
+                                </div>
                             </div>
                         </div>
 
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                             {/* Question counter */}
-                            <div
-                                style={{
-                                    fontSize: '0.8125rem',
-                                    fontWeight: 600,
-                                    fontVariantNumeric: 'tabular-nums',
-                                    opacity: 0.55,
-                                }}
-                            >
+                            <div style={{
+                                fontSize: '0.8125rem',
+                                fontWeight: 600,
+                                fontVariantNumeric: 'tabular-nums',
+                                opacity: 0.55,
+                            }}>
                                 {overallProgressCount + 1}
                                 <span style={{ opacity: 0.5, margin: '0 3px' }}>/</span>
                                 {totalQuestionsInSession}
@@ -502,9 +484,14 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
                 </div>
 
                 {/* ── Exercise Content ── */}
-                <div className={visible ? 'question-enter' : 'question-exit'} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div
+                    className={visible ? 'question-enter' : 'question-exit'}
+                    style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+                >
                     {exercise.content?.passage && (
-                        <div className="passage-card prose prose-slate dark:prose-invert max-w-none">{coerceOption(exercise.content.passage)}</div>
+                        <div className="passage-card prose prose-slate dark:prose-invert max-w-none">
+                            {coerceOption(exercise.content.passage)}
+                        </div>
                     )}
 
                     <div className="player-card" style={{ padding: '24px' }}>
@@ -512,9 +499,7 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
                             key={`${exercise.id}-${question.id ?? currentQuestionIndex}`}
                             question={{ ...exercise.content, ...question }}
                             lang={exam.language?.slug ?? 'en'}
-                            onAnswer={(childId: string, ans: FormDataConvertible) =>
-                                handleAnswer(exercise.id, childId ?? String(currentQuestionIndex), ans)
-                            }
+                            onAnswer={(childId: string, ans: FormDataConvertible) => handleAnswer(exercise.id, childId ?? String(currentQuestionIndex), ans)}
                             selectedAnswer={answers[`${exercise.id}::${question.id ?? String(currentQuestionIndex)}`]}
                             disabled={false} // Exams don't lock inputs immediately!
                         />
@@ -524,7 +509,7 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
 
             {/* ── Bottom Action Bar ── */}
             <div
-                className={`fixed right-0 bottom-0 left-0 transition-all duration-300`}
+                className={`fixed bottom-0 left-0 right-0 transition-all duration-300`}
                 style={{
                     borderTop: '1px solid rgba(0,0,0,0.07)',
                     background: 'var(--background, #fff)',
@@ -544,15 +529,15 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
                     }}
                 >
                     <div style={{ flex: 1, minHeight: 48, display: 'flex', alignItems: 'center' }}>
-                        {submitError && (
-                            <p role="alert" className="text-sm font-medium text-red-600">
-                                {submitError}
-                            </p>
-                        )}
+                        {submitError && <p role="alert" className="text-sm font-medium text-red-600">{submitError}</p>}
                     </div>
 
                     {/* CTA button */}
-                    <button className={`btn-check ${submitting ? 'btn-submitting' : 'btn-default'}`} disabled={submitting} onClick={nextStep}>
+                    <button
+                        className={`btn-check ${submitting ? 'btn-submitting' : 'btn-default'}`}
+                        disabled={submitting}
+                        onClick={nextStep}
+                    >
                         {submitting ? (
                             <span style={{ opacity: 0.8 }}>{t('exercise.finish', 'Finish')}</span>
                         ) : (

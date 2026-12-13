@@ -1,12 +1,12 @@
-import { ConfettiBurst } from '@/components/confetti-burst';
-import { CeQuilFautRetenir } from '@/components/exercises/ce-quil-faut-retenir';
-import { Renard } from '@/components/renard';
-import { playSound } from '@/hooks/use-sound';
-import { cn } from '@/lib/utils';
 import { Head, Link } from '@inertiajs/react';
+import { useEffect } from 'react';
+import { ConfettiBurst } from '@/components/confetti-burst';
+import { playSound } from '@/hooks/use-sound';
 import { motion } from 'framer-motion';
 import { ArrowRight, Check, CheckCircle2, Clock, RotateCcw, Sparkles, TrendingUp, TriangleAlert, X } from 'lucide-react';
-import { useEffect } from 'react';
+import { CeQuilFautRetenir } from '@/components/exercises/ce-quil-faut-retenir';
+import { cn } from '@/lib/utils';
+import { Renard } from '@/components/renard';
 
 // AI-evaluated question types (essay/speaking/short-answer) return `explanation`
 // as an object ({concept,evidence,hint,french_translation}), not a string.
@@ -39,8 +39,8 @@ interface Props {
         title: string;
         exam?: {
             name: string;
-            language?: { name: string };
-        };
+            language?: { name: string }
+        }
     };
     report: {
         node_title?: string;
@@ -72,11 +72,7 @@ function AnneauDeScore({ pourcentage, reussi, seuil }: { pourcentage: number; re
     const part = Math.max(0, Math.min(1, pourcentage / 100));
 
     return (
-        <div
-            className="relative h-24 w-24 shrink-0 sm:h-32 sm:w-32"
-            role="img"
-            aria-label={`Précision : ${pourcentage} %, seuil de validation ${seuil} %`}
-        >
+        <div className="relative h-24 w-24 shrink-0 sm:h-32 sm:w-32" role="img" aria-label={`Précision : ${pourcentage} %, seuil de validation ${seuil} %`}>
             <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
                 <circle cx="60" cy="60" r={rayon} fill="none" strokeWidth="10" className="stroke-muted" />
                 <circle
@@ -92,11 +88,8 @@ function AnneauDeScore({ pourcentage, reussi, seuil }: { pourcentage: number; re
                 />
             </svg>
             <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className={cn(POLICE_TITRES, 'text-[26px] leading-none font-extrabold tabular-nums sm:text-4xl')}>
-                    {pourcentage}
-                    <span className="text-base sm:text-2xl">%</span>
-                </span>
-                <span className="text-muted-foreground mt-0.5 text-xs font-semibold">seuil {seuil} %</span>
+                <span className={cn(POLICE_TITRES, 'text-[26px] font-extrabold tabular-nums leading-none sm:text-4xl')}>{pourcentage}<span className="text-base sm:text-2xl">%</span></span>
+                <span className="mt-0.5 text-xs font-semibold text-muted-foreground">seuil {seuil} %</span>
             </div>
         </div>
     );
@@ -110,8 +103,8 @@ function Chiffre({ icone: Icone, libelle, valeur, ton }: { icone: typeof Clock; 
                 <Icone className="size-[18px]" />
             </span>
             <div className="min-w-0">
-                <p className="text-muted-foreground text-[13px] leading-tight font-medium">{libelle}</p>
-                <p className="text-foreground truncate text-[15px] font-bold">{valeur}</p>
+                <p className="text-[13px] font-medium leading-tight text-muted-foreground">{libelle}</p>
+                <p className="truncate text-[15px] font-bold text-foreground">{valeur}</p>
             </div>
         </div>
     );
@@ -139,7 +132,7 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
     const xpEarned = report?.xp_earned ?? 0;
     const timeSpent = report?.time_spent ?? 0;
     const nodeTitle = report?.node_title ?? node?.title ?? '';
-    const reussis = details.filter((d) => (d.accuracy ?? 0) >= 60).length;
+    const reussis = details.filter(d => (d.accuracy ?? 0) >= 60).length;
 
     // Victory sound + haptics on arrival (xp gained when the concept is mastered).
     useEffect(() => {
@@ -150,38 +143,28 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
         hidden: { opacity: 0 },
         show: {
             opacity: 1,
-            transition: { staggerChildren: 0.1 },
-        },
+            transition: { staggerChildren: 0.1 }
+        }
     };
 
     const item = {
         hidden: { opacity: 0, y: 20 },
-        show: { opacity: 1, y: 0 },
+        show: { opacity: 1, y: 0 }
     };
 
-    const statut = unavailable
-        ? 'Correction incomplète'
-        : isExam
-          ? passed
-              ? 'Palier validé'
-              : 'Reprises personnalisées'
-          : passed
-            ? 'Concept validé'
-            : 'À consolider';
+    const statut = unavailable ? 'Correction incomplète' : isExam ? (passed ? 'Palier validé' : 'Reprises personnalisées') : (passed ? 'Concept validé' : 'À consolider');
     // Memes boutons que la seance de reference et la page de resultat d'exercice.
-    const secondaire =
-        'inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3 sm:px-4 text-[15px] font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-    const principal =
-        'inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-base font-bold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+    const secondaire = 'inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3 sm:px-4 text-[15px] font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+    const principal = 'inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-base font-bold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
     // L'action adaptee au resultat, toujours visible dans la barre basse fixe.
     const actionPrincipale = passed
         ? { label: isExam ? 'Continuer mon parcours' : 'Concept suivant', href: '/lessons/next', icone: ArrowRight }
         : unavailable
-          ? { label: 'Réessayer la séance', href: route('node.start', node.id), icone: RotateCcw }
-          : isExam || hasRemediation
-            ? { label: 'Comprendre mes erreurs', href: '/lessons/next', icone: ArrowRight }
-            : { label: 'Refaire la séance', href: route('node.start', node.id), icone: RotateCcw };
+            ? { label: 'Réessayer la séance', href: route('node.start', node.id), icone: RotateCcw }
+            : isExam || hasRemediation
+                ? { label: 'Comprendre mes erreurs', href: '/lessons/next', icone: ArrowRight }
+                : { label: 'Refaire la séance', href: route('node.start', node.id), icone: RotateCcw };
     const actionSecondaire = passed
         ? { label: 'Parcours', href: '/dashboard' }
         : { label: isExam ? 'Mes reprises' : 'Revoir la leçon', href: isExam ? '/dashboard' : lessonId ? `/lessons/${lessonId}` : '/lessons/next' };
@@ -193,12 +176,12 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
             {passed && accuracy >= 80 && <ConfettiBurst />}
 
             {/* Barre haute fine : fermer, titre, bilan */}
-            <header className="border-border/70 bg-background/90 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+            <header className="fixed inset-x-0 top-0 z-40 border-b border-border/70 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
                 <div className="mx-auto flex h-12 max-w-4xl items-center gap-1 px-1">
                     <Link
                         href="/dashboard"
                         aria-label="Fermer les résultats"
-                        className="text-foreground hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                        className="grid size-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <X className="size-5" aria-hidden="true" />
                     </Link>
@@ -208,13 +191,15 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                 </div>
             </header>
 
-            <main className="palette-lecteur text-foreground mx-auto max-w-4xl px-4 pt-[calc(3.75rem+env(safe-area-inset-top))] pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
-                <motion.div variants={container} initial="hidden" animate="show" className="space-y-4 sm:space-y-8">
+            <main className="palette-lecteur mx-auto max-w-4xl px-4 pt-[calc(3.75rem+env(safe-area-inset-top))] pb-[calc(5.5rem+env(safe-area-inset-bottom))] text-foreground sm:px-6 lg:px-8">
+                <motion.div
+                    variants={container}
+                    initial="hidden"
+                    animate="show"
+                    className="space-y-4 sm:space-y-8"
+                >
                     {/* En-tete : statut, titre, message, anneau de score */}
-                    <motion.section
-                        variants={item}
-                        className="sm:border-border sm:bg-card relative sm:overflow-hidden sm:rounded-3xl sm:border sm:p-8"
-                    >
+                    <motion.section variants={item} className="relative sm:overflow-hidden sm:rounded-3xl sm:border sm:border-border sm:bg-card sm:p-8">
                         <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2 md:flex md:gap-8">
                             {/* La mascotte reagit au score, comme a la fin d'une lecon : elle
                                 applaudit, fete, ou encourage. (Les GIF de trophee generiques
@@ -234,54 +219,35 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                                             : 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-100',
                                     )}
                                 >
-                                    {passed ? (
-                                        <Check aria-hidden="true" className="h-4 w-4" />
-                                    ) : (
-                                        <TriangleAlert aria-hidden="true" className="h-4 w-4" />
-                                    )}
+                                    {passed ? <Check aria-hidden="true" className="h-4 w-4" /> : <TriangleAlert aria-hidden="true" className="h-4 w-4" />}
                                     {statut}
                                 </span>
-                                <h1
-                                    className={cn(
-                                        POLICE_TITRES,
-                                        'text-foreground text-[20px] leading-tight font-extrabold tracking-tight sm:text-3xl',
-                                    )}
-                                >
+                                <h1 className={cn(POLICE_TITRES, 'text-[20px] font-extrabold leading-tight tracking-tight text-foreground sm:text-3xl')}>
                                     {nodeTitle}
                                 </h1>
-                                <p className="text-muted-foreground mt-2 hidden text-base leading-relaxed md:block">
-                                    {unavailable
-                                        ? 'Une partie de la correction est indisponible. Ce problème technique ne compte pas comme une lacune : réessaie pour terminer la validation.'
-                                        : hasRemediation
-                                          ? 'Une reprise ciblée t’attend : revois la notion, entraîne-toi, puis valide à nouveau cet objectif.'
-                                          : isExam
-                                            ? passed
-                                                ? `Examen validé (≥${threshold} %). Continue ton parcours au niveau ${userLevel}.`
-                                                : `Il faut ${threshold} % pour valider ce palier. Revois les notions manquées avec une leçon ciblée et des exercices : l’examen se rouvrira ensuite.`
-                                            : passed
-                                              ? `Concept validé (≥${threshold} %). Tu peux passer au suivant.`
-                                              : `Il te faut ${threshold} % pour valider ce concept. Tu es à ${Math.round(accuracy)} % — refais une session ou revois la leçon.`}
-                                </p>
-                            </div>
-                            <AnneauDeScore pourcentage={Math.round(accuracy)} reussi={passed} seuil={threshold} />
-                            <p className="text-muted-foreground col-span-3 text-[15px] leading-snug md:hidden">
-                                {unavailable
-                                    ? 'Une partie de la correction est indisponible. Ce problème technique ne compte pas comme une lacune : réessaie pour terminer la validation.'
-                                    : hasRemediation
-                                      ? 'Une reprise ciblée t’attend : revois la notion, entraîne-toi, puis valide à nouveau cet objectif.'
-                                      : isExam
+                                <p className="mt-2 hidden text-base leading-relaxed text-muted-foreground md:block">
+                                    {unavailable ? 'Une partie de la correction est indisponible. Ce problème technique ne compte pas comme une lacune : réessaie pour terminer la validation.' : hasRemediation ? 'Une reprise ciblée t’attend : revois la notion, entraîne-toi, puis valide à nouveau cet objectif.' : isExam
                                         ? passed
                                             ? `Examen validé (≥${threshold} %). Continue ton parcours au niveau ${userLevel}.`
                                             : `Il faut ${threshold} % pour valider ce palier. Revois les notions manquées avec une leçon ciblée et des exercices : l’examen se rouvrira ensuite.`
-                                        : passed
-                                          ? `Concept validé (≥${threshold} %). Tu peux passer au suivant.`
-                                          : `Il te faut ${threshold} % pour valider ce concept. Tu es à ${Math.round(accuracy)} % — refais une session ou revois la leçon.`}
-                            </p>
+                                        : passed ? `Concept validé (≥${threshold} %). Tu peux passer au suivant.`
+                                            : `Il te faut ${threshold} % pour valider ce concept. Tu es à ${Math.round(accuracy)} % — refais une session ou revois la leçon.`}
+                                </p>
+                            </div>
+                            <AnneauDeScore pourcentage={Math.round(accuracy)} reussi={passed} seuil={threshold} />
+                            <p className="col-span-3 text-[15px] leading-snug text-muted-foreground md:hidden">
+                                    {unavailable ? 'Une partie de la correction est indisponible. Ce problème technique ne compte pas comme une lacune : réessaie pour terminer la validation.' : hasRemediation ? 'Une reprise ciblée t’attend : revois la notion, entraîne-toi, puis valide à nouveau cet objectif.' : isExam
+                                        ? passed
+                                            ? `Examen validé (≥${threshold} %). Continue ton parcours au niveau ${userLevel}.`
+                                            : `Il faut ${threshold} % pour valider ce palier. Revois les notions manquées avec une leçon ciblée et des exercices : l’examen se rouvrira ensuite.`
+                                        : passed ? `Concept validé (≥${threshold} %). Tu peux passer au suivant.`
+                                            : `Il te faut ${threshold} % pour valider ce concept. Tu es à ${Math.round(accuracy)} % — refais une session ou revois la leçon.`}
+                                </p>
                         </div>
                     </motion.section>
 
                     {/* Chiffres de la seance */}
-                    <motion.div variants={item} className="border-border grid grid-cols-2 gap-x-3 border-y lg:grid-cols-4">
+                    <motion.div variants={item} className="grid grid-cols-2 gap-x-3 border-y border-border lg:grid-cols-4">
                         <Chiffre
                             icone={Clock}
                             libelle="Temps total"
@@ -311,22 +277,19 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                     {/* Detailed Analysis */}
                     {details.length > 0 && (
                         <motion.section variants={item}>
-                            <h2 className={cn(POLICE_TITRES, 'text-foreground mb-1 text-[18px] font-extrabold sm:text-xl')}>
+                            <h2 className={cn(POLICE_TITRES, 'mb-1 text-[18px] font-extrabold text-foreground sm:text-xl')}>
                                 Ta correction, exercice par exercice
                             </h2>
                             {details.map((detail, idx) => {
                                 const exerciceReussi = (detail.accuracy ?? 0) >= 60;
                                 return (
-                                    <article key={idx} className="border-border border-b">
+                                    <article key={idx} className="border-b border-border">
                                         <header className="flex min-h-14 items-center justify-between gap-3 py-2">
                                             <div className="flex min-w-0 items-center gap-3">
-                                                <span
-                                                    aria-hidden="true"
-                                                    className="bg-primary/10 text-primary-texte flex size-8 shrink-0 items-center justify-center rounded-lg text-[14px] font-bold"
-                                                >
+                                                <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-[14px] font-bold text-primary-texte">
                                                     {idx + 1}
                                                 </span>
-                                                <h3 className="text-foreground truncate text-[0.9375rem] font-bold">
+                                                <h3 className="truncate text-[0.9375rem] font-bold text-foreground">
                                                     <span className="sr-only">Exercice {idx + 1} : </span>
                                                     {detail.type ?? detail.title ?? ''}
                                                 </h3>
@@ -339,17 +302,16 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                                                         : 'bg-red-100 text-red-900 dark:bg-red-950/60 dark:text-red-100',
                                                 )}
                                             >
-                                                {exerciceReussi ? (
-                                                    <Check aria-hidden="true" className="h-4 w-4" />
-                                                ) : (
-                                                    <X aria-hidden="true" className="h-4 w-4" />
-                                                )}
+                                                {exerciceReussi ? <Check aria-hidden="true" className="h-4 w-4" /> : <X aria-hidden="true" className="h-4 w-4" />}
                                                 {Math.round(detail.accuracy ?? 0)}%
                                             </span>
                                         </header>
-                                        <ol className="divide-border/60 divide-y">
+                                        <ol className="divide-y divide-border/60">
                                             {(Array.isArray(detail.feedback) ? detail.feedback : []).map((f, fIdx) => (
-                                                <li key={fIdx} className="py-3">
+                                                <li
+                                                    key={fIdx}
+                                                    className="py-3"
+                                                >
                                                     <div className="flex items-start gap-3">
                                                         <span
                                                             className={cn(
@@ -357,15 +319,11 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                                                                 f.correct ? 'bg-emerald-700' : 'bg-red-700',
                                                             )}
                                                         >
-                                                            {f.correct ? (
-                                                                <Check aria-hidden="true" className="h-4 w-4" />
-                                                            ) : (
-                                                                <X aria-hidden="true" className="h-4 w-4" />
-                                                            )}
+                                                            {f.correct ? <Check aria-hidden="true" className="h-4 w-4" /> : <X aria-hidden="true" className="h-4 w-4" />}
                                                             <span className="sr-only">{f.correct ? 'Bonne réponse' : 'Réponse incorrecte'}</span>
                                                         </span>
                                                         <div className="min-w-0 flex-1">
-                                                            <p className="text-foreground text-[15px] leading-snug font-semibold">
+                                                            <p className="text-[15px] font-semibold leading-snug text-foreground">
                                                                 {f.question_text || `Question ${fIdx + 1}`}
                                                             </p>
                                                             {!f.correct && (
@@ -373,12 +331,10 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                                                                     {f.given_answer ? (
                                                                         <p className="text-red-800 dark:text-red-200">
                                                                             <span className="text-muted-foreground">Ta réponse : </span>
-                                                                            <span className="font-semibold line-through">
-                                                                                {asText(f.given_answer)}
-                                                                            </span>
+                                                                            <span className="font-semibold line-through">{asText(f.given_answer)}</span>
                                                                         </p>
                                                                     ) : (
-                                                                        <p className="text-muted-foreground italic">Aucune réponse donnée</p>
+                                                                        <p className="italic text-muted-foreground">Aucune réponse donnée</p>
                                                                     )}
                                                                     {f.expected_answer && (
                                                                         <p className="text-emerald-800 dark:text-emerald-200">
@@ -406,7 +362,7 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
 
             {/* Barre d'action basse, hors des sections animees (un parent transforme
                 deviendrait le repere du position:fixed). */}
-            <nav className="border-border/70 bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl" aria-label="Et maintenant ?">
+            <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/90 backdrop-blur-xl" aria-label="Et maintenant ?">
                 <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
                     <Link href={actionSecondaire.href} className={secondaire}>
                         {actionSecondaire.label}

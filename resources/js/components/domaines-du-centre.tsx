@@ -67,9 +67,9 @@ export default function DomainesDuCentre({
         <Card>
             <CardHeader>
                 <CardTitle className="text-base">Adresses du centre</CardTitle>
-                <p className="text-muted-foreground text-xs">
-                    Un mot seul crée un sous-domaine (« ecole » donne ecole.{reglages.racine}), actif tout de suite. Un domaine propre
-                    (prepa.ecole.cm) n'est actif qu'après vérification DNS.
+                <p className="text-xs text-muted-foreground">
+                    Un mot seul crée un sous-domaine (« ecole » donne ecole.{reglages.racine}), actif tout de suite. Un domaine
+                    propre (prepa.ecole.cm) n'est actif qu'après vérification DNS.
                 </p>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -79,12 +79,10 @@ export default function DomainesDuCentre({
                     </div>
                 )}
 
-                {domaines.length === 0 && (
-                    <p className="text-muted-foreground text-sm">Aucune adresse : le centre s'ouvre sur l'adresse principale.</p>
-                )}
+                {domaines.length === 0 && <p className="text-sm text-muted-foreground">Aucune adresse : le centre s'ouvre sur l'adresse principale.</p>}
 
                 {domaines.map((d) => (
-                    <div key={d.id} className="border-border space-y-2 rounded-lg border p-3 text-sm">
+                    <div key={d.id} className="space-y-2 rounded-lg border border-border p-3 text-sm">
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="font-medium break-all">{d.host}</span>
                             <Badge variant="secondary">{d.type === 'subdomain' ? 'Sous-domaine' : 'Domaine propre'}</Badge>
@@ -93,7 +91,7 @@ export default function DomainesDuCentre({
                         </div>
 
                         {!d.verifie && (
-                            <div className="bg-muted space-y-1 rounded-md p-2 text-xs">
+                            <div className="space-y-1 rounded-md bg-muted p-2 text-xs">
                                 <p>Demandez au centre de créer chez son hébergeur DNS l'un des deux enregistrements :</p>
                                 <p>
                                     TXT <code className="break-all">{d.txt_nom}</code> = <code className="break-all">{d.txt_valeur}</code>

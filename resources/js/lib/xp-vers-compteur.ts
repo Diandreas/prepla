@@ -20,8 +20,7 @@ export function envolerXpVersCompteur(depuis: HTMLElement | null, xp: number): v
     const bulle = document.createElement('span');
     bulle.textContent = `+${xp} XP`;
     bulle.setAttribute('aria-hidden', 'true');
-    bulle.className =
-        'xp-vers-compteur pointer-events-none fixed z-[100] whitespace-nowrap text-sm font-extrabold text-amber-600 dark:text-amber-300';
+    bulle.className = 'xp-vers-compteur pointer-events-none fixed z-[100] whitespace-nowrap text-sm font-extrabold text-amber-600 dark:text-amber-300';
     bulle.style.left = `${a.left + a.width / 2}px`;
     bulle.style.top = `${a.top + a.height / 2}px`;
     document.body.appendChild(bulle);

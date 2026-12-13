@@ -1,8 +1,8 @@
 import { ArtIcon } from '@/components/art-icon';
 import { Illustration } from '@/components/illustration';
 import { Renard } from '@/components/renard';
-import AppLayout from '@/layouts/app-layout';
 import { instanceCourante } from '@/lib/instance';
+import AppLayout from '@/layouts/app-layout';
 import type { ExamRecord, ExamSection, SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 import * as Flags from 'country-flag-icons/react/3x2';
@@ -88,13 +88,14 @@ export default function ExamDashboard({
     prochain,
 }: Props) {
     const isBeginner = ['A0', 'A1', 'A2'].includes(learnerLevel);
-    const availableSections = exam.sections.filter((section) => (section.exercise_types?.length ?? 0) > 0);
+    const availableSections = exam.sections.filter(section => (section.exercise_types?.length ?? 0) > 0);
     const { t } = useTranslation();
     const { flash } = usePage<SharedData & { flash?: { error?: string; success?: string } }>().props;
     // La durée du niveau quand l'examen la publie : un examen peut annoncer un
     // temps COMMUN à deux modules — telc donne 90 minutes pour la lecture et les
     // Sprachbausteine ensemble — et la somme des modules la dépasserait alors.
-    const totalExamMinutes = levelDuration ?? (exam.sections.reduce((total, section) => total + (section.time_limit ?? 0), 0) || 180);
+    const totalExamMinutes =
+        levelDuration ?? (exam.sections.reduce((total, section) => total + (section.time_limit ?? 0), 0) || 180);
     const attempts = Object.values(sectionProgress).reduce((total, count) => total + count, 0);
     // Les parties de l'épreuve, regroupées par module et dans l'ordre. C'est sous
     // ces noms que le candidat révise, et non sous nos noms de formats internes.
@@ -112,8 +113,7 @@ export default function ExamDashboard({
 
     // Un module de l'épreuve tient en une ligne repliée : ses parties s'ouvrent
     // sur demande, la page ne fait plus quatre écrans.
-    const ligne =
-        'hover:bg-muted/50 focus-visible:ring-ring flex min-h-14 items-center gap-3 px-3 py-2 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset';
+    const ligne = 'hover:bg-muted/50 focus-visible:ring-ring flex min-h-14 items-center gap-3 px-3 py-2 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset';
     const titreSection = 'text-muted-foreground mb-2 px-1 text-xs font-bold tracking-wider uppercase';
 
     return (
@@ -199,22 +199,12 @@ export default function ExamDashboard({
                                         className="group border-border bg-card hover:border-primary/50 focus-visible:ring-ring flex min-h-[72px] items-center gap-2.5 rounded-2xl border p-2.5 transition-colors focus-visible:ring-2 focus-visible:outline-none sm:gap-4 sm:p-4"
                                     >
                                         {instanceCourante().mascotte && skillScenes[section.skill_type] ? (
-                                            <Illustration
-                                                src={skillScenes[section.skill_type]}
-                                                alt=""
-                                                size={44}
-                                                className="mx-0 size-9 shrink-0 drop-shadow-none min-[400px]:size-11"
-                                            />
+                                            <Illustration src={skillScenes[section.skill_type]} alt="" size={44} className="mx-0 size-9 shrink-0 drop-shadow-none min-[400px]:size-11" />
                                         ) : (
                                             <ArtIcon name={skill.icon} size={40} tone={skill.tone} />
                                         )}
                                         <div className="min-w-0 flex-1">
-                                            <h3
-                                                lang="fr"
-                                                className="text-foreground line-clamp-2 text-sm leading-tight font-extrabold break-words hyphens-auto sm:text-base"
-                                            >
-                                                {section.name}
-                                            </h3>
+                                            <h3 lang="fr" className="text-foreground line-clamp-2 text-sm leading-tight font-extrabold break-words hyphens-auto sm:text-base">{section.name}</h3>
                                             <p className="text-muted-foreground mt-0.5 truncate text-xs font-semibold">
                                                 {count > 0 ? (
                                                     <span className="text-emerald-700 dark:text-emerald-300">
@@ -267,9 +257,7 @@ export default function ExamDashboard({
                                             : `Durée de référence : ${totalExamMinutes} min. Le contenu disponible peut ne pas couvrir une épreuve complète.`}
                                     </p>
                                 </div>
-                                <span className="text-primary-texte hidden shrink-0 text-sm font-bold min-[400px]:inline">
-                                    {t('practice.exam_mode_start')}
-                                </span>
+                                <span className="text-primary-texte hidden shrink-0 text-sm font-bold min-[400px]:inline">{t('practice.exam_mode_start')}</span>
                                 <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0 min-[400px]:hidden" aria-hidden="true" />
                             </Link>
                         ) : (
@@ -316,17 +304,9 @@ export default function ExamDashboard({
                                                     <>
                                                         <p className="text-foreground text-sm leading-tight font-bold">
                                                             {label}
-                                                            {part.name_fr && (
-                                                                <span className="text-muted-foreground ml-1.5 text-xs font-medium">
-                                                                    {part.name_fr}
-                                                                </span>
-                                                            )}
+                                                            {part.name_fr && <span className="text-muted-foreground ml-1.5 text-xs font-medium">{part.name_fr}</span>}
                                                         </p>
-                                                        {part.task && (
-                                                            <p className="text-muted-foreground mt-0.5 line-clamp-2 text-xs leading-snug sm:line-clamp-none">
-                                                                {part.task}
-                                                            </p>
-                                                        )}
+                                                        {part.task && <p className="text-muted-foreground mt-0.5 line-clamp-2 text-xs leading-snug sm:line-clamp-none">{part.task}</p>}
                                                         <p className="text-muted-foreground mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-xs font-semibold">
                                                             {part.items != null && (
                                                                 <span>
@@ -347,9 +327,7 @@ export default function ExamDashboard({
                                                             ) : (
                                                                 <span className="text-sky-700 dark:text-sky-300">tâche reconstituée</span>
                                                             )}
-                                                            {!part.exercise_type_id && (
-                                                                <span>{part.raison ?? 'entraînement pas encore disponible'}</span>
-                                                            )}
+                                                            {!part.exercise_type_id && <span>{part.raison ?? 'entraînement pas encore disponible'}</span>}
                                                         </p>
                                                     </>
                                                 );
@@ -358,10 +336,7 @@ export default function ExamDashboard({
                                                     <li key={part.section_slug + '-' + (part.part ?? index)}>
                                                         {part.exercise_type_id ? (
                                                             <Link
-                                                                href={
-                                                                    route('practice.drill.type', [exam.id, part.exercise_type_id]) +
-                                                                    (part.part ? '?partie=' + part.part : '')
-                                                                }
+                                                                href={route('practice.drill.type', [exam.id, part.exercise_type_id]) + (part.part ? '?partie=' + part.part : '')}
                                                                 className="group hover:bg-muted/60 focus-visible:ring-ring flex min-h-14 items-center gap-3 py-2 pr-3 pl-4 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
                                                             >
                                                                 <div className="min-w-0 flex-1">{corps}</div>
@@ -397,8 +372,7 @@ export default function ExamDashboard({
                             )}
                             {pedagogicalCount > 0 && (
                                 <p className="mt-1">
-                                    Les compétences ci-dessus proposent aussi {pedagogicalCount} formats d’entraînement qui ne reproduisent pas une
-                                    partie de l’épreuve.
+                                    Les compétences ci-dessus proposent aussi {pedagogicalCount} formats d’entraînement qui ne reproduisent pas une partie de l’épreuve.
                                 </p>
                             )}
                         </details>
@@ -413,9 +387,7 @@ export default function ExamDashboard({
                         <Link href={route('errors.practice')} className={`group ${ligne}`}>
                             <ArtIcon name="review" size={32} tone="rose" />
                             <div className="min-w-0 flex-1">
-                                <p className="text-foreground text-[15px] leading-tight font-bold">
-                                    {t('practice.mistakes_review_title', 'Rebondir après une erreur')}
-                                </p>
+                                <p className="text-foreground text-[15px] leading-tight font-bold">{t('practice.mistakes_review_title', 'Rebondir après une erreur')}</p>
                                 <p className="text-muted-foreground mt-0.5 truncate text-xs">
                                     {t('practice.mistakes_review_desc', 'Reprends ce qui t’a posé problème et consolide tes acquis.')}
                                 </p>
@@ -425,9 +397,7 @@ export default function ExamDashboard({
                         <Link href={route('dictionary.index')} className={`group ${ligne}`}>
                             <ArtIcon name="vocabulary" size={32} tone="mint" />
                             <div className="min-w-0 flex-1">
-                                <p className="text-foreground text-[15px] leading-tight font-bold">
-                                    {t('practice.dictionary_title', 'Mon dictionnaire')}
-                                </p>
+                                <p className="text-foreground text-[15px] leading-tight font-bold">{t('practice.dictionary_title', 'Mon dictionnaire')}</p>
                                 <p className="text-muted-foreground mt-0.5 truncate text-xs">
                                     {t('practice.dictionary_desc', 'Retrouve tes mots sauvegardés et révise-les régulièrement.')}
                                 </p>

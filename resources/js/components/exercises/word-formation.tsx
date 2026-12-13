@@ -20,7 +20,7 @@ export function WordFormation({ question, onAnswer, selectedAnswer, disabled }: 
 
     return (
         <div className="space-y-4">
-            <div data-enonce className="bg-muted/30 rounded-2xl border-[1.5px] p-4 text-base leading-[3.25rem] sm:p-6">
+            <div data-enonce className="rounded-2xl border-[1.5px] bg-muted/30 p-4 text-base leading-[3.25rem] sm:p-6">
                 {parts.map((part, index) => (
                     <span key={index}>
                         {part}
@@ -43,7 +43,9 @@ export function WordFormation({ question, onAnswer, selectedAnswer, disabled }: 
 
             <div className="flex items-center gap-2">
                 <span className="text-muted-foreground text-[0.9375rem]">Mot racine :</span>
-                <span className="bg-primary/10 text-primary rounded-lg px-3 py-1 font-mono text-base font-bold">{question.root_word}</span>
+                <span className="bg-primary/10 text-primary rounded-lg px-3 py-1 font-mono text-base font-bold">
+                    {question.root_word}
+                </span>
             </div>
         </div>
     );

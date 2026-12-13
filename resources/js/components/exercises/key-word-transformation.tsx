@@ -23,11 +23,11 @@ export function KeyWordTransformation({ question, onAnswer, selectedAnswer, disa
     return (
         <div className="space-y-4">
             <p className="text-muted-foreground text-sm">
-                Complète la seconde phrase pour qu'elle ait le même sens que la première, en utilisant le mot imposé. Entre 2 et 5 mots, mot imposé
-                compris, sans le modifier.
+                Complète la seconde phrase pour qu'elle ait le même sens que la première, en utilisant le mot
+                imposé. Entre 2 et 5 mots, mot imposé compris, sans le modifier.
             </p>
 
-            <div className="bg-muted/30 space-y-3 rounded-xl border p-4">
+            <div className="space-y-3 rounded-xl border bg-muted/30 p-4">
                 <p className="text-sm font-medium">{question.original_sentence}</p>
                 <div className="flex items-center gap-2">
                     <span className="text-muted-foreground text-sm">Mot imposé :</span>

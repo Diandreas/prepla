@@ -50,7 +50,9 @@ export function Ordering({ question, onAnswer, selectedAnswer, disabled }: Order
             {/* Ordre en cours de construction */}
             <div className="border-border min-h-[60px] space-y-2 rounded-xl border-2 border-dashed p-3">
                 {ordered.length === 0 && (
-                    <p className="text-muted-foreground py-2 text-center text-sm">Clique les éléments ci-dessous pour les mettre dans l'ordre.</p>
+                    <p className="text-muted-foreground py-2 text-center text-sm">
+                        Clique les éléments ci-dessous pour les mettre dans l'ordre.
+                    </p>
                 )}
                 {ordered.map((item, i) => (
                     <button
@@ -69,7 +71,9 @@ export function Ordering({ question, onAnswer, selectedAnswer, disabled }: Order
             </div>
 
             {ordered.length > 0 && !disabled && (
-                <p className="text-muted-foreground text-xs">Clique un élément déjà placé pour le retirer et le remettre ailleurs.</p>
+                <p className="text-muted-foreground text-xs">
+                    Clique un élément déjà placé pour le retirer et le remettre ailleurs.
+                </p>
             )}
 
             {/* Éléments restants */}

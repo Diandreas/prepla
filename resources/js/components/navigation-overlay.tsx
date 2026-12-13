@@ -1,6 +1,6 @@
-import { LoadingAnimation } from '@/components/loading-animation';
 import { router } from '@inertiajs/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import { LoadingAnimation } from '@/components/loading-animation';
 
 /**
  * Branded loading overlay (the "sablier" / loading.gif) shown during Inertia page
@@ -15,10 +15,7 @@ export function NavigationOverlay() {
 
     useEffect(() => {
         const clear = () => {
-            if (timer.current) {
-                clearTimeout(timer.current);
-                timer.current = null;
-            }
+            if (timer.current) { clearTimeout(timer.current); timer.current = null; }
         };
 
         const offStart = router.on('start', () => {
@@ -30,26 +27,18 @@ export function NavigationOverlay() {
                 setActive(true);
             }, 220);
         });
-        const stop = () => {
-            clear();
-            setActive(false);
-        };
+        const stop = () => { clear(); setActive(false); };
         const offFinish = router.on('finish', stop);
         const offCancel = router.on('cancel', stop);
 
-        return () => {
-            clear();
-            offStart();
-            offFinish();
-            offCancel();
-        };
+        return () => { clear(); offStart(); offFinish(); offCancel(); };
     }, []);
 
     if (!active) return null;
 
     return (
         <div className="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center">
-            <div className="bg-background/65 absolute inset-0 backdrop-blur-[2px]" />
+            <div className="absolute inset-0 bg-background/65 backdrop-blur-[2px]" />
             <div className="relative">
                 <LoadingAnimation size={120} />
             </div>

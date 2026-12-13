@@ -1,7 +1,7 @@
-import { Button } from '@/components/ui/button';
 import { instanceCourante } from '@/lib/instance';
 import { router, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
 
 /**
  * Demander son numéro à qui est entré par Google.
@@ -41,19 +41,11 @@ export function PhonePrompt() {
     }
 
     return (
-        <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="phone-prompt-title"
-            className="fixed inset-0 z-[120] flex items-end justify-center bg-black/40 p-0 backdrop-blur-sm sm:items-center sm:p-4"
-        >
-            <div className="border-border bg-card w-full max-w-sm rounded-t-2xl border p-5 shadow-2xl sm:rounded-2xl">
-                <h2 id="phone-prompt-title" className="text-base font-bold">
-                    Ton numéro de téléphone
-                </h2>
-                <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
-                    Pour te joindre si ton compte a un souci, et te demander ton avis sur {instanceCourante().nom}. Jamais partagé, et tu peux
-                    refuser.
+        <div role="dialog" aria-modal="true" aria-labelledby="phone-prompt-title" className="fixed inset-0 z-[120] flex items-end justify-center bg-black/40 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+            <div className="w-full max-w-sm rounded-t-2xl border border-border bg-card p-5 shadow-2xl sm:rounded-2xl">
+                <h2 id="phone-prompt-title" className="text-base font-bold">Ton numéro de téléphone</h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                    Pour te joindre si ton compte a un souci, et te demander ton avis sur {instanceCourante().nom}. Jamais partagé, et tu peux refuser.
                 </p>
 
                 <form onSubmit={submit} className="mt-4 space-y-3">
@@ -64,7 +56,7 @@ export function PhonePrompt() {
                         inputMode="tel"
                         aria-label="Numéro de téléphone"
                         placeholder="+237 6 00 00 00 00"
-                        className="border-border bg-background focus:border-primary focus:ring-primary w-full rounded-lg border px-3 py-2.5 text-sm focus:ring-1 focus:outline-none"
+                        className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                         value={form.data.phone}
                         onChange={(event) => form.setData('phone', event.target.value)}
                         maxLength={32}

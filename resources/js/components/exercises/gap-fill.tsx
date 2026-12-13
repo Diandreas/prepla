@@ -40,16 +40,14 @@ export function GapFill({ question, onAnswer, selectedAnswer, disabled, revealed
 
     // mcq-cloze (seeded) maps to this component WITH options → mode QCM inline.
     if (options.length > 0) {
-        const correct = String(question.correct_answer ?? '')
-            .trim()
-            .toUpperCase();
+        const correct = String(question.correct_answer ?? '').trim().toUpperCase();
         const selLetter = (typeof selectedAnswer === 'string' ? selectedAnswer : '').toUpperCase();
         const selIdx = selLetter.length === 1 ? selLetter.charCodeAt(0) - 65 : -1;
         return (
             <div className="space-y-4">
                 <p data-enonce className="lecteur-enonce leading-relaxed">
                     {parts[0]}
-                    <span className="border-primary text-primary mx-1 inline-block min-w-[80px] border-b-2 px-1 text-center">
+                    <span className="mx-1 inline-block min-w-[80px] border-b-2 border-primary px-1 text-center text-primary">
                         {selIdx >= 0 && selIdx < options.length ? options[selIdx] : ' '}
                     </span>
                     {parts.slice(1).join('___')}
@@ -107,7 +105,8 @@ export function GapFill({ question, onAnswer, selectedAnswer, disabled, revealed
     }
 
     // Plusieurs blancs : un champ par blanc, réponse indexée par position.
-    const values: Record<string, string> = selectedAnswer && typeof selectedAnswer === 'object' ? selectedAnswer : {};
+    const values: Record<string, string> =
+        selectedAnswer && typeof selectedAnswer === 'object' ? selectedAnswer : {};
 
     const setGap = (index: number, next: string) => {
         onAnswer(question.id, { ...values, [String(index)]: next });
@@ -140,7 +139,9 @@ export function GapFill({ question, onAnswer, selectedAnswer, disabled, revealed
                     );
                 })}
             </p>
-            <p className="text-muted-foreground text-[0.8125rem]">Cette phrase compte {gapCount} blancs : remplis-les tous avant de vérifier.</p>
+            <p className="text-[0.8125rem] text-muted-foreground">
+                Cette phrase compte {gapCount} blancs : remplis-les tous avant de vérifier.
+            </p>
         </div>
     );
 }

@@ -1,35 +1,16 @@
+import { Head, Link, router } from '@inertiajs/react';
+import { useState } from 'react';
+import AppLayout from '@/layouts/app-layout';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import AppLayout from '@/layouts/app-layout';
-import { useT, type Vars } from '@/lib/i18n/traduire';
-import { dateHeure, ilYA } from '@/lib/suivi';
-import { Head, Link, router } from '@inertiajs/react';
 import { UserPlus } from 'lucide-react';
-import { useState } from 'react';
+import { dateHeure, ilYA } from '@/lib/suivi';
+import { useT, type Vars } from '@/lib/i18n/traduire';
 
-interface Classe {
-    id: number;
-    name: string;
-    level: string | null;
-    eleves: number;
-    derniere_activite: string | null;
-}
-interface Membre {
-    id: number;
-    name: string;
-    email: string;
-    role: string;
-    depuis: string | null;
-    classes: Classe[];
-}
-interface Invitation {
-    id: number;
-    name: string;
-    email: string;
-    role: string;
-    expire: string | null;
-}
+interface Classe { id: number; name: string; level: string | null; eleves: number; derniere_activite: string | null }
+interface Membre { id: number; name: string; email: string; role: string; depuis: string | null; classes: Classe[] }
+interface Invitation { id: number; name: string; email: string; role: string; expire: string | null }
 
 /** Une classe qui ne travaille plus depuis une semaine se voit d'un coup d'oeil. */
 function etat(derniere: string | null, t: (fr: string, vars?: Vars) => string): { texte: string; classe: string } {
@@ -39,11 +20,7 @@ function etat(derniere: string | null, t: (fr: string, vars?: Vars) => string): 
     return { texte: t('Active · {quand}', { quand: ilYA(derniere) }), classe: 'text-emerald-600 dark:text-emerald-400' };
 }
 
-interface ClasseCourte {
-    id: number;
-    name: string;
-    level: string | null;
-}
+interface ClasseCourte { id: number; name: string; level: string | null }
 
 /**
  * Confier une classe existante a un membre de l'equipe. Un enseignant peut en
@@ -56,33 +33,22 @@ function AttribuerUneClasse({ membreId, dejaTenues, toutes }: { membreId: number
     if (libres.length === 0) return null;
     return (
         <div className="flex flex-wrap items-center gap-2 pt-1">
-            <label htmlFor={`attribuer-${membreId}`} className="sr-only">
-                {t('Attribuer une classe')}
-            </label>
+            <label htmlFor={`attribuer-${membreId}`} className="sr-only">{t('Attribuer une classe')}</label>
             <select
                 id={`attribuer-${membreId}`}
                 value={choix}
                 onChange={(e) => setChoix(e.target.value)}
-                className="border-border bg-background focus:border-primary focus:ring-primary min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm focus:ring-1 focus:outline-none"
+                className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             >
                 <option value="">{t('Attribuer une classe…')}</option>
                 {libres.map((k) => (
-                    <option key={k.id} value={k.id}>
-                        {k.name}
-                        {k.level ? ` · ${k.level}` : ''}
-                    </option>
+                    <option key={k.id} value={k.id}>{k.name}{k.level ? ` · ${k.level}` : ''}</option>
                 ))}
             </select>
             <Button
                 size="sm"
                 disabled={!choix}
-                onClick={() =>
-                    router.post(
-                        route('center.equipe.classes.attacher', Number(choix)),
-                        { user_id: membreId },
-                        { preserveScroll: true, onSuccess: () => setChoix('') },
-                    )
-                }
+                onClick={() => router.post(route('center.equipe.classes.attacher', Number(choix)), { user_id: membreId }, { preserveScroll: true, onSuccess: () => setChoix('') })}
             >
                 {t('Attribuer')}
             </Button>
@@ -96,21 +62,15 @@ function ConfierA({ classeId, equipe }: { classeId: number; equipe: { id: number
     const [choix, setChoix] = useState('');
     return (
         <div className="flex flex-wrap items-center gap-2">
-            <label htmlFor={`confier-${classeId}`} className="sr-only">
-                {t('Confier à')}
-            </label>
+            <label htmlFor={`confier-${classeId}`} className="sr-only">{t('Confier à')}</label>
             <select
                 id={`confier-${classeId}`}
                 value={choix}
                 onChange={(e) => setChoix(e.target.value)}
-                className="border-border bg-background focus:border-primary focus:ring-primary min-w-0 flex-1 rounded-lg border px-3 py-1.5 text-sm focus:ring-1 focus:outline-none"
+                className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             >
                 <option value="">{t('Confier à…')}</option>
-                {equipe.map((m) => (
-                    <option key={m.id} value={m.id}>
-                        {m.name}
-                    </option>
-                ))}
+                {equipe.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
             </select>
             <Button
                 size="sm"
@@ -130,13 +90,11 @@ function LigneDeClasse({ k, onRetirer }: { k: Classe; onRetirer?: () => void }) 
     if (onRetirer) {
         return (
             <div className="flex items-stretch gap-2">
-                <div className="min-w-0 flex-1">
-                    <LigneDeClasse k={k} />
-                </div>
+                <div className="min-w-0 flex-1"><LigneDeClasse k={k} /></div>
                 <button
                     type="button"
                     onClick={onRetirer}
-                    className="text-muted-foreground rounded-md border px-3 text-xs font-semibold transition hover:border-rose-300 hover:text-rose-600"
+                    className="rounded-md border px-3 text-xs font-semibold text-muted-foreground transition hover:border-rose-300 hover:text-rose-600"
                     title={t('Retirer cette classe à cet enseignant')}
                 >
                     {t('Retirer')}
@@ -147,7 +105,7 @@ function LigneDeClasse({ k, onRetirer }: { k: Classe; onRetirer?: () => void }) 
     return (
         <Link
             href={route('center.classes.show', k.id)}
-            className="hover:border-primary/40 hover:bg-muted/40 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-md border px-3 py-2 text-sm transition"
+            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-md border px-3 py-2 text-sm transition hover:border-primary/40 hover:bg-muted/40"
         >
             <span className="font-medium">
                 {k.name}
@@ -155,9 +113,7 @@ function LigneDeClasse({ k, onRetirer }: { k: Classe; onRetirer?: () => void }) 
             </span>
             <span className="flex items-center gap-3 text-xs tabular-nums">
                 <span className="text-muted-foreground">{k.eleves > 1 ? t('{n} élèves', { n: k.eleves }) : t('{n} élève', { n: k.eleves })}</span>
-                <span className={e.classe} title={dateHeure(k.derniere_activite)}>
-                    {e.texte}
-                </span>
+                <span className={e.classe} title={dateHeure(k.derniere_activite)}>{e.texte}</span>
             </span>
         </Link>
     );
@@ -188,7 +144,7 @@ export default function Equipe({
             <div className="mx-auto w-full max-w-4xl space-y-5 p-4 md:p-6">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <p className="text-muted-foreground text-sm">{centre.name}</p>
+                        <p className="text-sm text-muted-foreground">{centre.name}</p>
                         <h1 className="text-2xl font-bold tracking-tight">{t('Équipe')}</h1>
                     </div>
                     <Button asChild size="sm">
@@ -202,9 +158,7 @@ export default function Equipe({
                     <Card className="border-amber-300/70 dark:border-amber-900">
                         <CardHeader className="pb-2">
                             <CardTitle className="text-base">{t('Classes sans enseignant')}</CardTitle>
-                            <p className="text-muted-foreground text-xs">
-                                {t("Personne n'y est rattaché : leurs élèves ne sont suivis par aucun professeur.")}
-                            </p>
+                            <p className="text-xs text-muted-foreground">{t("Personne n'y est rattaché : leurs élèves ne sont suivis par aucun professeur.")}</p>
                         </CardHeader>
                         <CardContent className="space-y-2">
                             {classesSansEnseignant.map((k) => (
@@ -227,38 +181,22 @@ export default function Equipe({
                                         {m.role === 'center_admin' ? t('Responsable') : t('Enseignant')}
                                     </Badge>
                                 </div>
-                                <p className="text-muted-foreground text-xs">
+                                <p className="text-xs text-muted-foreground">
                                     {m.email}
-                                    {m.depuis && (
-                                        <>
-                                            {t(" · dans l'équipe depuis {date}", {
-                                                date: new Date(m.depuis).toLocaleDateString(locale, { month: 'long', year: 'numeric' }),
-                                            })}
-                                        </>
-                                    )}
+                                    {m.depuis && <>{t(" · dans l'équipe depuis {date}", { date: new Date(m.depuis).toLocaleDateString(locale, { month: 'long', year: 'numeric' }) })}</>}
                                 </p>
                             </CardHeader>
                             <CardContent className="space-y-2">
                                 {m.classes.length === 0 ? (
-                                    <p className="text-muted-foreground text-sm">{t('Aucune classe pour le moment.')}</p>
+                                    <p className="text-sm text-muted-foreground">{t('Aucune classe pour le moment.')}</p>
                                 ) : (
                                     m.classes.map((k) => (
                                         <LigneDeClasse
                                             key={k.id}
                                             k={k}
                                             onRetirer={() => {
-                                                if (
-                                                    confirm(
-                                                        t('Retirer « {classe} » à {nom} ? Ses élèves restent dans la classe.', {
-                                                            classe: k.name,
-                                                            nom: m.name,
-                                                        }),
-                                                    )
-                                                ) {
-                                                    router.delete(route('center.equipe.classes.retirer', k.id), {
-                                                        data: { user_id: m.id },
-                                                        preserveScroll: true,
-                                                    });
+                                                if (confirm(t('Retirer « {classe} » à {nom} ? Ses élèves restent dans la classe.', { classe: k.name, nom: m.name }))) {
+                                                    router.delete(route('center.equipe.classes.retirer', k.id), { data: { user_id: m.id }, preserveScroll: true });
                                                 }
                                             }}
                                         />
@@ -266,12 +204,7 @@ export default function Equipe({
                                 )}
                                 <AttribuerUneClasse membreId={m.id} dejaTenues={m.classes.map((k) => k.id)} toutes={toutesLesClasses} />
                                 {m.classes.length > 1 && (
-                                    <p className="text-muted-foreground text-xs">
-                                        {t('{classes} classes · {eleves} élèves suivis', {
-                                            classes: m.classes.length,
-                                            eleves: m.classes.reduce((n, k) => n + k.eleves, 0),
-                                        })}
-                                    </p>
+                                    <p className="text-xs text-muted-foreground">{t('{classes} classes · {eleves} élèves suivis', { classes: m.classes.length, eleves: m.classes.reduce((n, k) => n + k.eleves, 0) })}</p>
                                 )}
                             </CardContent>
                         </Card>
@@ -290,10 +223,8 @@ export default function Equipe({
                                         <span className="font-medium">{i.name}</span>
                                         <span className="text-muted-foreground"> · {i.email}</span>
                                     </span>
-                                    <span className="text-muted-foreground text-xs">
-                                        {t("Lien valable jusqu'au {date}", {
-                                            date: i.expire ? new Date(i.expire).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) : '—',
-                                        })}
+                                    <span className="text-xs text-muted-foreground">
+                                        {t("Lien valable jusqu'au {date}", { date: i.expire ? new Date(i.expire).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) : '—' })}
                                     </span>
                                 </div>
                             ))}

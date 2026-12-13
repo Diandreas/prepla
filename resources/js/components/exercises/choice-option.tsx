@@ -1,6 +1,6 @@
-import { cn } from '@/lib/utils';
 import { Check, Lock, X } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 
 /**
  * L'etat d'un choix une fois la correction revelee. `null` tant qu'on ne sait
@@ -63,17 +63,7 @@ interface ChoiceOptionProps {
  * Juste et faux portent TOUJOURS une icone et un texte pour les lecteurs
  * d'ecran : la couleur seule ne dit rien a qui ne la voit pas.
  */
-export function ChoiceOption({
-    letter,
-    children,
-    selected,
-    verdict = null,
-    disabled = false,
-    onSelect,
-    index,
-    align = 'gauche',
-    className,
-}: ChoiceOptionProps) {
+export function ChoiceOption({ letter, children, selected, verdict = null, disabled = false, onSelect, index, align = 'gauche', className }: ChoiceOptionProps) {
     const juste = verdict === 'juste';
     const faux = verdict === 'faux';
 
@@ -85,8 +75,8 @@ export function ChoiceOption({
             aria-pressed={selected}
             data-choix={index}
             className={cn(
-                'duo-press group flex min-h-[52px] w-full items-center gap-3 rounded-2xl border-[1.5px] px-4 py-2.5 text-base leading-snug font-medium',
-                'focus-visible:ring-ring focus-visible:ring-offset-background shadow-[0_3px_0_0_var(--ombre-choix,var(--duo-shadow))] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
+                'duo-press group flex min-h-[52px] w-full items-center gap-3 rounded-2xl border-[1.5px] px-4 py-2.5 text-base font-medium leading-snug',
+                'shadow-[0_3px_0_0_var(--ombre-choix,var(--duo-shadow))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
                 align === 'centre' ? 'justify-center text-center' : 'text-left',
                 juste
                     ? 'border-emerald-600 bg-emerald-50 text-emerald-950 [--ombre-choix:var(--color-emerald-600)] dark:border-emerald-400 dark:bg-emerald-950/40 dark:text-emerald-50 dark:[--ombre-choix:var(--color-emerald-700)]'
@@ -132,7 +122,7 @@ export function ChoiceOption({
                     <span className="sr-only"> — Réponse incorrecte</span>
                 </>
             )}
-            {disabled && !verdict && selected && <Lock aria-hidden="true" className="text-muted-foreground h-4 w-4 shrink-0" />}
+            {disabled && !verdict && selected && <Lock aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />}
         </button>
     );
 }

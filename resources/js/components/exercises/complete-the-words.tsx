@@ -28,9 +28,7 @@ export function CompleteTheWords({ question, onAnswer, selectedAnswer, disabled 
     const tokens = text.split(/(\s+)/);
     let blankIdx = -1;
     const blanks: number[] = [];
-    tokens.forEach((tok, i) => {
-        if (/_{2,}/.test(tok)) blanks.push(i);
-    });
+    tokens.forEach((tok, i) => { if (/_{2,}/.test(tok)) blanks.push(i); });
 
     const update = (key: string, val: string) => {
         setValues((prev) => {
@@ -48,8 +46,8 @@ export function CompleteTheWords({ question, onAnswer, selectedAnswer, disabled 
 
     return (
         <div className="space-y-3">
-            <p className="text-muted-foreground text-sm font-bold">Complète les mots dont il manque des lettres.</p>
-            <div className="bg-muted/30 rounded-xl border p-5 text-base leading-relaxed">
+            <p className="text-sm font-bold text-muted-foreground">Complète les mots dont il manque des lettres.</p>
+            <div className="rounded-xl border bg-muted/30 p-5 leading-relaxed text-base">
                 {tokens.map((tok, i) => {
                     if (!/_{2,}/.test(tok)) return <span key={i}>{tok}</span>;
                     blankIdx++;
@@ -69,7 +67,7 @@ export function CompleteTheWords({ question, onAnswer, selectedAnswer, disabled 
                                 spellCheck={false}
                                 placeholder={'·'.repeat(Math.max(2, (tok.match(/_/g) || []).length))}
                                 style={{ width: `${Math.max(4, (tok.match(/_/g) || []).length + 2)}ch` }}
-                                className="border-primary bg-primary/5 text-primary mx-0.5 border-b-2 px-1 text-center font-bold focus:outline-none disabled:opacity-60"
+                                className="mx-0.5 border-b-2 border-primary bg-primary/5 px-1 text-center font-bold text-primary focus:outline-none disabled:opacity-60"
                             />
                             {tail}
                         </span>

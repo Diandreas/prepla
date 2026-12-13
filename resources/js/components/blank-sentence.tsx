@@ -26,7 +26,7 @@ export function BlankSentence({ text, value, onChange, onSubmit, disabled, place
     if (parts.length < 2) {
         return (
             <div className="space-y-2">
-                <p className="text-base leading-relaxed font-medium text-slate-800 dark:text-slate-200">{text}</p>
+                <p className="text-base font-medium leading-relaxed text-slate-800 dark:text-slate-200">{text}</p>
                 <input
                     value={value}
                     onChange={(event) => onChange(event.target.value)}
@@ -40,7 +40,7 @@ export function BlankSentence({ text, value, onChange, onSubmit, disabled, place
     }
 
     return (
-        <p className="text-base leading-relaxed font-medium text-slate-800 dark:text-slate-200">
+        <p className="text-base font-medium leading-relaxed text-slate-800 dark:text-slate-200">
             {parts[0]}
             <input
                 value={value}
@@ -51,7 +51,7 @@ export function BlankSentence({ text, value, onChange, onSubmit, disabled, place
                 aria-label="Mot manquant"
                 // La largeur suit ce qui est écrit : un champ figé casse la lecture.
                 size={Math.max(8, value.length + 2)}
-                className="mx-1 inline-block min-w-[6rem] border-0 border-b-2 border-indigo-400 bg-transparent px-1 text-center font-bold text-indigo-700 focus:border-indigo-600 focus:outline-none disabled:opacity-70 dark:text-indigo-300"
+                className="mx-1 inline-block min-w-[6rem] border-0 border-b-2 border-indigo-400 bg-transparent px-1 text-center font-bold text-indigo-700 focus:outline-none focus:border-indigo-600 disabled:opacity-70 dark:text-indigo-300"
             />
             {parts.slice(1).join('___')}
         </p>

@@ -42,17 +42,7 @@ const BACK_CLASS =
 
 function BackIcon() {
     return (
-        <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden
-        >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M15 18l-6-6 6-6" />
         </svg>
     );
@@ -81,8 +71,8 @@ export default function OnboardingLayout({
     return (
         <>
             <Head title={`${title} - ${instanceCourante().nom}`} />
-            <div className="text-foreground dark:bg-background flex min-h-[100svh] flex-col bg-white">
-                <header className="dark:bg-background/95 sticky top-0 z-20 bg-white/95 backdrop-blur">
+            <div className="flex min-h-[100svh] flex-col bg-white text-foreground dark:bg-background">
+                <header className="sticky top-0 z-20 bg-white/95 backdrop-blur dark:bg-background/95">
                     <div className="mx-auto flex h-14 w-full max-w-lg items-center gap-2 px-2 sm:px-4">
                         {hideBack ? (
                             <span className="h-11 w-11 shrink-0" aria-hidden />
@@ -100,19 +90,16 @@ export default function OnboardingLayout({
                             </Link>
                         )}
                         <div
-                            className="bg-muted h-2 flex-1 overflow-hidden rounded-full"
+                            className="h-2 flex-1 overflow-hidden rounded-full bg-muted"
                             role="progressbar"
                             aria-label={`Étape ${step} sur ${totalSteps}`}
                             aria-valuemin={0}
                             aria-valuemax={100}
                             aria-valuenow={Math.round(ratio * 100)}
                         >
-                            <div
-                                className="bg-primary h-full rounded-full transition-[width] duration-500 ease-out"
-                                style={{ width: `${ratio * 100}%` }}
-                            />
+                            <div className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out" style={{ width: `${ratio * 100}%` }} />
                         </div>
-                        <div className="text-muted-foreground flex min-w-11 shrink-0 items-center justify-end pr-2 text-[13px] font-semibold tabular-nums">
+                        <div className="flex min-w-11 shrink-0 items-center justify-end pr-2 text-[13px] font-semibold text-muted-foreground tabular-nums">
                             {headerRight ?? `${step}/${totalSteps}`}
                         </div>
                     </div>
@@ -121,15 +108,12 @@ export default function OnboardingLayout({
                 <main
                     key={screenKey}
                     className={cn(
-                        'animate-in fade-in slide-in-from-bottom-1 mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-2 pb-4 duration-300 sm:flex-none sm:pt-10 sm:pb-6',
+                        'mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-2 pb-4 sm:flex-none sm:pt-10 sm:pb-6 animate-in fade-in slide-in-from-bottom-1 duration-300',
                         fill && 'min-h-0 sm:min-h-[420px]',
                     )}
                 >
                     {flashError && (
-                        <div
-                            role="alert"
-                            className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-[14px] leading-snug font-medium text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200"
-                        >
+                        <div role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-[14px] leading-snug font-medium text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200">
                             {flashError}
                         </div>
                     )}
@@ -137,7 +121,7 @@ export default function OnboardingLayout({
                 </main>
 
                 {footer && (
-                    <footer className="dark:bg-background sticky bottom-0 z-20 bg-white">
+                    <footer className="sticky bottom-0 z-20 bg-white dark:bg-background">
                         <div className="mx-auto w-full max-w-lg px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>
                     </footer>
                 )}
@@ -158,19 +142,11 @@ export function OnboardingTitle({ title, hint, mascotte, className }: { title: R
     return (
         <div className={cn('mb-4', avecMascotte && 'flex items-center gap-3', className)}>
             {avecMascotte && (
-                <img
-                    src={mascotte}
-                    alt=""
-                    aria-hidden
-                    width={72}
-                    height={72}
-                    decoding="async"
-                    className="renard-entree h-[72px] w-[72px] shrink-0 object-contain"
-                />
+                <img src={mascotte} alt="" aria-hidden width={72} height={72} decoding="async" className="renard-entree h-[72px] w-[72px] shrink-0 object-contain" />
             )}
             <div className="min-w-0">
-                <h1 className="text-foreground text-[22px] leading-tight font-bold tracking-tight">{title}</h1>
-                {hint && <p className="text-muted-foreground mt-1.5 text-[15px] leading-snug">{hint}</p>}
+                <h1 className="text-[22px] leading-tight font-bold tracking-tight text-foreground">{title}</h1>
+                {hint && <p className="mt-1.5 text-[15px] leading-snug text-muted-foreground">{hint}</p>}
             </div>
         </div>
     );
@@ -184,7 +160,7 @@ export function OnboardingCta({ className, loading, children, ...props }: Button
             data-cta
             {...props}
             className={cn(
-                'bg-primary text-primary-foreground flex h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold transition-[opacity,transform] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40',
+                'flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-base font-semibold text-primary-foreground transition-[opacity,transform] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40',
                 className,
             )}
         >
@@ -197,8 +173,8 @@ export function OnboardingCta({ className, loading, children, ...props }: Button
 /** Classe d'un choix (carte selectionnable), claire et sombre. */
 export function choiceClass(selected: boolean, extra?: string) {
     return cn(
-        'focus-visible:ring-ring rounded-xl border-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none',
-        selected ? 'border-primary bg-primary/8 text-foreground' : 'border-border hover:border-primary/40 dark:bg-card bg-white',
+        'rounded-xl border-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+        selected ? 'border-primary bg-primary/8 text-foreground' : 'border-border bg-white hover:border-primary/40 dark:bg-card',
         extra,
     );
 }

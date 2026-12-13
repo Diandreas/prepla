@@ -9,7 +9,9 @@ export function useIsMobile() {
     // pages du menu lateral sur telephone, donc de la donnee depensee pour un
     // tiroir reste ferme. Il n'y a pas de rendu serveur ici, mais le garde
     // laisse le hook sur si on en ajoute un.
-    const [isMobile, setIsMobile] = useState<boolean>(() => (typeof window === 'undefined' ? false : window.innerWidth < MOBILE_BREAKPOINT));
+    const [isMobile, setIsMobile] = useState<boolean>(() =>
+        typeof window === 'undefined' ? false : window.innerWidth < MOBILE_BREAKPOINT,
+    );
 
     useEffect(() => {
         const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);

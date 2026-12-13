@@ -1,5 +1,5 @@
-import { vocabularyMode, vocabularyOptions } from '@/lib/vocabulary-review.js';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
+import { vocabularyOptions, vocabularyMode } from '@/lib/vocabulary-review.js';
 
 /**
  * Mixed vocabulary review session. For each word, a random exercise type is
@@ -35,12 +35,7 @@ interface Props {
     onFinish: (results: ReviewResult[]) => void;
     audioEnabled?: boolean;
 }
-export interface ReviewResult {
-    progress_id: number;
-    is_correct: boolean;
-    mode: ExType;
-    answer: string;
-}
+export interface ReviewResult { progress_id: number; is_correct: boolean; mode: ExType; answer: string }
 
 const SKY = '#4A90E2';
 const GREEN = '#48b77b';
@@ -73,15 +68,11 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
     // as a warm-up, then the per-word mixed exercises.
     const [matchingDone, setMatchingDone] = useState(false);
     const matchPairs = useMemo(
-        () =>
-            words
-                .slice(0, 5)
-                .map((rw) => ({ word: rw.dictionary_word.word, fr: rw.dictionary_word.translation }))
-                .filter((p, i, all) => p.fr && all.findIndex((q) => q.fr === p.fr || q.word === p.word) === i),
-        [words],
+        () => words.slice(0, 5).map(rw => ({ word: rw.dictionary_word.word, fr: rw.dictionary_word.translation })).filter((p, i, all) => p.fr && all.findIndex(q => q.fr === p.fr || q.word === p.word) === i),
+        [words]
     );
-    const leftCol = useMemo(() => shuffle(matchPairs.map((p) => p.word)), [matchPairs]);
-    const rightCol = useMemo(() => shuffle(matchPairs.map((p) => p.fr)), [matchPairs]);
+    const leftCol = useMemo(() => shuffle(matchPairs.map(p => p.word)), [matchPairs]);
+    const rightCol = useMemo(() => shuffle(matchPairs.map(p => p.fr)), [matchPairs]);
     const [selLeft, setSelLeft] = useState<string | null>(null);
     const [selRight, setSelRight] = useState<string | null>(null);
     const [matched, setMatched] = useState<Set<string>>(new Set());
@@ -89,26 +80,20 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
 
     const tryMatch = (word: string | null, fr: string | null) => {
         if (!word || !fr) return;
-        const pair = matchPairs.find((p) => p.word === word);
+        const pair = matchPairs.find(p => p.word === word);
         if (pair && pair.fr === fr) {
-            const next = new Set(matched);
-            next.add(word);
+            const next = new Set(matched); next.add(word);
             setMatched(next);
-            setSelLeft(null);
-            setSelRight(null);
+            setSelLeft(null); setSelRight(null);
             if (next.size === matchPairs.length) setTimeout(() => setMatchingDone(true), 500);
         } else {
             setWrongPair(true);
-            setTimeout(() => {
-                setWrongPair(false);
-                setSelLeft(null);
-                setSelRight(null);
-            }, 600);
+            setTimeout(() => { setWrongPair(false); setSelLeft(null); setSelRight(null); }, 600);
         }
     };
 
     // Freeze one exercise type per word for the whole session.
-    const types = useMemo(() => words.map((w) => pickType(w.dictionary_word, audioEnabled)), [words, audioEnabled]);
+    const types = useMemo(() => words.map(w => pickType(w.dictionary_word, audioEnabled)), [words, audioEnabled]);
 
     const w = words[index];
     const dw = w?.dictionary_word;
@@ -118,7 +103,7 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
     // Build MCQ options (correct + 3 distractors), depends on the exercise type.
     const options = useMemo(() => {
         if (!dw) return [];
-        const pool = [...distractors, ...words.filter((item) => item.id !== w.id).map((item) => item.dictionary_word)];
+        const pool = [...distractors, ...words.filter(item => item.id !== w.id).map(item => item.dictionary_word)];
         return shuffle(vocabularyOptions(dw, shuffle(pool), proposedType));
     }, [dw, proposedType, distractors, words, w]);
     const type = vocabularyMode(proposedType, options);
@@ -127,13 +112,8 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
     // Play audio automatically for dictation.
     useEffect(() => {
         let active = true;
-        if (type === 'dictation' && w)
-            onPlayAudio(w.dictionary_word_id).then((ok) => {
-                if (!ok && active) setWithoutAudio(true);
-            });
-        return () => {
-            active = false;
-        };
+        if (type === 'dictation' && w) onPlayAudio(w.dictionary_word_id).then(ok => { if (!ok && active) setWithoutAudio(true); });
+        return () => { active = false; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [index, type]);
 
@@ -143,10 +123,8 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
     if (!matchingDone && matchPairs.length >= 2) {
         return (
             <div className="mx-auto max-w-lg px-4 py-8">
-                <p className="mb-1 text-sm font-black tracking-wide uppercase" style={{ color: SKY }}>
-                    Associe les paires
-                </p>
-                <p className="text-muted-foreground mb-6 text-xs">Relie chaque mot à sa traduction</p>
+                <p className="text-sm font-black uppercase tracking-wide mb-1" style={{ color: SKY }}>Associe les paires</p>
+                <p className="text-xs text-muted-foreground mb-6">Relie chaque mot à sa traduction</p>
                 <div className="grid grid-cols-2 gap-3">
                     <div className="flex flex-col gap-2.5">
                         {leftCol.map((word) => {
@@ -156,18 +134,11 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
                                 <button
                                     key={word}
                                     disabled={isMatched}
-                                    onClick={() => {
-                                        setSelLeft(word);
-                                        tryMatch(word, selRight);
-                                    }}
+                                    onClick={() => { setSelLeft(word); tryMatch(word, selRight); }}
                                     className={`duo-press rounded-xl border-2 px-3 py-3 text-sm font-bold ${
-                                        isMatched
-                                            ? 'border-green-300 bg-green-50 text-green-600 opacity-60'
-                                            : sel && wrongPair
-                                              ? 'border-red-400 bg-red-50'
-                                              : sel
-                                                ? 'border-primary bg-primary/5'
-                                                : 'border-gray-200'
+                                        isMatched ? 'border-green-300 bg-green-50 text-green-600 opacity-60'
+                                        : sel && wrongPair ? 'border-red-400 bg-red-50'
+                                        : sel ? 'border-primary bg-primary/5' : 'border-gray-200'
                                     }`}
                                     style={{ boxShadow: isMatched ? 'none' : '0 3px 0 0 #e5e7eb' }}
                                 >
@@ -178,25 +149,18 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
                     </div>
                     <div className="flex flex-col gap-2.5">
                         {rightCol.map((fr) => {
-                            const pairWord = matchPairs.find((p) => p.fr === fr)?.word;
+                            const pairWord = matchPairs.find(p => p.fr === fr)?.word;
                             const isMatched = pairWord ? matched.has(pairWord) : false;
                             const sel = selRight === fr;
                             return (
                                 <button
                                     key={fr}
                                     disabled={isMatched}
-                                    onClick={() => {
-                                        setSelRight(fr);
-                                        tryMatch(selLeft, fr);
-                                    }}
+                                    onClick={() => { setSelRight(fr); tryMatch(selLeft, fr); }}
                                     className={`duo-press rounded-xl border-2 px-3 py-3 text-sm font-bold ${
-                                        isMatched
-                                            ? 'border-green-300 bg-green-50 text-green-600 opacity-60'
-                                            : sel && wrongPair
-                                              ? 'border-red-400 bg-red-50'
-                                              : sel
-                                                ? 'border-primary bg-primary/5'
-                                                : 'border-gray-200'
+                                        isMatched ? 'border-green-300 bg-green-50 text-green-600 opacity-60'
+                                        : sel && wrongPair ? 'border-red-400 bg-red-50'
+                                        : sel ? 'border-primary bg-primary/5' : 'border-gray-200'
                                     }`}
                                     style={{ boxShadow: isMatched ? 'none' : '0 3px 0 0 #e5e7eb' }}
                                 >
@@ -208,7 +172,7 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
                 </div>
                 <button
                     onClick={() => setMatchingDone(true)}
-                    className="text-muted-foreground hover:text-foreground mt-6 w-full rounded-xl py-2.5 text-xs font-bold"
+                    className="mt-6 w-full rounded-xl py-2.5 text-xs font-bold text-muted-foreground hover:text-foreground"
                 >
                     Passer →
                 </button>
@@ -220,7 +184,11 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
         ? dw.example.replace(new RegExp(dw.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '_______')
         : `(${dw.definition})`;
 
-    const correctValue = type === 'word2def' ? dw.definition : type === 'def2word' ? dw.word : type === 'translation' ? dw.translation : dw.word; // gapfill & dictation → type the word
+    const correctValue =
+        type === 'word2def' ? dw.definition
+        : type === 'def2word' ? dw.word
+        : type === 'translation' ? dw.translation
+        : dw.word; // gapfill & dictation → type the word
 
     const check = () => {
         if (checked) return;
@@ -232,17 +200,14 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
         }
         setIsCorrect(ok);
         setChecked(true);
-        const newResults: ReviewResult[] = [
-            ...results,
-            { progress_id: w.id, is_correct: ok, mode: type, answer: isWrittenAnswer ? typed : (picked ?? '') },
-        ];
+        const newResults: ReviewResult[] = [...results, { progress_id: w.id, is_correct: ok, mode: type, answer: isWrittenAnswer ? typed : picked ?? '' }];
         setResults(newResults);
 
         setTimeout(() => {
             if (isLast) {
                 onFinish(newResults);
             } else {
-                setIndex((i) => i + 1);
+                setIndex(i => i + 1);
                 setTyped('');
                 setPicked(null);
                 setChecked(false);
@@ -253,87 +218,54 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
     const canCheck = isWrittenAnswer ? typed.trim().length > 0 : picked !== null;
 
     const prompt =
-        type === 'word2def'
-            ? 'Quelle est la bonne définition ?'
-            : type === 'def2word'
-              ? 'Quel mot correspond à cette définition ?'
-              : type === 'translation'
-                ? 'Quelle est la bonne traduction ?'
-                : type === 'gapfill'
-                  ? 'Complète la phrase avec le bon mot'
-                  : type === 'recall'
-                    ? 'Retrouve et écris le mot correspondant'
-                    : ' Écoute et écris le mot';
+        type === 'word2def' ? 'Quelle est la bonne définition ?'
+        : type === 'def2word' ? 'Quel mot correspond à cette définition ?'
+        : type === 'translation' ? 'Quelle est la bonne traduction ?'
+        : type === 'gapfill' ? 'Complète la phrase avec le bon mot'
+        : type === 'recall' ? 'Retrouve et écris le mot correspondant'
+        : ' Écoute et écris le mot';
 
     return (
         <div className="mx-auto max-w-lg px-4 py-8">
             {/* Progress */}
             <div className="mb-6 flex items-center justify-between">
-                <span className="text-xs font-bold" style={{ color: SKY }}>
-                    RÉVISION VOCABULAIRE
-                </span>
-                <span className="text-muted-foreground text-xs font-bold">
-                    {index + 1} / {words.length}
-                </span>
+                <span className="text-xs font-bold" style={{ color: SKY }}>RÉVISION VOCABULAIRE</span>
+                <span className="text-xs font-bold text-muted-foreground">{index + 1} / {words.length}</span>
             </div>
-            <div className="mb-8 h-2 overflow-hidden rounded-full bg-gray-100">
+            <div className="mb-8 h-2 rounded-full bg-gray-100 overflow-hidden">
                 <div className="h-full rounded-full transition-all" style={{ width: `${(index / words.length) * 100}%`, background: SKY }} />
             </div>
 
             {/* Prompt */}
-            <p className="mb-3 text-sm font-black tracking-wide uppercase" style={{ color: OXFORD }}>
-                {prompt}
-            </p>
+            <p className="text-sm font-black uppercase tracking-wide mb-3" style={{ color: OXFORD }}>{prompt}</p>
 
             {/* Stimulus */}
-            <div className="mb-5 rounded-2xl border-2 border-gray-100 bg-white p-6 text-center">
-                {type === 'word2def' && (
-                    <p className="text-2xl font-black" style={{ color: OXFORD }}>
-                        {dw.word}
-                    </p>
-                )}
-                {type === 'def2word' && (
-                    <p className="text-base font-semibold" style={{ color: OXFORD }}>
-                        {dw.definition}
-                    </p>
-                )}
-                {type === 'recall' && (
-                    <p className="text-base font-semibold" style={{ color: OXFORD }}>
-                        {dw.definition || dw.translation}
-                    </p>
-                )}
-                {type === 'translation' && (
-                    <p className="text-2xl font-black" style={{ color: OXFORD }}>
-                        {dw.word}
-                    </p>
-                )}
+            <div className="rounded-2xl border-2 border-gray-100 bg-white p-6 mb-5 text-center">
+                {type === 'word2def' && <p className="text-2xl font-black" style={{ color: OXFORD }}>{dw.word}</p>}
+                {type === 'def2word' && <p className="text-base font-semibold" style={{ color: OXFORD }}>{dw.definition}</p>}
+                {type === 'recall' && <p className="text-base font-semibold" style={{ color: OXFORD }}>{dw.definition || dw.translation}</p>}
+                {type === 'translation' && <p className="text-2xl font-black" style={{ color: OXFORD }}>{dw.word}</p>}
                 {type === 'gapfill' && (
                     <>
-                        <p className="text-base font-semibold" style={{ color: OXFORD }}>
-                            {gapText}
-                        </p>
+                        <p className="text-base font-semibold" style={{ color: OXFORD }}>{gapText}</p>
                         {/* Hint: the definition of the word to find, so the learner
                             retrieves it from meaning rather than guessing blindly. */}
-                        <p className="text-muted-foreground mt-3 border-t border-gray-100 pt-3 text-xs italic">{dw.definition}</p>
+                        <p className="mt-3 text-xs italic text-muted-foreground border-t border-gray-100 pt-3">
+                             {dw.definition}
+                        </p>
                     </>
                 )}
                 {type === 'dictation' && (
                     <div>
-                        <button
-                            type="button"
-                            onClick={() => onPlayAudio(w.dictionary_word_id)}
-                            className="duo-press inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-black text-white"
-                            style={{ background: SKY, boxShadow: '0 4px 0 0 #2a6fc0' }}
-                        >
-                            Réécouter
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setWithoutAudio(true)}
-                            className="text-muted-foreground mx-auto mt-3 block text-sm underline"
-                        >
-                            Je ne peux pas écouter : continuer en texte
-                        </button>
+                    <button
+                        type="button"
+                        onClick={() => onPlayAudio(w.dictionary_word_id)}
+                        className="duo-press inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-black text-white"
+                        style={{ background: SKY, boxShadow: '0 4px 0 0 #2a6fc0' }}
+                    >
+                         Réécouter
+                    </button>
+                    <button type="button" onClick={() => setWithoutAudio(true)} className="block mx-auto mt-3 text-sm text-muted-foreground underline">Je ne peux pas écouter : continuer en texte</button>
                     </div>
                 )}
             </div>
@@ -343,8 +275,8 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
                 <input
                     autoFocus
                     value={typed}
-                    onChange={(e) => setTyped(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && canCheck && check()}
+                    onChange={e => setTyped(e.target.value)}
+                    onKeyDown={e => e.key === 'Enter' && canCheck && check()}
                     disabled={checked}
                     placeholder="Ta réponse…"
                     aria-label="Ta réponse"
@@ -362,13 +294,9 @@ export function VocabReviewSession({ words, distractors, onPlayAudio, onFinish, 
                                 disabled={checked}
                                 onClick={() => setPicked(opt)}
                                 className={`duo-press rounded-xl border-2 px-4 py-3 text-left text-sm font-semibold ${
-                                    showCorrect
-                                        ? 'border-green-400 bg-green-50'
-                                        : showWrong
-                                          ? 'border-red-400 bg-red-50'
-                                          : selected
-                                            ? 'border-primary bg-primary/5'
-                                            : 'border-gray-200'
+                                    showCorrect ? 'border-green-400 bg-green-50'
+                                    : showWrong ? 'border-red-400 bg-red-50'
+                                    : selected ? 'border-primary bg-primary/5' : 'border-gray-200'
                                 }`}
                                 style={{ boxShadow: selected ? `0 4px 0 0 #2a6fc0` : '0 3px 0 0 #e5e7eb' }}
                             >

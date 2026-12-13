@@ -1,11 +1,11 @@
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { LogoDeCentre } from '@/components/app-logo';
-import InputError from '@/components/input-error';
+import type { Marque } from '@/types';
+import AuthLayout from '@/layouts/auth-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import AuthLayout from '@/layouts/auth-layout';
-import type { Marque } from '@/types';
-import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import InputError from '@/components/input-error';
 
 interface InvitationDetails {
     name: string;
@@ -30,12 +30,11 @@ export default function AcceptInvitation({ token, invitation }: { token: string;
     const form = useForm({ password: '', password_confirmation: '', phone: '' });
     // La marque du centre qui invite (passee par TeacherInvitationController::show).
     const marque = (usePage().props as { marque?: Marque }).marque;
-    const bandeau =
-        marque && marque.centre_id != null ? (
-            <div className="border-border flex items-center rounded-xl border p-2.5">
-                <LogoDeCentre nom={marque.nom} logoUrl={marque.logo_url} masquerPrepla={marque.masquer_prepla} />
-            </div>
-        ) : null;
+    const bandeau = marque && marque.centre_id != null ? (
+        <div className="flex items-center rounded-xl border border-border p-2.5">
+            <LogoDeCentre nom={marque.nom} logoUrl={marque.logo_url} masquerPrepla={marque.masquer_prepla} />
+        </div>
+    ) : null;
 
     function submit(event: React.FormEvent) {
         event.preventDefault();
@@ -48,22 +47,21 @@ export default function AcceptInvitation({ token, invitation }: { token: string;
         return (
             <AuthLayout title="Invitation expirée" description="Ce lien n'est plus valable.">
                 <Head title="Invitation expirée" />
-                <p className="text-muted-foreground text-sm">
-                    Ce lien d'invitation a déjà été utilisé, ou il a dépassé ses deux semaines de validité. Demande-en un nouveau à la personne qui
-                    t'a invité.
+                <p className="text-sm text-muted-foreground">
+                    Ce lien d'invitation a déjà été utilisé, ou il a dépassé ses deux semaines de validité.
+                    Demande-en un nouveau à la personne qui t'a invité.
                 </p>
             </AuthLayout>
         );
     }
 
     const resume = (
-        <div className="border-border bg-muted/40 rounded-xl border p-3 text-sm">
+        <div className="rounded-xl border border-border bg-muted/40 p-3 text-sm">
             <p className="font-semibold">{invitation.name}</p>
             <p className="text-muted-foreground">{invitation.email}</p>
             {invitation.classroom && (
-                <p className="text-muted-foreground mt-2 text-xs">
-                    {invitation.joins_existing ? 'Classe' : 'Espace et première classe'} : {invitation.space ? `${invitation.space} · ` : ''}
-                    {invitation.classroom}
+                <p className="mt-2 text-xs text-muted-foreground">
+                    {invitation.joins_existing ? 'Classe' : 'Espace et première classe'} : {invitation.space ? `${invitation.space} · ` : ''}{invitation.classroom}
                 </p>
             )}
         </div>
@@ -72,10 +70,7 @@ export default function AcceptInvitation({ token, invitation }: { token: string;
     // Deja connecte sous la bonne adresse : on rejoint d'un clic.
     if (invitation.connecte_comme_invite) {
         return (
-            <AuthLayout
-                title={`Rejoindre ${invitation.space ?? 'cet espace'}`}
-                description="Tu as déjà ton compte : il suffit de rejoindre l'espace."
-            >
+            <AuthLayout title={`Rejoindre ${invitation.space ?? 'cet espace'}`} description="Tu as déjà ton compte : il suffit de rejoindre l'espace.">
                 <Head title="Rejoindre l'espace" />
                 <div className="flex flex-col gap-5">
                     {bandeau}
@@ -83,7 +78,7 @@ export default function AcceptInvitation({ token, invitation }: { token: string;
                     <Button onClick={() => router.post(route('teach.invitation.accept', token))} className="w-full">
                         Rejoindre l'espace
                     </Button>
-                    <p className="text-muted-foreground text-center text-xs">
+                    <p className="text-center text-xs text-muted-foreground">
                         Tu garderas tes autres espaces : tu passes de l'un à l'autre depuis le menu.
                     </p>
                 </div>
@@ -102,7 +97,9 @@ export default function AcceptInvitation({ token, invitation }: { token: string;
                     <Button asChild className="w-full">
                         <Link href={route('login')}>Me connecter pour rejoindre</Link>
                     </Button>
-                    <p className="text-muted-foreground text-center text-xs">Après la connexion, tu reviendras sur cette invitation.</p>
+                    <p className="text-center text-xs text-muted-foreground">
+                        Après la connexion, tu reviendras sur cette invitation.
+                    </p>
                 </div>
             </AuthLayout>
         );
@@ -111,24 +108,20 @@ export default function AcceptInvitation({ token, invitation }: { token: string;
     return (
         <AuthLayout
             title={`Bienvenue, ${invitation.name.split(' ')[0]}`}
-            description={
-                invitation.joins_existing
-                    ? `Tu rejoins l'espace ${invitation.space} comme professeur.`
-                    : 'Choisis ton mot de passe, ton espace est déjà prêt.'
-            }
+            description={invitation.joins_existing
+                ? `Tu rejoins l'espace ${invitation.space} comme professeur.`
+                : 'Choisis ton mot de passe, ton espace est déjà prêt.'}
         >
             <Head title={`Rejoindre ${marque?.masquer_prepla ? marque.nom : 'PrePla'}`} />
 
             <form onSubmit={submit} className="flex flex-col gap-5">
                 {bandeau}
-                <div className="border-border bg-muted/40 rounded-xl border p-3 text-sm">
+                <div className="rounded-xl border border-border bg-muted/40 p-3 text-sm">
                     <p className="font-semibold">{invitation.name}</p>
                     <p className="text-muted-foreground">{invitation.email}</p>
                     {invitation.classroom && (
-                        <p className="text-muted-foreground mt-2 text-xs">
-                            {invitation.joins_existing ? 'Classe' : 'Ton espace et ta première classe'} :{' '}
-                            {invitation.space ? `${invitation.space} · ` : ''}
-                            {invitation.classroom}
+                        <p className="mt-2 text-xs text-muted-foreground">
+                            {invitation.joins_existing ? 'Classe' : 'Ton espace et ta première classe'} : {invitation.space ? `${invitation.space} · ` : ''}{invitation.classroom}
                         </p>
                     )}
                 </div>
@@ -146,7 +139,7 @@ export default function AcceptInvitation({ token, invitation }: { token: string;
                         disabled={form.processing}
                         placeholder="+237 6 00 00 00 00"
                     />
-                    <p className="text-muted-foreground text-xs">Pour te joindre si ton espace a un souci. Jamais partagé.</p>
+                    <p className="text-xs text-muted-foreground">Pour te joindre si ton espace a un souci. Jamais partagé.</p>
                     <InputError message={form.errors.phone} />
                 </div>
 
@@ -161,7 +154,7 @@ export default function AcceptInvitation({ token, invitation }: { token: string;
                         onChange={(event) => form.setData('password', event.target.value)}
                         disabled={form.processing}
                     />
-                    <p className="text-muted-foreground text-xs">Personne d'autre ne le connaîtra, pas même nous.</p>
+                    <p className="text-xs text-muted-foreground">Personne d'autre ne le connaîtra, pas même nous.</p>
                     <InputError message={form.errors.password} />
                 </div>
 

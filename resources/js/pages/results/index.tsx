@@ -1,11 +1,11 @@
+import { Head, Link } from '@inertiajs/react';
+import { Renard } from '@/components/renard';
+import { ArrowRight, ChevronRight, History, Sparkles } from 'lucide-react';
+import AppLayout from '@/layouts/app-layout';
 import { ArtIcon } from '@/components/art-icon';
 import { Illustration } from '@/components/illustration';
-import { Renard } from '@/components/renard';
-import AppLayout from '@/layouts/app-layout';
 import { instanceCourante } from '@/lib/instance';
-import type { ExerciseAttempt, UserProfile } from '@/types';
-import { Head, Link } from '@inertiajs/react';
-import { ArrowRight, ChevronRight, History, Sparkles } from 'lucide-react';
+import type { UserProfile, ExerciseAttempt } from '@/types';
 
 interface SkillStat {
     count: number;
@@ -33,11 +33,10 @@ const accuracy = (value: unknown) => {
 
 export default function ResultsIndex({ profile, skillStats, recentAttempts }: Props) {
     const totalAttempts = Object.values(skillStats).reduce((sum, stat) => sum + Number(stat.count), 0);
-    const activeSkills = skills.filter((skill) => Number(skillStats[skill.key]?.count) > 0);
-    const nextSkill =
-        activeSkills.length < skills.length
-            ? skills.find((skill) => !Number(skillStats[skill.key]?.count))
-            : [...skills].sort((a, b) => accuracy(skillStats[a.key]?.avg_accuracy) - accuracy(skillStats[b.key]?.avg_accuracy))[0];
+    const activeSkills = skills.filter(skill => Number(skillStats[skill.key]?.count) > 0);
+    const nextSkill = activeSkills.length < skills.length
+        ? skills.find(skill => !Number(skillStats[skill.key]?.count))
+        : [...skills].sort((a, b) => accuracy(skillStats[a.key]?.avg_accuracy) - accuracy(skillStats[b.key]?.avg_accuracy))[0];
 
     // Les cinq dernières suffisent ici : l'historique complet a sa page.
     const shownAttempts = recentAttempts.slice(0, 5);
@@ -48,15 +47,13 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
             <div className="mx-auto max-w-3xl space-y-5 px-4 pt-3 pb-6 sm:space-y-6 sm:py-8">
                 <h1 className="sr-only">Ton carnet de progression</h1>
                 {totalAttempts > 0 ? (
-                    <section aria-label="En bref" className="border-border divide-border grid grid-cols-3 divide-x rounded-2xl border">
+                    <section aria-label="En bref" className="border-border grid grid-cols-3 divide-x divide-border rounded-2xl border">
                         <div className="px-2 py-2.5 text-center">
                             <p className="text-foreground text-xl leading-tight font-black">{totalAttempts}</p>
                             <p className="text-muted-foreground text-xs font-semibold">{totalAttempts === 1 ? 'exercice' : 'exercices'}</p>
                         </div>
                         <div className="px-2 py-2.5 text-center">
-                            <p className="text-foreground text-xl leading-tight font-black">
-                                {Number(profile?.xp_total ?? 0).toLocaleString('fr-FR')}
-                            </p>
+                            <p className="text-foreground text-xl leading-tight font-black">{Number(profile?.xp_total ?? 0).toLocaleString('fr-FR')}</p>
                             <p className="text-muted-foreground text-xs font-semibold">XP gagnés</p>
                         </div>
                         {profile?.current_level ? (
@@ -70,10 +67,7 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
                             </Link>
                         ) : (
                             <div className="px-2 py-2.5 text-center">
-                                <p className="text-foreground text-xl leading-tight font-black">
-                                    {activeSkills.length}
-                                    <span className="text-muted-foreground text-sm"> / 4</span>
-                                </p>
+                                <p className="text-foreground text-xl leading-tight font-black">{activeSkills.length}<span className="text-muted-foreground text-sm"> / 4</span></p>
                                 <p className="text-muted-foreground text-xs font-semibold">compétences</p>
                             </div>
                         )}
@@ -94,9 +88,7 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
                     <div className="border-primary/25 bg-primary/5 flex items-center gap-3 rounded-2xl border p-3">
                         <Sparkles className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" aria-hidden="true" />
                         <p className="text-foreground min-w-0 flex-1 text-sm leading-snug">
-                            <span className="font-bold">
-                                {activeSkills.length < skills.length ? 'Découvre' : 'Renforce'} « {nextSkill.label} »
-                            </span>{' '}
+                            <span className="font-bold">{activeSkills.length < skills.length ? 'Découvre' : 'Renforce'} « {nextSkill.label} »</span>{' '}
                             <span className="text-muted-foreground">avec une courte séance.</span>
                         </p>
                         <Link
@@ -111,13 +103,11 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
 
                 <section aria-labelledby="skill-results-heading">
                     <div className="mb-2 flex items-baseline justify-between gap-2 px-1">
-                        <h2 id="skill-results-heading" className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
-                            Tes quatre compétences
-                        </h2>
+                        <h2 id="skill-results-heading" className="text-muted-foreground text-xs font-bold tracking-wider uppercase">Tes quatre compétences</h2>
                         <span className="text-muted-foreground text-xs">réussite moyenne</span>
                     </div>
                     <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-                        {skills.map((skill) => {
+                        {skills.map(skill => {
                             const stat = skillStats[skill.key];
                             const hasAttempts = Number(stat?.count) > 0;
                             const percent = accuracy(stat?.avg_accuracy);
@@ -140,9 +130,7 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
                                         <div className={`h-full rounded-full ${skill.bar}`} style={{ width: `${hasAttempts ? percent : 0}%` }} />
                                     </div>
                                     <p className="text-muted-foreground mt-1.5 truncate text-xs">
-                                        {hasAttempts
-                                            ? `${stat.count} ${Number(stat.count) === 1 ? 'exercice' : 'exercices'} · ${stat.total_xp} XP`
-                                            : 'À découvrir'}
+                                        {hasAttempts ? `${stat.count} ${Number(stat.count) === 1 ? 'exercice' : 'exercices'} · ${stat.total_xp} XP` : 'À découvrir'}
                                     </p>
                                 </div>
                             );
@@ -152,14 +140,9 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
 
                 <section aria-labelledby="recent-attempts-heading">
                     <div className="mb-1 flex items-center justify-between gap-2 px-1">
-                        <h2 id="recent-attempts-heading" className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
-                            Tes dernières séances
-                        </h2>
+                        <h2 id="recent-attempts-heading" className="text-muted-foreground text-xs font-bold tracking-wider uppercase">Tes dernières séances</h2>
                         {recentAttempts.length > 0 && (
-                            <Link
-                                href="/results/attempts"
-                                className="text-primary-texte flex min-h-11 items-center gap-1.5 text-sm font-bold hover:underline"
-                            >
+                            <Link href="/results/attempts" className="text-primary-texte flex min-h-11 items-center gap-1.5 text-sm font-bold hover:underline">
                                 <History className="h-4 w-4" aria-hidden="true" /> Tout l’historique
                             </Link>
                         )}
@@ -172,13 +155,11 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
                                 <ArtIcon name="book" size={48} tone="blue" className="mb-3" />
                             )}
                             <p className="text-foreground font-bold">Ton histoire commence ici.</p>
-                            <p className="text-muted-foreground mt-1 max-w-sm text-sm leading-relaxed">
-                                Après chaque exercice, retrouve ton score et les points gagnés dans cet espace.
-                            </p>
+                            <p className="text-muted-foreground mt-1 max-w-sm text-sm leading-relaxed">Après chaque exercice, retrouve ton score et les points gagnés dans cet espace.</p>
                         </div>
                     ) : (
                         <ul className="border-border divide-border divide-y overflow-hidden rounded-2xl border">
-                            {shownAttempts.map((attempt) => (
+                            {shownAttempts.map(attempt => (
                                 <li key={attempt.id}>
                                     <AttemptRow attempt={attempt} />
                                 </li>

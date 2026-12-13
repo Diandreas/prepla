@@ -1,18 +1,18 @@
+import { Head, router, useForm } from '@inertiajs/react';
+import { useRef, useState } from 'react';
+import AppLayout from '@/layouts/app-layout';
+import OngletsParametresCentre from '@/components/onglets-parametres-centre';
 import { LogoDeCentre } from '@/components/app-logo';
 import InputError from '@/components/input-error';
-import OngletsParametresCentre from '@/components/onglets-parametres-centre';
-import ReglageContenuEleves, { type ContenuEleves } from '@/components/reglage-contenu-eleves';
-import ReglageLangueAnalyses from '@/components/reglage-langue-analyses';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import AppLayout from '@/layouts/app-layout';
-import { useT } from '@/lib/i18n/traduire';
 import { contraste, couleurLisible, estHexa, texteSur } from '@/lib/marque-centre.js';
-import { Head, router, useForm } from '@inertiajs/react';
-import { useRef, useState } from 'react';
+import ReglageContenuEleves, { type ContenuEleves } from '@/components/reglage-contenu-eleves';
+import ReglageLangueAnalyses from '@/components/reglage-langue-analyses';
+import { useT } from '@/lib/i18n/traduire';
 
 interface Centre {
     id: number;
@@ -23,10 +23,7 @@ interface Centre {
     brand_accent: string | null;
     hide_prepla_branding: boolean;
 }
-interface GroupeDExamens {
-    langue: string;
-    examens: { id: number; name: string }[];
-}
+interface GroupeDExamens { langue: string; examens: { id: number; name: string }[] }
 
 /** Une couleur de marque : pastille, saisie hexadecimale et contraste annonce avant d'enregistrer. */
 function ChampCouleur({
@@ -63,7 +60,7 @@ function ChampCouleur({
                 <input
                     type="color"
                     aria-label={t('{libelle} : choisir dans la palette', { libelle })}
-                    className="bg-background h-9 w-12 cursor-pointer rounded-md border p-1"
+                    className="h-9 w-12 cursor-pointer rounded-md border bg-background p-1"
                     value={valide ? affichee.toLowerCase() : '#000000'}
                     onChange={(e) => onChange(e.target.value.toUpperCase())}
                 />
@@ -84,13 +81,11 @@ function ChampCouleur({
                     </Button>
                 )}
             </div>
-            <p className="text-muted-foreground text-xs">{aide}</p>
+            <p className="text-xs text-muted-foreground">{aide}</p>
             {valide ? (
                 <p className={`text-xs ${lisible ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                     {t('Contraste sur fond blanc : {rapport}:1', { rapport: decimal(rapport.toFixed(1)) })}
-                    {lisible
-                        ? t(' — lisible.')
-                        : t(' — trop clair (minimum {minimum}:1). Choisissez une teinte plus foncée.', { minimum: decimal(String(minimum)) })}
+                    {lisible ? t(' — lisible.') : t(' — trop clair (minimum {minimum}:1). Choisissez une teinte plus foncée.', { minimum: decimal(String(minimum)) })}
                 </p>
             ) : (
                 <p className="text-xs text-rose-600 dark:text-rose-400">{t('Format attendu : #RRGGBB.')}</p>
@@ -167,20 +162,16 @@ export default function Personnalisation({
             setErreurLogo('Le logo ne doit pas dépasser 1 Mo.');
             return;
         }
-        router.post(
-            route('center.personnalisation.logo.store'),
-            { logo: fichier },
-            {
-                forceFormData: true,
-                preserveScroll: true,
-                onStart: () => setEnvoiLogo(true),
-                onFinish: () => {
-                    setEnvoiLogo(false);
-                    if (champFichier.current) champFichier.current.value = '';
-                },
-                onError: (erreurs) => setErreurLogo(erreurs.logo),
+        router.post(route('center.personnalisation.logo.store'), { logo: fichier }, {
+            forceFormData: true,
+            preserveScroll: true,
+            onStart: () => setEnvoiLogo(true),
+            onFinish: () => {
+                setEnvoiLogo(false);
+                if (champFichier.current) champFichier.current.value = '';
             },
-        );
+            onError: (erreurs) => setErreurLogo(erreurs.logo),
+        });
     }
 
     function retirerLogo() {
@@ -193,9 +184,9 @@ export default function Personnalisation({
             <div className="mx-auto w-full max-w-4xl space-y-5 p-4 md:p-6">
                 <OngletsParametresCentre />
                 <div>
-                    <p className="text-muted-foreground text-sm">{centre.name}</p>
+                    <p className="text-sm text-muted-foreground">{centre.name}</p>
                     <h1 className="text-2xl font-bold tracking-tight">{t('Identité et examens')}</h1>
-                    <p className="text-muted-foreground mt-1 text-sm">
+                    <p className="mt-1 text-sm text-muted-foreground">
                         {t("Vos élèves et votre équipe voient votre nom, votre logo et vos couleurs dans l'application.")}
                     </p>
                 </div>
@@ -204,13 +195,11 @@ export default function Personnalisation({
                 <Card>
                     <CardHeader className="pb-2">
                         <CardTitle className="text-base">{t('Aperçu')}</CardTitle>
-                        <p className="text-muted-foreground text-xs">
-                            {t("Ce que verront vos élèves en haut du menu. Rien n'est appliqué avant d'enregistrer.")}
-                        </p>
+                        <p className="text-xs text-muted-foreground">{t("Ce que verront vos élèves en haut du menu. Rien n'est appliqué avant d'enregistrer.")}</p>
                     </CardHeader>
                     <CardContent>
-                        <div className="bg-background flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3">
-                            <div className="flex max-w-xs min-w-0 flex-1 items-center">
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-background p-3">
+                            <div className="flex min-w-0 max-w-xs flex-1 items-center">
                                 <LogoDeCentre
                                     nom={nomApercu}
                                     logoUrl={centre.logo_url}
@@ -233,16 +222,14 @@ export default function Personnalisation({
                 <Card>
                     <CardHeader className="pb-2">
                         <CardTitle className="text-base">{t('Logo')}</CardTitle>
-                        <p className="text-muted-foreground text-xs">
-                            {t("Image PNG, JPG ou WebP, 1 Mo au plus. De préférence carrée, sur fond clair. Le SVG n'est pas accepté.")}
-                        </p>
+                        <p className="text-xs text-muted-foreground">{t("Image PNG, JPG ou WebP, 1 Mo au plus. De préférence carrée, sur fond clair. Le SVG n'est pas accepté.")}</p>
                     </CardHeader>
                     <CardContent className="flex flex-wrap items-center gap-3">
                         <div className="flex size-16 items-center justify-center overflow-hidden rounded-lg border bg-white">
                             {centre.logo_url ? (
                                 <img src={centre.logo_url} alt={t('Logo actuel de {nom}', { nom: nomApercu })} className="h-14 w-14 object-contain" />
                             ) : (
-                                <span className="text-muted-foreground text-xs">{t('Aucun')}</span>
+                                <span className="text-xs text-muted-foreground">{t('Aucun')}</span>
                             )}
                         </div>
                         <input
@@ -279,9 +266,7 @@ export default function Personnalisation({
                                     placeholder={centre.name}
                                     onChange={(e) => form.setData('display_name', e.target.value)}
                                 />
-                                <p className="text-muted-foreground text-xs">
-                                    {t("Laissé vide, c'est le nom du centre qui s'affiche : « {nom} ».", { nom: centre.name })}
-                                </p>
+                                <p className="text-xs text-muted-foreground">{t("Laissé vide, c'est le nom du centre qui s'affiche : « {nom} ».", { nom: centre.name })}</p>
                                 <InputError message={form.errors.display_name} />
                             </div>
 
@@ -316,11 +301,9 @@ export default function Personnalisation({
                                 />
                                 <span className="text-sm">
                                     <span className="font-medium">{t('Masquer la marque PrePla')}</span>
-                                    <span className="text-muted-foreground block text-xs">
-                                        {t(
-                                            'Votre nom remplace « PrePla » dans le logo, le titre des pages et les avis de devoirs envoyés à vos élèves.',
-                                        )}{' '}
-                                        {t("L'offre d'abonnement PrePla Plus ne leur est plus présentée.")}
+                                    <span className="block text-xs text-muted-foreground">
+                                        {t('Votre nom remplace « PrePla » dans le logo, le titre des pages et les avis de devoirs envoyés à vos élèves.')}
+                                        {' '}{t("L'offre d'abonnement PrePla Plus ne leur est plus présentée.")}
                                     </span>
                                 </span>
                             </label>
@@ -330,7 +313,7 @@ export default function Personnalisation({
                     <Card id="examens" className="scroll-mt-20">
                         <CardHeader className="pb-2">
                             <CardTitle className="text-base">{t('Examens proposés')}</CardTitle>
-                            <p className="text-muted-foreground text-xs">
+                            <p className="text-xs text-muted-foreground">
                                 {t('Seuls les examens cochés apparaissent à vos élèves et à votre équipe. Chaque examen garde sa propre structure.')}
                             </p>
                         </CardHeader>
@@ -340,10 +323,7 @@ export default function Personnalisation({
                                     <legend className="text-sm font-semibold">{t(g.langue)}</legend>
                                     <div className="grid gap-2 sm:grid-cols-2">
                                         {g.examens.map((ex) => (
-                                            <label
-                                                key={ex.id}
-                                                className="hover:bg-muted/40 flex cursor-pointer items-center gap-2.5 rounded-md border px-3 py-2 text-sm"
-                                            >
+                                            <label key={ex.id} className="flex cursor-pointer items-center gap-2.5 rounded-md border px-3 py-2 text-sm hover:bg-muted/40">
                                                 <Checkbox
                                                     checked={form.data.examens.includes(ex.id)}
                                                     onCheckedChange={(v) => basculer(ex.id, v === true)}

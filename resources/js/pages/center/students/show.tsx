@@ -1,4 +1,16 @@
+import { Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
+import AppLayout from '@/layouts/app-layout';
 import AnalyseIa from '@/components/center/analyse-ia';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { BookOpen, ChevronLeft, ClipboardList, Download, MessageCircle, MoreHorizontal } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { lienWhatsApp } from '@/lib/whatsapp-eleve';
+import { useT } from '@/lib/i18n/traduire';
+import { competence, dateHeure, duree, ilYA } from '@/lib/suivi';
+import { ecartPoints } from '@/lib/tableau-de-classe';
 import {
     BarresCompetences,
     BarresMinutes,
@@ -10,18 +22,6 @@ import {
     type JourCalendrier,
     type SemaineStat,
 } from '@/components/center/statistiques';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import AppLayout from '@/layouts/app-layout';
-import { useT } from '@/lib/i18n/traduire';
-import { competence, dateHeure, duree, ilYA } from '@/lib/suivi';
-import { ecartPoints } from '@/lib/tableau-de-classe';
-import { lienWhatsApp } from '@/lib/whatsapp-eleve';
-import { Head, Link } from '@inertiajs/react';
-import { BookOpen, ChevronLeft, ClipboardList, Download, MessageCircle, MoreHorizontal } from 'lucide-react';
-import { useState } from 'react';
 
 type StatutDevoir = 'a_temps' | 'rendus_en_retard' | 'en_retard' | 'a_faire';
 interface StatistiquesEleve {
@@ -45,35 +45,11 @@ const STATUTS: Record<StatutDevoir, { libelle: string; classe: string }> = {
     a_faire: { libelle: 'À faire', classe: 'bg-muted text-muted-foreground' },
 };
 
-interface Student {
-    id: number;
-    name: string;
-    email: string;
-    level: string | null;
-    classes: string[];
-    classe_ids?: number[];
-    phone?: string | null;
-}
-interface Jour {
-    date: string;
-    exercices: number;
-    minutes: number;
-}
+interface Student { id: number; name: string; email: string; level: string | null; classes: string[]; classe_ids?: number[]; phone?: string | null }
+interface Jour { date: string; exercices: number; minutes: number }
 
-interface Exemple {
-    contexte: string | null;
-    reponse: string | null;
-    correction: string | null;
-    explication: string | null;
-    competence: string | null;
-}
-interface Faiblesse {
-    libelle: string;
-    nombre: number;
-    competences: string[];
-    derniere: string | null;
-    exemples: Exemple[];
-}
+interface Exemple { contexte: string | null; reponse: string | null; correction: string | null; explication: string | null; competence: string | null }
+interface Faiblesse { libelle: string; nombre: number; competences: string[]; derniere: string | null; exemples: Exemple[] }
 interface Observation {
     dimension: string;
     observation: string;
@@ -157,21 +133,14 @@ export default function StudentShow({
     // relance WhatsApp avec un message deja ecrit (l'enseignant peut le modifier).
     const premiereClasse = student.classe_ids?.[0] ?? null;
     const lienDevoir = premiereClasse ? route('center.assignments.create', { classe: premiereClasse }) : route('center.assignments.create');
-    const whatsapp = lienWhatsApp(
-        student.phone,
-        t("Bonjour {nom}, on ne t'a pas vu sur PrePla depuis quelques jours. Une petite séance aujourd'hui ?", { nom: student.name.split(' ')[0] }),
-    );
+    const whatsapp = lienWhatsApp(student.phone, t("Bonjour {nom}, on ne t'a pas vu sur PrePla depuis quelques jours. Une petite séance aujourd'hui ?", { nom: student.name.split(' ')[0] }));
     const formatEcheance = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' });
     // Les libelles fixes du serveur (competences, categories de fautes « Grammaire · accords ») se traduisent morceau par morceau.
     const comp = (slug: string | null) => {
         const libelle = competence(slug);
         return libelle ? t(libelle) : libelle;
     };
-    const libelleFaute = (libelle: string) =>
-        libelle
-            .split(' · ')
-            .map((morceau) => t(morceau))
-            .join(' · ');
+    const libelleFaute = (libelle: string) => libelle.split(' · ').map((morceau) => t(morceau)).join(' · ');
     const plusActif = Math.max(1, ...resume.activite_30_jours.map((j) => j.exercices));
     const st = statistiques;
     const saPrecision = precisionPonderee(st?.semaines);
@@ -194,12 +163,12 @@ export default function StudentShow({
                     <div className="min-w-0">
                         <Link
                             href={route('center.students.index')}
-                            className="text-muted-foreground hover:text-foreground -ml-1 inline-flex min-h-11 items-center gap-0.5 pr-2 text-sm sm:min-h-0"
+                            className="-ml-1 inline-flex min-h-11 items-center gap-0.5 pr-2 text-sm text-muted-foreground hover:text-foreground sm:min-h-0"
                         >
                             <ChevronLeft className="h-4 w-4" aria-hidden /> {t('Élèves')}
                         </Link>
                         <h1 className="text-xl font-bold tracking-tight sm:mt-1 sm:text-2xl">{student.name}</h1>
-                        <p className="text-muted-foreground text-sm break-words">
+                        <p className="break-words text-sm text-muted-foreground">
                             {student.email} · {t('Niveau {niveau}', { niveau: student.level ?? '—' })}
                             {student.classes.length > 0 && <> · {student.classes.join(', ')}</>}
                         </p>
@@ -271,21 +240,21 @@ export default function StudentShow({
                 <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
                     <Card>
                         <CardContent className="p-3 sm:p-4">
-                            <p className="text-lg leading-tight font-bold">{ilYA(resume.derniere_activite)}</p>
-                            <p className="text-muted-foreground mt-0.5 hidden text-xs sm:block">{dateHeure(resume.derniere_activite)}</p>
-                            <p className="text-muted-foreground mt-1 text-xs sm:text-sm">{t('Dernière activité')}</p>
+                            <p className="text-lg font-bold leading-tight">{ilYA(resume.derniere_activite)}</p>
+                            <p className="mt-0.5 hidden text-xs text-muted-foreground sm:block">{dateHeure(resume.derniere_activite)}</p>
+                            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{t('Dernière activité')}</p>
                         </CardContent>
                     </Card>
                     <Card>
                         <CardContent className="p-3 sm:p-4">
                             <p className="text-xl font-bold sm:text-2xl">{duree(resume.temps_total_secondes)}</p>
-                            <p className="text-muted-foreground text-xs sm:text-sm">{t('Temps de travail total')}</p>
+                            <p className="text-xs text-muted-foreground sm:text-sm">{t('Temps de travail total')}</p>
                         </CardContent>
                     </Card>
                     <Card>
                         <CardContent className="p-3 sm:p-4">
                             <p className="text-xl font-bold sm:text-2xl">{resume.tentatives}</p>
-                            <p className="text-muted-foreground text-xs sm:text-sm">
+                            <p className="text-xs text-muted-foreground sm:text-sm">
                                 {t('Exercices réalisés')}
                                 {resume.precision_moyenne !== null && <> · {t('{n}% de réussite', { n: resume.precision_moyenne })}</>}
                             </p>
@@ -293,11 +262,8 @@ export default function StudentShow({
                     </Card>
                     <Card>
                         <CardContent className="p-3 sm:p-4">
-                            <p className="text-xl font-bold sm:text-2xl">
-                                {resume.jours_actifs_30}
-                                <span className="text-muted-foreground text-base font-medium"> / 30</span>
-                            </p>
-                            <p className="text-muted-foreground text-xs sm:text-sm">{t('Jours actifs ce mois-ci')}</p>
+                            <p className="text-xl font-bold sm:text-2xl">{resume.jours_actifs_30}<span className="text-base font-medium text-muted-foreground"> / 30</span></p>
+                            <p className="text-xs text-muted-foreground sm:text-sm">{t('Jours actifs ce mois-ci')}</p>
                         </CardContent>
                     </Card>
                 </div>
@@ -307,11 +273,7 @@ export default function StudentShow({
                         <CardTitle className="text-base">{t('Activité des 30 derniers jours')}</CardTitle>
                     </CardHeader>
                     <CardContent className="max-sm:px-4 max-sm:pb-4">
-                        <div
-                            className="flex h-20 items-end gap-[3px]"
-                            role="img"
-                            aria-label={t('Exercices réalisés par jour sur les 30 derniers jours')}
-                        >
+                        <div className="flex h-20 items-end gap-[3px]" role="img" aria-label={t('Exercices réalisés par jour sur les 30 derniers jours')}>
                             {resume.activite_30_jours.map((j) => (
                                 <div
                                     key={j.date}
@@ -321,7 +283,7 @@ export default function StudentShow({
                                 />
                             ))}
                         </div>
-                        <div className="text-muted-foreground mt-1.5 flex justify-between text-xs">
+                        <div className="mt-1.5 flex justify-between text-xs text-muted-foreground">
                             <span>{t('il y a 30 jours')}</span>
                             <span>{t("aujourd'hui")}</span>
                         </div>
@@ -332,10 +294,8 @@ export default function StudentShow({
                     <Card>
                         <CardHeader className="pb-2 max-sm:p-4 max-sm:pb-2">
                             <CardTitle className="text-base">{t('Progression sur 8 semaines')}</CardTitle>
-                            <p className="text-muted-foreground text-xs">
-                                {st.semaines_classe
-                                    ? t('Sa précision chaque semaine, comparée à la moyenne de sa classe.')
-                                    : t('Sa précision chaque semaine.')}
+                            <p className="text-xs text-muted-foreground">
+                                {st.semaines_classe ? t('Sa précision chaque semaine, comparée à la moyenne de sa classe.') : t('Sa précision chaque semaine.')}
                             </p>
                         </CardHeader>
                         <CardContent className="space-y-3 max-sm:px-4 max-sm:pb-4">
@@ -343,20 +303,12 @@ export default function StudentShow({
                                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                                     <span>
                                         <span className="text-2xl font-bold tabular-nums">{Math.round(saPrecision)} %</span>
-                                        <span className="text-muted-foreground">
-                                            {' '}
-                                            {sesExercices > 1
-                                                ? t('de réussite sur {n} exercices', { n: sesExercices })
-                                                : t('de réussite sur {n} exercice', { n: sesExercices })}
-                                        </span>
+                                        <span className="text-muted-foreground"> {sesExercices > 1 ? t('de réussite sur {n} exercices', { n: sesExercices }) : t('de réussite sur {n} exercice', { n: sesExercices })}</span>
                                     </span>
                                     {precisionClasse !== null && (
-                                        <span className="text-muted-foreground inline-flex items-center gap-1.5">
+                                        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                                             {t('classe : {n} %', { n: Math.round(precisionClasse) })}
-                                            <Tendance
-                                                v={ecartPoints(saPrecision - precisionClasse)}
-                                                titre={t('Écart avec la moyenne de la classe')}
-                                            />
+                                            <Tendance v={ecartPoints(saPrecision - precisionClasse)} titre={t('Écart avec la moyenne de la classe')} />
                                         </span>
                                     )}
                                 </div>
@@ -371,7 +323,7 @@ export default function StudentShow({
                         <Card>
                             <CardHeader className="pb-2 max-sm:p-4 max-sm:pb-2">
                                 <CardTitle className="text-base">{t('Réussite par compétence')}</CardTitle>
-                                <p className="text-muted-foreground text-xs">{t('Depuis le début.')}</p>
+                                <p className="text-xs text-muted-foreground">{t('Depuis le début.')}</p>
                             </CardHeader>
                             <CardContent className="max-sm:px-4 max-sm:pb-4">
                                 <BarresCompetences competences={st.competences} />
@@ -380,7 +332,7 @@ export default function StudentShow({
                         <Card>
                             <CardHeader className="pb-2 max-sm:p-4 max-sm:pb-2">
                                 <CardTitle className="text-base">{t('Régularité')}</CardTitle>
-                                <p className="text-muted-foreground text-xs">{t('Un carré par jour sur 8 semaines, à l’heure du centre.')}</p>
+                                <p className="text-xs text-muted-foreground">{t('Un carré par jour sur 8 semaines, à l’heure du centre.')}</p>
                             </CardHeader>
                             <CardContent className="max-sm:px-4 max-sm:pb-4">
                                 <CalendrierRegularite jours={st.calendrier} />
@@ -397,11 +349,11 @@ export default function StudentShow({
                         <Card>
                             <CardHeader className="pb-2 max-sm:p-4 max-sm:pb-2">
                                 <CardTitle className="text-base">{t('Devoirs')}</CardTitle>
-                                <p className="text-muted-foreground text-xs">{t('Ceux de ses classes, publiés.')}</p>
+                                <p className="text-xs text-muted-foreground">{t('Ceux de ses classes, publiés.')}</p>
                             </CardHeader>
                             <CardContent className="space-y-3 max-sm:px-4 max-sm:pb-4">
                                 {!devoirs || devoirsTotal === 0 ? (
-                                    <p className="text-muted-foreground text-sm">{t('Aucun devoir donné pour le moment.')}</p>
+                                    <p className="text-sm text-muted-foreground">{t('Aucun devoir donné pour le moment.')}</p>
                                 ) : (
                                     <>
                                         <div className="grid grid-cols-2 gap-2 text-center">
@@ -417,14 +369,8 @@ export default function StudentShow({
                                                 <li key={d.id} className="flex items-center justify-between gap-2 text-sm">
                                                     <span className="min-w-0 truncate">{d.titre}</span>
                                                     <span className="flex shrink-0 items-center gap-2 text-xs">
-                                                        {d.echeance && (
-                                                            <span className="text-muted-foreground">
-                                                                {formatEcheance.format(new Date(d.echeance))}
-                                                            </span>
-                                                        )}
-                                                        <span className={`rounded-full px-1.5 py-0.5 font-medium ${STATUTS[d.statut].classe}`}>
-                                                            {t(STATUTS[d.statut].libelle)}
-                                                        </span>
+                                                        {d.echeance && <span className="text-muted-foreground">{formatEcheance.format(new Date(d.echeance))}</span>}
+                                                        <span className={`rounded-full px-1.5 py-0.5 font-medium ${STATUTS[d.statut].classe}`}>{t(STATUTS[d.statut].libelle)}</span>
                                                     </span>
                                                 </li>
                                             ))}
@@ -439,41 +385,29 @@ export default function StudentShow({
                 <Card>
                     <CardHeader className="flex-row items-baseline justify-between space-y-0 pb-2 max-sm:p-4 max-sm:pb-2">
                         <CardTitle className="text-base">{t('Historique')}</CardTitle>
-                        <span className="text-muted-foreground text-xs">
-                            {historique.total > 1 ? t('{n} exercices', { n: historique.total }) : t('{n} exercice', { n: historique.total })}
-                        </span>
+                        <span className="text-xs text-muted-foreground">{historique.total > 1 ? t('{n} exercices', { n: historique.total }) : t('{n} exercice', { n: historique.total })}</span>
                     </CardHeader>
                     <CardContent className="max-sm:px-0 max-sm:pb-2">
-                        {historique.data.length === 0 && (
-                            <p className="text-muted-foreground text-sm max-sm:px-4">{t('Aucun exercice réalisé pour le moment.')}</p>
-                        )}
+                        {historique.data.length === 0 && <p className="text-sm text-muted-foreground max-sm:px-4">{t('Aucun exercice réalisé pour le moment.')}</p>}
                         {/* Des lignes denses separees par un filet : la date passe sous le titre sur telephone. */}
-                        <ul className="divide-border sm:border-border divide-y sm:rounded-lg sm:border">
+                        <ul className="divide-y divide-border sm:rounded-lg sm:border sm:border-border">
                             {historique.data.map((l, i) => (
                                 <li key={l.id} className={!toutHistorique && i >= HISTORIQUE_MOBILE ? 'max-sm:hidden' : undefined}>
                                     <Link
                                         href={route('center.students.attempt', { user: student.id, attempt: l.id })}
-                                        className="hover:bg-muted/40 flex min-h-14 items-center gap-3 px-4 py-2 text-sm transition sm:gap-4 sm:px-3"
+                                        className="flex min-h-14 items-center gap-3 px-4 py-2 text-sm transition hover:bg-muted/40 sm:gap-4 sm:px-3"
                                     >
-                                        <div className="text-muted-foreground hidden w-28 shrink-0 text-xs tabular-nums sm:block">
-                                            {dateHeure(l.date)}
-                                        </div>
+                                        <div className="hidden w-28 shrink-0 text-xs text-muted-foreground tabular-nums sm:block">{dateHeure(l.date)}</div>
                                         <div className="min-w-0 flex-1">
                                             <p className="truncate font-medium">{l.exercice}</p>
-                                            <p className="text-muted-foreground truncate text-xs">
+                                            <p className="truncate text-xs text-muted-foreground">
                                                 <span className="tabular-nums sm:hidden">{dateHeure(l.date)} · </span>
                                                 {[l.examen, l.niveau, l.partie, comp(l.competence)].filter(Boolean).join(' · ')}
                                             </p>
                                         </div>
                                         <div className="flex shrink-0 items-center gap-4 tabular-nums">
-                                            <span className="text-muted-foreground hidden text-xs sm:inline" title={t('Temps passé')}>
-                                                {duree(l.temps_secondes)}
-                                            </span>
-                                            {l.total !== null && (
-                                                <span className="text-muted-foreground hidden text-xs sm:inline">
-                                                    {l.justes}/{l.total}
-                                                </span>
-                                            )}
+                                            <span className="hidden text-xs text-muted-foreground sm:inline" title={t('Temps passé')}>{duree(l.temps_secondes)}</span>
+                                            {l.total !== null && <span className="hidden text-xs text-muted-foreground sm:inline">{l.justes}/{l.total}</span>}
                                             <span className={`w-11 text-right font-semibold ${couleur(l.precision)}`}>
                                                 {l.precision !== null ? `${Math.round(l.precision)}%` : '—'}
                                             </span>
@@ -486,7 +420,7 @@ export default function StudentShow({
                             <button
                                 type="button"
                                 onClick={() => setToutHistorique(true)}
-                                className="text-primary-texte flex min-h-11 w-full items-center justify-center text-sm font-medium sm:hidden"
+                                className="flex min-h-11 w-full items-center justify-center text-sm font-medium text-primary-texte sm:hidden"
                             >
                                 {t('Afficher les {n} autres', { n: historique.data.length - HISTORIQUE_MOBILE })}
                             </button>
@@ -495,30 +429,12 @@ export default function StudentShow({
                         {historique.last_page > 1 && (
                             <div className="flex items-center justify-between pt-2 text-sm max-sm:px-4">
                                 {historique.prev_page_url ? (
-                                    <Link
-                                        href={historique.prev_page_url}
-                                        preserveScroll
-                                        className="text-primary-texte inline-flex min-h-11 items-center hover:underline"
-                                    >
-                                        {t('← Plus récents')}
-                                    </Link>
-                                ) : (
-                                    <span />
-                                )}
-                                <span className="text-muted-foreground">
-                                    {t('Page {page} / {total}', { page: historique.current_page, total: historique.last_page })}
-                                </span>
+                                    <Link href={historique.prev_page_url} preserveScroll className="inline-flex min-h-11 items-center text-primary-texte hover:underline">{t('← Plus récents')}</Link>
+                                ) : <span />}
+                                <span className="text-muted-foreground">{t('Page {page} / {total}', { page: historique.current_page, total: historique.last_page })}</span>
                                 {historique.next_page_url ? (
-                                    <Link
-                                        href={historique.next_page_url}
-                                        preserveScroll
-                                        className="text-primary-texte inline-flex min-h-11 items-center hover:underline"
-                                    >
-                                        {t('Plus anciens →')}
-                                    </Link>
-                                ) : (
-                                    <span />
-                                )}
+                                    <Link href={historique.next_page_url} preserveScroll className="inline-flex min-h-11 items-center text-primary-texte hover:underline">{t('Plus anciens →')}</Link>
+                                ) : <span />}
                             </div>
                         )}
                     </CardContent>
@@ -527,31 +443,25 @@ export default function StudentShow({
                 <Card>
                     <CardHeader className="pb-2 max-sm:p-4 max-sm:pb-2">
                         <CardTitle className="text-base">{t("Profil à l'écrit et à l'oral")}</CardTitle>
-                        <p className="text-muted-foreground text-xs">
+                        <p className="text-xs text-muted-foreground">
                             {t("Les tendances de fond relevées par l'IA dans ses rédactions et ses prises de parole, preuve à l'appui.")}
                         </p>
                     </CardHeader>
                     <CardContent className="space-y-2 max-sm:px-4 max-sm:pb-4">
                         {profil.length === 0 && (
-                            <p className="text-muted-foreground text-sm">
+                            <p className="text-sm text-muted-foreground">
                                 {t("Pas encore de rédaction ni de prise de parole analysée. C'est là que les faiblesses profondes se révèlent.")}
                             </p>
                         )}
                         {profil.map((o, i) => {
                             const g = GRAVITE[o.gravite] ?? GRAVITE.minor;
                             return (
-                                <div
-                                    key={i}
-                                    className={`rounded-lg border p-3 text-sm ${g.classe} ${!toutProfil && i >= PROFIL_MOBILE ? 'max-sm:hidden' : ''}`}
-                                >
+                                <div key={i} className={`rounded-lg border p-3 text-sm ${g.classe} ${!toutProfil && i >= PROFIL_MOBILE ? 'max-sm:hidden' : ''}`}>
                                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                                         <span className="font-medium">{t(o.dimension)}</span>
-                                        <span className="text-muted-foreground text-xs">
+                                        <span className="text-xs text-muted-foreground">
                                             {t(g.libelle)} · {comp(o.competence)} ·{' '}
-                                            <Link
-                                                href={route('center.students.attempt', { user: student.id, attempt: o.tentative })}
-                                                className="underline underline-offset-2 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:px-1"
-                                            >
+                                            <Link href={route('center.students.attempt', { user: student.id, attempt: o.tentative })} className="underline underline-offset-2 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:px-1">
                                                 {dateHeure(o.date)}
                                             </Link>
                                         </span>
@@ -564,7 +474,7 @@ export default function StudentShow({
                             <button
                                 type="button"
                                 onClick={() => setToutProfil(true)}
-                                className="text-primary-texte flex min-h-11 w-full items-center justify-center text-sm font-medium sm:hidden"
+                                className="flex min-h-11 w-full items-center justify-center text-sm font-medium text-primary-texte sm:hidden"
                             >
                                 {t('Afficher les {n} autres', { n: profil.length - PROFIL_MOBILE })}
                             </button>
@@ -575,12 +485,12 @@ export default function StudentShow({
                 <Card>
                     <CardHeader className="pb-2 max-sm:p-4 max-sm:pb-2">
                         <CardTitle className="text-base">{t('Faiblesses à travailler')}</CardTitle>
-                        <p className="text-muted-foreground text-xs">{t('Chaque faiblesse avec les dernières fautes où elle est apparue.')}</p>
+                        <p className="text-xs text-muted-foreground">{t('Chaque faiblesse avec les dernières fautes où elle est apparue.')}</p>
                     </CardHeader>
                     <CardContent className="space-y-2 max-sm:px-4 max-sm:pb-4">
-                        {faiblesses.length === 0 && <p className="text-muted-foreground text-sm">{t('Aucune faiblesse récurrente détectée.')}</p>}
+                        {faiblesses.length === 0 && <p className="text-sm text-muted-foreground">{t('Aucune faiblesse récurrente détectée.')}</p>}
                         {faiblesses.map((f, i) => (
-                            <details key={i} className="group border-border rounded-lg border text-sm">
+                            <details key={i} className="group rounded-lg border border-border text-sm">
                                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-2.5">
                                     <span>
                                         <span className="font-medium">{libelleFaute(f.libelle)}</span>
@@ -588,25 +498,21 @@ export default function StudentShow({
                                             <span className="text-muted-foreground"> · {f.competences.map((c) => comp(c)).join(', ')}</span>
                                         )}
                                     </span>
-                                    <Badge variant="secondary">
-                                        {f.nombre > 1 ? t('{n} fautes', { n: f.nombre }) : t('{n} faute', { n: f.nombre })}
-                                    </Badge>
+                                    <Badge variant="secondary">{f.nombre > 1 ? t('{n} fautes', { n: f.nombre }) : t('{n} faute', { n: f.nombre })}</Badge>
                                 </summary>
                                 <ul className="space-y-2 border-t px-3 py-2.5">
                                     {f.exemples.map((e, j) => (
                                         <li key={j} className="space-y-0.5">
                                             {e.reponse && e.correction ? (
                                                 <p>
-                                                    <span className="text-rose-600 line-through decoration-rose-300 dark:text-rose-400">
-                                                        {e.reponse}
-                                                    </span>
+                                                    <span className="text-rose-600 line-through decoration-rose-300 dark:text-rose-400">{e.reponse}</span>
                                                     {' → '}
                                                     <span className="font-medium text-emerald-700 dark:text-emerald-400">{e.correction}</span>
                                                 </p>
                                             ) : (
                                                 e.contexte && <p>{e.contexte}</p>
                                             )}
-                                            {e.explication && <p className="text-muted-foreground text-xs">{e.explication}</p>}
+                                            {e.explication && <p className="text-xs text-muted-foreground">{e.explication}</p>}
                                         </li>
                                     ))}
                                 </ul>

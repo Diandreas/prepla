@@ -1,6 +1,6 @@
+import { nomDuSiteCourant } from '@/lib/marque-courante';
 import { ArtIcon } from '@/components/art-icon';
 import AppLayout from '@/layouts/app-layout';
-import { nomDuSiteCourant } from '@/lib/marque-courante';
 import { rememberOwner, savePack } from '@/lib/offline/db';
 import type { ExamRecord, ExamSection, SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
@@ -111,11 +111,7 @@ export default function SectionDrills({ exam, section, exerciseTypes = [], learn
                         <p className="text-muted-foreground truncate text-xs font-semibold">
                             {exam.name} · {t('practice.section_exercise_types', { count: exerciseTypes.length })}
                             {!['A0', 'A1', 'A2'].includes(learnerLevel) && section.time_limit != null && section.time_limit > 0 && (
-                                <>
-                                    {' '}
-                                    ·{' '}
-                                    {t('practice.section_exam_duration', { minutes: section.time_limit, defaultValue: '{{minutes}} min à l’examen' })}
-                                </>
+                                <> · {t('practice.section_exam_duration', { minutes: section.time_limit, defaultValue: '{{minutes}} min à l’examen' })}</>
                             )}
                         </p>
                     </div>
@@ -196,9 +192,7 @@ export default function SectionDrills({ exam, section, exerciseTypes = [], learn
                                         >
                                             <ArtIcon name={presentation.icon} size={36} tone={skill.tone} />
                                             <div className="min-w-0 flex-1">
-                                                <h3 className="text-foreground text-[15px] leading-tight font-bold">
-                                                    {type.exam_part_name ?? type.name}
-                                                </h3>
+                                                <h3 className="text-foreground text-[15px] leading-tight font-bold">{type.exam_part_name ?? type.name}</h3>
                                                 <p className="text-muted-foreground mt-0.5 line-clamp-2 text-xs leading-snug">
                                                     {type.exam_part_task ?? t(`practice.format_hint_${presentation.key}`, presentation.hint)}
                                                 </p>
@@ -223,17 +217,12 @@ export default function SectionDrills({ exam, section, exerciseTypes = [], learn
                                                 </p>
                                             </div>
                                             {busy ? (
-                                                <LoaderCircle
-                                                    className="text-primary-texte h-5 w-5 shrink-0 animate-spin motion-reduce:animate-none"
-                                                    aria-hidden="true"
-                                                />
+                                                <LoaderCircle className="text-primary-texte h-5 w-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                                             ) : (
                                                 <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden="true" />
                                             )}
                                             <span className="sr-only">
-                                                {busy
-                                                    ? t('practice.preparing_drill', 'Préparation en cours…')
-                                                    : t('practice.launch_drill', 'M’entraîner')}
+                                                {busy ? t('practice.preparing_drill', 'Préparation en cours…') : t('practice.launch_drill', 'M’entraîner')}
                                             </span>
                                         </Link>
                                         {type.starter_available && (

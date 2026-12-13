@@ -1,7 +1,7 @@
-import { useApparenceEnregistree } from '@/hooks/use-appearance';
 import { Head, Link, router } from '@inertiajs/react';
 import { X } from 'lucide-react';
 import { createContext, PropsWithChildren, useContext, useMemo, useState } from 'react';
+import { useApparenceEnregistree } from '@/hooks/use-appearance';
 
 interface ExerciseLayoutProps {
     title: string;
@@ -40,7 +40,13 @@ export function useEmplacementOutilsDeLEntete() {
  * 4 px sur toute la largeur. Le nom de l'examen ne s'affiche que sur grand ecran :
  * sur telephone, chaque ligne gagnee remonte la question.
  */
-export default function ExerciseLayout({ title, examName, backUrl = '/practice', essai = false, children }: PropsWithChildren<ExerciseLayoutProps>) {
+export default function ExerciseLayout({
+    title,
+    examName,
+    backUrl = '/practice',
+    essai = false,
+    children,
+}: PropsWithChildren<ExerciseLayoutProps>) {
     const [progression, setProgression] = useState<Progression | null>(null);
     const [outils, setOutils] = useState<HTMLElement | null>(null);
     const fournir = useMemo(() => setProgression, []);
@@ -52,35 +58,33 @@ export default function ExerciseLayout({ title, examName, backUrl = '/practice',
             <Head title={title} />
             {/* Hauteur d'ecran en style en ligne : la barre d'actions du lecteur se
                 pose en bas de l'ecran meme quand la question est courte. */}
-            <div className="palette-lecteur bg-background flex flex-col" style={{ minHeight: '100dvh' }}>
-                <header className="border-border/70 bg-background/95 sticky top-0 z-30 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+            <div className="palette-lecteur flex flex-col bg-background" style={{ minHeight: '100dvh' }}>
+                <header className="sticky top-0 z-30 border-b border-border/70 bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
                     <div className="mx-auto flex h-11 max-w-6xl items-center gap-1 px-1 sm:h-14 sm:gap-2 sm:px-4">
                         <button
                             type="button"
                             aria-label="Quitter l’exercice"
                             onClick={() => router.visit(backUrl)}
-                            className="text-foreground hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                            className="grid size-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <X className="size-5" aria-hidden="true" />
                         </button>
                         <div className="min-w-0 flex-1">
-                            <h1 className="truncate text-[15px] leading-tight font-semibold">{title}</h1>
-                            {examName && <p className="text-muted-foreground hidden truncate text-[13px] leading-tight sm:block">{examName}</p>}
+                            <h1 className="truncate text-[15px] font-semibold leading-tight">{title}</h1>
+                            {examName && <p className="hidden truncate text-[13px] leading-tight text-muted-foreground sm:block">{examName}</p>}
                         </div>
                         {progression && (
-                            <span className="text-muted-foreground shrink-0 px-1 text-[13px] font-medium tabular-nums" aria-hidden="true">
+                            <span className="shrink-0 px-1 text-[13px] font-medium tabular-nums text-muted-foreground" aria-hidden="true">
                                 {progression.current}/{progression.total}
                             </span>
                         )}
                         <div ref={setOutils} className="flex shrink-0 items-center empty:hidden" />
                         {essai && (
                             <div className="flex shrink-0 items-center gap-2 pr-2">
-                                <span className="rounded-full bg-[var(--essai)] px-2.5 py-1 text-[13px] font-bold text-[var(--sur-essai)]">
-                                    Essai
-                                </span>
+                                <span className="rounded-full bg-[var(--essai)] px-2.5 py-1 text-[13px] font-bold text-[var(--sur-essai)]">Essai</span>
                                 <Link
                                     href={route('register')}
-                                    className="text-primary-texte focus-visible:ring-ring hidden min-h-11 items-center rounded-full px-3 text-[14px] font-semibold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none sm:inline-flex"
+                                    className="hidden min-h-11 items-center rounded-full px-3 text-[14px] font-semibold text-primary-texte underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
                                 >
                                     Crée un compte
                                 </Link>
@@ -99,25 +103,19 @@ export default function ExerciseLayout({ title, examName, backUrl = '/practice',
                                 aria-valuemax={progression.total}
                                 aria-valuenow={progression.current}
                                 aria-valuetext={`Question ${progression.current} sur ${progression.total}`}
-                                className="bg-muted h-1 overflow-hidden rounded-full"
+                                className="h-1 overflow-hidden rounded-full bg-muted"
                             >
-                                <div
-                                    className="bg-primary h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none"
-                                    style={{ width: `${pourcent}%` }}
-                                />
+                                <div className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${pourcent}%` }} />
                             </div>
                         </div>
                     )}
                 </header>
 
                 {essai && (
-                    <p className="text-muted-foreground mx-auto w-full max-w-6xl px-4 pt-2 text-[13px]">
+                    <p className="mx-auto w-full max-w-6xl px-4 pt-2 text-[13px] text-muted-foreground">
                         <span className="sm:hidden">Rien n’est enregistré.</span>
                         <span className="hidden sm:inline">Tes réponses sont corrigées, pas enregistrées.</span>{' '}
-                        <Link
-                            href={route('register')}
-                            className="text-primary-texte font-semibold underline underline-offset-4 sm:no-underline sm:hover:underline"
-                        >
+                        <Link href={route('register')} className="font-semibold text-primary-texte underline underline-offset-4 sm:no-underline sm:hover:underline">
                             Crée un compte
                         </Link>{' '}
                         <span className="hidden sm:inline">pour suivre ta progression.</span>

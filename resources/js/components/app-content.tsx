@@ -11,11 +11,7 @@ export function AppContent({ variant = 'header', children, ...props }: AppConten
         // (otherwise flex-1 keeps it at the sidebar-based width and content overflows).
         // overflow-x-clip et non hidden : hidden en fait un conteneur de
         // defilement, et la barre du haut (sticky) partait avec la page.
-        return (
-            <SidebarInset className="app-main-surface w-full max-w-full min-w-0 overflow-x-clip" {...props}>
-                {children}
-            </SidebarInset>
-        );
+        return <SidebarInset className="app-main-surface min-w-0 w-full max-w-full overflow-x-clip" {...props}>{children}</SidebarInset>;
     }
 
     return (

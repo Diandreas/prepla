@@ -72,11 +72,7 @@ export function lettre(index: number): string;
 export function indexDeLaBonneReponse(question: unknown): number;
 export function choixVraiFaux(question: unknown): { value: string; label: string }[];
 export function problemesDeLaQuestion(question: unknown, contexte: ContexteQuestion): Probleme[];
-export function problemesDeLExercice(exercice: {
-    skillType?: string | null;
-    content?: Record<string, unknown> | null;
-    questions?: unknown[];
-}): string[];
+export function problemesDeLExercice(exercice: { skillType?: string | null; content?: Record<string, unknown> | null; questions?: unknown[] }): string[];
 export function questionsACompleter(questions: unknown[], contexte: ContexteQuestion): number[];
 export function pluriel(n: number, singulier: string, pluriel: string): string;
 export function resumeACompleter(n: number): string;

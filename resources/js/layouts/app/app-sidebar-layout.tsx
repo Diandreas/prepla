@@ -35,10 +35,7 @@ export default function AppSidebarLayout({
                 {!focusMode && <AppSidebarHeader />}
                 {/* overflow-x-clip (pas hidden) : les sticky des pages restent
                     possibles. Le bas reserve la hauteur de la barre d'onglets. */}
-                <div
-                    key={url}
-                    className={`page-transition w-full min-w-0 overflow-x-clip ${focusMode ? '' : 'pb-[calc(var(--app-tabbar-total)+1rem)] md:pb-6'}`}
-                >
+                <div key={url} className={`page-transition w-full min-w-0 overflow-x-clip ${focusMode ? '' : 'pb-[calc(var(--app-tabbar-total)+1rem)] md:pb-6'}`}>
                     {children}
                 </div>
             </AppContent>

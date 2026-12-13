@@ -1,8 +1,8 @@
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { DataTable, type Column } from '@/components/ui/data-table';
-import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router } from '@inertiajs/react';
+import AppLayout from '@/layouts/app-layout';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { DataTable, type Column } from '@/components/ui/data-table';
 
 interface CenterRow {
     id: number;
@@ -29,7 +29,11 @@ export default function CentersIndex({ centers }: { centers: CenterRow[] }) {
         {
             key: 'is_active',
             header: 'Statut',
-            cell: (c) => <Badge variant={c.is_active ? 'default' : 'secondary'}>{c.is_active ? 'Actif' : 'Inactif'}</Badge>,
+            cell: (c) => (
+                <Badge variant={c.is_active ? 'default' : 'secondary'}>
+                    {c.is_active ? 'Actif' : 'Inactif'}
+                </Badge>
+            ),
         },
     ];
 
@@ -40,7 +44,7 @@ export default function CentersIndex({ centers }: { centers: CenterRow[] }) {
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">Centres de langue</h1>
-                        <p className="text-muted-foreground text-sm">Gérez les établissements partenaires.</p>
+                        <p className="text-sm text-muted-foreground">Gérez les établissements partenaires.</p>
                     </div>
                     <Link href={route('admin.centers.create')}>
                         <Button>Nouveau centre</Button>

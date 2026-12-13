@@ -42,7 +42,7 @@ export function OpenCloze({ question, onAnswer, selectedAnswer, disabled }: Open
 
     return (
         <div className="space-y-4">
-            <div data-enonce className="bg-muted/30 rounded-2xl border-[1.5px] p-4 text-base leading-[3.25rem] sm:p-6">
+            <div data-enonce className="rounded-2xl border-[1.5px] bg-muted/30 p-4 text-base leading-[3.25rem] sm:p-6">
                 {parts.map((part, i) => (
                     <span key={i}>
                         {part}

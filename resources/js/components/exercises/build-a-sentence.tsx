@@ -3,7 +3,7 @@ import { useState } from 'react';
 interface BuildASentenceProps {
     question: {
         id: string;
-        text?: string; // instruction / context (e.g. the preceding line of an exchange)
+        text?: string;            // instruction / context (e.g. the preceding line of an exchange)
         // Generator emits: words (array of tokens in CORRECT order) → we shuffle for display;
         // correct_answer can be the full sentence string.
         words?: string[];
@@ -32,17 +32,14 @@ export function BuildASentence({ question, onAnswer, selectedAnswer, disabled }:
     // Stable shuffled pool (once).
     const [pool] = useState<string[]>(() => {
         const arr = correctWords.map((w, i) => `${w}\u0000${i}`); // tag to allow duplicates
-        for (let i = arr.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
+        for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
         return arr;
     });
     const [chosen, setChosen] = useState<string[]>(() => {
         const restored: string[] = [];
         let rest = (selectedAnswer ?? '').trim();
         while (rest) {
-            const token = pool.find((t) => !restored.includes(t) && (rest === label(t) || rest.startsWith(label(t) + ' ')));
+            const token = pool.find(t => !restored.includes(t) && (rest === label(t) || rest.startsWith(label(t) + ' ')));
             if (!token) break;
             restored.push(token);
             rest = rest.slice(label(token).length).trimStart();
@@ -73,12 +70,12 @@ export function BuildASentence({ question, onAnswer, selectedAnswer, disabled }:
 
     if (correctWords.length === 0) {
         return (
-            <div className="border-border bg-muted/50 text-muted-foreground space-y-3 rounded-xl border px-6 py-4 text-sm">
+            <div className="space-y-3 rounded-xl border border-border bg-muted/50 px-6 py-4 text-sm text-muted-foreground">
                 <p>Exercice non disponible.</p>
                 {!disabled && !selectedAnswer && (
                     <button
                         onClick={() => onAnswer(question.id, '__skipped__')}
-                        className="bg-primary text-primary-foreground rounded-lg px-4 py-2 text-xs font-bold"
+                        className="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground"
                     >
                         Passer cette question
                     </button>
@@ -90,20 +87,14 @@ export function BuildASentence({ question, onAnswer, selectedAnswer, disabled }:
     return (
         <div className="space-y-4">
             {question.text && <p className="text-sm font-medium">{question.text}</p>}
-            <p className="text-muted-foreground text-sm font-bold">
-                Construis la réponse complète avec tous les mots. Clique sur un mot placé pour le retirer.
-            </p>
+            <p className="text-sm font-bold text-muted-foreground">Construis la réponse complète avec tous les mots. Clique sur un mot placé pour le retirer.</p>
 
             {/* Sentence being built */}
-            <div className="border-primary/40 bg-primary/5 flex min-h-[52px] flex-wrap gap-2 rounded-xl border-2 border-dashed p-2">
-                {chosen.length === 0 && <span className="text-muted-foreground self-center px-2 text-sm">Clique les mots ci-dessous…</span>}
+            <div className="min-h-[52px] rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 p-2 flex flex-wrap gap-2">
+                {chosen.length === 0 && <span className="text-sm text-muted-foreground self-center px-2">Clique les mots ci-dessous…</span>}
                 {chosen.map((t, i) => (
-                    <button
-                        key={i}
-                        onClick={() => unpick(i)}
-                        disabled={disabled}
-                        className="bg-primary text-primary-foreground rounded-lg px-3 py-1.5 text-sm font-bold"
-                    >
+                    <button key={i} onClick={() => unpick(i)} disabled={disabled}
+                        className="rounded-lg bg-primary px-3 py-1.5 text-sm font-bold text-primary-foreground">
                         {display(t)}
                     </button>
                 ))}
@@ -111,27 +102,17 @@ export function BuildASentence({ question, onAnswer, selectedAnswer, disabled }:
 
             {/* Word pool */}
             <p className="text-sm font-semibold" aria-live="polite">
-                {remaining.length > 0
-                    ? `${remaining.length} mot${remaining.length > 1 ? 's' : ''} encore à placer`
-                    : 'Tous les mots sont placés. Relis ta phrase avant de vérifier.'}
+                {remaining.length > 0 ? `${remaining.length} mot${remaining.length > 1 ? 's' : ''} encore à placer` : 'Tous les mots sont placés. Relis ta phrase avant de vérifier.'}
             </p>
             <div className="flex flex-wrap gap-2">
                 {remaining.map((t) => (
-                    <button
-                        key={t}
-                        onClick={() => pick(t)}
-                        disabled={disabled}
-                        className="border-border bg-background hover:border-primary/50 rounded-lg border-2 px-3 py-1.5 text-sm font-bold"
-                    >
+                    <button key={t} onClick={() => pick(t)} disabled={disabled}
+                        className="rounded-lg border-2 border-border bg-background px-3 py-1.5 text-sm font-bold hover:border-primary/50">
                         {display(t)}
                     </button>
                 ))}
             </div>
-            {chosen.length > 0 && (
-                <p className="bg-muted/50 rounded-lg p-3 text-base leading-relaxed" aria-label="Ta phrase">
-                    {chosen.map(display).join(' ')}
-                </p>
-            )}
+            {chosen.length > 0 && <p className="rounded-lg bg-muted/50 p-3 text-base leading-relaxed" aria-label="Ta phrase">{chosen.map(display).join(' ')}</p>}
         </div>
     );
 }

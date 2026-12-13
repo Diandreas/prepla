@@ -37,10 +37,7 @@ export function estUnAudio(fichier: File): boolean {
 
 /** Le nom du fichier sans son extension : le nom de piste propose par defaut. */
 export function nomDePiste(fichier: File): string {
-    return fichier.name
-        .replace(/\.[^.]+$/, '')
-        .replace(/[_-]+/g, ' ')
-        .trim();
+    return fichier.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
 }
 
 export async function envoyerAudio(

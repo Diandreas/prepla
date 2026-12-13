@@ -1,8 +1,8 @@
+import { useTranslation } from 'react-i18next';
 import { Illustration } from '@/components/illustration';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 
 function Icon({ name, size = 20, className, style }: { name: string; size?: number; className?: string; style?: React.CSSProperties }) {
     return <img src={`/icons/${name}.png`} alt="" width={size} height={size} className={className} style={{ objectFit: 'contain', ...style }} />;
@@ -83,12 +83,7 @@ export default function ErrorsIndex({ errors, errorsBySkill, comprehensionBySkil
         );
         const classe = 'border-border bg-card flex min-h-14 items-center gap-2.5 rounded-2xl border px-3 py-2';
         return lien ? (
-            <Link
-                key={skill}
-                href={`/errors/practice?skill=${skill}`}
-                className={`${classe} hover:border-primary/50 focus-visible:ring-ring transition-colors focus-visible:ring-2 focus-visible:outline-none`}
-                aria-label={`${libelle(skill)} : ${count} erreur${count !== 1 ? 's' : ''}, réviser`}
-            >
+            <Link key={skill} href={`/errors/practice?skill=${skill}`} className={`${classe} hover:border-primary/50 focus-visible:ring-ring transition-colors focus-visible:ring-2 focus-visible:outline-none`} aria-label={`${libelle(skill)} : ${count} erreur${count !== 1 ? 's' : ''}, réviser`}>
                 {contenu}
             </Link>
         ) : (
@@ -117,7 +112,9 @@ export default function ErrorsIndex({ errors, errorsBySkill, comprehensionBySkil
                             data-action-principale
                             className="bg-primary text-primary-foreground focus-visible:ring-ring inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-base font-bold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none md:w-auto"
                         >
-                            {dueForReviewCount > 0 ? `Réviser (${dueForReviewCount} dû${dueForReviewCount > 1 ? 's' : ''})` : 'Pratiquer les erreurs'}
+                            {dueForReviewCount > 0
+                                ? `Réviser (${dueForReviewCount} dû${dueForReviewCount > 1 ? 's' : ''})`
+                                : 'Pratiquer les erreurs'}
                             <ArrowRight className="size-5" aria-hidden="true" />
                         </Link>
                     )}
@@ -157,8 +154,7 @@ export default function ErrorsIndex({ errors, errorsBySkill, comprehensionBySkil
                             {Object.entries(comprehensionBySkill).map(([skill, count]) => pastille(skill, count, false))}
                         </div>
                         <p className="text-muted-foreground mt-2 px-1 text-xs leading-snug">
-                            Ces erreurs portent sur un texte ou un enregistrement précis : elles ne se rejouent pas telles quelles. Refais plutôt une
-                            séance de la compétence.
+                            Ces erreurs portent sur un texte ou un enregistrement précis : elles ne se rejouent pas telles quelles. Refais plutôt une séance de la compétence.
                         </p>
                     </section>
                 )}
@@ -171,19 +167,13 @@ export default function ErrorsIndex({ errors, errorsBySkill, comprehensionBySkil
                             {errors.data.map((error) => (
                                 <li key={error.id} className="px-3 py-2.5">
                                     <div className="flex items-center gap-2">
-                                        <span
-                                            className={`rounded-md px-2 py-0.5 text-xs font-bold ${skillColors[error.skill_type] ?? 'bg-muted text-muted-foreground'}`}
-                                        >
+                                        <span className={`rounded-md px-2 py-0.5 text-xs font-bold ${skillColors[error.skill_type] ?? 'bg-muted text-muted-foreground'}`}>
                                             {libelle(error.skill_type)}
                                         </span>
                                         <span className="text-muted-foreground min-w-0 flex-1 truncate text-xs">
-                                            {error.next_review_at && (
-                                                <>Prochaine révision : {new Date(error.next_review_at).toLocaleDateString('fr-FR')}</>
-                                            )}
+                                            {error.next_review_at && <>Prochaine révision : {new Date(error.next_review_at).toLocaleDateString('fr-FR')}</>}
                                         </span>
-                                        <span
-                                            className={`shrink-0 text-xs font-bold ${error.mastered ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}
-                                        >
+                                        <span className={`shrink-0 text-xs font-bold ${error.mastered ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}>
                                             {error.mastered ? 'Maîtrisé' : `${error.review_count}× revu`}
                                         </span>
                                     </div>
@@ -195,9 +185,7 @@ export default function ErrorsIndex({ errors, errorsBySkill, comprehensionBySkil
                                         gacherait le rappel. Elle s'affiche apres la reponse. */}
                                     <p className="mt-0.5 line-clamp-2 text-sm text-green-700 dark:text-green-300">
                                         <span className="text-muted-foreground font-semibold">{t('errors.correct_answer', 'Bonne réponse')} : </span>
-                                        {error.mastered && error.correct_answer
-                                            ? error.correct_answer
-                                            : t('errors.to_recall', 'À retrouver pendant la révision')}
+                                        {error.mastered && error.correct_answer ? error.correct_answer : t('errors.to_recall', 'À retrouver pendant la révision')}
                                     </p>
                                 </li>
                             ))}
@@ -207,10 +195,7 @@ export default function ErrorsIndex({ errors, errorsBySkill, comprehensionBySkil
                         {errors.last_page > 1 && (
                             <nav aria-label="Pages" className="mt-3 flex items-center justify-between gap-2">
                                 {errors.current_page > 1 ? (
-                                    <Link
-                                        href={`/errors?page=${errors.current_page - 1}`}
-                                        className="border-border hover:bg-muted inline-flex h-11 items-center rounded-xl border px-4 text-sm font-bold"
-                                    >
+                                    <Link href={`/errors?page=${errors.current_page - 1}`} className="border-border hover:bg-muted inline-flex h-11 items-center rounded-xl border px-4 text-sm font-bold">
                                         Précédent
                                     </Link>
                                 ) : (
@@ -220,10 +205,7 @@ export default function ErrorsIndex({ errors, errorsBySkill, comprehensionBySkil
                                     Page {errors.current_page} sur {errors.last_page}
                                 </p>
                                 {errors.current_page < errors.last_page ? (
-                                    <Link
-                                        href={`/errors?page=${errors.current_page + 1}`}
-                                        className="border-border hover:bg-muted inline-flex h-11 items-center rounded-xl border px-4 text-sm font-bold"
-                                    >
+                                    <Link href={`/errors?page=${errors.current_page + 1}`} className="border-border hover:bg-muted inline-flex h-11 items-center rounded-xl border px-4 text-sm font-bold">
                                         Suivant
                                     </Link>
                                 ) : (

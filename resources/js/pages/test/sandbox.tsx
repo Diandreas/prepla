@@ -89,12 +89,7 @@ const CATALOG: CatalogEntry[] = [
 function sampleQuestion(key: string): SampleQuestion {
     switch (key) {
         case 'mcq':
-            return {
-                id: 'q1',
-                text: 'Which city is the capital of Germany?',
-                options: ['Munich', 'Berlin', 'Hamburg', 'Cologne'],
-                correct_answer: 'B',
-            };
+            return { id: 'q1', text: 'Which city is the capital of Germany?', options: ['Munich', 'Berlin', 'Hamburg', 'Cologne'], correct_answer: 'B' };
         case 'true-false-ng':
             return { id: 'q1', text: 'The passage states that the museum opens on Sundays.', correct_answer: 'True' };
         case 'gap-fill':
@@ -104,31 +99,13 @@ function sampleQuestion(key: string): SampleQuestion {
         case 'essay-editor':
             return { id: 'q1', prompt: 'Do digital tools improve learning outcomes?', min_words: 80, max_words: 180 };
         case 'sentence-completion':
-            return {
-                id: 'q1',
-                text: 'Berlin is the capital [blank].',
-                options: ['of Germany', 'of Austria', 'of Switzerland'],
-                correct_answer: 'of Germany',
-            };
+            return { id: 'q1', text: 'Berlin is the capital [blank].', options: ['of Germany', 'of Austria', 'of Switzerland'], correct_answer: 'of Germany' };
         case 'short-answer':
             return { id: 'q1', text: 'What is the main idea of the passage?', correct_answer: 'Sustainable transport' };
         case 'note-completion':
-            return {
-                id: 'q1',
-                title: 'Meeting notes',
-                notes: [
-                    { label: 'Date', value: '12 June' },
-                    { label: 'Action', value: '' },
-                ],
-                correct_answers: { 1: 'Send the report' },
-            };
+            return { id: 'q1', title: 'Meeting notes', notes: [{ label: 'Date', value: '12 June' }, { label: 'Action', value: '' }], correct_answers: { 1: 'Send the report' } };
         case 'ordering':
-            return {
-                id: 'q1',
-                text: 'Remets les étapes dans l’ordre.',
-                items: ['First, collect data.', 'Then, analyse it.', 'Finally, present the results.'],
-                correct_order: ['First, collect data.', 'Then, analyse it.', 'Finally, present the results.'],
-            };
+            return { id: 'q1', text: 'Remets les étapes dans l’ordre.', items: ['First, collect data.', 'Then, analyse it.', 'Finally, present the results.'], correct_order: ['First, collect data.', 'Then, analyse it.', 'Finally, present the results.'] };
         case 'dictation':
             return { id: 'q1', audio_text: 'Practice makes progress.', correct_answer: 'Practice makes progress.' };
         case 'open-cloze':
@@ -136,220 +113,51 @@ function sampleQuestion(key: string): SampleQuestion {
         case 'word-formation':
             return { id: 'q1', text: 'Her [blank] helped the whole team. (KIND)', correct_answer: 'kindness' };
         case 'key-word-transformation':
-            return {
-                id: 'q1',
-                original: "I haven't seen him for years.",
-                key: 'TIME',
-                transformed: "It's been a [blank] saw him.",
-                correct_answer: 'long time since I last',
-            };
+            return { id: 'q1', original: "I haven't seen him for years.", key: 'TIME', transformed: "It's been a [blank] saw him.", correct_answer: 'long time since I last' };
         case 'short-writing':
             return { id: 'q1', text: 'Write a short message to postpone a meeting.', min_words: 30, max_words: 70 };
         case 'form-completion':
-            return {
-                id: 'q1',
-                title: 'Course registration',
-                fields: [
-                    { label: 'Name', value: '' },
-                    { label: 'Level', value: 'B2' },
-                    { label: 'Start date', value: '' },
-                ],
-                correct_answers: { 0: 'Alex Martin', 2: '15 September' },
-            };
+            return { id: 'q1', title: 'Course registration', fields: [{ label: 'Name', value: '' }, { label: 'Level', value: 'B2' }, { label: 'Start date', value: '' }], correct_answers: { 0: 'Alex Martin', 2: '15 September' } };
         case 'summary-completion':
-            return {
-                id: 'q1',
-                summary_text: 'The project reduced ___ and improved ___.',
-                word_list: ['costs', 'quality', 'delays'],
-                gap_count: 2,
-                correct_answers: { 0: 'costs', 1: 'quality' },
-            };
+            return { id: 'q1', summary_text: 'The project reduced ___ and improved ___.', word_list: ['costs', 'quality', 'delays'], gap_count: 2, correct_answers: { 0: 'costs', 1: 'quality' } };
         case 'table-completion':
-            return {
-                id: 'q1',
-                title: 'Course options',
-                headers: ['Course', 'Duration'],
-                rows: [
-                    {
-                        cells: [
-                            { value: 'English B2', blank: false },
-                            { value: '', blank: true },
-                        ],
-                    },
-                    {
-                        cells: [
-                            { value: '', blank: true },
-                            { value: '8 weeks', blank: false },
-                        ],
-                    },
-                ],
-                correct_answers: { '0-1': '12 weeks', '1-0': 'German A2' },
-            };
+            return { id: 'q1', title: 'Course options', headers: ['Course', 'Duration'], rows: [{ cells: [{ value: 'English B2', blank: false }, { value: '', blank: true }] }, { cells: [{ value: '', blank: true }, { value: '8 weeks', blank: false }] }], correct_answers: { '0-1': '12 weeks', '1-0': 'German A2' } };
         case 'flow-chart-completion':
-            return {
-                id: 'q1',
-                title: 'Application process',
-                steps: [
-                    { text: 'Create an account', blank: false },
-                    { text: '', blank: true },
-                    { text: 'Receive confirmation', blank: false },
-                ],
-                correct_answers: { 1: 'Upload documents' },
-            };
+            return { id: 'q1', title: 'Application process', steps: [{ text: 'Create an account', blank: false }, { text: '', blank: true }, { text: 'Receive confirmation', blank: false }], correct_answers: { 1: 'Upload documents' } };
         case 'multiple-matching':
-            return {
-                id: 'q1',
-                texts: [
-                    { id: 'A', title: 'Museum', content: 'A large modern-art collection.' },
-                    { id: 'B', title: 'Park', content: 'A quiet place for long walks.' },
-                ],
-                questions: [
-                    { id: 's1', text: 'Where can you see paintings?', correct_answer: 'A' },
-                    { id: 's2', text: 'Where can you walk?', correct_answer: 'B' },
-                ],
-            };
+            return { id: 'q1', texts: [{ id: 'A', title: 'Museum', content: 'A large modern-art collection.' }, { id: 'B', title: 'Park', content: 'A quiet place for long walks.' }], questions: [{ id: 's1', text: 'Where can you see paintings?', correct_answer: 'A' }, { id: 's2', text: 'Where can you walk?', correct_answer: 'B' }] };
         case 'insert-text':
-            return {
-                id: 'q1',
-                passage: 'The team analysed the data. [A] It then published the results. [B]',
-                sentence_to_insert: 'The findings were surprisingly positive.',
-                correct_answer: 'A',
-            };
+            return { id: 'q1', passage: 'The team analysed the data. [A] It then published the results. [B]', sentence_to_insert: 'The findings were surprisingly positive.', correct_answer: 'A' };
         case 'gapped-text':
-            return {
-                id: 'q1',
-                passage_with_gaps: ['Language learning takes time.', null, 'Regular feedback makes progress visible.'],
-                removed_paragraphs: ['Small daily sessions are more effective than rare long ones.'],
-                gap_count: 1,
-                correct_order: ['0'],
-            };
+            return { id: 'q1', passage_with_gaps: ['Language learning takes time.', null, 'Regular feedback makes progress visible.'], removed_paragraphs: ['Small daily sessions are more effective than rare long ones.'], gap_count: 1, correct_order: ['0'] };
         case 'graph-description':
-            return {
-                id: 'q1',
-                text: 'Describe the change in weekly study time.',
-                chart_data: {
-                    type: 'bar',
-                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-                    datasets: [{ label: 'Minutes', data: [45, 60, 85, 110] }],
-                },
-                min_words: 40,
-                max_words: 100,
-            };
+            return { id: 'q1', text: 'Describe the change in weekly study time.', chart_data: { type: 'bar', labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'], datasets: [{ label: 'Minutes', data: [45, 60, 85, 110] }] }, min_words: 40, max_words: 100 };
         case 'academic-discussion':
-            return {
-                id: 'q1',
-                professor_prompt: 'Should universities use AI tutors?',
-                student_posts: [
-                    { name: 'Maya', text: 'They can make feedback faster.' },
-                    { name: 'Leo', text: 'Human guidance is still essential.' },
-                ],
-                writing_prompt: 'Add your view and support it with one example.',
-                min_words: 60,
-            };
+            return { id: 'q1', professor_prompt: 'Should universities use AI tutors?', student_posts: [{ name: 'Maya', text: 'They can make feedback faster.' }, { name: 'Leo', text: 'Human guidance is still essential.' }], writing_prompt: 'Add your view and support it with one example.', min_words: 60 };
         case 'speaking-recorder':
-            return {
-                id: 'q1',
-                text: 'Describe a place that helps you concentrate.',
-                prep_time: 15,
-                speak_time: 45,
-                expected_points: ['describe the place', 'explain why it helps'],
-            };
+            return { id: 'q1', text: 'Describe a place that helps you concentrate.', prep_time: 15, speak_time: 45, expected_points: ['describe the place', 'explain why it helps'] };
         case 'role-play':
-            return {
-                id: 'q1',
-                scenario: 'You are booking a language course.',
-                role: 'Prospective student',
-                dialogue_turns: [
-                    { speaker: 'examiner', text: 'Hello! How can I help you?' },
-                    { speaker: 'candidate', prompt: 'Ask about the next B2 course.' },
-                    { speaker: 'examiner', text: 'The next course begins in September.' },
-                    { speaker: 'candidate', prompt: 'Ask about the schedule and price.' },
-                ],
-            };
+            return { id: 'q1', scenario: 'You are booking a language course.', role: 'Prospective student', dialogue_turns: [{ speaker: 'examiner', text: 'Hello! How can I help you?' }, { speaker: 'candidate', prompt: 'Ask about the next B2 course.' }, { speaker: 'examiner', text: 'The next course begins in September.' }, { speaker: 'candidate', prompt: 'Ask about the schedule and price.' }] };
         case 'diagram-labeling':
-            return {
-                id: 'q1',
-                text: 'Annotate the main parts of the diagram.',
-                image_url: '/icons/pwa-512-v4.png',
-                labels: [
-                    { id: 'l1', x: 35, y: 35 },
-                    { id: 'l2', x: 65, y: 65 },
-                ],
-                correct_answers: { l1: 'P', l2: 'A' },
-            };
+            return { id: 'q1', text: 'Annotate the main parts of the diagram.', image_url: '/icons/pwa-512-v4.png', labels: [{ id: 'l1', x: 35, y: 35 }, { id: 'l2', x: 65, y: 65 }], correct_answers: { l1: 'P', l2: 'A' } };
         case 'synthesis':
-            return {
-                id: 'q1',
-                documents: [
-                    { title: 'Source A', content: 'Daily practice strengthens long-term recall.' },
-                    { title: 'Source B', content: 'Feedback helps learners correct misconceptions.' },
-                ],
-                writing_prompt: 'Synthesize both ideas in one short paragraph.',
-                min_words: 40,
-                max_words: 90,
-            };
+            return { id: 'q1', documents: [{ title: 'Source A', content: 'Daily practice strengthens long-term recall.' }, { title: 'Source B', content: 'Feedback helps learners correct misconceptions.' }], writing_prompt: 'Synthesize both ideas in one short paragraph.', min_words: 40, max_words: 90 };
         case 'integrated-task':
-            return {
-                id: 'q1',
-                reading_passage: { title: 'Remote learning', content: 'Flexible schedules help many adult learners stay consistent.' },
-                audio_text: 'A teacher explains that live interaction remains valuable.',
-                writing_prompt: 'Explain how the listening relates to the reading.',
-                response_type: 'writing',
-                min_words: 50,
-                max_words: 100,
-            };
+            return { id: 'q1', reading_passage: { title: 'Remote learning', content: 'Flexible schedules help many adult learners stay consistent.' }, audio_text: 'A teacher explains that live interaction remains valuable.', writing_prompt: 'Explain how the listening relates to the reading.', response_type: 'writing', min_words: 50, max_words: 100 };
         case 'vocabulary-card':
-            return {
-                id: 'q1',
-                word: 'resilient',
-                language: 'english',
-                hint: 'Able to recover quickly',
-                options: ['fragile', 'adaptable', 'temporary', 'silent'],
-                correct_answer: 'B',
-            };
+            return { id: 'q1', word: 'resilient', language: 'english', hint: 'Able to recover quickly', options: ['fragile', 'adaptable', 'temporary', 'silent'], correct_answer: 'B' };
         case 'listen-repeat':
-            return {
-                id: 'q1',
-                audio_text: 'Consistent practice builds confidence over time.',
-                correct_answer: 'Consistent practice builds confidence over time.',
-            };
+            return { id: 'q1', audio_text: 'Consistent practice builds confidence over time.', correct_answer: 'Consistent practice builds confidence over time.' };
         case 'picture-mcq':
-            return {
-                id: 'q1',
-                text: 'Which image represents the PrepLa learning app?',
-                image_options: ['/icons/pwa-512-v4.png', '/icons/pwa-maskable-512-v4.png'],
-                options: ['Main icon', 'Maskable icon'],
-                correct_answer: 'A',
-            };
+            return { id: 'q1', text: 'Which image represents the PrepLa learning app?', image_options: ['/icons/pwa-512-v4.png', '/icons/pwa-maskable-512-v4.png'], options: ['Main icon', 'Maskable icon'], correct_answer: 'A' };
         case 'complete-the-words':
-            return {
-                id: 'q1',
-                text: 'Regular pra____ improves flu____ and confi_____.',
-                correct_answers: { 0: 'practice', 1: 'fluency', 2: 'confidence' },
-            };
+            return { id: 'q1', text: 'Regular pra____ improves flu____ and confi_____.', correct_answers: { 0: 'practice', 1: 'fluency', 2: 'confidence' } };
         case 'build-a-sentence':
-            return {
-                id: 'q1',
-                text: 'Respond politely to the invitation.',
-                words: ['Thank', 'you', 'for', 'inviting', 'me.'],
-                correct_answer: 'Thank you for inviting me.',
-            };
+            return { id: 'q1', text: 'Respond politely to the invitation.', words: ['Thank', 'you', 'for', 'inviting', 'me.'], correct_answer: 'Thank you for inviting me.' };
         case 'listen-choose-response':
-            return {
-                id: 'q1',
-                audio_text: 'Could you send me the report by Friday?',
-                options: ['Yes, I will send it tomorrow.', 'The meeting room is upstairs.', 'I bought it last year.', 'No, Friday is blue.'],
-                correct_answer: 'A',
-            };
+            return { id: 'q1', audio_text: 'Could you send me the report by Friday?', options: ['Yes, I will send it tomorrow.', 'The meeting room is upstairs.', 'I bought it last year.', 'No, Friday is blue.'], correct_answer: 'A' };
         case 'guided-writing':
-            return {
-                id: 'q1',
-                source_text: 'Online study offers flexibility, but it also requires self-discipline.',
-                text: 'Reformulate the idea and add one concrete example.',
-                must_use: ['however', 'for example'],
-                min_words: 35,
-                max_words: 80,
-            };
+            return { id: 'q1', source_text: 'Online study offers flexibility, but it also requires self-discipline.', text: 'Reformulate the idea and add one concrete example.', must_use: ['however', 'for example'], min_words: 35, max_words: 80 };
         default:
             return { id: 'q1', text: `Test de ${key}`, options: ['A', 'B', 'C'], correct_answer: 'A' };
     }
@@ -371,63 +179,37 @@ export default function Sandbox() {
         <AppLayout>
             <Head title="QA des exercices - PrePla" />
             <main className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
-                <header className="border-primary/15 from-primary/10 via-background mb-5 overflow-hidden rounded-3xl border bg-gradient-to-br to-amber-500/10 p-5 shadow-sm sm:p-7">
+                <header className="mb-5 overflow-hidden rounded-3xl border border-primary/15 bg-gradient-to-br from-primary/10 via-background to-amber-500/10 p-5 shadow-sm sm:p-7">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                         <div>
-                            <p className="text-primary text-xs font-black tracking-[0.22em] uppercase">Contrôle qualité interne</p>
+                            <p className="text-xs font-black uppercase tracking-[0.22em] text-primary">Contrôle qualité interne</p>
                             <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Tous les exercices, au même endroit</h1>
-                            <p className="text-muted-foreground mt-2 max-w-2xl text-sm leading-relaxed">
-                                Vérifie le rendu, l’interaction et la valeur renvoyée par chacun des {CATALOG.length} composants sans modifier la
-                                progression d’un élève.
-                            </p>
+                            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Vérifie le rendu, l’interaction et la valeur renvoyée par chacun des {CATALOG.length} composants sans modifier la progression d’un élève.</p>
                         </div>
-                        <div className="bg-background/80 flex shrink-0 items-center gap-3 rounded-2xl border px-4 py-3 shadow-sm backdrop-blur">
+                        <div className="flex shrink-0 items-center gap-3 rounded-2xl border bg-background/80 px-4 py-3 shadow-sm backdrop-blur">
                             <span className={`h-2.5 w-2.5 rounded-full ${completed ? 'bg-emerald-500' : 'bg-amber-400'}`} />
-                            <div>
-                                <p className="text-xs font-bold">{selected.label}</p>
-                                <p className="text-muted-foreground text-[11px]">{completed ? 'Réponse capturée' : 'Prêt à tester'}</p>
-                            </div>
+                            <div><p className="text-xs font-bold">{selected.label}</p><p className="text-[11px] text-muted-foreground">{completed ? 'Réponse capturée' : 'Prêt à tester'}</p></div>
                         </div>
                     </div>
                 </header>
 
                 <div className="mb-4 md:hidden">
-                    <label htmlFor="exercise-component" className="text-muted-foreground mb-1.5 block text-xs font-bold">
-                        Type d’exercice
-                    </label>
-                    <select
-                        id="exercise-component"
-                        value={selected.key}
-                        onChange={(event) => select(event.target.value)}
-                        className="border-border bg-card h-12 w-full rounded-xl border px-3 text-sm font-semibold shadow-sm"
-                    >
-                        {CATALOG.map((entry) => (
-                            <option key={entry.key} value={entry.key}>
-                                {entry.family} · {entry.label}
-                            </option>
-                        ))}
+                    <label htmlFor="exercise-component" className="mb-1.5 block text-xs font-bold text-muted-foreground">Type d’exercice</label>
+                    <select id="exercise-component" value={selected.key} onChange={(event) => select(event.target.value)} className="h-12 w-full rounded-xl border border-border bg-card px-3 text-sm font-semibold shadow-sm">
+                        {CATALOG.map((entry) => <option key={entry.key} value={entry.key}>{entry.family} · {entry.label}</option>)}
                     </select>
                 </div>
 
                 <div className="grid gap-5 md:grid-cols-[260px_minmax(0,1fr)]">
-                    <aside className="bg-card hidden max-h-[calc(100vh-9rem)] overflow-y-auto rounded-2xl border p-2 shadow-sm md:sticky md:top-4 md:block">
+                    <aside className="hidden max-h-[calc(100vh-9rem)] overflow-y-auto rounded-2xl border bg-card p-2 shadow-sm md:sticky md:top-4 md:block">
                         {Array.from(new Set(CATALOG.map((entry) => entry.family))).map((family) => (
                             <section key={family} className="mb-3 last:mb-0">
-                                <h2 className="text-muted-foreground px-3 py-2 text-[11px] font-black tracking-[0.18em] uppercase">{family}</h2>
+                                <h2 className="px-3 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-muted-foreground">{family}</h2>
                                 <div className="space-y-1">
                                     {CATALOG.filter((entry) => entry.family === family).map((entry) => (
-                                        <button
-                                            key={entry.key}
-                                            type="button"
-                                            onClick={() => select(entry.key)}
-                                            className={`w-full rounded-xl px-3 py-2.5 text-left transition ${selected.key === entry.key ? 'bg-primary text-primary-foreground shadow-sm' : 'hover:bg-muted'}`}
-                                        >
+                                        <button key={entry.key} type="button" onClick={() => select(entry.key)} className={`w-full rounded-xl px-3 py-2.5 text-left transition ${selected.key === entry.key ? 'bg-primary text-primary-foreground shadow-sm' : 'hover:bg-muted'}`}>
                                             <span className="block text-xs font-bold">{entry.label}</span>
-                                            <span
-                                                className={`block text-[11px] ${selected.key === entry.key ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}
-                                            >
-                                                {entry.key}
-                                            </span>
+                                            <span className={`block text-[11px] ${selected.key === entry.key ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>{entry.key}</span>
                                         </button>
                                     ))}
                                 </div>
@@ -436,36 +218,20 @@ export default function Sandbox() {
                     </aside>
 
                     <section className="min-w-0">
-                        <div className="bg-card overflow-hidden rounded-2xl border shadow-sm">
-                            <div className="bg-muted/35 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-5">
-                                <div>
-                                    <p className="text-sm font-black">{selected.label}</p>
-                                    <p className="text-muted-foreground text-[11px]">
-                                        {selected.key} · {selected.family}
-                                    </p>
-                                </div>
-                                <span className="bg-background text-muted-foreground rounded-full border px-2.5 py-1 text-[11px] font-bold">
-                                    {CATALOG.findIndex((entry) => entry.key === selected.key) + 1} / {CATALOG.length}
-                                </span>
+                        <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/35 px-4 py-3 sm:px-5">
+                                <div><p className="text-sm font-black">{selected.label}</p><p className="text-[11px] text-muted-foreground">{selected.key} · {selected.family}</p></div>
+                                <span className="rounded-full border bg-background px-2.5 py-1 text-[11px] font-bold text-muted-foreground">{CATALOG.findIndex((entry) => entry.key === selected.key) + 1} / {CATALOG.length}</span>
                             </div>
                             <div className="p-4 sm:p-6">
                                 <ExerciseErrorBoundary resetKey={selected.key} onSkip={() => setAnswers({ [question.id]: '__skipped__' })}>
-                                    <selected.Component
-                                        key={selected.key}
-                                        question={question}
-                                        lang="en"
-                                        onAnswer={(id: string, answer: unknown) => setAnswers((current) => ({ ...current, [id]: answer }))}
-                                        selectedAnswer={answers[question.id]}
-                                        disabled={false}
-                                    />
+                                    <selected.Component key={selected.key} question={question} lang="en" onAnswer={(id: string, answer: unknown) => setAnswers((current) => ({ ...current, [id]: answer }))} selectedAnswer={answers[question.id]} disabled={false} />
                                 </ExerciseErrorBoundary>
                             </div>
                         </div>
                         <details className="mt-4 rounded-2xl border bg-slate-950 text-slate-100 shadow-sm">
                             <summary className="cursor-pointer px-4 py-3 text-xs font-bold">Inspecteur de réponse</summary>
-                            <pre className="max-w-full overflow-x-auto border-t border-white/10 p-4 text-[11px] leading-relaxed text-emerald-300">
-                                {JSON.stringify(answers, null, 2)}
-                            </pre>
+                            <pre className="max-w-full overflow-x-auto border-t border-white/10 p-4 text-[11px] leading-relaxed text-emerald-300">{JSON.stringify(answers, null, 2)}</pre>
                         </details>
                     </section>
                 </div>

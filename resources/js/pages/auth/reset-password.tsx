@@ -88,9 +88,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                     </div>
 
                     <Button type="submit" className={`mt-2 ${AUTH_BUTTON}`} disabled={processing}>
-                        {processing && (
-                            <img src="/icons/loader.png" className="animate-spin" width={16} height={16} style={{ objectFit: 'contain' }} />
-                        )}
+                        {processing && <img src="/icons/loader.png" className="animate-spin" width={16} height={16} style={{ objectFit: 'contain' }} />}
                         Reset password
                     </Button>
                 </div>

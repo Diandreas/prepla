@@ -22,7 +22,7 @@ export default function OngletsReleves({ actif }: { actif: string }) {
                     aria-current={o.cle === actif ? 'page' : undefined}
                     className={
                         '-mb-px border-b-2 px-3 py-2 text-sm font-medium transition ' +
-                        (o.cle === actif ? 'border-primary text-foreground' : 'text-muted-foreground hover:text-foreground border-transparent')
+                        (o.cle === actif ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')
                     }
                 >
                     {o.titre}

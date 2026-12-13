@@ -1,6 +1,6 @@
 import { instanceCourante } from '@/lib/instance';
-import { cn } from '@/lib/utils';
 import { useState } from 'react';
+import { cn } from '@/lib/utils';
 
 interface IllustrationProps {
     /** L'image voulue, ex. /illustrations/etats/carnet-vide.webp */

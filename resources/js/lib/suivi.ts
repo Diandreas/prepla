@@ -31,6 +31,7 @@ export function duree(secondes: number): string {
     return reste ? `${heures} h ${String(reste).padStart(2, '0')}` : `${heures} h`;
 }
 
+
 /** « aujourd'hui », « hier », « il y a 5 jours », « il y a 3 mois ». */
 export function ilYA(iso: string | null): string {
     if (!iso) return anglais() ? 'Never' : 'Jamais';

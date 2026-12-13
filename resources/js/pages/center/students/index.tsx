@@ -1,22 +1,17 @@
-import { BarreClassement, Drapeau, EnTeteGroupe, useVueDansAdresse } from '@/components/center/barre-classement';
-import {
-    AvatarInitiales,
-    BadgeNiveau,
-    CarteKpi,
-    EnTetePage,
-    EtatVide,
-    ListeAdaptative,
-    BadgeStatut as Pastille,
-    type Ton,
-} from '@/components/center/liste-centre';
-import { medaille, PastilleRang, Podium } from '@/components/center/podium';
-import { ilYALangue } from '@/components/center/statistiques';
+import { Head, Link } from '@inertiajs/react';
+import { BellRing, CalendarCheck, ChevronDown, Download, Flame, GraduationCap, MoonStar, TrendingUp, Trophy, Upload, UserCheck, Zap } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import { type Column } from '@/components/ui/data-table';
-import AppLayout from '@/layouts/app-layout';
+import { BarreClassement, Drapeau, EnTeteGroupe, useVueDansAdresse } from '@/components/center/barre-classement';
+import { AvatarInitiales, BadgeNiveau, BadgeStatut as Pastille, CarteKpi, EnTetePage, EtatVide, ListeAdaptative, type Ton } from '@/components/center/liste-centre';
+import { medaille, PastilleRang, Podium } from '@/components/center/podium';
+import { ilYALangue } from '@/components/center/statistiques';
+import { useT } from '@/lib/i18n/traduire';
 import {
-    activiteCoherente,
     compterStatuts,
+    activiteCoherente,
     filtrer,
     optionsDe,
     regrouper,
@@ -27,48 +22,21 @@ import {
     type ModeTri,
     type Statut,
 } from '@/lib/classement-centre';
-import { useT } from '@/lib/i18n/traduire';
 import {
+    DISTINCTIONS,
     distinctions as calculerDistinctions,
+    PERIODES,
     podium as calculerPodium,
     rangs as calculerRangs,
-    DISTINCTIONS,
-    PERIODES,
     SEUIL_EN_FEU,
     type Distinction,
     type Periode,
     type StatsPeriode,
 } from '@/lib/podium-centre';
 import { dateHeure } from '@/lib/suivi';
-import { Head, Link } from '@inertiajs/react';
-import {
-    BellRing,
-    CalendarCheck,
-    ChevronDown,
-    Download,
-    Flame,
-    GraduationCap,
-    MoonStar,
-    TrendingUp,
-    Trophy,
-    Upload,
-    UserCheck,
-    Zap,
-} from 'lucide-react';
-import { useMemo, useState } from 'react';
 
-interface Langue {
-    cle: string;
-    nom: string;
-    drapeau: string | null;
-}
-interface ClasseEleve {
-    id: number;
-    name: string;
-    room: string | null;
-    level: string | null;
-    langue: Langue | null;
-}
+interface Langue { cle: string; nom: string; drapeau: string | null }
+interface ClasseEleve { id: number; name: string; room: string | null; level: string | null; langue: Langue | null }
 interface StudentRow {
     id: number;
     name: string;
@@ -127,7 +95,7 @@ function Precision({ valeur }: { valeur: number | null }) {
     const couleur = valeur >= 70 ? 'bg-emerald-500' : valeur >= 50 ? 'bg-sky-500' : 'bg-amber-500';
     return (
         <span className="flex min-w-[6.5rem] items-center gap-2">
-            <span className="bg-muted h-2 w-14 overflow-hidden rounded-full" aria-hidden>
+            <span className="h-2 w-14 overflow-hidden rounded-full bg-muted" aria-hidden>
                 <span className={`block h-full rounded-full ${couleur}`} style={{ width: `${Math.min(100, Math.max(0, valeur))}%` }} />
             </span>
             <span className="text-sm font-semibold tabular-nums">{valeur} %</span>
@@ -141,7 +109,7 @@ function Serie({ jours }: { jours: number }) {
     const feu = jours >= SEUIL_EN_FEU;
     return (
         <span
-            className={`inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap tabular-nums ${feu ? 'text-orange-600 dark:text-orange-400' : ''}`}
+            className={`inline-flex items-center gap-1 whitespace-nowrap text-sm font-semibold tabular-nums ${feu ? 'text-orange-600 dark:text-orange-400' : ''}`}
             title={Math.abs(jours) > 1 ? t("{n} jours d'affilée", { n: jours }) : t("{n} jour d'affilée", { n: jours })}
         >
             <Flame className={`h-4 w-4 ${feu ? 'fill-orange-500/30' : 'text-muted-foreground'}`} /> {t('{n} j', { n: jours })}
@@ -150,29 +118,22 @@ function Serie({ jours }: { jours: number }) {
 }
 
 const STYLE_DISTINCTION: Record<Distinction, { icone: React.ComponentType<{ className?: string }>; classe: string }> = {
-    en_feu: {
-        icone: Flame,
-        classe: 'border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-900 dark:bg-orange-950/50 dark:text-orange-300',
-    },
+    en_feu: { icone: Flame, classe: 'border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-900 dark:bg-orange-950/50 dark:text-orange-300' },
     regulier: { icone: CalendarCheck, classe: 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900 dark:bg-sky-950/50 dark:text-sky-300' },
-    progression: {
-        icone: TrendingUp,
-        classe: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300',
-    },
+    progression: { icone: TrendingUp, classe: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300' },
 };
 
 function BadgeDistinction({ cle }: { cle: Distinction }) {
     const { t } = useT();
     const { icone: Icone, classe } = STYLE_DISTINCTION[cle];
     return (
-        <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap ${classe}`}>
+        <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-1.5 py-0.5 text-xs font-semibold ${classe}`}>
             <Icone className="h-3 w-3" /> {t(DISTINCTIONS[cle])}
         </span>
     );
 }
 
-const part = (n: number, total: number, t: ReturnType<typeof useT>['t']) =>
-    total ? t('{p} % des élèves', { p: Math.round((100 * n) / total) }) : undefined;
+const part = (n: number, total: number, t: ReturnType<typeof useT>['t']) => (total ? t('{p} % des élèves', { p: Math.round((100 * n) / total) }) : undefined);
 
 export default function StudentsIndex({ students, joursAvantRelance = 7 }: { students: StudentRow[]; joursAvantRelance?: number }) {
     const { t, langue } = useT();
@@ -236,20 +197,8 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
 
     function exporter() {
         const entetes = [
-            t('Élève'),
-            t('E-mail'),
-            t('Classe(s)'),
-            t('Salle(s)'),
-            t('Langue(s)'),
-            t('Niveau'),
-            t('Examen visé'),
-            t('Exercices faits'),
-            t('Score moyen (%)'),
-            t('Rang ({periode})', { periode: t(PERIODES[periode]) }),
-            t('XP ({periode})', { periode: t(PERIODES[periode]) }),
-            t('Série (jours)'),
-            t('Dernière activité'),
-            t('Statut'),
+            t('Élève'), t('E-mail'), t('Classe(s)'), t('Salle(s)'), t('Langue(s)'), t('Niveau'), t('Examen visé'), t('Exercices faits'), t('Score moyen (%)'),
+            t('Rang ({periode})', { periode: t(PERIODES[periode]) }), t('XP ({periode})', { periode: t(PERIODES[periode]) }), t('Série (jours)'), t('Dernière activité'), t('Statut'),
         ];
         const lignes = filtres.map((s) => [
             s.name,
@@ -282,29 +231,24 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
         // Regroupe par classe : l'eleve figure dans chacun de ses groupes, et le dit.
         if (groupeChoisi === 'classe' && groupeCourant) {
             const autres = s.classes.filter((c) => String(c.id) !== groupeCourant);
-            return autres.length ? (
-                <span className="text-muted-foreground text-xs">{t('Aussi : {classes}', { classes: autres.map((c) => c.name).join(', ') })}</span>
-            ) : null;
+            return autres.length ? <span className="text-xs text-muted-foreground">{t('Aussi : {classes}', { classes: autres.map((c) => c.name).join(', ') })}</span> : null;
         }
         const salles = unique(s.classes.map((c) => c.room).filter(Boolean));
         return (
             <span className="block">
                 <span className="block">{s.classes.map((c) => c.name).join(', ')}</span>
-                {salles.length > 0 && <span className="text-muted-foreground block text-xs">{salles.join(', ')}</span>}
+                {salles.length > 0 && <span className="block text-xs text-muted-foreground">{salles.join(', ')}</span>}
             </span>
         );
     };
 
     const niveauDe = (s: StudentRow) =>
         s.niveaux.length ? (
-            <span
-                className="flex flex-wrap items-center gap-1"
-                title={s.niveau_du_profil ? t("Niveau déclaré par l'élève (aucun niveau de classe)") : undefined}
-            >
+            <span className="flex flex-wrap items-center gap-1" title={s.niveau_du_profil ? t("Niveau déclaré par l'élève (aucun niveau de classe)") : undefined}>
                 {s.niveaux.map((n) => (
                     <BadgeNiveau key={n} niveau={n} />
                 ))}
-                {s.niveau_du_profil && <span className="text-muted-foreground text-xs">{t('déclaré')}</span>}
+                {s.niveau_du_profil && <span className="text-xs text-muted-foreground">{t('déclaré')}</span>}
             </span>
         ) : (
             <span className="text-muted-foreground">—</span>
@@ -312,10 +256,10 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
 
     const xpDe = (s: StudentRow) => (
         <span className="block whitespace-nowrap">
-            <span className="inline-flex items-center gap-1 font-bold text-amber-600 tabular-nums dark:text-amber-400">
+            <span className="inline-flex items-center gap-1 font-bold tabular-nums text-amber-600 dark:text-amber-400">
                 <Zap className="h-3.5 w-3.5 fill-current" /> {s.periodes[periode].xp}
             </span>
-            <span className="text-muted-foreground block text-xs">{nbExercices(s.periodes[periode].exercices)}</span>
+            <span className="block text-xs text-muted-foreground">{nbExercices(s.periodes[periode].exercices)}</span>
         </span>
     );
 
@@ -341,7 +285,7 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                     <AvatarInitiales nom={s.name} />
                     <span className="min-w-0">
                         <span className="block font-semibold">{s.name}</span>
-                        <span className="text-muted-foreground block truncate text-xs">{s.email}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{s.email}</span>
                         {distinctions[s.id] && (
                             <span className="mt-1 flex flex-wrap gap-1">
                                 {distinctions[s.id].map((d) => (
@@ -354,12 +298,7 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
             ),
             sortValue: (s) => s.name,
         },
-        {
-            key: 'classes',
-            header: t('Classe(s)'),
-            cell: (s) => classesDe(s, groupeCourant),
-            sortValue: (s) => s.classes.map((c) => c.name).join(', '),
-        },
+        { key: 'classes', header: t('Classe(s)'), cell: (s) => classesDe(s, groupeCourant), sortValue: (s) => s.classes.map((c) => c.name).join(', ') },
         {
             key: 'langues',
             header: t('Langue · niveau'),
@@ -368,7 +307,7 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                     {s.langues.length > 0 && (
                         <span className="flex flex-wrap gap-x-2 gap-y-0.5">
                             {s.langues.map((l) => (
-                                <span key={l.cle} className="inline-flex items-center gap-1.5 text-sm whitespace-nowrap">
+                                <span key={l.cle} className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm">
                                     <Drapeau emoji={l.drapeau} /> {t(l.nom)}
                                 </span>
                             ))}
@@ -381,12 +320,7 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
         },
         { key: 'xp', header: 'XP', cell: xpDe, sortValue: (s) => -s.periodes[periode].xp },
         { key: 'serie', header: t('Série'), cell: (s) => <Serie jours={s.serie} />, sortValue: (s) => -s.serie },
-        {
-            key: 'precision',
-            header: t('Précision'),
-            cell: (s) => <Precision valeur={s.periodes[periode].precision} />,
-            sortValue: (s) => -(s.periodes[periode].precision ?? -1),
-        },
+        { key: 'precision', header: t('Précision'), cell: (s) => <Precision valeur={s.periodes[periode].precision} />, sortValue: (s) => -(s.periodes[periode].precision ?? -1) },
         { key: 'derniere_activite', header: t('Dernière activité'), cell: activiteDe, sortValue: (s) => s.derniere_activite ?? '' },
         { key: 'statut', header: t('Statut'), cell: (s) => <BadgeStatut statut={s.statut} />, sortValue: (s) => ORDRE_STATUTS.indexOf(s.statut) },
     ];
@@ -407,7 +341,7 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                     <AvatarInitiales nom={s.name} />
                     {rang && rang <= 3 && (
                         <span
-                            className="ring-card absolute -right-1.5 -bottom-1 inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-black text-white ring-2"
+                            className="absolute -bottom-1 -right-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-black text-white ring-2 ring-card"
                             style={{ background: medaille(rang)?.fond }}
                             title={`#${rang}`}
                         >
@@ -416,26 +350,22 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                     )}
                 </span>
                 <div className="min-w-0 flex-1">
-                    <p className="truncate leading-5 font-semibold">{s.name}</p>
-                    <p className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs leading-5">
+                    <p className="truncate font-semibold leading-5">{s.name}</p>
+                    <p className="flex min-w-0 items-center gap-1.5 text-xs leading-5 text-muted-foreground">
                         <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${POINT_STATUT[s.statut]}`} />
                         <span className="sr-only">{t(STATUTS[s.statut])}</span>
                         <span className="truncate">
-                            {[
-                                classes.join(', ') || null,
-                                s.niveaux.join(', ') || null,
-                                s.derniere_activite ? activite(s.derniere_activite, s.statut) : t('Jamais'),
-                            ]
+                            {[classes.join(', ') || null, s.niveaux.join(', ') || null, s.derniere_activite ? activite(s.derniere_activite, s.statut) : t('Jamais')]
                                 .filter(Boolean)
                                 .join(' · ')}
                         </span>
                     </p>
                 </div>
                 <div className="shrink-0 text-right leading-5">
-                    <span className="inline-flex items-center gap-0.5 text-sm font-bold text-amber-600 tabular-nums dark:text-amber-400">
+                    <span className="inline-flex items-center gap-0.5 text-sm font-bold tabular-nums text-amber-600 dark:text-amber-400">
                         <Zap className="h-3.5 w-3.5 fill-current" aria-hidden /> {s.periodes[periode].xp}
                     </span>
-                    <span className="text-muted-foreground block text-xs tabular-nums">{precision === null ? '—' : `${precision} %`}</span>
+                    <span className="block text-xs tabular-nums text-muted-foreground">{precision === null ? '—' : `${precision} %`}</span>
                 </div>
             </div>
         );
@@ -455,16 +385,14 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
     const videFiltre = (
         <>
             {t('Aucun élève ne correspond à ces critères.')}{' '}
-            <button type="button" onClick={reinitialiser} className="text-primary font-medium hover:underline">
+            <button type="button" onClick={reinitialiser} className="font-medium text-primary hover:underline">
                 {t('Tout effacer')}
             </button>
         </>
     );
 
     const sousTitre = students.length
-        ? [nbEleves(compte.total), nbActifs(compte.actif), compte.a_relancer ? t('{n} à relancer', { n: compte.a_relancer }) : null]
-              .filter(Boolean)
-              .join(' · ')
+        ? [nbEleves(compte.total), nbActifs(compte.actif), compte.a_relancer ? t('{n} à relancer', { n: compte.a_relancer }) : null].filter(Boolean).join(' · ')
         : undefined;
 
     const regulier = quiA('regulier');
@@ -481,14 +409,12 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                         <>
                             <Button asChild variant="outline">
                                 <Link href={route('center.import.page')}>
-                                    <Upload className="mr-1.5 h-4 w-4" /> <span className="sm:hidden">{t('Importer')}</span>
-                                    <span className="hidden sm:inline">{t('Importer des élèves (CSV)')}</span>
+                                    <Upload className="mr-1.5 h-4 w-4" /> <span className="sm:hidden">{t('Importer')}</span><span className="hidden sm:inline">{t('Importer des élèves (CSV)')}</span>
                                 </Link>
                             </Button>
                             {students.length > 0 && (
                                 <Button type="button" variant="outline" onClick={exporter} disabled={filtres.length === 0}>
-                                    <Download className="mr-1.5 h-4 w-4" /> <span className="sm:hidden">{t('Exporter')}</span>
-                                    <span className="hidden sm:inline">{t('Exporter (CSV)')}</span>
+                                    <Download className="mr-1.5 h-4 w-4" /> <span className="sm:hidden">{t('Exporter')}</span><span className="hidden sm:inline">{t('Exporter (CSV)')}</span>
                                 </Button>
                             )}
                         </>
@@ -500,9 +426,7 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                         icone={GraduationCap}
                         illustration="/illustrations/centre/inviter-eleves.webp"
                         titre={t("Aucun élève pour l'instant")}
-                        texte={t(
-                            "Partagez le code d'invitation d'une classe : vos élèves s'inscrivent en quelques secondes et apparaissent ici, avec leur suivi et leur classement.",
-                        )}
+                        texte={t("Partagez le code d'invitation d'une classe : vos élèves s'inscrivent en quelques secondes et apparaissent ici, avec leur suivi et leur classement.")}
                         action={
                             <Button asChild>
                                 <Link href={route('center.classes.index')}>{t('Voir les codes de mes classes')}</Link>
@@ -512,14 +436,7 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                 ) : (
                     <>
                         <div className="grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
-                            <CarteKpi
-                                icone={GraduationCap}
-                                ton="primaire"
-                                libelle={t('Élèves')}
-                                valeur={compte.total}
-                                actif={etat.statut === ''}
-                                onClick={() => poser('statut', '')}
-                            />
+                            <CarteKpi icone={GraduationCap} ton="primaire" libelle={t('Élèves')} valeur={compte.total} actif={etat.statut === ''} onClick={() => poser('statut', '')} />
                             <CarteKpi
                                 icone={UserCheck}
                                 ton="succes"
@@ -549,9 +466,9 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                         </div>
 
                         {/* Telephone : le classement passe apres la liste, qui est la tache principale. */}
-                        <section className="border-border bg-card overflow-hidden rounded-2xl border max-lg:order-last">
+                        <section className="overflow-hidden rounded-2xl border border-border bg-card max-lg:order-last">
                             <div
-                                className={`border-border flex flex-col gap-3 bg-gradient-to-r from-amber-500/10 via-transparent to-sky-500/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between lg:border-b ${classementOuvert ? 'border-b' : ''}`}
+                                className={`flex flex-col gap-3 border-border bg-gradient-to-r from-amber-500/10 via-transparent to-sky-500/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between lg:border-b ${classementOuvert ? 'border-b' : ''}`}
                             >
                                 <button
                                     type="button"
@@ -563,35 +480,25 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                                         <Trophy className="h-5 w-5" />
                                     </span>
                                     <span className="min-w-0 flex-1">
-                                        <span className="block leading-tight font-bold">{t('Classement')}</span>
-                                        <span className="text-muted-foreground block truncate text-xs">
+                                        <span className="block font-bold leading-tight">{t('Classement')}</span>
+                                        <span className="block truncate text-xs text-muted-foreground">
                                             {podium[0] ? `${podium[0].eleve.name} · ${t('{n} XP', { n: podium[0].xp })}` : t('Par XP gagnés')}
                                         </span>
                                     </span>
-                                    <ChevronDown
-                                        className={`text-muted-foreground h-5 w-5 shrink-0 transition-transform ${classementOuvert ? 'rotate-180' : ''}`}
-                                        aria-hidden
-                                    />
+                                    <ChevronDown className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform ${classementOuvert ? 'rotate-180' : ''}`} aria-hidden />
                                 </button>
                                 <div className="hidden items-center gap-2.5 lg:flex">
                                     <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
                                         <Trophy className="h-5 w-5" />
                                     </span>
                                     <div>
-                                        <h2 className="leading-tight font-bold">{t('Classement')}</h2>
-                                        <p className="text-muted-foreground text-xs">
-                                            {t('Par XP gagnés')} ·{' '}
-                                            {filtreActif || etat.statut
-                                                ? t('{eleves} du filtre actif', { eleves: nbEleves(filtres.length) })
-                                                : t('tout le centre')}
+                                        <h2 className="font-bold leading-tight">{t('Classement')}</h2>
+                                        <p className="text-xs text-muted-foreground">
+                                            {t('Par XP gagnés')} · {filtreActif || etat.statut ? t('{eleves} du filtre actif', { eleves: nbEleves(filtres.length) }) : t('tout le centre')}
                                         </p>
                                     </div>
                                 </div>
-                                <div
-                                    role="radiogroup"
-                                    aria-label={t('Période du classement')}
-                                    className={`${classementOuvert ? 'flex' : 'hidden'} border-border bg-background self-start rounded-lg border p-0.5 lg:inline-flex`}
-                                >
+                                <div role="radiogroup" aria-label={t('Période du classement')} className={`${classementOuvert ? 'flex' : 'hidden'} self-start rounded-lg border border-border bg-background p-0.5 lg:inline-flex`}>
                                     {(Object.keys(PERIODES) as Periode[]).map((p) => (
                                         <button
                                             key={p}
@@ -600,9 +507,7 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                                             aria-checked={periode === p}
                                             onClick={() => poser('periode', p === 'semaine' ? '' : p)}
                                             className={`min-h-9 rounded-md px-3 py-1.5 text-sm font-semibold transition-colors lg:min-h-0 ${
-                                                periode === p
-                                                    ? 'bg-primary text-primary-foreground shadow-xs'
-                                                    : 'text-muted-foreground hover:text-foreground'
+                                                periode === p ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
                                             }`}
                                         >
                                             {t(PERIODES[p])}
@@ -617,10 +522,7 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                                         nom: eleve.name,
                                         rang,
                                         valeur: t('{n} XP', { n: xp }),
-                                        detail: [
-                                            nbExercices(eleve.periodes[periode].exercices),
-                                            eleve.periodes[periode].precision !== null ? `${eleve.periodes[periode].precision} %` : null,
-                                        ]
+                                        detail: [nbExercices(eleve.periodes[periode].exercices), eleve.periodes[periode].precision !== null ? `${eleve.periodes[periode].precision} %` : null]
                                             .filter(Boolean)
                                             .join(' · '),
                                         serie: eleve.serie,
@@ -633,22 +535,18 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                                     }
                                 />
                                 <ul className="space-y-2 text-sm">
-                                    <li className="border-border flex items-center gap-2.5 rounded-lg border p-2.5">
+                                    <li className="flex items-center gap-2.5 rounded-lg border border-border p-2.5">
                                         <Flame className="h-5 w-5 shrink-0 text-orange-500" />
                                         <span className="min-w-0">
-                                            <span className="block font-semibold">
-                                                {enFeu ? t('{eleves} en feu', { eleves: nbEleves(enFeu) }) : t('Personne en feu')}
-                                            </span>
-                                            <span className="text-muted-foreground block text-xs">
-                                                {t('Série de {n} jours ou plus', { n: SEUIL_EN_FEU })}
-                                            </span>
+                                            <span className="block font-semibold">{enFeu ? t('{eleves} en feu', { eleves: nbEleves(enFeu) }) : t('Personne en feu')}</span>
+                                            <span className="block text-xs text-muted-foreground">{t('Série de {n} jours ou plus', { n: SEUIL_EN_FEU })}</span>
                                         </span>
                                     </li>
-                                    <li className="border-border flex items-center gap-2.5 rounded-lg border p-2.5">
+                                    <li className="flex items-center gap-2.5 rounded-lg border border-border p-2.5">
                                         <CalendarCheck className="h-5 w-5 shrink-0 text-sky-500" />
                                         <span className="min-w-0">
                                             <span className="block font-semibold">{regulier ? regulier.name : '—'}</span>
-                                            <span className="text-muted-foreground block text-xs">
+                                            <span className="block text-xs text-muted-foreground">
                                                 {t('Plus régulier')}
                                                 {regulier
                                                     ? ` · ${Math.abs(regulier.jours_actifs) > 1 ? t('{n} jours actifs sur 30', { n: regulier.jours_actifs }) : t('{n} jour actif sur 30', { n: regulier.jours_actifs })}`
@@ -656,11 +554,11 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                                             </span>
                                         </span>
                                     </li>
-                                    <li className="border-border flex items-center gap-2.5 rounded-lg border p-2.5">
+                                    <li className="flex items-center gap-2.5 rounded-lg border border-border p-2.5">
                                         <TrendingUp className="h-5 w-5 shrink-0 text-emerald-500" />
                                         <span className="min-w-0">
                                             <span className="block font-semibold">{progres ? progres.name : '—'}</span>
-                                            <span className="text-muted-foreground block text-xs">
+                                            <span className="block text-xs text-muted-foreground">
                                                 {t('Meilleure progression')}
                                                 {progres ? ` · ${t('+{n} pts de précision en 14 jours', { n: progres.progression })}` : ''}
                                             </span>
@@ -678,10 +576,7 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                                 nom,
                                 libelle: t(CRITERES[nom].libelle),
                                 tous: t(TOUS[nom]),
-                                options: optionsDe(students, CRITERES[nom].etiquettes, {
-                                    mode: CRITERES[nom].mode,
-                                    libelleSans: CRITERES[nom].sans,
-                                }).map((o) => ({
+                                options: optionsDe(students, CRITERES[nom].etiquettes, { mode: CRITERES[nom].mode, libelleSans: CRITERES[nom].sans }).map((o) => ({
                                     ...o,
                                     libelle: libelleCritere(nom, o),
                                 })),
@@ -695,18 +590,15 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                         />
 
                         {filtres.length !== students.length && filtres.length > 0 && (
-                            <p className="text-muted-foreground px-1 text-xs">
-                                {t("{eleves} sur {total} · l'export reprend cette liste", {
-                                    eleves: nbEleves(filtres.length),
-                                    total: students.length,
-                                })}
+                            <p className="px-1 text-xs text-muted-foreground">
+                                {t("{eleves} sur {total} · l'export reprend cette liste", { eleves: nbEleves(filtres.length), total: students.length })}
                             </p>
                         )}
 
                         {groupes && filtres.length > 0 ? (
                             <div className="space-y-6">
                                 {['classe', 'salle', 'langue', 'niveau'].includes(groupeChoisi) && (
-                                    <p className="text-muted-foreground px-1 text-xs">
+                                    <p className="px-1 text-xs text-muted-foreground">
                                         {t('Un élève inscrit dans plusieurs classes apparaît dans chacun de ses groupes.')}
                                     </p>
                                 )}
@@ -717,18 +609,11 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                                     if (groupeChoisi !== 'statut') {
                                         if (c.actif) details.push(nbActifs(c.actif));
                                         if (c.a_relancer) details.push(t('{n} à relancer', { n: c.a_relancer }));
-                                        if (c.jamais)
-                                            details.push(
-                                                c.jamais > 1 ? t('{n} jamais venus', { n: c.jamais }) : t('{n} jamais venu', { n: c.jamais }),
-                                            );
+                                        if (c.jamais) details.push(c.jamais > 1 ? t('{n} jamais venus', { n: c.jamais }) : t('{n} jamais venu', { n: c.jamais }));
                                     }
                                     return (
                                         <section key={g.cle} className="space-y-2">
-                                            <EnTeteGroupe
-                                                titre={libelleCritere(groupeChoisi, g)}
-                                                icone={langue ? <Drapeau emoji={langue.drapeau} /> : undefined}
-                                                details={details}
-                                            />
+                                            <EnTeteGroupe titre={libelleCritere(groupeChoisi, g)} icone={langue ? <Drapeau emoji={langue.drapeau} /> : undefined} details={details} />
                                             {tableau(g.lignes, null, g.cle)}
                                         </section>
                                     );

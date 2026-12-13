@@ -19,11 +19,7 @@ export const REPLIQUES: Record<'fr' | 'en' | 'de', Replique[]> = {
         { debut: 5, fin: 11, texte: 'Avec PrePla, tu choisis ton examen, tu évalues ton niveau et tu identifies ce que tu dois travailler.' },
         { debut: 11, fin: 16, texte: 'Ensuite, tu avances avec un plan de révision et des exercices adaptés à ta préparation.' },
         { debut: 16, fin: 20.5, texte: 'Vous préparez la rédaction, l’écoute, le parler, tout à la maison.' },
-        {
-            debut: 20.5,
-            fin: 29.5,
-            texte: 'Et oui, PrePla, c’est l’application qui vous manquait pour être reçu et maximiser tous vos points à vos examens de langue.',
-        },
+        { debut: 20.5, fin: 29.5, texte: 'Et oui, PrePla, c’est l’application qui vous manquait pour être reçu et maximiser tous vos points à vos examens de langue.' },
         { debut: 29.5, fin: 31.2, texte: 'Qu’est-ce que vous attendez ?' },
     ],
     en: [
@@ -39,11 +35,7 @@ export const REPLIQUES: Record<'fr' | 'en' | 'de', Replique[]> = {
         { debut: 5, fin: 11, texte: 'Mit PrePla wählst du deine Prüfung, schätzt dein Niveau ein und findest heraus, woran du arbeiten musst.' },
         { debut: 11, fin: 16, texte: 'Dann kommst du mit einem Lernplan und Übungen voran, die zu deiner Vorbereitung passen.' },
         { debut: 16, fin: 20.5, texte: 'Ihr bereitet Schreiben, Hören und Sprechen vor, alles von zu Hause aus.' },
-        {
-            debut: 20.5,
-            fin: 29.5,
-            texte: 'Ja, PrePla ist die App, die euch gefehlt hat, um zu bestehen und bei euren Sprachprüfungen jeden Punkt zu holen.',
-        },
+        { debut: 20.5, fin: 29.5, texte: 'Ja, PrePla ist die App, die euch gefehlt hat, um zu bestehen und bei euren Sprachprüfungen jeden Punkt zu holen.' },
         { debut: 29.5, fin: 31.2, texte: 'Worauf wartet ihr noch?' },
     ],
 };

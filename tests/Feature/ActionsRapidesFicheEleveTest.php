@@ -65,7 +65,8 @@ test('une classe hors du centre n\'est jamais preremplie', function () {
 
 test('le tableau de bord du centre replie le detail et la fiche propose WhatsApp', function () {
     $tableau = file_get_contents(resource_path('js/pages/center/dashboard.tsx'));
-    expect($tableau)->toContain('<Detail titre={t("Voir le détail")}');
+    // Guillemets simples ou doubles : prettier peut reformater la chaine.
+    expect($tableau)->toMatch('/<Detail titre=\\{t\\([\'"]Voir le détail[\'"]\\)\\}/u');
 
     $fiche = file_get_contents(resource_path('js/pages/center/students/show.tsx'));
     expect($fiche)->toContain("t('Relancer sur WhatsApp')")->toContain('lienWhatsApp(');

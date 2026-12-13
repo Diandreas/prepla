@@ -1,9 +1,9 @@
-import { useAttenteLeconSuivante } from '@/components/generation-en-cours';
 import { Illustration } from '@/components/illustration';
-import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
-import { ChevronRight } from 'lucide-react';
+import AppLayout from '@/layouts/app-layout';
+import { useAttenteLeconSuivante } from "@/components/generation-en-cours";
 import { useEffect, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 
 interface Objective {
     order: number;
@@ -58,9 +58,9 @@ const categoryLabels: Record<string, string> = {
     'vocabulary.lexical': 'Lexique',
     'vocabulary.register': 'Registre',
     'vocabulary.collocation': 'Collocations',
-    spelling: 'Orthographe',
-    punctuation: 'Ponctuation',
-    coherence: 'Cohérence',
+    'spelling': 'Orthographe',
+    'punctuation': 'Ponctuation',
+    'coherence': 'Cohérence',
     'writing.structure': 'Structure rédactionnelle',
     'writing.cohesion': 'Cohésion',
     'listening.detail': 'Écoute — détails',
@@ -92,11 +92,10 @@ function getCategoryColor(cat: string): string {
 function getCategoryLabel(cat: string): string {
     const label = categoryLabels[cat];
     if (label) return label;
-
+    
     // Fallback: format dot notation nicely
-    return cat
-        .split('.')
-        .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1).replace(/_/g, ' '))
+    return cat.split('.')
+        .map(segment => segment.charAt(0).toUpperCase() + segment.slice(1).replace(/_/g, ' '))
         .join(' › ');
 }
 
@@ -119,8 +118,8 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
             <div className="mx-auto max-w-2xl px-4 pt-3 pb-6 sm:py-8">
                 {/* En-tete court : le bouton de la prochaine lecon arrive tout de suite. */}
                 <div className="mb-3" style={stagger(0)}>
-                    <h1 className="text-foreground text-[22px] font-bold tracking-tight">Mon Parcours</h1>
-                    <p className="text-muted-foreground text-[14px]">Chaque leçon s’adapte à tes progrès.</p>
+                    <h1 className="text-[22px] font-bold tracking-tight text-foreground">Mon Parcours</h1>
+                    <p className="text-[14px] text-muted-foreground">Chaque leçon s’adapte à tes progrès.</p>
                 </div>
 
                 {/* Prochaine lecon : l'action principale, visible sans defiler */}
@@ -128,18 +127,18 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                     <Link
                         href="/lessons/next"
                         onClick={attendreLecon}
-                        className="group bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring focus-visible:ring-offset-background flex min-h-[72px] items-center gap-3 rounded-2xl px-4 py-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                        className="group flex min-h-[72px] items-center gap-3 rounded-2xl bg-primary px-4 py-3 text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                         <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold tracking-wide uppercase opacity-90">Prochaine leçon</p>
-                            <p className="mt-0.5 text-[17px] leading-snug font-bold break-words">
+                            <p className="text-xs font-bold uppercase tracking-wide opacity-90">Prochaine leçon</p>
+                            <p className="mt-0.5 text-[17px] font-bold leading-snug break-words">
                                 {skeleton?.current_objective?.title || 'Commencer mon apprentissage'}
                             </p>
                             {skeleton?.current_objective?.concept && (
                                 <p className="mt-0.5 text-[13px] opacity-90">{getCategoryLabel(skeleton.current_objective.concept)}</p>
                             )}
                         </div>
-                        <span className="bg-primary-foreground/15 grid size-11 shrink-0 place-items-center rounded-full" aria-hidden="true">
+                        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-foreground/15" aria-hidden="true">
                             <ChevronRight className="size-6 transition-transform group-hover:translate-x-0.5" />
                         </span>
                     </Link>
@@ -149,25 +148,16 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                 {skeleton && (
                     <section className="mb-5" style={stagger(2)} aria-labelledby="titre-programme">
                         <div className="mb-2 flex items-center justify-between">
-                            <h2 id="titre-programme" className="text-muted-foreground text-[13px] font-bold tracking-wide uppercase">
-                                Progression du programme
-                            </h2>
-                            <span className="text-primary-texte text-[14px] font-bold tabular-nums">{skeleton.progress_percent}%</span>
+                            <h2 id="titre-programme" className="text-[13px] font-bold uppercase tracking-wide text-muted-foreground">Progression du programme</h2>
+                            <span className="text-[14px] font-bold tabular-nums text-primary-texte">{skeleton.progress_percent}%</span>
                         </div>
-                        <div
-                            className="bg-muted mb-2 h-1.5 overflow-hidden rounded-full"
-                            role="progressbar"
-                            aria-label="Progression du programme"
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                            aria-valuenow={skeleton.progress_percent}
-                        >
+                        <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Progression du programme" aria-valuemin={0} aria-valuemax={100} aria-valuenow={skeleton.progress_percent}>
                             <div
-                                className="bg-primary h-full rounded-full transition-[width] duration-700 ease-out motion-reduce:transition-none"
+                                className="h-full rounded-full bg-primary transition-[width] duration-700 ease-out motion-reduce:transition-none"
                                 style={{ width: mounted ? `${skeleton.progress_percent}%` : '0%' }}
                             />
                         </div>
-                        <ol className="divide-border divide-y">
+                        <ol className="divide-y divide-border">
                             {skeleton.objectives.map((obj, i) => {
                                 const isDone = obj.status === 'done';
                                 const isCurrent = obj.status === 'current';
@@ -183,7 +173,7 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                                             style={isDone ? { background: GREEN } : undefined}
                                             aria-hidden="true"
                                         >
-                                            {isDone ? '✓' : isSkipped ? '—' : obj.order !== undefined ? obj.order + 1 : i + 1}
+                                            {isDone ? '✓' : isSkipped ? '—' : (obj.order !== undefined ? obj.order + 1 : i + 1)}
                                         </span>
                                         <p
                                             className={`min-w-0 flex-1 truncate text-[15px] ${isDone ? 'text-muted-foreground' : isCurrent ? 'text-primary-texte' : 'text-foreground'}`}
@@ -208,28 +198,19 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                 {errorStats && errorStats.length > 0 && (
                     <section className="mb-5" style={stagger(3)} aria-labelledby="titre-faibles">
                         <div className="flex items-center justify-between">
-                            <h2 id="titre-faibles" className="text-muted-foreground text-[13px] font-bold tracking-wide uppercase">
-                                Tes points faibles
-                            </h2>
-                            <Link
-                                href="/errors"
-                                className="text-primary-texte inline-flex min-h-11 items-center gap-0.5 px-1 text-[14px] font-semibold hover:underline"
-                            >
+                            <h2 id="titre-faibles" className="text-[13px] font-bold uppercase tracking-wide text-muted-foreground">Tes points faibles</h2>
+                            <Link href="/errors" className="inline-flex min-h-11 items-center gap-0.5 px-1 text-[14px] font-semibold text-primary-texte hover:underline">
                                 Voir tout <ChevronRight className="size-4" aria-hidden="true" />
                             </Link>
                         </div>
-                        <ul className="divide-border divide-y">
+                        <ul className="divide-y divide-border">
                             {errorStats.slice(0, 6).map((stat, i) => (
                                 <li key={i} className="flex min-h-14 items-center gap-3 py-2">
-                                    <span
-                                        className="size-2.5 shrink-0 rounded-full"
-                                        style={{ background: getCategoryColor(stat.error_category) }}
-                                        aria-hidden="true"
-                                    />
+                                    <span className="size-2.5 shrink-0 rounded-full" style={{ background: getCategoryColor(stat.error_category) }} aria-hidden="true" />
                                     <div className="min-w-0 flex-1">
-                                        <p className="text-foreground truncate text-[15px] font-semibold">{getCategoryLabel(stat.error_category)}</p>
+                                        <p className="truncate text-[15px] font-semibold text-foreground">{getCategoryLabel(stat.error_category)}</p>
                                         {stat.subcategory && (
-                                            <p className="text-muted-foreground truncate text-[13px]">{stat.subcategory.replace(/_/g, ' ')}</p>
+                                            <p className="truncate text-[13px] text-muted-foreground">{stat.subcategory.replace(/_/g, ' ')}</p>
                                         )}
                                     </div>
                                     <span
@@ -249,26 +230,21 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
 
                 {/* Lecons recentes : lignes denses, pas de carte dans une carte */}
                 <section style={stagger(4)} aria-labelledby="titre-recentes">
-                    <h2 id="titre-recentes" className="text-muted-foreground mb-1 text-[13px] font-bold tracking-wide uppercase">
-                        Leçons récentes
-                    </h2>
+                    <h2 id="titre-recentes" className="mb-1 text-[13px] font-bold uppercase tracking-wide text-muted-foreground">Leçons récentes</h2>
                     {lessons.data.length === 0 ? (
                         <div className="py-8 text-center">
-                            <Illustration
-                                src="/illustrations/etats/premiere-lecon.webp"
-                                alt="Le renard ouvre un livre pour ta première leçon"
-                                size={120}
-                                className="mb-3"
-                            />
-                            <p className="text-muted-foreground text-[15px]">Aucune leçon encore. Touche « Prochaine leçon » pour commencer !</p>
+                            <Illustration src="/illustrations/etats/premiere-lecon.webp" alt="Le renard ouvre un livre pour ta première leçon" size={120} className="mb-3" />
+                            <p className="text-[15px] text-muted-foreground">
+                                Aucune leçon encore. Touche « Prochaine leçon » pour commencer !
+                            </p>
                         </div>
                     ) : (
-                        <ul className="divide-border divide-y">
+                        <ul className="divide-y divide-border">
                             {lessons.data.map((lesson) => (
                                 <li key={lesson.id}>
                                     <Link
                                         href={`/lessons/${lesson.id}`}
-                                        className="group hover:bg-muted focus-visible:ring-ring -mx-2 flex min-h-14 items-center gap-3 rounded-xl px-2 py-2 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                                        className="group -mx-2 flex min-h-14 items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     >
                                         <span
                                             className={`flex size-9 shrink-0 items-center justify-center rounded-xl text-[15px] font-bold ${lesson.status === 'consolidation' ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200' : 'bg-primary/10 text-primary-texte'}`}
@@ -277,8 +253,8 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                                             {(lesson.title || '?').charAt(0).toUpperCase()}
                                         </span>
                                         <div className="min-w-0 flex-1">
-                                            <p className="text-foreground truncate text-[15px] font-semibold">{lesson.title}</p>
-                                            <p className="text-muted-foreground text-[13px]">
+                                            <p className="truncate text-[15px] font-semibold text-foreground">{lesson.title}</p>
+                                            <p className="text-[13px] text-muted-foreground">
                                                 {new Date(lesson.created_at).toLocaleDateString('fr-FR')}
                                                 {lesson.status === 'consolidation' && (
                                                     <span className="ml-1.5 rounded bg-orange-100 px-1 py-0.5 text-xs font-semibold text-orange-800 dark:bg-orange-950/60 dark:text-orange-200">
@@ -287,10 +263,7 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                                                 )}
                                             </p>
                                         </div>
-                                        <ChevronRight
-                                            className="text-muted-foreground size-5 shrink-0 transition-transform group-hover:translate-x-0.5"
-                                            aria-hidden="true"
-                                        />
+                                        <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                                     </Link>
                                 </li>
                             ))}

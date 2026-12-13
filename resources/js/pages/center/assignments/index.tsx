@@ -1,3 +1,9 @@
+import { Head, Link } from '@inertiajs/react';
+import { AlarmClock, CalendarClock, CheckCircle2, ClipboardList, Plus, Users } from 'lucide-react';
+import { useMemo } from 'react';
+import AppLayout from '@/layouts/app-layout';
+import { Button } from '@/components/ui/button';
+import { type Column } from '@/components/ui/data-table';
 import { BarreClassement, EnTeteGroupe, useVueDansAdresse } from '@/components/center/barre-classement';
 import {
     AvatarInitiales,
@@ -11,30 +17,11 @@ import {
     ListeAdaptative,
     type Ton,
 } from '@/components/center/liste-centre';
-import { Button } from '@/components/ui/button';
-import { type Column } from '@/components/ui/data-table';
-import AppLayout from '@/layouts/app-layout';
 import { filtrer, optionsDe, regrouper, type Critere } from '@/lib/classement-centre';
-import {
-    echeance,
-    STATUTS_DEVOIR,
-    syntheseDevoirs,
-    tauxFini,
-    trierDevoirs,
-    type StatutDevoir,
-    type TonEcheance,
-    type TriDevoirs,
-} from '@/lib/devoirs-centre';
 import { useT } from '@/lib/i18n/traduire';
-import { Head, Link } from '@inertiajs/react';
-import { AlarmClock, CalendarClock, CheckCircle2, ClipboardList, Plus, Users } from 'lucide-react';
-import { useMemo } from 'react';
+import { echeance, STATUTS_DEVOIR, syntheseDevoirs, tauxFini, trierDevoirs, type StatutDevoir, type TonEcheance, type TriDevoirs } from '@/lib/devoirs-centre';
 
-interface Langue {
-    cle: string;
-    nom: string;
-    drapeau: string | null;
-}
+interface Langue { cle: string; nom: string; drapeau: string | null }
 interface AssignmentRow {
     id: number;
     title: string;
@@ -81,10 +68,7 @@ function criteres(t: T): Record<'classe' | 'statut', { libelle: string; sans: st
         statut: {
             libelle: t('Statut'),
             sans: t('Sans statut'),
-            etiquettes: (a) => [
-                { cle: a.statut, libelle: t(STATUTS_DEVOIR[a.statut]) },
-                ...(a.en_retard ? [{ cle: 'en_retard', libelle: t('En retard') }] : []),
-            ],
+            etiquettes: (a) => [{ cle: a.statut, libelle: t(STATUTS_DEVOIR[a.statut]) }, ...(a.en_retard ? [{ cle: 'en_retard', libelle: t('En retard') }] : [])],
         },
     };
 }
@@ -120,11 +104,7 @@ function echeanceTraduite(a: AssignmentRow, t: T, langue: string, locale: string
         const ecart = depuis === 0 ? t("aujourd'hui") : depuis === 1 ? t('hier') : t('il y a {n} jours', { n: depuis });
         return retard
             ? { texte: t('En retard'), detail: t('échu {ecart}', { ecart }), ton: e.ton }
-            : {
-                  texte: depuis <= 1 ? t('Échu {ecart}', { ecart }) : t('Échu le {date}', { date: detail }),
-                  detail: depuis <= 1 ? detail : '',
-                  ton: e.ton,
-              };
+            : { texte: depuis <= 1 ? t('Échu {ecart}', { ecart }) : t('Échu le {date}', { date: detail }), detail: depuis <= 1 ? detail : '', ton: e.ton };
     }
     if (jours <= 0) return { texte: t("Aujourd'hui"), detail, ton: e.ton };
     if (jours === 1) return { texte: t('Demain'), detail, ton: e.ton };
@@ -137,7 +117,7 @@ function Echeance({ a, empile = true }: { a: AssignmentRow; empile?: boolean }) 
     return (
         <span className={empile ? 'block whitespace-nowrap' : 'inline-flex items-center gap-1.5 whitespace-nowrap'}>
             <span className={`font-medium ${TON_ECHEANCE[e.ton]} ${empile ? 'block' : ''}`}>{e.texte}</span>
-            {e.detail && <span className={`text-muted-foreground text-xs ${empile ? 'block' : ''}`}>{empile ? e.detail : `· ${e.detail}`}</span>}
+            {e.detail && <span className={`text-xs text-muted-foreground ${empile ? 'block' : ''}`}>{empile ? e.detail : `· ${e.detail}`}</span>}
         </span>
     );
 }
@@ -159,8 +139,8 @@ function Classe({ a }: { a: AssignmentRow }) {
 function Progression({ a }: { a: AssignmentRow }) {
     const { t } = useT();
     const { students, finished, started } = a.progress;
-    if (a.statut === 'brouillon') return <span className="text-muted-foreground text-sm">{t('Pas encore publié')}</span>;
-    if (!students) return <span className="text-muted-foreground text-sm">{t('Aucun élève dans la classe')}</span>;
+    if (a.statut === 'brouillon') return <span className="text-sm text-muted-foreground">{t('Pas encore publié')}</span>;
+    if (!students) return <span className="text-sm text-muted-foreground">{t('Aucun élève dans la classe')}</span>;
     return (
         <BarreProgression
             finis={finished}
@@ -168,11 +148,10 @@ function Progression({ a }: { a: AssignmentRow }) {
             total={students}
             legende={
                 <>
-                    <span className="text-foreground font-semibold tabular-nums">
+                    <span className="font-semibold text-foreground tabular-nums">
                         {finished}/{students}
                     </span>{' '}
-                    {t('ont fini')}
-                    {started > 0 ? ` · ${t('{n} en cours', { n: started })}` : ''}
+                    {t('ont fini')}{started > 0 ? ` · ${t('{n} en cours', { n: started })}` : ''}
                 </>
             }
         />
@@ -189,13 +168,7 @@ function Statut({ a }: { a: AssignmentRow }) {
     );
 }
 
-export default function AssignmentsIndex({
-    assignments,
-    classrooms = [],
-}: {
-    assignments: AssignmentRow[];
-    classrooms?: { id: number; name: string }[];
-}) {
+export default function AssignmentsIndex({ assignments, classrooms = [] }: { assignments: AssignmentRow[]; classrooms?: { id: number; name: string }[] }) {
     const { t, langue, locale } = useT();
     const CRITERES = useMemo(() => criteres(t), [t]);
     const { etat, poser, reinitialiser } = useVueDansAdresse(VUE);
@@ -236,7 +209,7 @@ export default function AssignmentsIndex({
             cell: (a) => (
                 <span className="block min-w-[12rem]">
                     <span className="block font-semibold">{a.title}</span>
-                    <span className="text-muted-foreground mt-0.5 flex items-center gap-1.5 text-xs">
+                    <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
                         {compte(t, a.exercises_count, '{n} exercice', '{n} exercices')}
                         {a.creator && (
                             <>
@@ -251,13 +224,7 @@ export default function AssignmentsIndex({
         },
         { key: 'classroom', header: t('Classe'), cell: (a) => <Classe a={a} />, sortValue: (a) => a.classroom?.name ?? '' },
         { key: 'due', header: t('Échéance'), cell: (a) => <Echeance a={a} />, sortValue: (a) => a.due_date ?? '9999' },
-        {
-            key: 'progress',
-            header: t('Progression'),
-            cell: (a) => <Progression a={a} />,
-            sortValue: (a) => tauxFini(a.progress) ?? -1,
-            className: 'w-56',
-        },
+        { key: 'progress', header: t('Progression'), cell: (a) => <Progression a={a} />, sortValue: (a) => tauxFini(a.progress) ?? -1, className: 'w-56' },
         { key: 'statut', header: t('Statut'), cell: (a) => <Statut a={a} />, sortValue: (a) => ['publie', 'brouillon', 'termine'].indexOf(a.statut) },
     ];
 
@@ -268,8 +235,8 @@ export default function AssignmentsIndex({
         return (
             <div className="flex items-center gap-3">
                 <div className="min-w-0 flex-1">
-                    <p className="truncate leading-5 font-semibold">{a.title}</p>
-                    <p className="text-muted-foreground flex min-w-0 items-center gap-1 text-xs leading-5">
+                    <p className="truncate font-semibold leading-5">{a.title}</p>
+                    <p className="flex min-w-0 items-center gap-1 text-xs leading-5 text-muted-foreground">
                         <span className="truncate">{a.classroom?.name ?? t('Sans classe')}</span>
                         <span aria-hidden>·</span>
                         <span className={`shrink-0 font-medium ${TON_ECHEANCE[e.ton]}`}>{e.texte}</span>
@@ -283,9 +250,7 @@ export default function AssignmentsIndex({
                             <span className="block text-sm font-semibold tabular-nums">
                                 {finished}/{students}
                             </span>
-                            <span className="text-muted-foreground block text-xs">
-                                {a.en_retard ? <span className="text-rose-700 dark:text-rose-400">{t('En retard')}</span> : t('ont fini')}
-                            </span>
+                            <span className="block text-xs text-muted-foreground">{a.en_retard ? <span className="text-rose-700 dark:text-rose-400">{t('En retard')}</span> : t('ont fini')}</span>
                         </>
                     )}
                 </div>
@@ -294,14 +259,7 @@ export default function AssignmentsIndex({
     };
 
     const liste = (lignes: AssignmentRow[], vide: React.ReactNode) => (
-        <ListeAdaptative
-            columns={columns}
-            rows={lignes}
-            rowKey={(a) => a.id}
-            lien={(a) => route('center.assignments.show', a.id)}
-            carte={carte}
-            empty={vide}
-        />
+        <ListeAdaptative columns={columns} rows={lignes} rowKey={(a) => a.id} lien={(a) => route('center.assignments.show', a.id)} carte={carte} empty={vide} />
     );
 
     const sousTitre =
@@ -328,9 +286,7 @@ export default function AssignmentsIndex({
                         titre={t("Aucun devoir pour l'instant")}
                         texte={
                             classrooms.length
-                                ? t(
-                                      'Choisissez une classe, quelques exercices et une date de remise : les élèves sont prévenus, et vous voyez ici qui a fini.',
-                                  )
+                                ? t('Choisissez une classe, quelques exercices et une date de remise : les élèves sont prévenus, et vous voyez ici qui a fini.')
                                 : t("Créez d'abord une classe, puis donnez-lui son premier devoir.")
                         }
                         action={
@@ -413,11 +369,11 @@ export default function AssignmentsIndex({
                             onReinitialiser={reinitialiser}
                             actions={
                                 <label className="flex min-w-0 items-center gap-2 text-sm max-sm:w-full">
-                                    <span className="text-muted-foreground shrink-0">{t('Trier par')}</span>
+                                    <span className="shrink-0 text-muted-foreground">{t('Trier par')}</span>
                                     <select
                                         value={tri}
                                         onChange={(e) => poser('tri', e.target.value === 'echeance' ? '' : e.target.value)}
-                                        className="border-border bg-background focus:border-primary focus:ring-primary h-11 min-w-0 flex-1 rounded-lg border px-2.5 text-base focus:ring-1 focus:outline-none sm:h-9 sm:flex-none sm:text-sm"
+                                        className="h-11 min-w-0 flex-1 rounded-lg border border-border bg-background px-2.5 text-base sm:h-9 sm:flex-none sm:text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                                     >
                                         {TRIS.map((o) => (
                                             <option key={o.cle} value={o.cle}>
@@ -430,11 +386,8 @@ export default function AssignmentsIndex({
                         />
 
                         {filtres.length !== assignments.length && filtres.length > 0 && (
-                            <p className="text-muted-foreground px-1 text-xs">
-                                {t(Math.abs(filtres.length) > 1 ? '{n} devoirs sur {total}' : '{n} devoir sur {total}', {
-                                    n: filtres.length,
-                                    total: assignments.length,
-                                })}
+                            <p className="px-1 text-xs text-muted-foreground">
+                                {t(Math.abs(filtres.length) > 1 ? '{n} devoirs sur {total}' : '{n} devoir sur {total}', { n: filtres.length, total: assignments.length })}
                             </p>
                         )}
 
@@ -447,10 +400,7 @@ export default function AssignmentsIndex({
                                             <EnTeteGroupe
                                                 titre={g.libelle}
                                                 icone={premiere?.level ? <BadgeNiveau niveau={premiere.level} /> : undefined}
-                                                details={[
-                                                    compte(t, g.lignes.length, '{n} devoir', '{n} devoirs'),
-                                                    compte(t, g.lignes[0]?.progress.students ?? 0, '{n} élève', '{n} élèves'),
-                                                ]}
+                                                details={[compte(t, g.lignes.length, '{n} devoir', '{n} devoirs'), compte(t, g.lignes[0]?.progress.students ?? 0, '{n} élève', '{n} élèves')]}
                                             />
                                             {liste(g.lignes, null)}
                                         </section>
@@ -462,7 +412,7 @@ export default function AssignmentsIndex({
                                 filtres,
                                 <>
                                     {t('Aucun devoir ne correspond à ces critères.')}{' '}
-                                    <button type="button" onClick={reinitialiser} className="text-primary font-medium hover:underline">
+                                    <button type="button" onClick={reinitialiser} className="font-medium text-primary hover:underline">
                                         {t('Tout effacer')}
                                     </button>
                                 </>,

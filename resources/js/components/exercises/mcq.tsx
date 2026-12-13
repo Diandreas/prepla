@@ -25,17 +25,13 @@ export function Mcq({ question, onAnswer, selectedAnswer, disabled, revealed = d
     // générateur IA. On coerce en string de façon défensive pour éviter un crash
     // (.trim is not a function) qui blanchirait toute la page d'exercice.
     const rawCorrect = question.correct_answer ?? question.correct ?? '';
-    const correctAnswer = (Array.isArray(rawCorrect) ? String(rawCorrect[0] ?? '') : typeof rawCorrect === 'object' ? '' : String(rawCorrect))
-        .trim()
-        .toUpperCase();
+    const correctAnswer = (Array.isArray(rawCorrect) ? String(rawCorrect[0] ?? '') : typeof rawCorrect === 'object' ? '' : String(rawCorrect)).trim().toUpperCase();
 
     const options = normalizeOptions(question.options);
 
     return (
         <div className="space-y-3">
-            <p data-enonce className="lecteur-enonce whitespace-pre-line">
-                {question.text}
-            </p>
+            <p data-enonce className="lecteur-enonce whitespace-pre-line">{question.text}</p>
             <div className="grid gap-2">
                 {options.map((option, i) => {
                     const letter = lettreDuChoix(i);

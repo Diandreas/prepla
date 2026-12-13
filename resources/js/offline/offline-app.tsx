@@ -13,7 +13,8 @@ const RENDERERS: Record<string, React.ComponentType<any>> = {
 };
 
 /** Le nom de l'instance, pose par offline-app.blade.php (la page s'ouvre sans Inertia). */
-const NOM = (typeof document !== 'undefined' && document.querySelector<HTMLMetaElement>('meta[name="application-name"]')?.content) || 'PrePla';
+const NOM =
+    (typeof document !== 'undefined' && document.querySelector<HTMLMetaElement>('meta[name="application-name"]')?.content) || 'PrePla';
 
 function useOnlineStatus(): boolean {
     const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
@@ -149,7 +150,7 @@ function SessionRunner({ pack, onFinish, onQuit }: { pack: OfflinePack; onFinish
                 type="button"
                 disabled={!hasAnswer}
                 onClick={() => (checked ? advance() : setChecked(true))}
-                className="bg-primary text-primary-foreground w-full rounded-2xl px-4 py-3 text-sm font-bold disabled:opacity-50"
+                className="bg-primary w-full rounded-2xl px-4 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50"
             >
                 {checked ? (isLast ? 'Voir mon résultat' : 'Question suivante') : 'Vérifier'}
             </button>
@@ -314,10 +315,7 @@ export function OfflineApp() {
                                     restera disponible ici, même en mode avion.
                                 </p>
                                 {online && (
-                                    <a
-                                        href="/practice"
-                                        className="bg-primary text-primary-foreground mt-4 inline-block rounded-2xl px-4 py-3 text-sm font-bold"
-                                    >
+                                    <a href="/practice" className="bg-primary mt-4 inline-block rounded-2xl px-4 py-3 text-sm font-bold text-primary-foreground">
                                         Aller à l'entraînement
                                     </a>
                                 )}
@@ -336,7 +334,7 @@ export function OfflineApp() {
                                             setResult(null);
                                             setActivePack(pack);
                                         }}
-                                        className="bg-primary text-primary-foreground mt-3 w-full rounded-2xl px-4 py-3 text-sm font-bold"
+                                        className="bg-primary mt-3 w-full rounded-2xl px-4 py-3 text-sm font-bold text-primary-foreground"
                                     >
                                         Commencer ({pack.questions.length} questions)
                                     </button>

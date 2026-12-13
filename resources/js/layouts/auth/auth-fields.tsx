@@ -21,7 +21,7 @@ export function PasswordInput({ className, ...props }: Omit<ComponentProps<typeo
                 type="button"
                 onClick={() => setVisible((v) => !v)}
                 aria-pressed={visible}
-                className="text-muted-foreground hover:text-foreground absolute inset-y-0 right-0 flex min-w-11 items-center px-3.5 text-[14px] font-semibold"
+                className="absolute inset-y-0 right-0 flex min-w-11 items-center px-3.5 text-[14px] font-semibold text-muted-foreground hover:text-foreground"
             >
                 {visible ? 'Masquer' : 'Afficher'}
             </button>
@@ -31,10 +31,10 @@ export function PasswordInput({ className, ...props }: Omit<ComponentProps<typeo
 
 export function OrSeparator() {
     return (
-        <div className="text-muted-foreground flex items-center gap-3 text-[13px]" aria-hidden>
-            <span className="bg-border h-px flex-1" />
+        <div className="flex items-center gap-3 text-[13px] text-muted-foreground" aria-hidden>
+            <span className="h-px flex-1 bg-border" />
             ou
-            <span className="bg-border h-px flex-1" />
+            <span className="h-px flex-1 bg-border" />
         </div>
     );
 }

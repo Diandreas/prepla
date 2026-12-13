@@ -56,28 +56,40 @@ export function VocabularyCard({ question, onAnswer, selectedAnswer }: Vocabular
     return (
         <div className="space-y-4">
             {/* Word display */}
-            <div className="bg-card rounded-xl border p-6 text-center shadow-sm">
-                <p className="text-muted-foreground mb-1 text-xs font-medium tracking-widest uppercase">{question.language}</p>
+            <div className="rounded-xl border bg-card p-6 text-center shadow-sm">
+                <p className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+                    {question.language}
+                </p>
                 <p className="text-3xl font-bold tracking-tight">{question.word}</p>
 
                 {/* IPA + audio */}
                 {revealed && (
                     <div className="mt-3 flex items-center justify-center gap-2">
-                        {loading && <span className="text-muted-foreground text-sm">Loading…</span>}
-                        {!loading && error && <span className="text-muted-foreground text-xs">{error}</span>}
+                        {loading && (
+                            <span className="text-sm text-muted-foreground">Loading…</span>
+                        )}
+                        {!loading && error && (
+                            <span className="text-xs text-muted-foreground">{error}</span>
+                        )}
                     </div>
                 )}
 
                 {/* Hint */}
-                {question.hint && <p className="text-muted-foreground mt-2 text-sm">{question.hint}</p>}
+                {question.hint && (
+                    <p className="mt-2 text-sm text-muted-foreground">{question.hint}</p>
+                )}
             </div>
 
             {/* Definition panel */}
             {revealed && !loading && wordData?.definition && (
-                <div className="bg-muted/30 space-y-2 rounded-xl border p-4">
+                <div className="rounded-xl border bg-muted/30 p-4 space-y-2">
                     <p className="text-sm leading-relaxed">{wordData.definition}</p>
-                    {wordData.example && <p className="text-muted-foreground text-xs italic">"{wordData.example}"</p>}
-                    {wordData.translation && <p className="text-muted-foreground text-xs">Traduction : {wordData.translation}</p>}
+                    {wordData.example && (
+                        <p className="text-xs italic text-muted-foreground">"{wordData.example}"</p>
+                    )}
+                    {wordData.translation && (
+                        <p className="text-xs text-muted-foreground">Traduction : {wordData.translation}</p>
+                    )}
                 </div>
             )}
 
@@ -85,7 +97,7 @@ export function VocabularyCard({ question, onAnswer, selectedAnswer }: Vocabular
             {!revealed && (
                 <button
                     onClick={handleReveal}
-                    className="border-border text-muted-foreground hover:border-primary hover:text-primary w-full rounded-lg border-2 border-dashed py-3 text-sm transition"
+                    className="w-full rounded-lg border-2 border-dashed border-border py-3 text-sm text-muted-foreground transition hover:border-primary hover:text-primary"
                 >
                     Show definition
                 </button>
@@ -102,11 +114,11 @@ export function VocabularyCard({ question, onAnswer, selectedAnswer }: Vocabular
                                 onClick={() => onAnswer(question.id, letter)}
                                 className={`rounded-lg border p-4 text-left transition-all ${
                                     selectedAnswer === letter
-                                        ? 'border-primary bg-primary/5 ring-primary ring-1'
+                                        ? 'border-primary bg-primary/5 ring-1 ring-primary'
                                         : 'border-border hover:border-primary/50'
                                 }`}
                             >
-                                <span className="bg-muted mr-3 inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium">
+                                <span className="mr-3 inline-flex h-6 w-6 items-center justify-center rounded-full bg-muted text-xs font-medium">
                                     {letter}
                                 </span>
                                 {option}

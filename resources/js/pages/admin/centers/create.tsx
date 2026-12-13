@@ -1,7 +1,7 @@
+import { Head, Link, useForm } from '@inertiajs/react';
+import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import AppLayout from '@/layouts/app-layout';
-import { Head, Link, useForm } from '@inertiajs/react';
 
 interface Exam {
     id: number;
@@ -30,7 +30,7 @@ export default function CenterCreate({ exams }: { exams: Exam[] }) {
             <Head title="Nouveau centre" />
             <div className="mx-auto w-full max-w-2xl space-y-5 p-4 md:p-6">
                 <div>
-                    <Link href={route('admin.centers.index')} className="text-muted-foreground hover:text-foreground text-sm">
+                    <Link href={route('admin.centers.index')} className="text-sm text-muted-foreground hover:text-foreground">
                         ← Centres
                     </Link>
                     <h1 className="mt-1 text-2xl font-bold tracking-tight">Nouveau centre de langue</h1>
@@ -83,28 +83,19 @@ export default function CenterCreate({ exams }: { exams: Exam[] }) {
                             <CardTitle className="text-base">Administrateur du centre</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            <p className="text-muted-foreground text-xs">
-                                Ce compte gérera le centre (classes, élèves, contenu). S'il existe déjà, il sera rattaché ; sinon un mot de passe
-                                provisoire sera généré.
+                            <p className="text-xs text-muted-foreground">
+                                Ce compte gérera le centre (classes, élèves, contenu). S'il existe déjà, il sera rattaché ;
+                                sinon un mot de passe provisoire sera généré.
                             </p>
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div>
                                     <label className="text-sm font-medium">Nom</label>
-                                    <input
-                                        className={inputClass}
-                                        value={form.data.admin_name}
-                                        onChange={(e) => form.setData('admin_name', e.target.value)}
-                                    />
+                                    <input className={inputClass} value={form.data.admin_name} onChange={(e) => form.setData('admin_name', e.target.value)} />
                                     {form.errors.admin_name && <p className="mt-1 text-xs text-rose-500">{form.errors.admin_name}</p>}
                                 </div>
                                 <div>
                                     <label className="text-sm font-medium">Email</label>
-                                    <input
-                                        type="email"
-                                        className={inputClass}
-                                        value={form.data.admin_email}
-                                        onChange={(e) => form.setData('admin_email', e.target.value)}
-                                    />
+                                    <input type="email" className={inputClass} value={form.data.admin_email} onChange={(e) => form.setData('admin_email', e.target.value)} />
                                     {form.errors.admin_email && <p className="mt-1 text-xs text-rose-500">{form.errors.admin_email}</p>}
                                 </div>
                             </div>

@@ -1,5 +1,5 @@
-import { illustrationUrl } from '@/lib/illustration';
 import { useState } from 'react';
+import { illustrationUrl } from '@/lib/illustration';
 
 interface ChartDataset {
     label: string;
@@ -40,7 +40,7 @@ function BarLineChart({ data }: { data: ChartData }) {
     const labels = Array.isArray(data.labels) ? data.labels : [];
     const datasets = Array.isArray(data.datasets) ? data.datasets : [];
     if (labels.length === 0 || datasets.length === 0) {
-        return <p className="text-muted-foreground py-8 text-center text-sm">Graphique indisponible</p>;
+        return <p className="py-8 text-center text-sm text-muted-foreground">Graphique indisponible</p>;
     }
 
     const allValues = datasets.flatMap((d) => (Array.isArray(d.data) ? d.data : []));
@@ -71,7 +71,7 @@ function BarLineChart({ data }: { data: ChartData }) {
                                 return (
                                     <div
                                         key={di}
-                                        className={`relative max-w-[30px] flex-1 ${isLine ? '' : 'rounded-t'}`}
+                                        className={`relative flex-1 max-w-[30px] ${isLine ? '' : 'rounded-t'}`}
                                         style={{
                                             height: `${h}%`,
                                             background: COLORS[di % COLORS.length],
@@ -79,12 +79,16 @@ function BarLineChart({ data }: { data: ChartData }) {
                                             opacity: 0.85,
                                         }}
                                     >
-                                        <span className="text-foreground absolute -top-5 left-1/2 -translate-x-1/2 text-xs font-bold">{val}</span>
+                                        <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-xs font-bold text-foreground">
+                                            {val}
+                                        </span>
                                     </div>
                                 );
                             })}
                         </div>
-                        <span className="text-muted-foreground text-center text-xs leading-tight font-medium">{label}</span>
+                        <span className="text-xs font-medium text-muted-foreground text-center leading-tight">
+                            {label}
+                        </span>
                     </div>
                 ))}
             </div>
@@ -116,7 +120,14 @@ function PieChart({ data }: { data: ChartData }) {
                     const y1 = 50 + 45 * Math.sin(startRad);
                     const x2 = 50 + 45 * Math.cos(endRad);
                     const y2 = 50 + 45 * Math.sin(endRad);
-                    return <path key={i} d={`M50,50 L${x1},${y1} A45,45 0 ${large},1 ${x2},${y2} Z`} fill={s.color} opacity={0.85} />;
+                    return (
+                        <path
+                            key={i}
+                            d={`M50,50 L${x1},${y1} A45,45 0 ${large},1 ${x2},${y2} Z`}
+                            fill={s.color}
+                            opacity={0.85}
+                        />
+                    );
                 })}
             </svg>
             <div className="space-y-1">
@@ -149,7 +160,7 @@ export function GraphDescription({ question, onAnswer, selectedAnswer, disabled 
             <p className="text-sm font-medium">{question.text}</p>
 
             {/* Chart or image */}
-            <div className="bg-background rounded-xl border p-5">
+            <div className="rounded-xl border bg-background p-5">
                 {question.chart_data ? (
                     <SimpleChart data={question.chart_data} />
                 ) : question.image_url ? (
@@ -160,13 +171,13 @@ export function GraphDescription({ question, onAnswer, selectedAnswer, disabled 
                        cadre vide sous « decrivez le graphique ». */
                     <img src={illustrationUrl(question.image_prompt)} alt="" className="mx-auto max-h-64 rounded-lg object-contain" />
                 ) : (
-                    <p className="text-muted-foreground py-8 text-center text-sm">Aucun graphique disponible</p>
+                    <p className="py-8 text-center text-sm text-muted-foreground">Aucun graphique disponible</p>
                 )}
             </div>
 
             {/* Writing area */}
             <textarea
-                className="border-border bg-background focus:border-primary focus:ring-primary min-h-[180px] w-full rounded-lg border p-4 text-base focus:ring-1 focus:outline-none disabled:opacity-50"
+                className="min-h-[180px] w-full rounded-lg border border-border bg-background p-4 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
                 placeholder="Décris le graphique..."
                 value={value}
                 onChange={(e) => handleChange(e.target.value)}
@@ -174,14 +185,10 @@ export function GraphDescription({ question, onAnswer, selectedAnswer, disabled 
             />
 
             <div className="flex justify-between text-sm">
-                <span
-                    className={inRange ? 'font-medium text-green-600' : wordCount > maxWords ? 'font-medium text-red-500' : 'text-muted-foreground'}
-                >
+                <span className={inRange ? 'font-medium text-green-600' : wordCount > maxWords ? 'font-medium text-red-500' : 'text-muted-foreground'}>
                     {wordCount} mot{wordCount !== 1 ? 's' : ''}
                 </span>
-                <span className="text-muted-foreground">
-                    {minWords}–{maxWords} mots
-                </span>
+                <span className="text-muted-foreground">{minWords}–{maxWords} mots</span>
             </div>
         </div>
     );

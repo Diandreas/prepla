@@ -1,11 +1,11 @@
-import OngletsReleves from '@/components/onglets-releves';
+import { Head, router } from '@inertiajs/react';
+import AppLayout from '@/layouts/app-layout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { DataTable, type Column } from '@/components/ui/data-table';
-import AppLayout from '@/layouts/app-layout';
+import OngletsReleves from '@/components/onglets-releves';
 import { dateHeure } from '@/lib/suivi';
-import { Head, router } from '@inertiajs/react';
 
 interface LigneActifs {
     centre_id: number;
@@ -43,8 +43,7 @@ function libellePalier(palier: string | null): string {
     return palier === 'reseau' ? 'Réseau' : palier;
 }
 
-const select =
-    'rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
+const select = 'rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
 
 /**
  * Les releves mensuels des centres (super administrateur). Onglet « Élèves
@@ -67,7 +66,7 @@ export default function Releves({ actifs }: { onglet: string; actifs: DonneesAct
                   cell: (l) => (
                       <span className="font-semibold">
                           {l.centre}
-                          {!l.is_active && <span className="text-muted-foreground ml-2 text-xs font-normal">(inactif)</span>}
+                          {!l.is_active && <span className="ml-2 text-xs font-normal text-muted-foreground">(inactif)</span>}
                       </span>
                   ),
               },
@@ -82,7 +81,7 @@ export default function Releves({ actifs }: { onglet: string; actifs: DonneesAct
                 ) : l.actifs === null ? (
                     <Badge variant="outline">Non calculé</Badge>
                 ) : (
-                    <span className="text-muted-foreground text-xs">Arrêté le {dateHeure(l.computed_at)}</span>
+                    <span className="text-xs text-muted-foreground">Arrêté le {dateHeure(l.computed_at)}</span>
                 ),
         },
     ];
@@ -93,14 +92,14 @@ export default function Releves({ actifs }: { onglet: string; actifs: DonneesAct
             <div className="mx-auto w-full max-w-5xl space-y-5 p-4 md:p-6">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight">Relevés</h1>
-                    <p className="text-muted-foreground text-sm">Ce que chaque centre doit à PrePla, mois par mois.</p>
+                    <p className="text-sm text-muted-foreground">Ce que chaque centre doit à PrePla, mois par mois.</p>
                 </div>
 
                 <OngletsReleves actif="actifs" />
 
-                <p className="text-muted-foreground text-sm">
-                    Un élève actif a fait au moins un exercice dans le mois (heure de Douala) pendant qu'il était élève du centre. Palier A1 jusqu'à
-                    50, A2 jusqu'à 150, A3 jusqu'à 300, réseau au-delà.
+                <p className="text-sm text-muted-foreground">
+                    Un élève actif a fait au moins un exercice dans le mois (heure de Douala) pendant qu'il était élève du centre. Palier A1
+                    jusqu'à 50, A2 jusqu'à 150, A3 jusqu'à 300, réseau au-delà.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -148,12 +147,7 @@ export default function Releves({ actifs }: { onglet: string; actifs: DonneesAct
                                     size="sm"
                                     variant="outline"
                                     onClick={() => {
-                                        if (
-                                            confirm(
-                                                `Recalculer ${libelleMois(actifs.mois)} pour tous les centres ? Les chiffres arrêtés seront remplacés.`,
-                                            )
-                                        )
-                                            calculer(true);
+                                        if (confirm(`Recalculer ${libelleMois(actifs.mois)} pour tous les centres ? Les chiffres arrêtés seront remplacés.`)) calculer(true);
                                     }}
                                 >
                                     Recalculer

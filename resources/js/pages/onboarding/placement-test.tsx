@@ -1,8 +1,8 @@
-import { useTts } from '@/hooks/use-tts';
-import OnboardingLayout, { OnboardingCta } from '@/layouts/onboarding-layout';
-import type { ExamWithLanguage } from '@/types';
 import { router } from '@inertiajs/react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import OnboardingLayout, { OnboardingCta } from '@/layouts/onboarding-layout';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import type { ExamWithLanguage } from '@/types';
+import { useTts } from '@/hooks/use-tts';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -39,7 +39,15 @@ const SKY = '#4A90E2';
 
 // ─── Countdown ring component ────────────────────────────────────────────────
 
-function QuestionTimer({ seconds: total, onExpire, expired }: { seconds: number; onExpire: () => void; expired: boolean }) {
+function QuestionTimer({
+    seconds: total,
+    onExpire,
+    expired,
+}: {
+    seconds: number;
+    onExpire: () => void;
+    expired: boolean;
+}) {
     const [remaining, setRemaining] = useState(total);
     const calledRef = useRef(false);
 
@@ -73,23 +81,12 @@ function QuestionTimer({ seconds: total, onExpire, expired }: { seconds: number;
     const dash = circ * ratio;
 
     return (
-        <div
-            className="relative flex items-center justify-center"
-            style={{ width: 36, height: 36 }}
-            role="timer"
-            aria-label={`${remaining} secondes restantes`}
-        >
+        <div className="relative flex items-center justify-center" style={{ width: 36, height: 36 }} role="timer" aria-label={`${remaining} secondes restantes`}>
             <svg width="36" height="36" viewBox="0 0 36 36" style={{ transform: 'rotate(-90deg)' }} aria-hidden>
                 <circle cx="18" cy="18" r={r} fill="none" className="stroke-muted" strokeWidth="3" />
                 <circle
-                    cx="18"
-                    cy="18"
-                    r={r}
-                    fill="none"
-                    stroke={color}
-                    strokeWidth="3"
-                    strokeDasharray={`${dash} ${circ}`}
-                    strokeLinecap="round"
+                    cx="18" cy="18" r={r} fill="none" stroke={color} strokeWidth="3"
+                    strokeDasharray={`${dash} ${circ}`} strokeLinecap="round"
                     style={{ transition: 'stroke-dasharray 1s linear, stroke 0.3s' }}
                 />
             </svg>
@@ -102,7 +99,15 @@ function QuestionTimer({ seconds: total, onExpire, expired }: { seconds: number;
 
 // ─── Big essay countdown ──────────────────────────────────────────────────────
 
-function EssayTimer({ totalSeconds, onExpire, onTick }: { totalSeconds: number; onExpire: () => void; onTick: (remaining: number) => void }) {
+function EssayTimer({
+    totalSeconds,
+    onExpire,
+    onTick,
+}: {
+    totalSeconds: number;
+    onExpire: () => void;
+    onTick: (remaining: number) => void;
+}) {
     const [remaining, setRemaining] = useState(totalSeconds);
     const calledRef = useRef(false);
 
@@ -145,23 +150,13 @@ function SectionTransition({ label, next, onDone }: { label: string; next: strin
 
     return (
         <div className="flex flex-1 flex-col items-center justify-center text-center">
-            <div className="animate-in zoom-in-50 mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-white duration-300">
-                <svg
-                    width="30"
-                    height="30"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden
-                >
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-white animate-in zoom-in-50 duration-300">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <path d="M5 12.5l4.5 4.5L19 7.5" />
                 </svg>
             </div>
-            <p className="text-foreground text-xl font-bold">{label} : c’est fait</p>
-            <p className="text-muted-foreground mt-1.5 text-[15px]">À suivre : {next}</p>
+            <p className="text-xl font-bold text-foreground">{label} : c’est fait</p>
+            <p className="mt-1.5 text-[15px] text-muted-foreground">À suivre : {next}</p>
         </div>
     );
 }
@@ -181,9 +176,9 @@ function MCQBlock({
 }) {
     return (
         <div>
-            <p className="text-foreground text-[17px] leading-snug font-semibold">{question.text}</p>
+            <p className="text-[17px] leading-snug font-semibold text-foreground">{question.text}</p>
             {question.sentence && (
-                <p className="bg-muted text-foreground mt-2 rounded-lg px-3 py-2 text-center text-[15px] italic">{question.sentence}</p>
+                <p className="mt-2 rounded-lg bg-muted px-3 py-2 text-center text-[15px] text-foreground italic">{question.sentence}</p>
             )}
             <div className="mt-3 grid gap-2" role="radiogroup">
                 {question.options.map((option, i) => {
@@ -199,7 +194,7 @@ function MCQBlock({
                             disabled={disabled}
                             onClick={() => onAnswer(question.id, letter)}
                             className={`flex min-h-12 items-center gap-3 rounded-xl border-2 px-3 py-2 text-left text-[15px] transition-colors disabled:opacity-40 ${
-                                isSelected ? 'border-primary bg-primary/8' : 'border-border hover:border-primary/40 dark:bg-card bg-white'
+                                isSelected ? 'border-primary bg-primary/8' : 'border-border bg-white hover:border-primary/40 dark:bg-card'
                             }`}
                         >
                             <span
@@ -260,8 +255,11 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
     const { speak, stop, isSpeaking } = useTts();
 
     // Current question depends on section
-    const currentQuestions =
-        section === 'A' || section === 'transition_B' ? sectionA : section === 'B' || section === 'transition_C' ? sectionB.questions : [];
+    const currentQuestions = section === 'A' || section === 'transition_B'
+        ? sectionA
+        : section === 'B' || section === 'transition_C'
+        ? sectionB.questions
+        : [];
 
     const question = currentQuestions[currentQ];
     const isLastQ = currentQ === currentQuestions.length - 1;
@@ -291,7 +289,7 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
                 }, 180);
             }
         },
-        [question, answers, isLastQ, section],
+        [question, answers, isLastQ, section]
     );
 
     const handleQExpire = useCallback(() => {
@@ -306,22 +304,18 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
         setSection('submitting');
 
         const allMcq = [...sectionA, ...sectionB.questions];
-        router.post(
-            route('onboarding.placement.store'),
-            {
-                answers,
-                questions: JSON.stringify(allMcq),
-                essay_text: essayText,
-                essay_time_used: 300 - essayRemaining,
+        router.post(route('onboarding.placement.store'), {
+            answers,
+            questions: JSON.stringify(allMcq),
+            essay_text: essayText,
+            essay_time_used: 300 - essayRemaining,
+        }, {
+            // En cas de refus du serveur, on rend la main au lieu de laisser le chargement tourner.
+            onError: () => {
+                submittingRef.current = false;
+                setSection('C');
             },
-            {
-                // En cas de refus du serveur, on rend la main au lieu de laisser le chargement tourner.
-                onError: () => {
-                    submittingRef.current = false;
-                    setSection('C');
-                },
-            },
-        );
+        });
     }, [answers, essayText, essayRemaining, sectionA, sectionB]);
 
     const handleEssayExpire = useCallback(() => {
@@ -335,24 +329,20 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
     // Progression sur tout le test : chaque question compte, la redaction aussi.
     const totalItems = sectionA.length + sectionB.questions.length + 1;
     const doneItems =
-        section === 'A'
-            ? currentQ
-            : section === 'transition_B'
-              ? sectionA.length
-              : section === 'B'
-                ? sectionA.length + currentQ
-                : section === 'transition_C' || section === 'C'
-                  ? sectionA.length + sectionB.questions.length
-                  : totalItems;
+        section === 'A' ? currentQ
+        : section === 'transition_B' ? sectionA.length
+        : section === 'B' ? sectionA.length + currentQ
+        : section === 'transition_C' || section === 'C' ? sectionA.length + sectionB.questions.length
+        : totalItems;
     const layoutProps = { title: 'Test de niveau', step: 4, progress: doneItems / totalItems };
 
     if (section === 'submitting') {
         return (
             <OnboardingLayout {...layoutProps} hideBack>
                 <div className="flex flex-1 flex-col items-center justify-center text-center">
-                    <span className="border-primary mb-4 h-10 w-10 animate-spin rounded-full border-4 border-t-transparent" aria-hidden />
-                    <p className="text-foreground text-xl font-bold">Analyse de ton niveau…</p>
-                    <p className="text-muted-foreground mt-1.5 text-[15px]">On corrige tes réponses et ta rédaction.</p>
+                    <span className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" aria-hidden />
+                    <p className="text-xl font-bold text-foreground">Analyse de ton niveau…</p>
+                    <p className="mt-1.5 text-[15px] text-muted-foreground">On corrige tes réponses et ta rédaction.</p>
                 </div>
             </OnboardingLayout>
         );
@@ -361,15 +351,7 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
     if (section === 'transition_B') {
         return (
             <OnboardingLayout {...layoutProps} hideBack>
-                <SectionTransition
-                    label="Grammaire et vocabulaire"
-                    next="compréhension"
-                    onDone={() => {
-                        setSection('B');
-                        setCurrentQ(0);
-                        setTimerKey((k) => k + 1);
-                    }}
-                />
+                <SectionTransition label="Grammaire et vocabulaire" next="compréhension" onDone={() => { setSection('B'); setCurrentQ(0); setTimerKey((k) => k + 1); }} />
             </OnboardingLayout>
         );
     }
@@ -396,17 +378,17 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
                     </OnboardingCta>
                 }
             >
-                <p className="text-primary text-[13px] font-semibold">Expression écrite · dernière partie</p>
-                <p className="text-foreground mt-1 text-[17px] leading-snug font-semibold">{sectionC.prompt}</p>
+                <p className="text-[13px] font-semibold text-primary">Expression écrite · dernière partie</p>
+                <p className="mt-1 text-[17px] leading-snug font-semibold text-foreground">{sectionC.prompt}</p>
 
                 <textarea
                     value={essayText}
                     onChange={(e) => setEssayText(e.target.value)}
                     placeholder="Rédige ta réponse ici…"
                     aria-label="Ta réponse"
-                    className="border-border focus:border-primary dark:bg-card mt-3 min-h-40 w-full flex-1 resize-none rounded-xl border-2 bg-white p-3.5 text-base leading-relaxed transition-colors outline-none"
+                    className="mt-3 min-h-40 w-full flex-1 resize-none rounded-xl border-2 border-border bg-white p-3.5 text-base leading-relaxed outline-none transition-colors focus:border-primary dark:bg-card"
                 />
-                <p className="text-muted-foreground mt-2 text-[13px]">
+                <p className="mt-2 text-[13px] text-muted-foreground">
                     <span
                         className="font-bold tabular-nums"
                         style={wordCount >= 100 ? { color: '#16a34a' } : wordCount >= 50 ? { color: '#d97706' } : undefined}
@@ -424,20 +406,19 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
     const ecoute = section === 'B' && !!question?.audio_text;
     // L'ecoute laisse le temps d'entendre le message deux fois
     const qTimer = isSectionA ? 20 : ecoute ? 75 : 45;
-    const sectionLabel = isSectionA ? 'Grammaire et vocabulaire' : ecoute ? 'Compréhension orale' : 'Compréhension écrite';
+    const sectionLabel = isSectionA
+        ? 'Grammaire et vocabulaire'
+        : ecoute
+        ? 'Compréhension orale'
+        : 'Compréhension écrite';
     const totalInSection = currentQuestions.length;
 
-    const goPrevious =
-        currentQ > 0
-            ? () => {
-                  setVisible(false);
-                  setTimeout(() => {
-                      setCurrentQ((q) => q - 1);
-                      setTimerKey((k) => k + 1);
-                      setVisible(true);
-                  }, 150);
-              }
-            : undefined;
+    const goPrevious = currentQ > 0
+        ? () => {
+            setVisible(false);
+            setTimeout(() => { setCurrentQ((q) => q - 1); setTimerKey((k) => k + 1); setVisible(true); }, 150);
+        }
+        : undefined;
 
     return (
         <OnboardingLayout
@@ -453,25 +434,21 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
             }
         >
             <div className="mb-3 flex items-center justify-between gap-2 text-[13px]">
-                <span className="text-primary font-semibold">
+                <span className="font-semibold text-primary">
                     {sectionLabel} · {currentQ + 1}/{totalInSection}
                 </span>
                 {question?.level && (
-                    <span className={`rounded-full border px-2 py-0.5 text-[12px] font-bold ${levelColors[question.level] ?? ''}`}>
-                        {question.level}
-                    </span>
+                    <span className={`rounded-full border px-2 py-0.5 text-[12px] font-bold ${levelColors[question.level] ?? ''}`}>{question.level}</span>
                 )}
             </div>
 
             {ecoute && question?.audio_text && (
-                <div className="bg-muted mb-4 flex items-center gap-3 rounded-xl px-3.5 py-3">
-                    <p className="text-muted-foreground min-w-0 flex-1 text-[14px] leading-snug">
-                        Écoute le message, puis réponds. Tu peux le réécouter.
-                    </p>
+                <div className="mb-4 flex items-center gap-3 rounded-xl bg-muted px-3.5 py-3">
+                    <p className="min-w-0 flex-1 text-[14px] leading-snug text-muted-foreground">Écoute le message, puis réponds. Tu peux le réécouter.</p>
                     <button
                         type="button"
                         onClick={() => (isSpeaking ? stop() : speak(question.audio_text ?? '', exam?.language?.slug ?? 'en'))}
-                        className="bg-primary text-primary-foreground h-11 shrink-0 rounded-xl px-4 text-[15px] font-semibold"
+                        className="h-11 shrink-0 rounded-xl bg-primary px-4 text-[15px] font-semibold text-primary-foreground"
                     >
                         {isSpeaking ? 'Arrêter' : 'Écouter'}
                     </button>
@@ -480,11 +457,7 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
 
             {section === 'B' && !ecoute && (
                 /* Le texte defile dans son propre cadre : la question, les choix et le bouton restent visibles. */
-                <div
-                    className="bg-muted text-foreground mb-4 max-h-[24svh] overflow-y-auto overscroll-contain rounded-xl px-3.5 py-3 text-[15px] leading-relaxed"
-                    tabIndex={0}
-                    aria-label="Texte à lire"
-                >
+                <div className="mb-4 max-h-[24svh] overflow-y-auto overscroll-contain rounded-xl bg-muted px-3.5 py-3 text-[15px] leading-relaxed text-foreground" tabIndex={0} aria-label="Texte à lire">
                     {sectionB.passage}
                 </div>
             )}
