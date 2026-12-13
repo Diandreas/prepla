@@ -1720,6 +1720,11 @@ THIS IS A SPEAKING TASK — the student RECORDS their own voice. It is NOT a com
 
         $gapFillBan = $componentKey === 'gap-fill'
             ? "\n\nCRITICAL FOR GAP-FILL (grammar drilling — make it CHALLENGING):\n- The answer to each blank MUST NOT appear verbatim in the passage or in any other question.\n- Each gap tests grammar or vocabulary the student has to KNOW and PRODUCE, not COPY.\n- When the gap is a VERB: put the infinitive/base form in parentheses right after the blank so the learner knows what to conjugate, e.g. (in {$language}) 'Gestern ___ (gehen) ich ins Kino.' → answer 'ging' (correct tense + person).\n- When the gap tests WORD FORM/ENDINGS (e.g. German adjective endings, plurals, declensions): give the base word in parentheses and require the correctly inflected form, e.g. 'Ich sehe einen ___ (groß) Hund.' → 'großen'.\n- The answer must NEVER be identical to the word in parentheses: the student must transform it.\n- Vary tenses/persons/cases across the 3 items so it really tests the rule.\n- Bad: 'Madrid is a ___ city' with 'big' visible earlier. NEVER do this."
+                // Le chinois ne se conjugue pas : l'indice « (喜欢) » donnait la
+                // reponse telle quelle et le trou etait refuse. On donne le SENS.
+                .($exam->language?->slug === 'chinese'
+                    ? "\n- CHINESE: words do not change form, so NEVER put the answer word in parentheses. Instead, put its meaning in {$langueExplications} in parentheses, e.g. '我___ (aimer) 喝茶。' → '喜欢'. The answer must not appear anywhere else in the passage."
+                    : '')
             : '';
 
         // L'EXPLICATION, pour tout ce qui est corrige automatiquement, dans la
@@ -1729,6 +1734,14 @@ THIS IS A SPEAKING TASK — the student RECORDS their own voice. It is NOT a com
             $explanationDirective = ExerciseSchemaRegistry::familyFor($componentKey) === ExerciseSchemaRegistry::FAMILY_MULTI
                 ? "\n\nEXPLANATIONS — mandatory: every question MUST include \"explanations\", an object with EXACTLY the same keys as correct_answers, giving for EACH blank one short sentence in {$langueExplications} that says why this answer is right."
                 : "\n\nEXPLANATIONS — mandatory: every question MUST include \"explanation\", one or two sentences in {$langueExplications} saying why the right answer is right (and, when there are options, why the most tempting wrong one is wrong).";
+
+            // Le chinois debutant : Mistral expliquait EN CHINOIS, illisible
+            // pour un A1, et le controle refusait tout (HSK A1 a 4 exercices).
+            // On l'ecrit noir sur blanc, avec un exemple, et on dit comment
+            // citer un mot chinois pour qu'il ne compte pas comme la phrase.
+            if ($this->codeDeLangue($language) === 'zh' && $this->codeDeLangue($langueExplications) !== 'zh') {
+                $explanationDirective .= "\nThe learner is a BEGINNER who cannot read {$language} sentences yet. Write EVERY explanation as a full sentence in {$langueExplications}, NEVER in {$language}. When you quote a {$language} word, put it between « » followed by its pinyin and meaning, e.g. « 喜欢 » (xǐhuan, aimer). Never write a whole explanation in {$language} characters.";
+            }
         }
 
         $trueFalseDirective = $libellesVraiFaux

@@ -299,6 +299,29 @@ test('le prompt chinois donne les longueurs en caracteres et exige le simplifie'
         ->and($promptEs)->not->toContain('SIMPLIFIED');
 });
 
+test('le prompt du chinois debutant exige des explications en francais et des trous sans la reponse en indice', function () {
+    $generateur = app(ExerciseGeneratorService::class);
+
+    [$exam, $type] = nlcType('chinese');
+    $a1 = nlcPrive($generateur, 'buildPrompt', $type, $exam, 'A1', 'Chinois', '中文');
+    expect($a1)->toContain('BEGINNER who cannot read Chinois')
+        ->and($a1)->toContain('NEVER in Chinois');
+
+    [$examTrous, $typeTrous] = nlcType('chinese', 'gap-fill');
+    expect(nlcPrive($generateur, 'buildPrompt', $typeTrous, $examTrous, 'A1', 'Chinois', '中文'))
+        ->toContain('NEVER put the answer word in parentheses');
+
+    // Au B1, on explique en chinois : pas de consigne de debutant.
+    expect(nlcPrive($generateur, 'buildPrompt', $type, $exam, 'B1', 'Chinois', '中文'))
+        ->not->toContain('BEGINNER who cannot read');
+
+    // Rien pour une langue latine.
+    [$examEs, $typeEs] = nlcType('spanish', 'gap-fill');
+    expect(nlcPrive($generateur, 'buildPrompt', $typeEs, $examEs, 'A1', 'Espagnol', 'Español'))
+        ->not->toContain('BEGINNER who cannot read')
+        ->not->toContain('NEVER put the answer word in parentheses');
+});
+
 test('un texte chinois de la bonne longueur n est pas refuse comme trop court', function () {
     [$exam, $type] = nlcType('chinese');
     // Trois cent soixante caracteres : deux cent quarante mots, un B1.
