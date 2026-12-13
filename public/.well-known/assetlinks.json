@@ -11,5 +11,21 @@
         "02:1E:6F:8B:BE:51:25:90:D0:21:7E:E1:4B:C1:5B:94:3E:DE:48:3D:21:CD:96:0E:78:F0:32:68:E5:93:A9:03"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "prepla.mirlab",
+      "sha256_cert_fingerprints": [
+        "36:0A:AD:C7:59:16:E5:48:02:5C:E2:28:3B:C3:12:D0:B6:31:E1:B1:90:FA:E1:7C:BC:72:11:7B:DF:33:CA:D1",
+        "8A:3A:9F:5E:E7:31:90:40:E0:E3:29:1C:F9:71:EF:08:BE:89:7D:3A:9D:45:7A:F8:AC:31:41:B3:61:F0:8F:6F",
+        "E8:F7:D6:A4:11:92:09:7F:87:AD:FE:9E:01:48:BE:BC:7D:34:7A:9A:23:E0:3F:95:8A:29:FB:BF:F0:71:96:D5",
+        "02:1E:6F:8B:BE:51:25:90:D0:21:7E:E1:4B:C1:5B:94:3E:DE:48:3D:21:CD:96:0E:78:F0:32:68:E5:93:A9:03"
+      ]
+    }
   }
 ]
