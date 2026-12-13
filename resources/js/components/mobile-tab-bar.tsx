@@ -93,6 +93,19 @@ export function ongletActif(tabs: Tab[], url: string): string | undefined {
     return meilleur?.href;
 }
 
+/** Les onglets de la barre du bas pour ce compte (le profil s'en sert pour ne pas les repeter). */
+export function ongletsPour(role?: string, centerRole?: string, eleveDeCentre?: { contenu: 'libre' | 'centre' } | null): Tab[] {
+    return role === 'super_admin'
+        ? ADMIN_TABS
+        : centerRole === 'center_admin' || centerRole === 'teacher'
+          ? CENTER_TABS
+          : eleveDeCentre
+            ? eleveDeCentre.contenu === 'centre'
+                ? STUDENT_CENTRE_TABS
+                : STUDENT_TABS
+            : LEARNER_TABS;
+}
+
 export function MobileTabBar() {
     const { t } = useTranslation();
     const { url, props } = usePage();
@@ -101,16 +114,7 @@ export function MobileTabBar() {
     const centerRole: string | undefined = auth?.center?.role;
     const eleveDeCentre = (props as { eleveDeCentre?: { contenu: 'libre' | 'centre' } })?.eleveDeCentre;
 
-    const tabs =
-        role === 'super_admin'
-            ? ADMIN_TABS
-            : centerRole === 'center_admin' || centerRole === 'teacher'
-              ? CENTER_TABS
-              : eleveDeCentre
-                ? eleveDeCentre.contenu === 'centre'
-                    ? STUDENT_CENTRE_TABS
-                    : STUDENT_TABS
-                : LEARNER_TABS;
+    const tabs = ongletsPour(role, centerRole, eleveDeCentre);
 
     const actif = ongletActif(tabs, url);
 

@@ -76,8 +76,13 @@ export default function Subscription({
     const [invoices, setInvoices] = useState<InvoiceItem[] | null>(null);
     const [loadingInvoices, setLoadingInvoices] = useState(false);
     const isPremium = isSubscribed;
-    // Le Mobile Money est affiche : la carte bancaire passe en second, repliee.
-    const stripeRepliee = Boolean(mobileMoney) && !isPremium;
+    // Mobile Money et carte bancaire : l'apprenant choisit son moyen par onglet.
+    const avecMobile = Boolean(mobileMoney) && !isPremium;
+    const avecCarte = stripeEnabled && !isPremium;
+    const [moyen, setMoyen] = useState<'mobile' | 'carte'>(avecMobile ? 'mobile' : 'carte');
+    // Ce que l'annuel fait gagner par rapport a douze mois, calcule sur les vrais tarifs.
+    const economieCarte =
+        plans?.monthly?.amount && plans?.annual?.amount ? Math.round((1 - plans.annual.amount / (plans.monthly.amount * 12)) * 100) : 0;
     const hasAccess = isSubscribed || onTrial;
 
     const loadInvoices = () => {
@@ -150,11 +155,7 @@ export default function Subscription({
 
     const carteStripe = (
         <Card
-            className={
-                stripeRepliee
-                    ? 'relative border-0 shadow-none'
-                    : `relative border-2 shadow-sm transition-all ${hasAccess ? 'border-amber-400 ring-1 ring-amber-400' : 'border-border hover:border-amber-400/50'}`
-            }
+            className={`relative border-2 shadow-sm transition-all ${hasAccess ? 'border-amber-400 ring-1 ring-amber-400' : 'border-border hover:border-amber-400/50'}`}
         >
             <div className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-br from-amber-500/5 to-transparent" />
             {onTrial && <Badge className="absolute top-3 right-3 border border-amber-300 bg-amber-100 text-amber-800">ESSAI EN COURS</Badge>}
@@ -181,9 +182,11 @@ export default function Subscription({
                             onClick={() => setSelectedPlan('annual')}
                             className={`relative flex-1 rounded-xl border-2 p-3 text-center transition-all ${selectedPlan === 'annual' ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border'}`}
                         >
-                            <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-emerald-700 px-2 text-xs font-bold text-white">
-                                -33%
-                            </div>
+                            {economieCarte > 0 && (
+                                <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-emerald-700 px-2 text-xs font-bold text-white">
+                                    −{economieCarte} %
+                                </div>
+                            )}
                             <div className="text-2xl font-black text-amber-700 dark:text-amber-300">{formatPrice(plans?.annual)}</div>
                             <div className="text-muted-foreground text-xs">/ an</div>
                         </button>
@@ -191,7 +194,7 @@ export default function Subscription({
                 )}
             </CardHeader>
 
-            <CardContent className={stripeRepliee ? 'hidden' : 'space-y-1.5'}>
+            <CardContent className="space-y-1.5">
                 <div className="bg-border mb-2 h-px" />
                 {features.map((f, i) => (
                     <div key={i} className="flex gap-2 text-sm font-medium">
@@ -291,6 +294,56 @@ export default function Subscription({
         </Card>
     );
 
+    const choixCarte = (actif: boolean) =>
+        `min-w-0 flex-1 rounded-xl border-2 px-2 py-2.5 text-center transition-all ${actif ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border hover:border-amber-300'}`;
+
+    // Paiement par carte (Stripe), a plat, meme mise en page que le Mobile Money.
+    const paiementCarte = (
+        <section className="space-y-4">
+            {!avecMobile && (
+                <div>
+                    <h2 className="text-lg font-bold">Payer par carte bancaire</h2>
+                    <p className="text-muted-foreground text-sm">Visa ou Mastercard · paiement sécurisé Stripe</p>
+                </div>
+            )}
+            <div className="flex gap-2">
+                <button
+                    type="button"
+                    aria-pressed={selectedPlan === 'monthly'}
+                    onClick={() => setSelectedPlan('monthly')}
+                    className={choixCarte(selectedPlan === 'monthly')}
+                >
+                    <div className="text-lg font-black whitespace-nowrap text-amber-600 tabular-nums sm:text-xl">{formatPrice(plans?.monthly)}</div>
+                    <div className="text-muted-foreground text-[13px]">1 mois</div>
+                </button>
+                <button
+                    type="button"
+                    aria-pressed={selectedPlan === 'annual'}
+                    onClick={() => setSelectedPlan('annual')}
+                    className={choixCarte(selectedPlan === 'annual')}
+                >
+                    <div className="text-lg font-black whitespace-nowrap text-amber-600 tabular-nums sm:text-xl">{formatPrice(plans?.annual)}</div>
+                    <div className="text-muted-foreground text-[13px]">
+                        1 an{economieCarte > 0 && <span className="ml-1 font-bold text-emerald-700 dark:text-emerald-400">· −{economieCarte} %</span>}
+                    </div>
+                </button>
+            </div>
+            <div className="space-y-2">
+                <button
+                    type="button"
+                    onClick={handleCheckout}
+                    disabled={processing}
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 flex h-12 w-full items-center justify-center rounded-2xl px-4 text-base font-black shadow-md transition disabled:opacity-60"
+                >
+                    {processing ? 'Redirection…' : `Payer ${formatPrice(plans?.[selectedPlan])}`}
+                </button>
+                <p className="text-muted-foreground text-center text-[13px]">
+                    Paiement sécurisé Stripe, annulable à tout moment. Le montant est converti dans ta devise au moment du paiement.
+                </p>
+            </div>
+        </section>
+    );
+
     return (
         <AppLayout>
             <Head title="Abonnement" />
@@ -342,19 +395,11 @@ export default function Subscription({
                     </div>
                 )}
 
-                {/* Bandeau essai */}
+                {/* Bandeau essai : une ligne */}
                 {onTrial && (
-                    <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-center dark:border-amber-900/50 dark:bg-amber-950/30">
-                        <p className="text-sm font-bold text-amber-900 dark:text-amber-200">
-                            Essai gratuit en cours — il te reste{' '}
-                            <span className="text-amber-700 dark:text-amber-300">
-                                {trialDaysLeft} jour{trialDaysLeft > 1 ? 's' : ''}
-                            </span>
-                        </p>
-                        <p className="mt-0.5 text-[13px] text-amber-800 dark:text-amber-300">
-                            Abonne-toi maintenant pour continuer après la fin de l'essai
-                        </p>
-                    </div>
+                    <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-center text-sm font-semibold text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+                        Essai gratuit : encore {trialDaysLeft} jour{trialDaysLeft > 1 ? 's' : ''}. Abonne-toi pour continuer ensuite.
+                    </p>
                 )}
 
                 {/* Acces paye par Mobile Money, active par l'equipe */}
@@ -370,13 +415,46 @@ export default function Subscription({
                     </div>
                 )}
 
-                {/* Paiement le plus simple au Cameroun : Orange Money ou MTN MoMo */}
-                {mobileMoney && !isPremium && <PaiementMobileMoney mobileMoney={mobileMoney} />}
+                {/* Deux moyens de paiement : on choisit par onglet, Mobile Money d'abord. */}
+                {avecMobile && avecCarte && (
+                    <div role="tablist" aria-label="Moyen de paiement" className="bg-muted grid grid-cols-2 gap-1 rounded-xl p-1">
+                        {(
+                            [
+                                ['mobile', 'Mobile Money'],
+                                ['carte', 'Carte bancaire'],
+                            ] as const
+                        ).map(([cle, nom]) => (
+                            <button
+                                key={cle}
+                                type="button"
+                                role="tab"
+                                aria-selected={moyen === cle}
+                                onClick={() => setMoyen(cle)}
+                                className={`h-11 rounded-lg text-[15px] font-bold transition ${moyen === cle ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
+                            >
+                                {nom}
+                            </button>
+                        ))}
+                    </div>
+                )}
 
-                {/* Ce que PrePla Plus debloque : visible meme quand la carte Stripe est repliee. */}
-                {!isPremium && (stripeRepliee || !stripeEnabled) && (
-                    <section className="rounded-2xl border px-4 py-3">
-                        <h2 className="text-sm font-bold">Ce que {instanceCourante().nom} Plus débloque</h2>
+                {avecMobile && mobileMoney && (!avecCarte || moyen === 'mobile') && (
+                    <PaiementMobileMoney mobileMoney={mobileMoney} sansTitre={avecCarte} />
+                )}
+                {avecCarte && (!avecMobile || moyen === 'carte') && paiementCarte}
+
+                {!isPremium && !avecMobile && !avecCarte && (
+                    <p className="text-muted-foreground rounded-xl border px-3 py-3 text-center text-sm">
+                        Les abonnements sont temporairement indisponibles. Réessaie plus tard.
+                    </p>
+                )}
+
+                {/* Ce que PrePla Plus debloque */}
+                {!isPremium && (
+                    <section className="border-t pt-4">
+                        <h2 className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
+                            Ce que {instanceCourante().nom} Plus débloque
+                        </h2>
                         <ul className="mt-2 space-y-1.5">
                             {features.map((f) => (
                                 <li key={f} className="flex gap-2 text-sm">
@@ -388,20 +466,8 @@ export default function Subscription({
                     </section>
                 )}
 
-                {/* Paiement par carte (Stripe) : replie sous le Mobile Money, qui est le moyen
-                    principal au Cameroun. Cache tant que Stripe n'est pas branche. */}
-                {stripeRepliee && stripeEnabled && (
-                    <details className="group rounded-2xl border">
-                        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-semibold">
-                            Payer par carte bancaire
-                            <span aria-hidden className="text-muted-foreground transition group-open:rotate-180">
-                                ▾
-                            </span>
-                        </summary>
-                        <div className="border-t p-3">{carteStripe}</div>
-                    </details>
-                )}
-                {!stripeRepliee && (stripeEnabled || isPremium) && carteStripe}
+                {/* Abonne par carte : gestion (renouvellement, annulation, factures). */}
+                {isPremium && carteStripe}
             </div>
         </AppLayout>
     );

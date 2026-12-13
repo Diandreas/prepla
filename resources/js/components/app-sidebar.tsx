@@ -5,6 +5,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, Sid
 import { supportWhatsappUrl } from '@/lib/contact';
 import { useT } from '@/lib/i18n/traduire';
 import { useInstance } from '@/lib/instance';
+import { liensApprenant } from '@/lib/menu-apprenant';
 import { type Marque, type MenusDisponibles, type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
@@ -107,38 +108,14 @@ export function AppSidebar() {
         // ses classes, « Mon parcours », et ni pratique libre, ni guide du
         // parcours PrePla, ni outils IA PrePla.
         const eleveDeCentre = (page.props as { eleveDeCentre?: { contenu: 'libre' | 'centre' } }).eleveDeCentre;
-        const libre = eleveDeCentre?.contenu !== 'centre';
-        mainNavItems = [
-            { title: t('sidebar.home', 'Accueil'), url: '/dashboard', icon: () => <SidebarIcon name="home" /> },
-            ...(eleveDeCentre
-                ? [{ title: t('sidebar.my_assignments', 'Mes devoirs'), url: '/devoirs', icon: () => <SidebarIcon name="tasks" /> }]
-                : []),
-            // Les cours publies par le centre (parcours modules / seances / blocs).
-            ...(eleveDeCentre ? [{ title: t('sidebar.my_courses', 'Mes cours'), url: '/mes-cours', icon: () => <SidebarIcon name="book" /> }] : []),
-            ...(eleveDeCentre && !libre
-                ? [{ title: t('sidebar.my_path', 'Mon parcours'), url: '/mon-parcours', icon: () => <SidebarIcon name="puzzle" /> }]
-                : []),
-            ...(libre
-                ? [
-                      { title: t('sidebar.guide', 'Comment apprendre'), url: '/guide', icon: () => <SidebarIcon name="book" /> },
-                      { title: t('sidebar.practice', 'Pratiquer'), url: '/practice', icon: () => <SidebarIcon name="puzzle" /> },
-                  ]
-                : []),
-            { title: t('sidebar.my_words', 'Mes mots'), url: '/dictionary', icon: () => <SidebarIcon name="book" /> },
-            ...(libre ? [{ title: t('sidebar.ai_tools', 'Outils IA'), url: '/ai-tools', icon: () => <SidebarIcon name="sparkles" /> }] : []),
-            { title: t('sidebar.results', 'Résultats'), url: '/results', icon: () => <SidebarIcon name="statistics" /> },
-            { title: t('sidebar.leaderboard', 'Classement'), url: '/leaderboard', icon: () => <SidebarIcon name="trophy" /> },
-            // Rejoindre la classe de son professeur avec un code n'etait propose
-            // nulle part : l'ecran existait, aucun chemin n'y conduisait.
-            { title: t('sidebar.join_class', 'Rejoindre une classe'), url: '/join', icon: () => <SidebarIcon name="layout-grid" /> },
-            // PrePla Kids : un parent fait jouer ses enfants (6-12 ans).
-            // Une instance en marque blanche peut le masquer (MARQUE_MASQUER_KIDS).
-            ...(!eleveDeCentre && !instance.masquer_kids
-                ? [{ title: `${instance.nom} Kids`, url: '/kids', icon: () => <SidebarIcon name="star" /> }]
-                : []),
-            // Un delegue suit ici ses inscrits et ses gains.
-            ...(menus?.monCode ? [{ title: 'Mon code promo', url: '/mon-code', icon: () => <SidebarIcon name="share" /> }] : []),
-        ];
+        // Meme liste que la section « Plus » du profil sur telephone.
+        mainNavItems = liensApprenant({
+            t,
+            eleveDeCentre,
+            nomInstance: instance.nom,
+            masquerKids: Boolean(instance.masquer_kids),
+            monCode: Boolean(menus?.monCode),
+        }).map((l) => ({ title: l.titre, url: l.url, icon: () => <SidebarIcon name={l.icone} /> }));
     }
 
     const footerNavItems: NavItem[] = [
@@ -149,7 +126,7 @@ export function AppSidebar() {
         ...(!centerRole && role !== 'super_admin' && instance.ouverture_espaces
             ? [
                   {
-                      title: t('sidebar.teach', 'Suivre mes eleves'),
+                      title: t('sidebar.teach', 'Suivre mes élèves'),
                       url: '/enseigner',
                       icon: () => <SidebarIcon name="profile" />,
                   },

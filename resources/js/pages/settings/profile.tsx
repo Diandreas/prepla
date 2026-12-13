@@ -1,6 +1,8 @@
 import { ChoixDate } from '@/components/choix-date';
+import { ongletsPour } from '@/components/mobile-tab-bar';
 import { avecMarque, instanceCourante } from '@/lib/instance';
-import { type BreadcrumbItem, type SharedData, type UserProfile } from '@/types';
+import { liensApprenant, liensPiedApprenant } from '@/lib/menu-apprenant';
+import { type BreadcrumbItem, type MenusDisponibles, type SharedData, type UserProfile } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import * as Flags from 'country-flag-icons/react/3x2';
 import { FormEventHandler, useRef, useState } from 'react';
@@ -65,6 +67,12 @@ interface Exam {
         flag: string;
     };
 }
+
+/** Le score enregistré s'il est un nombre, sinon vide (évite « NaN »). */
+const scoreValide = (v: unknown): string => {
+    if (v === null || v === undefined || v === '') return '';
+    return Number.isFinite(Number(v)) ? String(v) : '';
+};
 
 /** « 6,5 » : un score à la française. */
 const scoreFr = (n: number) => String(n).replace('.', ',');
@@ -134,6 +142,29 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
     const [showExamChangeDialog, setShowExamChangeDialog] = useState(false);
     const pendingExamId = useRef<string | null>(null);
     const { t, i18n } = useTranslation();
+    const pageProps = usePage().props as {
+        auth?: { role?: string; center?: { role?: string } | null };
+        eleveDeCentre?: { contenu: 'libre' | 'centre' } | null;
+        menus?: MenusDisponibles;
+    };
+    // Telephone : l'apprenant n'a plus de menu burger. Ce que la barre du bas ne
+    // tient pas (Kids, classement, rejoindre une classe, aide...) est ici.
+    const roleCompte = pageProps.auth?.role;
+    const roleCentre = pageProps.auth?.center?.role;
+    const estApprenant = roleCompte !== 'super_admin' && roleCentre !== 'center_admin' && roleCentre !== 'teacher';
+    const dansLaBarre = new Set(ongletsPour(roleCompte, roleCentre, pageProps.eleveDeCentre).map((o) => o.href));
+    const liensPlus = estApprenant
+        ? [
+              ...liensApprenant({
+                  t,
+                  eleveDeCentre: pageProps.eleveDeCentre,
+                  nomInstance: instanceCourante().nom,
+                  masquerKids: Boolean(instanceCourante().masquer_kids),
+                  monCode: Boolean(pageProps.menus?.monCode),
+              }).filter((l) => !dansLaBarre.has(l.url)),
+              ...liensPiedApprenant({ t, ouvertureEspaces: !roleCentre && Boolean(instanceCourante().ouverture_espaces) }),
+          ]
+        : [];
 
     // Profile Info Form
     const infoForm = useForm({
@@ -144,7 +175,8 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
     // Learning Settings Form
     const learningForm = useForm({
         target_exam_id: profile?.target_exam_id?.toString() ?? '',
-        target_score: profile?.target_score ?? '',
+        // Un ancien score non numérique (« B1 ») ne passerait pas la validation.
+        target_score: scoreValide(profile?.target_score),
         exam_date: profile?.exam_date ? new Date(profile.exam_date).toISOString().split('T')[0] : '',
         current_level: profile?.current_level ?? 'A1',
         interface_language: profile?.interface_language ?? 'fr',
@@ -190,8 +222,7 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
 
     const examChoisi = exams.find((e) => e.id.toString() === learningForm.data.target_exam_id);
     const scores = scoresPossibles(examChoisi);
-    const scoreActuel =
-        learningForm.data.target_score === null || learningForm.data.target_score === undefined ? '' : String(learningForm.data.target_score);
+    const scoreActuel = scoreValide(learningForm.data.target_score);
     // Un score enregistré hors des paliers proposés reste affiché tel quel.
     if (scoreActuel && !scores.some((c) => Number(c.valeur) === Number(scoreActuel))) {
         scores.unshift({ valeur: scoreActuel, libelle: scoreFr(Number(scoreActuel)) });
@@ -428,6 +459,41 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
                         )}
                     </div>
                 </section>
+
+                {/* 3 bis. Plus : sur telephone seulement, ce que le menu lateral offrait. */}
+                {liensPlus.length > 0 && (
+                    <section aria-labelledby="titre-plus" className="md:hidden">
+                        <h2 id="titre-plus" className={titreSection}>
+                            Plus
+                        </h2>
+                        <div className={groupe}>
+                            {liensPlus.map((l) => {
+                                const contenu = (
+                                    <>
+                                        <img
+                                            src={`/icons/${l.icone}.png`}
+                                            alt=""
+                                            width={22}
+                                            height={22}
+                                            className="size-[22px] shrink-0 object-contain"
+                                        />
+                                        <span className="text-foreground min-w-0 flex-1 text-[15px] font-medium">{l.titre}</span>
+                                        <ChevronRight className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
+                                    </>
+                                );
+                                return l.externe ? (
+                                    <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className={ligne}>
+                                        {contenu}
+                                    </a>
+                                ) : (
+                                    <Link key={l.url} href={l.url} className={ligne}>
+                                        {contenu}
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    </section>
+                )}
 
                 {/* 4. Application : réglages, déconnexion, et en dernier, discrète, la suppression. */}
                 <section aria-labelledby="titre-application">

@@ -128,6 +128,7 @@ export function AppSidebarHeader() {
     const isCenterStaff = centerRole === 'center_admin' || centerRole === 'teacher';
     // Le super administrateur non plus : la pastille série/trophées affichait « 0 | 0 ».
     const isSuperAdmin = (page.props.auth as Auth & { role?: string | null })?.role === 'super_admin';
+    const apprenant = !isSuperAdmin && centerRole !== 'center_admin' && centerRole !== 'teacher';
     // Le responsable cherchait « les parametres de son centre » : un engrenage
     // toujours visible en haut, en plus de l'entree du menu.
     const menus = (page.props as { menus?: MenusDisponibles }).menus;
@@ -202,15 +203,21 @@ export function AppSidebarHeader() {
                 {/* Sur telephone, c'est le seul chemin vers les destinations que
                     la barre d'onglets ne tient pas : « Comment apprendre », le
                     classement, « rejoindre une classe », les parametres. */}
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={toggleSidebar}
-                    aria-label={t('sidebar.open_menu', 'Ouvrir le menu')}
-                    className="-ml-2 h-11 w-11 md:hidden"
-                >
-                    <Menu className="h-5 w-5" />
-                </Button>
+                {/* Apprenant : plus de burger sur telephone. La barre du bas tient
+                    l'essentiel, le reste est dans le profil (avatar en haut a droite).
+                    L'equipe d'un centre et le superadmin le gardent : leurs pages
+                    ne tiennent pas dans cinq onglets. */}
+                {!apprenant && (
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={toggleSidebar}
+                        aria-label={t('sidebar.open_menu', 'Ouvrir le menu')}
+                        className="-ml-2 h-11 w-11 md:hidden"
+                    >
+                        <Menu className="h-5 w-5" />
+                    </Button>
+                )}
                 <div className="hidden md:block">
                     <SidebarTrigger className="-ml-1" />
                 </div>
