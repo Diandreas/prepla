@@ -532,7 +532,26 @@ test('une partie Ja / Nein se joue en Ja / Nein, les autres vrai/faux du meme ex
         ->and($prompts[0])->toContain('answered YES or NO');
 });
 
-test('des explications ecrites dans la langue de l examen au lieu de celle de l apprenant sont refusees', function () {
+test('des explications ecrites dans la langue de l examen sont reecrites dans celle de l apprenant', function () {
+    [$exam, $type] = qegType();
+    $enAllemand = 'Der Text sagt, dass Anna in Bonn wohnt und nicht in Berlin, weil sie dort arbeitet.';
+    $enFrancais = 'Le texte dit que Anna habite à Bonn et pas à Berlin.';
+    $serie = qegReponse(
+        [qegQcm('q1', explication: $enAllemand), qegQcm('q2', explication: $enAllemand), qegQcm('q3', explication: $enAllemand)],
+        ['passage' => qegTexte(100)]
+    );
+    $prompts = [];
+    qegFournisseur($this, [$serie, json_encode(['explanations' => ['0' => $enFrancais, '1' => $enFrancais, '2' => $enFrancais]])], $prompts);
+
+    $exercice = app(ExerciseGeneratorService::class)->generate($type, $exam, 'A1');
+
+    // Seules les explications sont passees a la reecriture, pas les questions.
+    expect($prompts[1])->toContain('Rewrite each explanation')->toContain('Bonn wohnt')->not->toContain('Wo wohnt Anna')
+        ->and(array_column($exercice->questions, 'explanation'))->toBe([$enFrancais, $enFrancais, $enFrancais])
+        ->and($exercice->content['explanation_language'])->toBe('Français');
+});
+
+test('une reecriture des explications qui echoue laisse le controle refuser l exercice', function () {
     [$exam, $type] = qegType();
     $enAllemand = 'Der Text sagt, dass Anna in Bonn wohnt und nicht in Berlin, weil sie dort arbeitet.';
     $enFrancais = 'Le texte dit que Anna habite à Bonn et pas à Berlin.';
@@ -540,12 +559,12 @@ test('des explications ecrites dans la langue de l examen au lieu de celle de l 
         [qegQcm('q1', explication: $explication), qegQcm('q2', explication: $explication), qegQcm('q3', explication: $explication)],
         ['passage' => qegTexte(100)]
     );
-    qegFournisseur($this, [$serie($enAllemand), $serie($enFrancais)]);
+    // Reecriture illisible : la premiere serie est refusee, la seconde passe.
+    qegFournisseur($this, [$serie($enAllemand), 'pas du json', $serie($enFrancais)]);
 
     $exercice = app(ExerciseGeneratorService::class)->generate($type, $exam, 'A1');
 
-    expect($exercice->questions[0]['explanation'])->toBe($enFrancais)
-        ->and($exercice->content['explanation_language'])->toBe('Français');
+    expect($exercice->questions[0]['explanation'])->toBe($enFrancais);
 });
 
 test('le vivier ne sert pas a un apprenant un exercice explique dans la langue d un autre', function () {

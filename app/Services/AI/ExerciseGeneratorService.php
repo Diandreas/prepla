@@ -146,6 +146,14 @@ class ExerciseGeneratorService
             // le son ne dit que la question, des sections de grammaire remplies
             // de comprehension ecrite, des textes de 120 mots au C1. Le modele
             // obeit la plupart du temps : on refuse et on recommence le reste.
+            // Les explications revenues dans la langue de l'examen la ou un
+            // debutant attendait la sienne : Mistral le fait obstinement en
+            // chinois, malgre la consigne. On les fait reecrire, sans toucher
+            // au reste, avant de juger l'exercice.
+            if ($langueDesExplications !== '' && $this->explicationsDansUneAutreLangue($candidate['questions'], $langueDesExplications)) {
+                $candidate['questions'] = $this->reecrireLesExplications($candidate['questions'], $langueDesExplications);
+            }
+
             $defauts = $this->defautsDeQualite($candidate, $exerciseType, $difficulty, $skillType, $libellesVraiFaux, $lessonContext, $langueDesExplications);
             if ($defauts !== []) {
                 $raisons[] = implode(' ; ', $defauts);
@@ -646,7 +654,10 @@ class ExerciseGeneratorService
         if ($skillType === 'reading' && $passage !== '' && $this->passageAttendu($componentKey, $skillType, $lessonContext)) {
             [$min, $max] = $this->plageDuPassage($difficulty);
             $mots = $this->compterMots($passage);
-            if ($mots < (int) floor($min * 0.8) || $mots > (int) ceil($max * 1.5)) {
+            // Le HSK 1 et 2 lisent des phrases courtes, pas des textes : on
+            // tolere un texte chinois debutant plus court (la moitie du minimum).
+            $plancher = ($exerciseType->section?->exam?->language?->slug === 'chinese' && in_array($difficulty, ['A0', 'A1', 'A2'], true)) ? 0.5 : 0.8;
+            if ($mots < (int) floor($min * $plancher) || $mots > (int) ceil($max * 1.5)) {
                 $defauts[] = "texte de {$mots} mots, attendu {$min}-{$max} au {$difficulty}";
             }
         }
@@ -866,6 +877,60 @@ class ExerciseGeneratorService
         }
 
         return null;
+    }
+
+    /**
+     * Fait reecrire les explications dans la langue attendue, et seulement
+     * elles : les questions, les options et la cle ne passent pas par la.
+     * Rend les questions telles quelles si la reecriture echoue ; le controle
+     * qui suit refusera alors l'exercice comme avant.
+     */
+    private function reecrireLesExplications(array $questions, string $langue): array
+    {
+        $aReecrire = [];
+        foreach ($questions as $i => $q) {
+            if (is_array($q['explanations'] ?? null)) {
+                foreach ($q['explanations'] as $cle => $e) {
+                    if (is_string($e) && trim($e) !== '') {
+                        $aReecrire["{$i}|{$cle}"] = $e;
+                    }
+                }
+            } elseif (is_string($q['explanation'] ?? null) && trim($q['explanation']) !== '') {
+                $aReecrire[(string) $i] = $q['explanation'];
+            }
+        }
+        if ($aReecrire === []) {
+            return $questions;
+        }
+
+        $reponse = $this->mistral->chat([
+            ['role' => 'system', 'content' => 'You rewrite exam answer explanations for beginners. Always respond with valid JSON only.'],
+            ['role' => 'user', 'content' => "Rewrite each explanation below as one or two clear sentences in {$langue}, for a beginner who cannot read the exam language. "
+                ."Keep the meaning. When you quote a word or phrase of the exam language, put it between « » followed, for Chinese, by its pinyin and meaning in brackets. "
+                ."Never write a whole sentence in the exam language.\n"
+                .'Return JSON only: {"explanations": {"<key>": "<rewritten explanation>"}} with exactly the same keys.'."\n\n"
+                .json_encode($aReecrire, JSON_UNESCAPED_UNICODE)],
+        ]);
+        $lu = is_string($reponse) ? json_decode($reponse, true) : null;
+        if (! is_array($lu['explanations'] ?? null)) {
+            return $questions;
+        }
+
+        foreach ($aReecrire as $cle => $_) {
+            $nouvelle = $lu['explanations'][$cle] ?? null;
+            if (! is_string($nouvelle) || trim($nouvelle) === '') {
+                continue;
+            }
+            if (str_contains($cle, '|')) {
+                [$i, $trou] = explode('|', $cle, 2);
+                $questions[(int) $i]['explanations'][$trou] = trim($nouvelle);
+            } else {
+                $questions[(int) $cle]['explanation'] = trim($nouvelle);
+            }
+        }
+
+        // L'explication d'ensemble des formats a trous est composee des autres.
+        return array_map(fn ($q) => is_array($q['explanations'] ?? null) ? $this->explicationsParTrou($q) : $q, $questions);
     }
 
     /** Combien de caracteres chinois valent un mot, pour les longueurs demandees et verifiees. */
@@ -1730,6 +1795,10 @@ THIS IS A SPEAKING TASK — the student RECORDS their own voice. It is NOT a com
         // L'EXPLICATION, pour tout ce qui est corrige automatiquement, dans la
         // langue de l'apprenant jusqu'au A2 et dans celle de l'examen ensuite.
         $explanationDirective = '';
+        $regleFinaleDesExplications = '';
+        $saufExplications = $this->codeDeLangue($langueExplications) !== $this->codeDeLangue($language)
+            ? " (except the explanations, which are in {$langueExplications})"
+            : '';
         if ($this->exigeUneExplication($componentKey)) {
             $explanationDirective = ExerciseSchemaRegistry::familyFor($componentKey) === ExerciseSchemaRegistry::FAMILY_MULTI
                 ? "\n\nEXPLANATIONS — mandatory: every question MUST include \"explanations\", an object with EXACTLY the same keys as correct_answers, giving for EACH blank one short sentence in {$langueExplications} that says why this answer is right."
@@ -1741,6 +1810,10 @@ THIS IS A SPEAKING TASK — the student RECORDS their own voice. It is NOT a com
             // citer un mot chinois pour qu'il ne compte pas comme la phrase.
             if ($this->codeDeLangue($language) === 'zh' && $this->codeDeLangue($langueExplications) !== 'zh') {
                 $explanationDirective .= "\nThe learner is a BEGINNER who cannot read {$language} sentences yet. Write EVERY explanation as a full sentence in {$langueExplications}, NEVER in {$language}. When you quote a {$language} word, put it between « » followed by its pinyin and meaning, e.g. « 喜欢 » (xǐhuan, aimer). Never write a whole explanation in {$language} characters.";
+                // Au milieu d'un long prompt tout en chinois, la consigne ne
+                // suffisait pas (essai du 13/12 : explications toujours en
+                // chinois). Repetee en DERNIER, avec un exemple, elle porte.
+                $regleFinaleDesExplications = "\n\nLAST RULE, THE MOST IMPORTANT: the passage, questions and options are in Chinese, but EVERY \"explanation\" MUST be written in {$langueExplications} (French), for a beginner. Example of a correct explanation: \"Le texte dit « 七点半吃早饭 » (qī diǎn bàn chī zǎofàn) : il prend son petit-déjeuner à sept heures et demie.\" An explanation written in Chinese will be rejected.";
             }
         }
 
@@ -1873,7 +1946,7 @@ TARGET THIS WEAKNESS: the learner keeps getting «{$faiblesse}» wrong. "
 
         return <<<PROMPT
 Generate a {$exerciseType->name} exercise for the {$exam->name} exam at CEFR {$difficulty} level.
-The exercise must be entirely in {$language} ({$languageNative}) — this is a {$language} language exam.
+The exercise must be entirely in {$language} ({$languageNative}) — this is a {$language} language exam{$saufExplications}.
 Skill tested: {$skillType}.{$directiveDeLaPartie}{$directiveFaiblesse}{$directiveDuCentre}{$directiveDesPoints}{$lessonDirective}{$grammarDirective}{$gapFillBan}{$comprehensionGuard}{$levelGuard}{$listeningDirective}{$speakingDirective}{$instructionDirective}{$trueFalseDirective}{$explanationDirective}{$directiveDesItems}{$directiveDeQualite}
 
 Return JSON with exactly this structure:
@@ -1884,7 +1957,7 @@ Return JSON with exactly this structure:
 
 Important: ALL text (passage, questions, options) must be in {$language}, EXCEPT where a field above is explicitly marked to be in the student's native language (beginner speaking/instruction fields). Explanations are written in {$langueExplications}. No English unless it's an English exam or English is the explanation language.
 For writing/speaking exercises, correct_answer should be null (these are scored differently).
-{$consignesDeCorrection}
+{$consignesDeCorrection}{$regleFinaleDesExplications}
 PROMPT;
     }
 

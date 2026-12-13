@@ -343,6 +343,22 @@ test('un texte chinois de la bonne longueur n est pas refuse comme trop court', 
     expect($exercice->content['passage'])->toBe($passage);
 });
 
+test('un court texte chinois de HSK 1 est accepte au A1, pas au B1', function () {
+    $generateur = app(ExerciseGeneratorService::class);
+    [$exam, $type] = nlcType('chinese');
+    // Soixante-dix caracteres, une lecture de HSK 1 : quarante-sept mots.
+    $passage = str_repeat('我早上七点起床，', 8).'晚上十点睡觉。';
+    $candidat = ['content' => ['passage' => $passage], 'questions' => [[
+        'id' => 'q1', 'type' => 'mcq', 'text' => '他几点起床？', 'options' => ['七点', '八点', '九点', '十点'],
+        'correct_answer' => 'A', 'explanation' => 'Le texte dit « 七点起床 » : il se lève à sept heures.',
+    ]]];
+    $trop = fn (string $niveau) => collect(nlcPrive($generateur, 'defautsDeQualite', $candidat, $type, $niveau, 'reading', null, null, 'Français'))
+        ->contains(fn ($d) => str_starts_with($d, 'texte de'));
+
+    expect($trop('A1'))->toBeFalse()
+        ->and($trop('B1'))->toBeTrue();
+});
+
 test('les explications attendues en chinois ou en francais sont reconnues', function () {
     $generateur = app(ExerciseGeneratorService::class);
     $enChinois = [['explanation' => '文中说他每天坐地铁去公司上班，所以选坐地铁。']];
