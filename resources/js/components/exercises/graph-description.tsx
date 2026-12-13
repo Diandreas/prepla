@@ -79,14 +79,14 @@ function BarLineChart({ data }: { data: ChartData }) {
                                             opacity: 0.85,
                                         }}
                                     >
-                                        <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-[11px] font-bold text-foreground">
+                                        <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-xs font-bold text-foreground">
                                             {val}
                                         </span>
                                     </div>
                                 );
                             })}
                         </div>
-                        <span className="text-[11px] font-medium text-muted-foreground text-center leading-tight">
+                        <span className="text-xs font-medium text-muted-foreground text-center leading-tight">
                             {label}
                         </span>
                     </div>
@@ -177,7 +177,7 @@ export function GraphDescription({ question, onAnswer, selectedAnswer, disabled 
 
             {/* Writing area */}
             <textarea
-                className="min-h-[180px] w-full rounded-lg border border-border bg-background p-4 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
+                className="min-h-[180px] w-full rounded-lg border border-border bg-background p-4 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
                 placeholder="Décrivez le graphique..."
                 value={value}
                 onChange={(e) => handleChange(e.target.value)}

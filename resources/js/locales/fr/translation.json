@@ -365,7 +365,10 @@
       "ecoute": "Écoute",
       "ecrit": "Écrit",
       "oral": "Oral"
-    }
+    },
+    "pretes": "{{count}}/4 prêtes",
+    "detail": "Voir le détail",
+    "voir_niveau": "Ce que veut dire {{niveau}}"
   },
   "correction_enseignant": {
     "titre": "Note de ton enseignant",
@@ -534,7 +537,8 @@
         "name": "Éclair",
         "description": "Termine un exercice en moins de 2 minutes avec au moins 80 %"
       }
-    }
+    },
+    "empty": "Aucun badge pour l’instant. Ton premier arrive avec ton premier exercice."
   },
   "live": {
     "rejoindre_lien": "Rejoindre la réunion",
@@ -543,5 +547,15 @@
     "video_entrer": "Entrer dans la salle vidéo",
     "video_chargement": "Connexion à la salle…",
     "video_onglet": "Ouvrir la vidéo dans un onglet"
+  },
+  "mes_stats": {
+    "title": "Mes statistiques",
+    "subtitle": "Ton apprentissage en un coup d’œil",
+    "xp": "XP au total",
+    "serie": "Jours de série",
+    "niveau": "Niveau actuel",
+    "reussite": "Réussite moyenne",
+    "exercices": "Exercices faits",
+    "temps": "Temps de pratique"
   }
 }

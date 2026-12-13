@@ -64,7 +64,7 @@ export function AcademicDiscussion({ question, onAnswer, selectedAnswer, disable
                 <p className="mb-2 text-xs font-bold uppercase tracking-wider text-primary">Votre contribution</p>
                 <p className="mb-3 text-sm">{coerceOption(question.writing_prompt)}</p>
                 <textarea
-                    className="min-h-[120px] w-full rounded-lg border border-border bg-background p-3 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
+                    className="min-h-[120px] w-full rounded-lg border border-border bg-background p-3 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
                     placeholder="Rédigez votre réponse..."
                     value={value}
                     onChange={(e) => handleChange(e.target.value)}

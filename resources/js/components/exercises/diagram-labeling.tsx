@@ -51,7 +51,7 @@ export function DiagramLabeling({ question, onAnswer, selectedAnswer, disabled }
                     {labels.map((label, i) => (
                         <div
                             key={label.id}
-                            className="absolute flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground shadow-md"
+                            className="absolute flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-md"
                             style={{
                                 left: `${label.x}%`,
                                 top: `${label.y}%`,
@@ -80,7 +80,7 @@ export function DiagramLabeling({ question, onAnswer, selectedAnswer, disabled }
                             value={values[label.id] ?? ''}
                             onChange={(e) => handleChange(label.id, e.target.value)}
                             disabled={disabled}
-                            className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none disabled:opacity-50"
+                            className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-base focus:border-primary focus:outline-none disabled:opacity-50"
                             placeholder={`Label ${i + 1}...`}
                         />
                     </div>

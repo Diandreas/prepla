@@ -42,7 +42,7 @@ export function Synthesis({ question, onAnswer, selectedAnswer, disabled }: Synt
                                 className="flex w-full items-center justify-between bg-muted/30 px-4 py-3 text-left"
                             >
                                 <div className="flex items-center gap-2">
-                                    <span className="flex h-6 w-6 items-center justify-center rounded bg-primary text-[11px] font-bold text-primary-foreground">
+                                    <span className="flex h-6 w-6 items-center justify-center rounded bg-primary text-xs font-bold text-primary-foreground">
                                         {i + 1}
                                     </span>
                                     <span className="text-sm font-semibold">{title}</span>
@@ -68,7 +68,7 @@ export function Synthesis({ question, onAnswer, selectedAnswer, disabled }: Synt
 
             {/* Textarea */}
             <textarea
-                className="min-h-[200px] w-full rounded-lg border border-border bg-background p-4 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
+                className="min-h-[200px] w-full rounded-lg border border-border bg-background p-4 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
                 placeholder="Rédigez votre synthèse ici..."
                 value={value}
                 onChange={(e) => handleChange(e.target.value)}

@@ -174,7 +174,7 @@ export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, l
                         <p className="text-sm font-medium">{question.writing_prompt ?? question.text}</p>
                     </div>
                     <textarea
-                        className="min-h-[200px] w-full rounded-lg border border-border bg-background p-4 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
+                        className="min-h-[200px] w-full rounded-lg border border-border bg-background p-4 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
                         placeholder="Rédigez votre réponse..."
                         value={value}
                         onChange={(e) => handleChange(e.target.value)}

@@ -1,10 +1,11 @@
 import { Head } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import AppLayout from '@/layouts/app-layout';
-import { Card, CardContent } from '@/components/ui/card';
+import type { UserProfile } from '@/types';
+
 function Icon({ name, size = 20, className }: { name: string; size?: number; className?: string }) {
     return <img src={`/icons/${name}.png`} alt="" width={size} height={size} className={className} style={{ objectFit: 'contain' }} />;
 }
-import type { UserProfile } from '@/types';
 
 interface Props {
     profile: UserProfile | null;
@@ -13,77 +14,39 @@ interface Props {
     avgAccuracy: number;
 }
 
+/** Six chiffres en grille 2x3 : tout tient dans le premier écran du téléphone. */
 export default function Stats({ profile, totalAttempts, totalTime, avgAccuracy }: Props) {
+    const { t } = useTranslation();
     const hours = Math.floor((totalTime ?? 0) / 3600);
     const minutes = Math.floor(((totalTime ?? 0) % 3600) / 60);
+    const tuiles = [
+        { icone: 'zap', valeur: profile?.xp_total ?? 0, libelle: t('mes_stats.xp') },
+        { icone: 'flame', valeur: profile?.serie_effective ?? 0, libelle: t('mes_stats.serie') },
+        { icone: 'target', valeur: profile?.current_level ?? '—', libelle: t('mes_stats.niveau') },
+        { icone: 'trending-up', valeur: `${avgAccuracy} %`, libelle: t('mes_stats.reussite') },
+        { icone: 'award', valeur: totalAttempts, libelle: t('mes_stats.exercices') },
+        { icone: 'clock', valeur: hours > 0 ? `${hours} h ${minutes} min` : `${minutes} min`, libelle: t('mes_stats.temps') },
+    ];
 
     return (
         <AppLayout>
-            <Head title="My Stats" />
-            <div className="space-y-6 p-4 md:p-6">
+            <Head title={t('mes_stats.title')} />
+            <div className="mx-auto max-w-3xl space-y-4 px-4 pt-4 pb-6 md:p-6">
                 <div>
-                    <h1 className="text-2xl font-bold">My Stats</h1>
-                    <p className="text-muted-foreground">Your learning statistics at a glance</p>
+                    <h1 className="text-xl font-bold tracking-tight md:text-2xl">{t('mes_stats.title')}</h1>
+                    <p className="text-sm text-muted-foreground">{t('mes_stats.subtitle')}</p>
                 </div>
-
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <Card>
-                        <CardContent className="flex items-center gap-4 py-6">
-                            <Icon name="zap" size={40} className="text-yellow-500" />
-                            <div>
-                                <p className="text-3xl font-bold">{profile?.xp_total ?? 0}</p>
-                                <p className="text-sm text-muted-foreground">Total XP</p>
+                <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
+                    {tuiles.map((tuile) => (
+                        <li key={tuile.icone} className="flex min-h-[72px] items-center gap-3 rounded-2xl border border-border/70 bg-card p-3">
+                            <Icon name={tuile.icone} size={28} className="shrink-0" />
+                            <div className="min-w-0">
+                                <p className="truncate text-xl font-bold leading-tight">{tuile.valeur}</p>
+                                <p className="text-[13px] leading-snug text-muted-foreground">{tuile.libelle}</p>
                             </div>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardContent className="flex items-center gap-4 py-6">
-                            <Icon name="flame" size={40} className="text-orange-500" />
-                            <div>
-                                <p className="text-3xl font-bold">{profile?.serie_effective ?? 0}</p>
-                                <p className="text-sm text-muted-foreground">Day Streak</p>
-                            </div>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardContent className="flex items-center gap-4 py-6">
-                            <Icon name="target" size={40} className="text-blue-500" />
-                            <div>
-                                <p className="text-3xl font-bold">{profile?.current_level ?? '—'}</p>
-                                <p className="text-sm text-muted-foreground">Current Level</p>
-                            </div>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardContent className="flex items-center gap-4 py-6">
-                            <Icon name="trending-up" size={40} className="text-green-500" />
-                            <div>
-                                <p className="text-3xl font-bold">{avgAccuracy}%</p>
-                                <p className="text-sm text-muted-foreground">Avg Accuracy</p>
-                            </div>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardContent className="flex items-center gap-4 py-6">
-                            <Icon name="award" size={40} className="text-purple-500" />
-                            <div>
-                                <p className="text-3xl font-bold">{totalAttempts}</p>
-                                <p className="text-sm text-muted-foreground">Exercises Done</p>
-                            </div>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardContent className="flex items-center gap-4 py-6">
-                            <Icon name="clock" size={40} className="text-indigo-500" />
-                            <div>
-                                <p className="text-3xl font-bold">
-                                    {hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`}
-                                </p>
-                                <p className="text-sm text-muted-foreground">Time Practiced</p>
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
+                        </li>
+                    ))}
+                </ul>
             </div>
         </AppLayout>
     );

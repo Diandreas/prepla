@@ -45,7 +45,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useInitials } from '@/hooks/use-initials';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Badge } from '@/components/ui/badge';
+import { ChevronRight, LockKeyhole } from 'lucide-react';
 
 // Custom icon component using icons from /public/icons
 function CustomIcon({ name, className, style }: { name: string; className?: string; style?: React.CSSProperties }) {
@@ -150,38 +150,26 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
         setShowExamChangeDialog(false);
     };
 
-    const sectionTitleStyle = "text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground mb-2 px-1";
-    const itemStyle = "flex items-center justify-between w-full px-3.5 py-3 text-left transition-colors active:bg-muted/50 group";
+    const sectionTitleStyle = "text-xs font-bold uppercase tracking-wide text-muted-foreground mb-1.5 px-1";
+    const itemStyle = "flex min-h-14 items-center justify-between w-full px-3.5 py-2 text-left transition-colors active:bg-muted/50 group";
     const itemIconBg = "profile-icon-surface flex h-9 w-9 items-center justify-center rounded-xl mr-3";
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('profile.title', 'Profil')} />
 
-            <div className="mx-auto max-w-2xl space-y-4 py-5 pb-24 md:py-8 px-4">
-                {/* 1. User Profile Header — compact row (XP/streak already shown in top bar) */}
-                <div className="studio-hero flex items-center gap-4">
-                    <div className="relative shrink-0">
-                        <Avatar className="h-16 w-16 border-2 border-background shadow-md">
-                            <AvatarImage src={auth.user.avatar} />
-                            <AvatarFallback className="text-xl font-bold bg-primary text-primary-foreground">
-                                {getInitials(auth.user.name)}
-                            </AvatarFallback>
-                        </Avatar>
-                    </div>
+            <div className="mx-auto max-w-2xl space-y-4 px-4 pt-4 pb-6 md:py-8">
+                {/* 1. En-tete : une ligne (l'XP et la serie sont deja dans la barre du haut). */}
+                <div className="flex items-center gap-3 px-1">
+                    <Avatar className="h-12 w-12 shrink-0">
+                        <AvatarImage src={auth.user.avatar} />
+                        <AvatarFallback className="text-base font-bold bg-primary text-primary-foreground">
+                            {getInitials(auth.user.name)}
+                        </AvatarFallback>
+                    </Avatar>
                     <div className="min-w-0">
-                        <h2 className="text-lg font-black tracking-tight truncate">{auth.user.name}</h2>
-                        <p className="text-xs text-muted-foreground truncate">{auth.user.email}</p>
-                        <div className="mt-1 flex items-center gap-3 text-xs font-black">
-                            <span className="flex items-center gap-1 text-primary">
-                                <CustomIcon name="zap" className="h-3.5 w-3.5" style={{ }} />
-                                {profile?.xp_total ?? 0}
-                            </span>
-                            <span className="flex items-center gap-1 text-orange-500">
-                                <img src="/animation/Fire.gif" alt="Série" className="h-4 w-4 object-contain" />
-                                {profile?.serie_effective ?? 0}
-                            </span>
-                        </div>
+                        <h2 className="truncate text-lg font-bold tracking-tight">{auth.user.name}</h2>
+                        <p className="truncate text-[13px] text-muted-foreground">{auth.user.email}</p>
                     </div>
                 </div>
 
@@ -189,17 +177,17 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
                 {!offrePrePlaMasquee && (
                 <Link
                     href={route('subscription.index')}
-                    className="flex items-center justify-between gap-3 rounded-2xl p-3.5 text-white"
+                    className="flex min-h-14 items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-white"
                     style={{ background: 'linear-gradient(135deg, #1A2B48, #2a3f6a)' }}
                 >
                     <div className="flex items-center gap-2.5 min-w-0">
                         <ArtIcon name="credit-card" size={36} tone="amber" />
                         <div className="min-w-0">
                             <p className="text-sm font-black truncate">{isPremium ? avecMarque('PrePla Plus') : avecMarque('PrePla Standard')}</p>
-                            <p className="text-[11px] font-bold opacity-70">{isPremium ? t('profile.premium_active', 'Premium actif') : t('profile.go_premium', 'Passe au Premium')}</p>
+                            <p className="text-[13px] font-semibold text-white/80">{isPremium ? t('profile.premium_active', 'Premium actif') : t('profile.go_premium', 'Passe au Premium')}</p>
                         </div>
                     </div>
-                    <span className="shrink-0 rounded-lg bg-white/15 px-3 py-1.5 text-[11px] font-black">{t('profile.manage', 'Gérer')}</span>
+                    <span className="shrink-0 rounded-lg bg-white/15 px-3 py-1.5 text-[13px] font-bold">{t('profile.manage', 'Gérer')}</span>
                 </Link>
                 )}
 
@@ -208,8 +196,8 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
                     <h3 className={sectionTitleStyle}>{t('profile.study_settings', 'Paramètres d\'étude')}</h3>
                     <div className="overflow-hidden rounded-2xl border bg-card shadow-sm divide-y">
                         {/* Target Exam */}
-                        <div className="p-4 space-y-4">
-                            <div className="flex items-center mb-1">
+                        <div className="p-3 space-y-2">
+                            <div className="flex items-center">
                                 <div className={itemIconBg + " bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300"}>
                                     <CustomIcon name="book" className="h-4 w-4" />
                                 </div>
@@ -236,9 +224,9 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
                         </div>
 
                         {/* Level & Goal */}
-                        <div className="p-4 grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground ml-1">{t('profile.current_level', 'Niveau actuel')}</Label>
+                        <div className="p-3 grid grid-cols-2 gap-3">
+                            <div className="space-y-1.5">
+                                <Label className="text-xs font-bold uppercase tracking-wide text-muted-foreground ml-1">{t('profile.current_level', 'Niveau actuel')}</Label>
                                 {/* Niveau en lecture seule : défini par le test de placement,
                                     non modifiable ici. */}
                                 <div className="flex h-11 items-center justify-between rounded-md bg-muted/30 px-3">
@@ -248,18 +236,18 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
                                     </Link>
                                     <Link
                                         href={route('onboarding.placement')}
-                                        className="text-[11px] font-bold text-primary hover:underline"
+                                        className="-mr-2 inline-flex min-h-11 items-center px-2 text-[13px] font-semibold text-primary-texte hover:underline"
                                     >
                                         {t('profile.retake_test', 'Repasser le test')}
                                     </Link>
                                 </div>
                             </div>
-                            <div className="space-y-2">
-                                <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground ml-1">{t('profile.target_score', 'Score visé')}</Label>
+                            <div className="space-y-1.5">
+                                <Label className="text-xs font-bold uppercase tracking-wide text-muted-foreground ml-1">{t('profile.target_score', 'Score visé')}</Label>
                                 <Input
                                     type="number"
                                     step="0.1"
-                                    className="bg-muted/30 border-none h-11 font-bold text-center"
+                                    className="bg-muted/30 border-none h-11 font-bold text-center text-base"
                                     value={learningForm.data.target_score}
                                     onChange={e => learningForm.setData('target_score', e.target.value)}
                                 />
@@ -267,8 +255,8 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
                         </div>
 
                         {/* Exam Date */}
-                        <div className="p-4 flex items-center justify-between">
-                            <div className="flex items-center">
+                        <div className="p-3 flex items-center justify-between gap-2">
+                            <div className="flex min-w-0 items-center">
                                 <div className={itemIconBg + " bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-300"}>
                                     <CustomIcon name="calendar" className="h-4 w-4" />
                                 </div>
@@ -279,15 +267,15 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
                             </div>
                             <Input
                                 type="date"
-                                className="w-auto bg-muted/30 border-none font-bold"
+                                className="h-11 w-auto bg-muted/30 border-none text-base font-bold"
                                 value={learningForm.data.exam_date}
                                 onChange={e => learningForm.setData('exam_date', e.target.value)}
                             />
                         </div>
 
                         {/* Interface Language */}
-                        <div className="p-4 flex items-center justify-between">
-                            <div className="flex items-center">
+                        <div className="p-3 flex items-center justify-between gap-2">
+                            <div className="flex min-w-0 items-center">
                                 <div className={itemIconBg + " bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-300"}>
                                     <CustomIcon name="languages" className="h-4 w-4" />
                                 </div>
@@ -311,11 +299,11 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
                             </Select>
                         </div>
 
-                        <div className="p-4 bg-muted/5 text-center">
+                        <div className="p-3">
                             <Button
                                 onClick={submitLearning}
                                 disabled={learningForm.processing}
-                                className="w-full font-bold shadow-md rounded-xl"
+                                size="touch" className="w-full font-bold rounded-xl"
                             >
                                 {learningForm.recentlySuccessful ? t('common.saved', 'Enregistré !') : t('profile.save_settings', 'Sauvegarder les paramètres')}
                             </Button>
@@ -340,7 +328,7 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
                                     <p className="text-xs text-muted-foreground">{t('profile.full_name', 'Nom complet')}</p>
                                 </div>
                             </div>
-                            <CustomIcon name="chevron-right" className="h-4 w-4 text-muted-foreground opacity-50" />
+                            <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                         </button>
 
                         {isEditingInfo && (
@@ -360,18 +348,6 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
                             </form>
                         )}
 
-                        <div className={itemStyle}>
-                            <div className="flex items-center">
-                                <div className={itemIconBg + " bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300"}>
-                                    <CustomIcon name="shield" className="h-4 w-4" />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-bold">{t('profile.verified_account', 'Compte Vérifié')}</p>
-                                    <p className="text-xs text-muted-foreground">{t('profile.security_status', 'Statut de sécurité')}</p>
-                                </div>
-                            </div>
-                            <Badge variant="outline" className="text-[11px] text-emerald-600 border-emerald-200 bg-emerald-50 font-bold">{t('profile.active', 'ACTIF')}</Badge>
-                        </div>
                     </div>
                 </div>
 
@@ -386,16 +362,16 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
                                 </div>
                                 <p className="text-sm font-bold">{t('profile.appearance', 'Apparence')}</p>
                             </div>
-                            <CustomIcon name="chevron-right" className="h-4 w-4 text-muted-foreground opacity-50" />
+                            <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                         </Link>
                         <Link href={route('password.edit')} className={itemStyle}>
                             <div className="flex items-center">
                                 <div className={itemIconBg + " bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300"}>
-                                    <CustomIcon name="lock" className="h-4 w-4" />
+                                    <LockKeyhole className="h-4 w-4" aria-hidden="true" />
                                 </div>
                                 <p className="text-sm font-bold">{t('profile.security_password', 'Sécurité & Mot de passe')}</p>
                             </div>
-                            <CustomIcon name="chevron-right" className="h-4 w-4 text-muted-foreground opacity-50" />
+                            <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                         </Link>
                         <Link href={route('logout')} method="post" as="button" className={itemStyle}>
                             <div className="flex items-center text-red-600">
@@ -414,15 +390,13 @@ export default function Profile({ mustVerifyEmail, status, profile, exams, offre
                 </div>
 
                 {/* 7. Danger Zone */}
-                <div className="px-4 opacity-70">
-                    <div className="overflow-hidden rounded-2xl border border-red-200 bg-red-50/50 shadow-sm">
+                <div>
+                    <div className="overflow-hidden rounded-2xl border border-red-200 bg-red-50/50 dark:border-red-500/30 dark:bg-red-500/5">
                         <DeleteUser />
                     </div>
                 </div>
 
-                <p className="text-center text-[11px] text-muted-foreground uppercase tracking-widest font-black opacity-40">
-                    {instanceCourante().nom} v1.2.0 • {t('profile.made_with', 'Made with')}  {t('profile.for_success', 'for success')}
-                </p>
+                <p className="text-center text-xs text-muted-foreground">{instanceCourante().nom} v1.2.0</p>
             </div>
 
             <AlertDialog open={showExamChangeDialog} onOpenChange={setShowExamChangeDialog}>

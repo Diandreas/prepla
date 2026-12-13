@@ -1,5 +1,4 @@
 import { supportTelUrl, supportTelephone, supportWhatsappUrl } from '@/lib/contact';
-import { usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -22,16 +21,15 @@ export function PhoneGlyph({ size = 20 }: { size?: number }) {
 /**
  * Bouton d'aide flottant, présent sur toutes les pages une fois connecté.
  * Il ouvre le support WhatsApp ou lance un appel classique sur le même numéro.
- * Positionné au-dessus de la barre d'onglets mobile pour ne rien recouvrir.
+ * Sur ordinateur seulement : au téléphone, l'aide passe par le menu.
  */
 export function SupportFab() {
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
-    // Telephone : le bouton flottant recouvrait les cartes et les boutons de
-    // chaque page. Il ne reste que sur l'accueil ; ailleurs, l'aide est dans
-    // le menu (« Aide & support »). Sur ordinateur, rien ne change.
-    const { url } = usePage();
-    const surAccueil = url.split('?')[0] === '/dashboard';
+    // Telephone : le bouton flottant recouvrait les cartes et les boutons
+    // (sur l'accueil, la liste « À ton rythme »). Il n'existe plus que sur
+    // ordinateur ; au telephone, l'aide est dans le menu (« Aide & support »,
+    // WhatsApp), a un geste de l'icone du menu.
     const rootRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -60,11 +58,11 @@ export function SupportFab() {
     return (
         <div
             ref={rootRef}
-            className={`fixed right-3 bottom-[calc(var(--app-tabbar-total)+0.75rem)] z-50 flex-col items-end gap-2 md:right-6 md:bottom-6 md:flex ${surAccueil ? 'flex' : 'hidden'}`}
+            className="fixed right-6 bottom-6 z-50 hidden flex-col items-end gap-2 md:flex"
         >
             {open && (
                 <div className="w-60 overflow-hidden rounded-2xl border border-border bg-popover p-1.5 shadow-xl">
-                    <p className="px-3 pt-2 pb-1.5 text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
+                    <p className="px-3 pt-2 pb-1.5 text-xs font-bold tracking-wide text-muted-foreground uppercase">
                         {t('support.title', 'Aide & support')}
                     </p>
 
@@ -80,7 +78,7 @@ export function SupportFab() {
                         </span>
                         <span className="flex flex-col leading-tight">
                             <span>{t('support.whatsapp', 'WhatsApp')}</span>
-                            <span className="text-[11px] font-medium text-muted-foreground">{supportTelephone()}</span>
+                            <span className="text-xs font-medium text-muted-foreground">{supportTelephone()}</span>
                         </span>
                     </a>
 
@@ -90,7 +88,7 @@ export function SupportFab() {
                         </span>
                         <span className="flex flex-col leading-tight">
                             <span>{t('support.call', 'Appeler')}</span>
-                            <span className="text-[11px] font-medium text-muted-foreground">{supportTelephone()}</span>
+                            <span className="text-xs font-medium text-muted-foreground">{supportTelephone()}</span>
                         </span>
                     </a>
                 </div>

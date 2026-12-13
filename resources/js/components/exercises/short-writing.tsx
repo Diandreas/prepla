@@ -36,7 +36,7 @@ export function ShortWriting({ question, onAnswer, selectedAnswer, disabled }: S
             )}
 
             <textarea
-                className="min-h-[120px] w-full rounded-lg border border-border bg-background p-4 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
+                className="min-h-[120px] w-full rounded-lg border border-border bg-background p-4 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
                 placeholder="Rédigez votre texte ici..."
                 value={value}
                 onChange={(e) => handleChange(e.target.value)}

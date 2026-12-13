@@ -177,7 +177,7 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
         <div className="space-y-4">
             {/* Scenario */}
             <div className="rounded-xl border-2 border-primary/20 bg-primary/5 p-4">
-                <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-primary">Scénario</p>
+                <p className="mb-1 text-xs font-bold uppercase tracking-wider text-primary">Scénario</p>
                 <p className="text-sm">{question.scenario}</p>
                 <p className="mt-2 text-sm font-medium italic text-primary">Votre rôle : {question.role}</p>
             </div>
@@ -230,7 +230,7 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
                     return (
                         <div key={i} className={`flex ${isExaminer ? 'justify-start' : 'justify-end'}`}>
                             <div className={`max-w-[85%] rounded-2xl p-3 ${isExaminer ? 'bg-muted/50 rounded-tl-sm' : 'bg-primary/10 rounded-tr-sm'}`}>
-                                <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                                <p className="mb-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                                     {isExaminer ? 'Examinateur' : 'Vous'}
                                 </p>
 
@@ -304,22 +304,22 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
                                                     ? <p className="text-xs italic text-slate-600">« {result.transcription} »</p>
                                                     : <p className="text-xs italic text-amber-600">Aucun son détecté.</p>}
                                                 <div className="flex items-center gap-2">
-                                                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-black ${result.accuracy >= 50 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
+                                                    <span className={`rounded-full px-2 py-0.5 text-xs font-black ${result.accuracy >= 50 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
                                                         {result.accuracy}%
                                                     </span>
-                                                    {result.accuracy >= 50 && <span className="text-[11px] font-bold text-emerald-600">Validé</span>}
+                                                    {result.accuracy >= 50 && <span className="text-xs font-bold text-emerald-600">Validé</span>}
                                                 </div>
                                                 {result.covered.length > 0 && (
                                                     <ul className="space-y-0.5">
-                                                        {result.covered.map((p, k) => <li key={k} className="text-[11px] text-emerald-700">✓ {p}</li>)}
+                                                        {result.covered.map((p, k) => <li key={k} className="text-xs text-emerald-700">✓ {p}</li>)}
                                                     </ul>
                                                 )}
                                                 {result.missing.length > 0 && (
                                                     <ul className="space-y-0.5">
-                                                        {result.missing.map((p, k) => <li key={k} className="text-[11px] text-amber-700">+ {p}</li>)}
+                                                        {result.missing.map((p, k) => <li key={k} className="text-xs text-amber-700">+ {p}</li>)}
                                                     </ul>
                                                 )}
-                                                {result.explanation && <p className="text-[11px] text-slate-600">{result.explanation}</p>}
+                                                {result.explanation && <p className="text-xs text-slate-600">{result.explanation}</p>}
                                                 {isCurrent && !disabled && (
                                                     <button onClick={goNext} className="mt-1 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">
                                                         Continuer

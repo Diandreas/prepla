@@ -89,7 +89,7 @@ export function AiChatFeedback({ isOpen, onClose, context, initialExplanation }:
                         </div>
                         <div>
                             <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">Tuteur IA Personnel</h3>
-                            <p className="text-[11px] font-medium text-slate-500">Prêt à clarifier vos doutes</p>
+                            <p className="text-xs font-medium text-slate-500">Prêt à clarifier vos doutes</p>
                         </div>
                     </div>
                     <button onClick={onClose} className="rounded-full p-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-400">
@@ -134,7 +134,7 @@ export function AiChatFeedback({ isOpen, onClose, context, initialExplanation }:
                         <input
                             type="text"
                             placeholder="Posez une question sur votre erreur..."
-                            className="flex-1 rounded-2xl border-none bg-white px-5 py-3 text-sm shadow-inner ring-1 ring-slate-200 focus:ring-2 focus:ring-indigo-500 dark:bg-slate-800 dark:ring-slate-700"
+                            className="flex-1 rounded-2xl border-none bg-background px-5 py-3 text-base shadow-inner ring-1 ring-border focus:ring-2 focus:ring-indigo-500 dark:bg-slate-800 dark:ring-slate-700"
                             value={inputValue}
                             onChange={(e) => setInputValue(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
