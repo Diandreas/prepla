@@ -1,9 +1,9 @@
-import { Head, Link, router } from '@inertiajs/react';
-import { ArrowLeft, PenLine, Plus, X } from 'lucide-react';
+import { Head, router } from '@inertiajs/react';
+import { Minus, PenLine, Plus, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
-import { EnTetePage } from '@/components/center/liste-centre';
+import { BarreActionBas, FeuilleBas, LienRetour, Ligne, Liste, Section as Rubrique, TitrePage, champ, libelle as classeLibelle, zoneTexte } from '@/components/center/mobile-ui';
 import { useT } from '@/lib/i18n/traduire';
 
 interface Partie { cle: string; libelle: string | null; tache: string | null; items: number | null; exercise_type_id: number | null }
@@ -52,6 +52,7 @@ export default function ComposerExamenBlanc({ examen, exams, niveaux, examId, ni
     });
     const [erreurs, setErreurs] = useState<Record<string, string>>({});
     const [envoi, setEnvoi] = useState(false);
+    const [ouverte, setOuverte] = useState<string | null>(null);
 
     const parId = useMemo(() => new Map(exercices.map((e) => [e.id, e])), [exercices]);
     const total = Object.values(durees).reduce((a, b) => a + (Number(b) || 0), 0);
@@ -106,179 +107,199 @@ export default function ComposerExamenBlanc({ examen, exams, niveaux, examId, ni
         else router.post('/center/examens-blancs', donnees, options);
     };
 
+    const nbExercices = (n: number) => (n > 1 ? t('{n} exercices', { n }) : t('{n} exercice', { n }));
+    const partiesDe = (s: Section) => (s.parties.some((p) => p.cle === 'libre') ? s.parties : [...s.parties, PARTIE_LIBRE]);
+    const sectionOuverte = sections.find((s) => s.slug === ouverte) ?? null;
+    const changerDuree = (slug: string, v: number) => setDurees((d) => ({ ...d, [slug]: Math.max(0, Math.min(600, v)) }));
+    const libelleExercice = (e: Exercice) => (e.source === 'centre' ? t('Centre') : t('PrePla')) + ' · ' + (e.titre ?? e.type ?? `#${e.id}`);
+
     return (
         <AppLayout>
             <Head title={examen ? t('Modifier l’examen blanc') : t('Composer un examen blanc')} />
-            <div className="mx-auto w-full max-w-4xl space-y-6 p-4 md:p-6">
-                <Link href="/center/examens-blancs" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-                    <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t('Examens blancs')}
-                </Link>
-                <EnTetePage titre={examen ? t('Modifier l’examen blanc') : t('Composer un examen blanc')} />
+            <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-4 md:p-6">
+                <div>
+                    <LienRetour href="/center/examens-blancs">{t('Examens blancs')}</LienRetour>
+                    <TitrePage titre={examen ? t('Modifier l’examen blanc') : t('Composer un examen blanc')} />
+                </div>
 
-                <section className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2">
-                    <label className="space-y-1 text-sm font-medium">
-                        <span>{t('Examen')}</span>
-                        <select
-                            className="w-full rounded-md border border-input bg-background px-3 py-2"
-                            value={examId ?? ''}
-                            onChange={(e) => recharger(e.target.value, niveau ?? '')}
-                        >
-                            <option value="">{t('Choisir un examen')}</option>
-                            {exams.map((e) => (
-                                <option key={e.id} value={e.id}>{e.name}</option>
-                            ))}
-                        </select>
-                    </label>
-                    <label className="space-y-1 text-sm font-medium">
-                        <span>{t('Niveau')}</span>
-                        <select
-                            className="w-full rounded-md border border-input bg-background px-3 py-2"
-                            value={niveau ?? ''}
-                            onChange={(e) => recharger(String(examId ?? ''), e.target.value)}
-                        >
-                            <option value="">{t('Épreuve unique (sans niveau)')}</option>
-                            {niveaux.map((n) => (
-                                <option key={n} value={n}>{n}</option>
-                            ))}
-                        </select>
-                    </label>
-                    <label className="space-y-1 text-sm font-medium sm:col-span-2">
-                        <span>{t('Titre')}</span>
-                        <input
-                            className="w-full rounded-md border border-input bg-background px-3 py-2"
-                            value={titre}
-                            onChange={(e) => setTitre(e.target.value)}
-                            placeholder={t('Examen blanc n° 1')}
-                        />
-                        {erreurs.title && <span className="text-xs text-rose-600">{erreurs.title}</span>}
-                    </label>
-                    <label className="space-y-1 text-sm font-medium sm:col-span-2">
-                        <span>{t('Consigne pour les élèves (facultatif)')}</span>
-                        <textarea
-                            className="w-full rounded-md border border-input bg-background px-3 py-2"
-                            rows={2}
-                            value={description}
-                            onChange={(e) => setDescription(e.target.value)}
-                        />
-                    </label>
-                </section>
+                <Rubrique titre={t('Infos')}>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        <div>
+                            <label htmlFor="examen" className={classeLibelle}>{t('Examen')}</label>
+                            <select id="examen" className={champ} value={examId ?? ''} onChange={(e) => recharger(e.target.value, niveau ?? '')}>
+                                <option value="">{t('Choisir un examen')}</option>
+                                {exams.map((e) => (
+                                    <option key={e.id} value={e.id}>{e.name}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
+                            <label htmlFor="niveau" className={classeLibelle}>{t('Niveau')}</label>
+                            <select id="niveau" className={champ} value={niveau ?? ''} onChange={(e) => recharger(String(examId ?? ''), e.target.value)}>
+                                <option value="">{t('Épreuve unique (sans niveau)')}</option>
+                                {niveaux.map((n) => (
+                                    <option key={n} value={n}>{n}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="sm:col-span-2">
+                            <label htmlFor="titre" className={classeLibelle}>{t('Titre')}</label>
+                            <input id="titre" className={champ} value={titre} onChange={(e) => setTitre(e.target.value)} placeholder={t('Examen blanc n° 1')} />
+                            {erreurs.title && <p className="mt-1 text-sm text-rose-600 dark:text-rose-400">{erreurs.title}</p>}
+                        </div>
+                        <div className="sm:col-span-2">
+                            <label htmlFor="consigne" className={classeLibelle}>{t('Consigne pour les élèves (facultatif)')}</label>
+                            <textarea id="consigne" className={zoneTexte} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+                        </div>
+                    </div>
+                </Rubrique>
 
                 {!examId ? (
-                    <p className="text-sm text-muted-foreground">{t('Choisissez un examen pour voir sa structure officielle.')}</p>
+                    <p className="text-[15px] text-muted-foreground">{t('Choisissez un examen pour voir sa structure officielle.')}</p>
                 ) : sections.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">{t('Cet examen n’a pas encore de structure à ce niveau.')}</p>
+                    <p className="text-[15px] text-muted-foreground">{t('Cet examen n’a pas encore de structure à ce niveau.')}</p>
                 ) : (
-                    sections.map((s) => (
-                        <section key={s.slug} className="space-y-3 rounded-xl border border-border bg-card p-4">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                <h2 className="font-semibold">{s.nom}</h2>
-                                <label className="flex items-center gap-2 text-sm">
-                                    <span>{t('Durée (minutes)')}</span>
-                                    <input
-                                        type="number"
-                                        min={0}
-                                        max={600}
-                                        className="w-20 rounded-md border border-input bg-background px-2 py-1"
-                                        value={durees[s.slug] ?? 0}
-                                        onChange={(e) => setDurees((d) => ({ ...d, [s.slug]: Number(e.target.value) }))}
-                                    />
-                                </label>
-                            </div>
-                            {(s.parties.some((p) => p.cle === 'libre') ? s.parties : [...s.parties, PARTIE_LIBRE]).map((p) => {
-                                const places = choix.map((c, i) => ({ c, i })).filter(({ c }) => c.section_slug === s.slug && c.partie === p.cle);
-                                // Le type officiel de la partie d'abord, puis tous les autres : rien n'est interdit.
-                                const officiels = p.exercise_type_id ? exercices.filter((e) => e.exercise_type_id === p.exercise_type_id) : exercices;
-                                const autres = p.exercise_type_id ? exercices.filter((e) => e.exercise_type_id !== p.exercise_type_id) : [];
-                                const libelle = (e: Exercice) => (e.source === 'centre' ? t('Centre') : t('PrePla')) + ' · ' + (e.titre ?? e.type ?? `#${e.id}`);
+                    <Rubrique titre={t('Sections')} action={<span className="text-[13px] text-muted-foreground">{nbExercices(choix.length)} · {t('{n} min', { n: total })}</span>}>
+                        <Liste>
+                            {sections.map((s) => {
+                                const n = choix.filter((c) => c.section_slug === s.slug).length;
                                 return (
-                                    <div key={p.cle} className="rounded-lg border border-border p-3">
-                                        <p className="text-sm font-medium">
+                                    <Ligne
+                                        key={s.slug}
+                                        onClick={() => setOuverte(s.slug)}
+                                        className="min-h-16"
+                                        titre={s.nom}
+                                        meta={`${n === 0 ? t('Aucun exercice') : nbExercices(n)} · ${durees[s.slug] ? t('{n} min', { n: durees[s.slug] }) : t('durée non définie')}`}
+                                        fin={n === 0 ? <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[13px] font-medium text-amber-700 dark:text-amber-400">{t('À remplir')}</span> : undefined}
+                                    />
+                                );
+                            })}
+                        </Liste>
+                    </Rubrique>
+                )}
+
+                {erreurs.items && <p className="text-sm text-rose-600 dark:text-rose-400">{erreurs.items}</p>}
+                {erreurs.exam_id && <p className="text-sm text-rose-600 dark:text-rose-400">{erreurs.exam_id}</p>}
+
+                <BarreActionBas className="md:border-t md:pt-4">
+                    <Button variant="outline" size="xl" className="flex-1 md:flex-none" disabled={envoi || !examId} onClick={() => enregistrer(false)}>
+                        {t('Brouillon')}
+                    </Button>
+                    <Button size="xl" className="flex-[2] md:flex-none" disabled={envoi || !examId || choix.length === 0} onClick={() => enregistrer(true)}>
+                        {!examId ? t('Choisissez un examen') : choix.length === 0 ? t('Ajoutez un exercice') : t('Publier')}
+                    </Button>
+                </BarreActionBas>
+            </div>
+
+            <FeuilleBas
+                ouverte={!!sectionOuverte}
+                onOpenChange={(o) => !o && setOuverte(null)}
+                titre={sectionOuverte?.nom ?? ''}
+                pied={
+                    <Button size="xl" className="w-full" onClick={() => setOuverte(null)}>
+                        {t('Terminé')}
+                    </Button>
+                }
+            >
+                {sectionOuverte && (
+                    <div className="space-y-5">
+                        <div className="flex items-center justify-between gap-3">
+                            <span className="text-[15px] font-medium">{t('Durée (minutes)')}</span>
+                            <div className="flex items-center gap-1">
+                                <Button type="button" variant="outline" size="touch" className="w-11 px-0" aria-label={t('5 minutes de moins')} onClick={() => changerDuree(sectionOuverte.slug, (durees[sectionOuverte.slug] ?? 0) - 5)}>
+                                    <Minus className="h-4 w-4" aria-hidden />
+                                </Button>
+                                <input
+                                    type="number"
+                                    inputMode="numeric"
+                                    min={0}
+                                    max={600}
+                                    aria-label={t('Durée (minutes)')}
+                                    className={`${champ} w-20 text-center tabular-nums`}
+                                    value={durees[sectionOuverte.slug] ?? 0}
+                                    onChange={(e) => changerDuree(sectionOuverte.slug, Number(e.target.value))}
+                                />
+                                <Button type="button" variant="outline" size="touch" className="w-11 px-0" aria-label={t('5 minutes de plus')} onClick={() => changerDuree(sectionOuverte.slug, (durees[sectionOuverte.slug] ?? 0) + 5)}>
+                                    <Plus className="h-4 w-4" aria-hidden />
+                                </Button>
+                            </div>
+                        </div>
+
+                        {partiesDe(sectionOuverte).map((p) => {
+                            const s = sectionOuverte;
+                            const places = choix.map((c, i) => ({ c, i })).filter(({ c }) => c.section_slug === s.slug && c.partie === p.cle);
+                            // Le type officiel de la partie d'abord, puis tous les autres : rien n'est interdit.
+                            const officiels = p.exercise_type_id ? exercices.filter((e) => e.exercise_type_id === p.exercise_type_id) : exercices;
+                            const autres = p.exercise_type_id ? exercices.filter((e) => e.exercise_type_id !== p.exercise_type_id) : [];
+                            return (
+                                <div key={p.cle} className="space-y-2 border-t border-border pt-4">
+                                    <div>
+                                        <p className="text-[15px] font-semibold">
                                             {p.cle === 'libre' ? (s.parties.some((x) => x.cle !== 'libre') ? t('Partie libre (tous types)') : t('Exercices de la section')) : t('Partie {n}', { n: p.cle })}
                                             {p.libelle ? ` · ${p.libelle}` : ''}
-                                            {p.items ? ` · ${t('{n} items', { n: p.items })}` : ''}
                                         </p>
-                                        {p.tache && <p className="text-xs text-muted-foreground">{p.tache}</p>}
-                                        <ul className="mt-2 space-y-1">
+                                        {(p.tache || p.items) && (
+                                            <p className="text-[13px] text-muted-foreground">
+                                                {[p.tache, p.items ? t('{n} items', { n: p.items }) : null].filter(Boolean).join(' · ')}
+                                            </p>
+                                        )}
+                                    </div>
+                                    {places.length > 0 && (
+                                        <ul className="divide-y divide-border rounded-lg border border-border">
                                             {places.map(({ c, i }) => {
                                                 const e = parId.get(c.exercise_id);
                                                 return (
-                                                    <li key={i} className="flex items-center justify-between gap-2 rounded-md bg-muted px-2 py-1 text-sm">
-                                                        <span className="min-w-0 truncate">
-                                                            {e?.titre ?? e?.type ?? `#${c.exercise_id}`}
-                                                            <span className="ml-2 text-xs text-muted-foreground">
-                                                                {e?.source === 'centre' ? t('Centre') : t('PrePla')}
-                                                            </span>
+                                                    <li key={i} className="flex min-h-12 items-center justify-between gap-2 pl-3">
+                                                        <span className="min-w-0">
+                                                            <span className="block truncate text-[15px]">{e?.titre ?? e?.type ?? `#${c.exercise_id}`}</span>
+                                                            <span className="block text-[13px] text-muted-foreground">{e?.source === 'centre' ? t('Centre') : t('PrePla')}</span>
                                                         </span>
-                                                        <button type="button" onClick={() => retirer(i)} aria-label={t('Retirer')} className="text-muted-foreground hover:text-foreground">
-                                                            <X className="h-4 w-4" />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => retirer(i)}
+                                                            aria-label={t('Retirer')}
+                                                            className="flex size-11 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground"
+                                                        >
+                                                            <X className="h-5 w-5" aria-hidden />
                                                         </button>
                                                     </li>
                                                 );
                                             })}
                                         </ul>
-                                        <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
-                                            {exercices.length > 0 && (
-                                                <label className="flex min-w-0 flex-1 items-center gap-2 text-sm">
-                                                    <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                                    <select
-                                                        className="w-full min-w-0 rounded-md border border-input bg-background px-2 py-1"
-                                                        value=""
-                                                        aria-label={t('Ajouter un exercice')}
-                                                        onChange={(e) => ajouter(s.slug, p.cle, Number(e.target.value))}
-                                                    >
-                                                        <option value="">{t('Ajouter un exercice existant')}</option>
-                                                        {autres.length === 0 ? (
-                                                            officiels.map((e) => <option key={e.id} value={e.id}>{libelle(e)}</option>)
-                                                        ) : (
-                                                            <>
-                                                                {officiels.length > 0 && (
-                                                                    <optgroup label={t('Type de l’épreuve officielle')}>
-                                                                        {officiels.map((e) => <option key={e.id} value={e.id}>{libelle(e)}</option>)}
-                                                                    </optgroup>
-                                                                )}
-                                                                <optgroup label={t('Autres types')}>
-                                                                    {autres.map((e) => <option key={e.id} value={e.id}>{libelle(e)}</option>)}
-                                                                </optgroup>
-                                                            </>
-                                                        )}
-                                                    </select>
-                                                </label>
+                                    )}
+                                    {exercices.length > 0 && (
+                                        <select
+                                            className={champ}
+                                            value=""
+                                            aria-label={t('Ajouter un exercice')}
+                                            onChange={(e) => ajouter(s.slug, p.cle, Number(e.target.value))}
+                                        >
+                                            <option value="">{t('+ Ajouter un exercice existant')}</option>
+                                            {autres.length === 0 ? (
+                                                officiels.map((e) => <option key={e.id} value={e.id}>{libelleExercice(e)}</option>)
+                                            ) : (
+                                                <>
+                                                    {officiels.length > 0 && (
+                                                        <optgroup label={t('Type de l’épreuve officielle')}>
+                                                            {officiels.map((e) => <option key={e.id} value={e.id}>{libelleExercice(e)}</option>)}
+                                                        </optgroup>
+                                                    )}
+                                                    <optgroup label={t('Autres types')}>
+                                                        {autres.map((e) => <option key={e.id} value={e.id}>{libelleExercice(e)}</option>)}
+                                                    </optgroup>
+                                                </>
                                             )}
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                size="sm"
-                                                className="shrink-0"
-                                                disabled={envoi}
-                                                onClick={() => creer(s.slug, p.cle, p.exercise_type_id)}
-                                            >
-                                                <PenLine className="h-4 w-4" aria-hidden="true" /> {t('Créer un exercice')}
-                                            </Button>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </section>
-                    ))
-                )}
-
-                {erreurs.items && <p className="text-sm text-rose-600">{erreurs.items}</p>}
-                {erreurs.exam_id && <p className="text-sm text-rose-600">{erreurs.exam_id}</p>}
-
-                <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-sm text-muted-foreground">
-                        {t('{n} exercices', { n: choix.length })} · {t('Durée totale : {n} min', { n: total })}
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                        <Button variant="outline" disabled={envoi || !examId} onClick={() => enregistrer(false)}>
-                            {t('Enregistrer le brouillon')}
-                        </Button>
-                        <Button disabled={envoi || !examId || choix.length === 0} onClick={() => enregistrer(true)}>
-                            {t('Publier')}
-                        </Button>
+                                        </select>
+                                    )}
+                                    <Button type="button" variant="ghost" size="touch" className="w-full justify-start" disabled={envoi} onClick={() => creer(s.slug, p.cle, p.exercise_type_id)}>
+                                        <PenLine className="mr-1.5 h-4 w-4" aria-hidden /> {t('Créer un exercice')}
+                                    </Button>
+                                </div>
+                            );
+                        })}
                     </div>
-                </div>
-            </div>
+                )}
+            </FeuilleBas>
         </AppLayout>
     );
 }

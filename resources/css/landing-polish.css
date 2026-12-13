@@ -115,7 +115,7 @@
 .accueil-choix-aide {
     margin-top: 0.15rem;
     color: var(--texte-moyen);
-    font-size: 0.82rem;
+    font-size: 0.875rem;
 }
 
 .accueil-choix-langues {
@@ -128,9 +128,9 @@
     display: block;
     margin-bottom: 0.35rem;
     color: var(--texte-doux);
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 800;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
 }
 
@@ -162,18 +162,18 @@
 .accueil-choix-pied {
     margin-top: 0.85rem;
     color: var(--texte-doux);
-    font-size: 0.78rem;
+    font-size: 0.8125rem;
     line-height: 1.5;
 }
 
 /*
  * Une ligne par langue, aussi sur telephone : avec six langues, les puces
  * empilees sous chaque nom faisaient un bloc d'un ecran et demi. Le nom a
- * gauche, les examens a droite ; s'ils debordent, on les fait glisser.
+ * gauche, les examens a droite ; s'ils debordent, ils passent a la ligne.
  */
 .accueil-choix-langue {
     display: grid;
-    grid-template-columns: 4.9rem minmax(0, 1fr);
+    grid-template-columns: 5.4rem minmax(0, 1fr);
     align-items: center;
 }
 
@@ -188,29 +188,20 @@
     }
 
     .accueil-choix-nom {
-        font-size: 0.62rem;
-        letter-spacing: 0.08em;
+        font-size: 0.75rem;
+        letter-spacing: 0.02em;
     }
 
+    /* Les puces passent a la ligne plutot que de glisser hors de l'ecran. */
     .accueil-choix-puces {
-        flex-wrap: nowrap;
         gap: 0.4rem;
-        margin-right: -1.1rem;
-        padding: 0.15rem 1.1rem 0.25rem 0;
-        overflow-x: auto;
-        scroll-snap-type: x proximity;
-        scrollbar-width: none;
-    }
-
-    .accueil-choix-puces::-webkit-scrollbar {
-        display: none;
+        padding: 0.15rem 0;
     }
 
     .puce-examen {
         flex: none;
         padding: 0 0.8rem;
-        font-size: 0.85rem;
-        scroll-snap-align: start;
+        font-size: 0.875rem;
     }
 }
 
@@ -230,12 +221,8 @@
     text-wrap: balance;
 }
 
+/* Une seule famille pour les titres : l'accent tient a la couleur seule. */
 .accueil-haut-par-ici {
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-style: italic;
-    font-weight: 700;
-    font-size: 1.12em;
-    letter-spacing: 0;
     color: var(--accent);
 }
 
@@ -256,7 +243,7 @@
 .accueil-haut-reassurance {
     margin-top: 0.85rem;
     color: var(--texte-doux);
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
     line-height: 1.5;
     text-align: center;
 }
@@ -439,12 +426,13 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.35rem 1rem;
-    margin-top: 0.6rem;
+    margin-top: 0.25rem;
     color: var(--texte-moyen);
-    font-size: 0.82rem;
+    font-size: 0.875rem;
 }
 
 .lecteur-legende button {
+    min-height: 44px;
     color: inherit;
     text-align: left;
 }
@@ -454,6 +442,9 @@
 }
 
 .lecteur-legende .lecteur-lire {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--lien);
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -585,16 +576,18 @@
 }
 
 .accueil-section h2 {
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: clamp(1.9rem, 3.8vw, 3rem);
-    font-weight: 700;
-    line-height: 1.12;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
     color: var(--texte);
     text-align: center;
     text-wrap: balance;
 }
 
 .accueil-section h2 em {
+    font-style: normal;
     color: var(--accent);
 }
 
@@ -619,17 +612,17 @@
 }
 
 /*
- * Telephone : les cartes empilees faisaient dix ecrans de defilement. Elles
- * passent en rangee que l'on fait glisser du doigt (la carte suivante depasse
- * pour montrer qu'il y en a d'autres), et les sections respirent moins.
+ * Telephone : plus de rangees qu'on fait glisser (coupees a droite, sans
+ * indicateur). Les etapes et les epreuves deviennent des lignes de liste
+ * (`.lignes`), les tarifs deux cartes empilees, et les sections respirent moins.
  */
 @media (max-width: 639px) {
     .accueil-section {
-        padding: 2.25rem 1rem;
+        padding: 1.75rem 1rem;
     }
 
     .accueil-section h2 {
-        font-size: 1.7rem;
+        font-size: 1.5rem;
     }
 
     .accueil-section-chapo {
@@ -639,29 +632,49 @@
     }
 
     .accueil-grille {
-        grid-auto-flow: column;
-        grid-auto-columns: 82%;
         gap: 0.75rem;
-        margin: 1.25rem -1rem 0;
-        padding: 0 1rem 0.5rem;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        scroll-padding-inline: 1rem;
-        overscroll-behavior-x: contain;
-        scrollbar-width: none;
-    }
-
-    .accueil-grille::-webkit-scrollbar {
-        display: none;
-    }
-
-    .accueil-grille > * {
-        scroll-snap-align: start;
+        margin-top: 1.25rem;
     }
 
     .accueil-grille .p-5 {
         padding: 1rem;
     }
+
+    .accueil-grille.lignes {
+        gap: 0;
+    }
+
+    .accueil-grille.lignes > li.accueil-carte {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.875rem;
+        padding: 0.875rem 0;
+        border: 0;
+        border-bottom: 1px solid var(--bordure);
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .accueil-grille.lignes > li.accueil-carte:last-child {
+        border-bottom: 0;
+    }
+
+    .accueil-grille.lignes > li > .p-5 {
+        padding: 0;
+    }
+
+    .accueil-grille.lignes .accueil-vignette {
+        flex: none;
+        width: 6.5rem;
+        border-radius: 0.6rem;
+    }
+}
+
+/* Un lien dans le texte, mais une zone de 44 px pour le doigt. */
+.accueil-lien-zone {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
 }
 
 @media (min-width: 640px) {
@@ -684,7 +697,7 @@
 }
 
 .accueil-puce {
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 1rem;
     border: 1px solid var(--bordure);
     border-radius: 999px;

@@ -249,6 +249,8 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/', [ErrorReviewController::class, 'index'])->name('index');
             Route::get('/practice', [ErrorReviewController::class, 'practice'])->name('practice');
             Route::post('/{error}/review', [ErrorReviewController::class, 'submitReview'])->name('submit-review');
+            // « Je l'avais / Je ne l'avais pas », quand la correction d'une phrase n'a pas pu etre jugee.
+            Route::post('/{error}/self-assessment', [ErrorReviewController::class, 'selfAssess'])->name('self-assessment');
             // Un exercice neuf sur le concept raté, plutôt que la même phrase reposée.
             Route::post('/{error}/similar', [ErrorReviewController::class, 'similar'])->name('similar');
             Route::post('/{error}/similar/check', [ErrorReviewController::class, 'checkSimilar'])->name('similar.check');

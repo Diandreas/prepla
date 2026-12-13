@@ -7,7 +7,8 @@ import { normalizeOptions } from '@/components/exercises/normalize-options';
 import { normalizeTtsLang } from '@/lib/tts-cache';
 import type { ExerciseAttempt } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowRight, CheckCircle2, X, XCircle } from 'lucide-react';
+import { libelleDuType } from '@/lib/createur-exercices';
+import { ArrowLeft, ArrowRight, CheckCircle2, X, XCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -66,6 +67,11 @@ interface Props {
     attempt: ExerciseAttempt;
     nodeProgress?: NodeProgress | null;
     correctionEnseignant?: CorrectionEnseignant | null;
+    /**
+     * Relecture depuis l'historique (results/attempt-detail) : flèche retour
+     * vers les tentatives, pas d'envol d'XP, « Mes tentatives » + « S'entraîner ».
+     */
+    historique?: { retour: string } | null;
 }
 
 /** La note et le commentaire de l'enseignant du centre : ils priment sur l'IA. */
@@ -256,7 +262,7 @@ function CorrectionOrale({ item }: { item: { accuracy?: number; covered_points?:
     );
 }
 
-export default function ExerciseResult({ attempt, nodeProgress, correctionEnseignant }: Props) {
+export default function ExerciseResult({ attempt, nodeProgress, correctionEnseignant, historique = null }: Props) {
     const { t } = useTranslation();
     const [mounted, setMounted] = useState(false);
     useEffect(() => setMounted(true), []);
@@ -265,9 +271,11 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
     // compteur d'XP de l'en-tete, une seule fois.
     const carteXp = useRef<HTMLDivElement | null>(null);
     useEffect(() => {
+        // En relecture depuis l'historique, l'XP est déjà compté : rien ne s'envole.
+        if (historique) return;
         const id = window.setTimeout(() => envolerXpVersCompteur(carteXp.current, Number(attempt.xp_earned ?? 0)), 450);
         return () => window.clearTimeout(id);
-    }, [attempt.id, attempt.xp_earned]);
+    }, [attempt.id, attempt.xp_earned, historique]);
 
     const [playingTts, setPlayingTts] = useState<string | null>(null);
     const [ttsError, setTtsError] = useState<string | null>(null);
@@ -276,7 +284,13 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
     const exercise = attempt.exercise;
     const nodeCode = normalizeTtsLang(exercise?.exam?.language?.slug);
     const isStarter = exercise?.content?.source === 'starter-library';
-    const exerciseTitle = typeof exercise?.content?.title === 'string' ? exercise.content.title : exercise?.exercise_type?.name;
+    // Sans titre, le type en français (« Questions à choix multiples », pas « Multiple Choice »).
+    const exerciseTitle =
+        typeof exercise?.content?.title === 'string'
+            ? exercise.content.title
+            : exercise?.exercise_type
+              ? libelleDuType({ slug: exercise.exercise_type.slug, component_key: exercise.exercise_type.component_key, name: exercise.exercise_type.name })
+              : undefined;
 
     useEffect(() => () => {
         audioRef.current?.pause();
@@ -358,7 +372,10 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
     const principal = 'bg-primary text-primary-foreground focus-visible:ring-ring inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-base font-bold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none';
     let actionSecondaire: { label: string; href: string };
     let actionPrincipale: { label: string; href: string };
-    if (nodeProgress && !nodeCompleted) {
+    if (historique) {
+        actionSecondaire = { label: 'Mes tentatives', href: historique.retour };
+        actionPrincipale = { label: 'S’entraîner', href: exercise?.exam_id ? `/practice/${exercise.exam_id}` : '/practice' };
+    } else if (nodeProgress && !nodeCompleted) {
         actionSecondaire = { label: 'Parcours', href: '/dashboard' };
         actionPrincipale = { label: `Continuer (${exercisesDone}/${exercisesRequired})`, href: `/node/${nodeProgress.node_id}/start` };
     } else if (nodeCompleted) {
@@ -386,11 +403,11 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
             <header className="border-border/70 bg-background/90 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
                 <div className="mx-auto flex h-12 max-w-2xl items-center gap-1 px-1">
                     <Link
-                        href={fermer}
-                        aria-label="Fermer les résultats"
+                        href={historique ? historique.retour : fermer}
+                        aria-label={historique ? 'Retour à mes tentatives' : 'Fermer les résultats'}
                         className="text-foreground hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
                     >
-                        <X className="size-5" aria-hidden="true" />
+                        {historique ? <ArrowLeft className="size-5" aria-hidden="true" /> : <X className="size-5" aria-hidden="true" />}
                     </Link>
                     <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">{exerciseTitle ?? 'Résultats'}</p>
                     {/* Le « x/y » sans libellé ne disait rien ici : il est dans la bande de chiffres. */}
@@ -404,10 +421,11 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                     <Renard pose={isSuccess ? 'bravo' : 'encourage'} size={96} className="mx-0 h-24 w-24 shrink-0" />
                     <div className="min-w-0 flex-1">
                         <h1 className="text-foreground text-2xl leading-tight font-black tracking-tight">
-                            {isSuccess ? 'Excellent !' : 'Exercice terminé !'}
+                            {historique ? (isSuccess ? 'Bien réussi' : 'À retravailler') : isSuccess ? 'Excellent !' : 'Exercice terminé !'}
                         </h1>
                         <p className="text-muted-foreground mt-1 text-sm leading-snug">
                             {isStarter ? `${exercise?.exam?.language?.name ?? 'Langue'} · Niveau ${exercise?.difficulty}` : exercise?.exam?.name}
+                            {historique && ` · ${new Date(attempt.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`}
                         </p>
                         {isStarter && (
                             <p className="bg-primary/10 text-primary-texte mt-1.5 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold">
@@ -434,7 +452,7 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                         </p>
                     </div>
                     <div ref={carteXp} className="relative flex flex-col items-center justify-center px-2 py-2.5">
-                        <XpEnvol xp={Number(attempt.xp_earned ?? 0)} />
+                        {!historique && <XpEnvol xp={Number(attempt.xp_earned ?? 0)} />}
                         <p className="text-xl font-black text-amber-700 tabular-nums dark:text-amber-300">+{attempt.xp_earned}</p>
                         <p className="text-muted-foreground text-xs font-semibold">XP gagnés</p>
                     </div>

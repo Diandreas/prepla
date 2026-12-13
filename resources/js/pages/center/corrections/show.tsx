@@ -1,8 +1,8 @@
-import { Head, Link, useForm } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { Head, useForm } from '@inertiajs/react';
+import { useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
-import { EnTetePage } from '@/components/center/liste-centre';
+import { BarreActionBas, libelle, LienRetour, Section, TitrePage, zoneTexte } from '@/components/center/mobile-ui';
 import { useT } from '@/lib/i18n/traduire';
 
 interface Grille {
@@ -58,80 +58,74 @@ export default function CorrigerProduction({ production, dimensions }: { product
     return (
         <AppLayout>
             <Head title={t('Corriger une production')} />
-            <div className="mx-auto w-full max-w-4xl space-y-6 p-4 md:p-6">
-                <Link href="/center/corrections" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-                    <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t('À corriger')}
-                </Link>
-                <EnTetePage
-                    titre={production.eleve ?? t('Élève')}
-                    sousTitre={[
-                        production.competence === 'speaking' ? t('Oral') : t('Écrit'),
-                        production.examen,
-                        production.date ? new Date(production.date).toLocaleDateString(locale) : null,
-                    ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                />
+            <div className="mx-auto w-full max-w-3xl space-y-4 p-4 md:p-6">
+                <div>
+                    <LienRetour href="/center/corrections">{t('À corriger')}</LienRetour>
+                    <TitrePage
+                        titre={production.eleve ?? t('Élève')}
+                        sousTitre={[
+                            production.competence === 'speaking' ? t('Oral') : t('Écrit'),
+                            production.examen,
+                            production.date ? new Date(production.date).toLocaleDateString(locale) : null,
+                        ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                    />
+                </div>
 
                 {production.items.map((item) => (
-                    <section key={item.question_id} className="space-y-3 rounded-xl border border-border bg-card p-4">
-                        {item.consigne && (
-                            <div>
-                                <p className="text-xs font-semibold uppercase text-muted-foreground">{t('Consigne')}</p>
-                                <p className="text-sm">{item.consigne}</p>
-                            </div>
-                        )}
+                    <Section key={item.question_id}>
+                        {item.consigne && <Consigne texte={item.consigne} />}
                         {item.audio && (
                             <div>
-                                <p className="text-xs font-semibold uppercase text-muted-foreground">{t('Enregistrement de l’élève')}</p>
-                                <audio controls preload="none" src={item.audio} className="w-full" />
+                                <p className="text-xs font-semibold text-muted-foreground uppercase">{t('Enregistrement de l’élève')}</p>
+                                <audio controls preload="none" src={item.audio} className="mt-1 w-full" />
                             </div>
                         )}
                         {(item.texte || item.transcription) && (
                             <div>
-                                <p className="text-xs font-semibold uppercase text-muted-foreground">
+                                <p className="text-xs font-semibold text-muted-foreground uppercase">
                                     {item.transcription && !item.texte ? t('Transcription') : t('Texte de l’élève')}
                                 </p>
-                                <p className="whitespace-pre-line rounded-lg bg-muted/40 p-3 text-sm">{item.texte ?? item.transcription}</p>
+                                <p className="mt-1 rounded-lg bg-muted/40 p-3 text-[15px] leading-relaxed whitespace-pre-line">{item.texte ?? item.transcription}</p>
                             </div>
                         )}
-                        <div className="rounded-lg border border-sky-200 bg-sky-50/60 p-3 text-sm dark:border-sky-900 dark:bg-sky-950/30">
+                        <div className="border-l-4 border-sky-400 py-0.5 pl-3 text-sm dark:border-sky-600">
                             <p className="font-semibold">
                                 {t('Note de l’IA')} : {item.ia.grille?.affichage ?? (item.ia.pourcentage !== null ? `${item.ia.pourcentage} %` : '—')}
                             </p>
                             {item.ia.explication && <p className="mt-1 text-muted-foreground">{item.ia.explication}</p>}
                         </div>
-                    </section>
+                    </Section>
                 ))}
 
-                <form onSubmit={envoyer} className="space-y-4 rounded-xl border border-border bg-card p-4">
-                    <h2 className="font-semibold">{t('Votre note')}</h2>
-                    <p className="text-sm text-muted-foreground">
-                        {t('Notez chaque critère de 0 à 9 : la note est traduite dans le barème de l’examen, et elle remplace celle de l’IA pour l’élève.')}
-                    </p>
-                    <div className="grid gap-3 sm:grid-cols-2">
+                <form onSubmit={envoyer} className="space-y-3 border-t border-border pt-4">
+                    <h2 className="text-lg font-semibold">{t('Votre note')}</h2>
+                    <p className="text-sm text-muted-foreground">{t('Chaque critère de 0 à 9 : la note remplace celle de l’IA pour l’élève.')}</p>
+                    <div className="divide-y divide-border">
                         {dimensions.map((d) => (
-                            <label key={d} className="flex items-center justify-between gap-3 text-sm">
-                                <span>{t(LIBELLES[d] ?? d)}</span>
+                            <label key={d} className="flex min-h-14 items-center justify-between gap-3 py-1.5">
+                                <span className="text-[15px]">{t(LIBELLES[d] ?? d)}</span>
                                 <input
                                     type="number"
+                                    inputMode="decimal"
                                     min={0}
                                     max={9}
                                     step={0.5}
                                     required
-                                    className="w-20 rounded-md border border-border bg-background px-2 py-1 text-right tabular-nums"
+                                    className="h-11 w-20 shrink-0 rounded-lg border border-border bg-background px-2 text-right text-base tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                                     value={form.data.sous_notes[d]}
                                     onChange={(e) => form.setData('sous_notes', { ...form.data.sous_notes, [d]: e.target.value })}
                                 />
                             </label>
                         ))}
                     </div>
-                    <label className="block space-y-1 text-sm">
-                        <span>{t('Commentaire pour l’élève')}</span>
+                    <label className="block">
+                        <span className={libelle}>{t('Commentaire pour l’élève')}</span>
                         <textarea
-                            rows={5}
+                            rows={4}
                             maxLength={5000}
-                            className="w-full rounded-md border border-border bg-background p-2"
+                            className={zoneTexte}
                             value={form.data.commentaire}
                             onChange={(e) => form.setData('commentaire', e.target.value)}
                         />
@@ -142,11 +136,31 @@ export default function CorrigerProduction({ production, dimensions }: { product
                             {t('Note actuelle')} : <strong>{production.correction.grille.affichage}</strong>
                         </p>
                     )}
-                    <Button type="submit" disabled={form.processing}>
-                        {production.correction ? t('Mettre à jour la correction') : t('Enregistrer la correction')}
-                    </Button>
+                    <BarreActionBas>
+                        <Button type="submit" size="xl" className="w-full md:w-auto" disabled={form.processing}>
+                            {production.correction ? t('Mettre à jour la correction') : t('Enregistrer la correction')}
+                        </Button>
+                    </BarreActionBas>
                 </form>
             </div>
         </AppLayout>
+    );
+}
+
+/** La consigne, repliee a 2 lignes : le texte de l'eleve et la grille remontent. */
+function Consigne({ texte }: { texte: string }) {
+    const { t } = useT();
+    const [ouverte, setOuverte] = useState(false);
+    const longue = texte.length > 140;
+    return (
+        <div>
+            <p className="text-xs font-semibold text-muted-foreground uppercase">{t('Consigne')}</p>
+            <p className={`mt-1 text-sm ${longue && !ouverte ? 'line-clamp-2' : ''}`}>{texte}</p>
+            {longue && (
+                <button type="button" onClick={() => setOuverte((o) => !o)} className="min-h-11 text-sm font-medium text-primary" aria-expanded={ouverte}>
+                    {ouverte ? t('Voir moins') : t('Voir plus')}
+                </button>
+            )}
+        </div>
     );
 }

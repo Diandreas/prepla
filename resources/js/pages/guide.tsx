@@ -27,25 +27,25 @@ const ETAPES = [
         icon: 'book',
         tone: 'blue' as const,
         titre: 'Commence par ton parcours',
-        texte: "Il t'emmène dans l'ordre : une leçon courte, puis des exercices dessus. Tu n'as pas à choisir quoi faire — c'est fait pour ça.",
+        texte: "Une leçon courte, puis des exercices dessus : tu n'as rien à choisir.",
     },
     {
         icon: 'puzzle',
         tone: 'mint' as const,
         titre: "Entraîne-toi au format de l'examen",
-        texte: "Dans « Pratiquer », chaque partie porte le nom qu'elle a le jour J. Fais-les une par une : le jour de l'examen, rien ne te surprendra.",
+        texte: "Dans « Pratiquer », fais chaque partie de l'épreuve : le jour J, rien ne te surprendra.",
     },
     {
         icon: 'review',
         tone: 'rose' as const,
         titre: 'Reprends tes erreurs, toujours',
-        texte: "C'est le geste qui fait progresser le plus vite, et celui qu'on saute le plus souvent. Dix minutes sur tes erreurs valent une heure d'exercices neufs.",
+        texte: "Dix minutes sur tes erreurs valent une heure d'exercices neufs.",
     },
     {
         icon: 'speaking',
         tone: 'amber' as const,
         titre: 'Parle à voix haute, même seul',
-        texte: "Lire une réponse dans sa tête ne prépare pas à la dire. Enregistre-toi, écoute-toi, recommence. C'est inconfortable deux fois, puis ça devient normal.",
+        texte: "Enregistre-toi, écoute-toi, recommence : c'est comme ça qu'on ose le jour J.",
     },
 ];
 
@@ -63,59 +63,49 @@ export default function Guide({ portrait }: { portrait: Portrait | null }) {
     return (
         <AppLayout>
             <Head title="Comment apprendre ici" />
-            <div className="mx-auto w-full max-w-3xl space-y-7 px-4 py-6 sm:px-6 sm:py-8">
-                <section className="studio-hero border-border relative overflow-hidden rounded-3xl border p-5 sm:p-7">
-                    <p className="studio-kicker text-muted-foreground mb-3 text-xs font-bold tracking-widest uppercase">
-                        Le mode d’emploi
+            <div className="mx-auto w-full max-w-2xl px-4 pt-4 pb-6 md:py-8">
+                <h1 className="text-foreground text-xl leading-tight font-extrabold md:text-2xl">
+                    {prenom ? `${prenom}, voilà comment on avance ici.` : 'Voilà comment on avance ici.'}
+                </h1>
+                <p className="text-muted-foreground mt-1.5 text-[15px] leading-snug">
+                    {debutant ? 'Quatre gestes, pas un de plus. Lis-les une fois, puis commence.' : 'Quatre gestes. Si tu tournes en rond, il en manque souvent un.'}
+                </p>
+                {portrait?.examen_vise && (
+                    <p className="text-muted-foreground mt-1 text-sm font-semibold">
+                        Ton objectif : {portrait.examen_vise}
+                        {portrait.niveau ? ` · niveau ${portrait.niveau}` : ''}
+                        {portrait.jours_avant_examen != null ? ` · dans ${portrait.jours_avant_examen} jours` : ''}
                     </p>
-                    <h1 className="text-foreground text-2xl font-black tracking-tight sm:text-3xl">
-                        {prenom ? `${prenom}, voilà comment on avance ici.` : 'Voilà comment on avance ici.'}
-                    </h1>
-                    <p className="text-muted-foreground mt-3 max-w-xl text-sm leading-relaxed">
-                        {debutant
-                            ? 'Quatre gestes, pas un de plus. Lis-les une fois, puis commence — tu n’auras plus besoin de revenir sur cette page.'
-                            : 'Quatre gestes, pas un de plus. Si tu as l’impression de tourner en rond, c’est souvent qu’il en manque un.'}
-                    </p>
-                    {portrait?.examen_vise && (
-                        <p className="text-muted-foreground mt-3 text-xs font-semibold">
-                            Ton objectif : {portrait.examen_vise}
-                            {portrait.niveau ? ` · niveau ${portrait.niveau}` : ''}
-                            {portrait.jours_avant_examen != null ? ` · dans ${portrait.jours_avant_examen} jours` : ''}
-                        </p>
-                    )}
-                </section>
+                )}
 
-                <section aria-labelledby="guide-etapes">
-                    <h2 id="guide-etapes" className="text-foreground mb-3 text-lg font-extrabold">
+                <section aria-labelledby="guide-etapes" className="mt-5">
+                    <h2 id="guide-etapes" className="text-muted-foreground px-1 text-xs font-bold tracking-wider uppercase">
                         Les quatre gestes
                     </h2>
-                    <ol className="space-y-3">
+                    <ol className="divide-border mt-1 divide-y">
                         {ETAPES.map((etape, index) => (
-                            <li
-                                key={etape.titre}
-                                className="studio-card border-border bg-card flex gap-4 rounded-2xl border p-4 sm:p-5"
-                            >
-                                <ArtIcon name={etape.icon} size={52} tone={etape.tone} />
+                            <li key={etape.titre} className="flex min-h-[72px] items-center gap-3 py-2.5">
+                                <ArtIcon name={etape.icon} size={40} tone={etape.tone} />
                                 <div className="min-w-0 flex-1">
-                                    <h3 className="text-foreground text-base font-extrabold">
-                                        <span className="text-muted-foreground mr-2 text-sm font-black">{index + 1}.</span>
+                                    <h3 className="text-foreground text-base leading-snug font-bold">
+                                        <span className="sr-only">{index + 1}. </span>
                                         {etape.titre}
                                     </h3>
-                                    <p className="text-muted-foreground mt-1 text-sm leading-relaxed">{etape.texte}</p>
+                                    <p className="text-muted-foreground text-[15px] leading-snug">{etape.texte}</p>
                                 </div>
                             </li>
                         ))}
                     </ol>
                 </section>
 
-                <section aria-labelledby="guide-regles">
-                    <h2 id="guide-regles" className="text-foreground mb-3 text-lg font-extrabold">
+                <section aria-labelledby="guide-regles" className="mt-5">
+                    <h2 id="guide-regles" className="text-muted-foreground px-1 text-xs font-bold tracking-wider uppercase">
                         Quatre choses qui changent tout
                     </h2>
-                    <ul className="studio-card border-border bg-card divide-border divide-y rounded-2xl border">
+                    <ul className="mt-2 space-y-2">
                         {REGLES.map((regle) => (
-                            <li key={regle} className="text-foreground flex items-start gap-3 px-4 py-3 text-sm leading-relaxed">
-                                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                            <li key={regle} className="text-foreground flex items-start gap-2.5 text-[15px] leading-snug">
+                                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                                 <span>{regle}</span>
                             </li>
                         ))}
@@ -123,38 +113,34 @@ export default function Guide({ portrait }: { portrait: Portrait | null }) {
                 </section>
 
                 {portrait?.prochaine_etape && (
-                    <section
-                        aria-labelledby="guide-maintenant"
-                        className="border-primary/20 bg-primary/5 rounded-2xl border p-5"
-                    >
-                        <h2 id="guide-maintenant" className="text-foreground text-lg font-extrabold">
+                    <section aria-labelledby="guide-maintenant" className="mt-6">
+                        <h2 id="guide-maintenant" className="text-muted-foreground px-1 text-xs font-bold tracking-wider uppercase">
                             Et pour toi, maintenant
                         </h2>
-                        <p className="text-foreground mt-2 text-sm leading-relaxed">
+                        <p className="text-foreground mt-2 text-[15px] leading-snug">
                             <span className="font-bold">{portrait.prochaine_etape.quoi}</span>
                             {' — '}
                             {portrait.prochaine_etape.pourquoi}.
                         </p>
-                        <div className="mt-4 flex flex-wrap gap-2">
+                        {portrait.serie_en_cours > 1 && (
+                            <p className="text-muted-foreground mt-1 text-sm font-semibold">{portrait.serie_en_cours} jours d’affilée. Ne casse pas la série.</p>
+                        )}
+                        <div className="mt-4 flex flex-col gap-2">
                             <Link
                                 href="/practice"
-                                className="bg-primary text-primary-foreground focus-visible:ring-ring inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none"
+                                data-cta
+                                className="bg-primary text-primary-foreground focus-visible:ring-ring inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-base font-bold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none"
                             >
                                 {portrait.prochaine_etape.ou ?? 'Pratiquer'}
-                                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                                <ArrowRight className="h-5 w-5" aria-hidden="true" />
                             </Link>
                             <Link
                                 href="/ai-tools/explainer"
-                                className="border-border text-foreground hover:bg-muted focus-visible:ring-ring inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                                className="text-primary-texte hover:bg-muted focus-visible:ring-ring inline-flex h-11 w-full items-center justify-center rounded-xl px-4 text-[15px] font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none"
                             >
                                 En parler avec le coach
                             </Link>
                         </div>
-                        {portrait.serie_en_cours > 1 && (
-                            <p className="text-muted-foreground mt-3 text-xs font-semibold">
-                                {portrait.serie_en_cours} jours d’affilée. Ne casse pas la série.
-                            </p>
-                        )}
                     </section>
                 )}
             </div>

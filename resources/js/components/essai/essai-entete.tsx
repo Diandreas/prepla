@@ -10,15 +10,15 @@ import { Button } from '@/components/ui/button';
 export function EssaiEntete() {
     return (
         <header className="border-b bg-background/85 backdrop-blur-xl">
-            <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-                <Link href="/" className="flex items-center" aria-label={avecMarque("Accueil PrePla")}>
+            <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4">
+                <Link href="/" className="flex min-h-11 items-center" aria-label={avecMarque("Accueil PrePla")}>
                     <AppLogo />
                 </Link>
                 <div className="flex items-center gap-2">
-                    <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+                    <Button asChild variant="ghost" className="hidden h-11 sm:inline-flex">
                         <Link href={route('login')}>Se connecter</Link>
                     </Button>
-                    <Button asChild size="sm">
+                    <Button asChild className="h-11 rounded-xl px-4 text-[15px] font-semibold">
                         <Link href={route('register')}>Créer un compte</Link>
                     </Button>
                 </div>

@@ -10,7 +10,8 @@ import { Label } from '@/components/ui/label';
 
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
-export default function DeleteUser() {
+/** `ligne` : déclencheur en ligne de liste discrète (texte gris), pour la page Profil. */
+export default function DeleteUser({ ligne = false }: { ligne?: boolean }) {
     const { t } = useTranslation();
     const passwordInput = useRef<HTMLInputElement>(null);
     const { data, setData, delete: destroy, processing, reset, errors, clearErrors } = useForm({ password: '' });
@@ -32,9 +33,17 @@ export default function DeleteUser() {
     };
 
     return (
-        <div className="text-center">
+        <div className={ligne ? '' : 'text-center'}>
             <Dialog>
                 <DialogTrigger asChild>
+                    {ligne ? (
+                        <button
+                            type="button"
+                            className="text-muted-foreground hover:bg-muted/50 hover:text-foreground focus-visible:ring-ring flex min-h-14 w-full items-center px-4 text-left text-[15px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                        >
+                            {t('profile.delete_account', 'Supprimer mon compte')}
+                        </button>
+                    ) : (
                     <Button
                         variant="ghost"
                         size="touch"
@@ -42,6 +51,7 @@ export default function DeleteUser() {
                     >
                         {t('profile.delete_account', 'Supprimer mon compte')}
                     </Button>
+                    )}
                 </DialogTrigger>
                 <DialogContent>
                     <DialogTitle>{t('profile.delete_confirm_title', 'Tu veux vraiment supprimer ton compte ?')}</DialogTitle>

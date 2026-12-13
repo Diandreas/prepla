@@ -45,6 +45,14 @@ const PAGE_TITLE_KEYS: [string, string][] = [
     ['/join', 'join'],
 ];
 
+// Back-office du super administrateur : titres en francais (useT), sans cle i18n.
+const TITRES_ADMIN: [string, string][] = [
+    ['/admin/activations', 'Activations'],
+    ['/admin/releves', 'Relevés'],
+    ['/admin/commissions', 'Relevés'],
+    ['/admin/delegues', 'Délégués'],
+];
+
 // Custom icon component using icons from /public/icons
 function CustomIcon({ name, className, style }: { name: string; className?: string; style?: React.CSSProperties }) {
     return <img src={`/icons/${name}.png`} alt={name} className={className || 'h-5 w-5'} style={{ objectFit: 'contain', ...style }} />;
@@ -115,6 +123,8 @@ export function AppSidebarHeader() {
     // s'affichaient quand même (ex: "0/3 exercices gratuits" pour un center_admin).
     const centerRole = (page.props.auth as Auth & { center?: { role?: string } | null })?.center?.role;
     const isCenterStaff = centerRole === 'center_admin' || centerRole === 'teacher';
+    // Le super administrateur non plus : la pastille série/trophées affichait « 0 | 0 ».
+    const isSuperAdmin = (page.props.auth as Auth & { role?: string | null })?.role === 'super_admin';
     // Le responsable cherchait « les parametres de son centre » : un engrenage
     // toujours visible en haut, en plus de l'entree du menu.
     const menus = (page.props as { menus?: MenusDisponibles }).menus;
@@ -127,7 +137,14 @@ export function AppSidebarHeader() {
     const titleKey = PAGE_TITLE_KEYS.find(([path]) => url === path || url.startsWith(path + '/'))?.[1];
     // Un centre en marque blanche remplace PrePla jusque dans ce titre par defaut.
     const marque = (page.props as { marque?: Marque }).marque;
-    const pageTitle = titleKey ? t(`page_titles.${titleKey}`) : marque?.masquer_prepla ? marque.nom : instanceCourante().nom;
+    const titreAdmin = TITRES_ADMIN.find(([path]) => url === path || url.startsWith(path + '/') || url.startsWith(path + '?'))?.[1];
+    const pageTitle = titreAdmin
+        ? tc(titreAdmin)
+        : titleKey
+          ? t(`page_titles.${titleKey}`)
+          : marque?.masquer_prepla
+            ? marque.nom
+            : instanceCourante().nom;
 
     // i18n est initialisé une seule fois au tout premier chargement de page
     // (createInertiaApp.setup, voir app.tsx) — la connexion se fait en
@@ -215,7 +232,7 @@ export function AppSidebarHeader() {
                             {freeExercisesUsedToday}/{freeExercisesLimit}
                         </Link>
                     ))}
-                {!isCenterStaff && (
+                {!isCenterStaff && !isSuperAdmin && (
                     <div className="border-border/60 bg-card/60 flex items-center gap-3 rounded-full border px-3 py-1">
                         <span
                             className={`flex items-center gap-1 text-xs font-black tabular-nums ${streakBump ? 'value-bump' : ''}`}

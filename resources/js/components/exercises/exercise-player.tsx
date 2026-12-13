@@ -552,7 +552,11 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                 aria-keyshortcuts="Enter"
                 className={cn(
                     'inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-6 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 lg:ml-auto lg:flex-none lg:min-w-44',
-                    essai ? 'bg-[var(--essai)] text-[var(--sur-essai)] hover:brightness-105' : 'bg-primary text-primary-foreground hover:bg-primary/90',
+                    // Essai : l'orange a moitie transparent virait au brun sur fond sombre
+                    // (on croyait a un bug) ; desactive, le bouton passe en gris neutre.
+                    essai
+                        ? 'bg-[var(--essai)] text-[var(--sur-essai)] hover:brightness-105 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100'
+                        : 'bg-primary text-primary-foreground hover:bg-primary/90',
                 )}
             >
                 <span className="truncate">{isLast ? (submitting ? 'Envoi…' : 'Terminer') : 'Suivant'}</span>
@@ -640,6 +644,9 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                                 tabIndex={0}
                                 className={cn(
                                     'max-h-[34dvh] overflow-y-auto overscroll-contain border-t border-border px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [@media(max-height:760px)]:max-h-[24dvh] lg:block lg:max-h-none lg:overflow-visible',
+                                    // Essai : le bandeau « Rien n'est enregistre » prend une ligne ;
+                                    // le texte cede la place pour que tout tienne en un ecran.
+                                    essai && 'max-h-[26dvh] [@media(max-height:760px)]:max-h-[18dvh]',
                                     !passageOuvert && 'hidden',
                                 )}
                             >

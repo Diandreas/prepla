@@ -53,11 +53,16 @@ class MesDevoirsController extends Controller
 
         $assignment->load('items');
         $ids = $assignment->items->where('itemable_type', Exercise::class)->pluck('itemable_id');
-        $exercices = Exercise::whereIn('id', $ids)->horsBrouillon()->with('exerciseType:id,name,slug,component_key')->get(['id', 'exercise_type_id'])->keyBy('id');
-        $faits = \App\Models\UserExerciseAttempt::where('user_id', $user->id)
+        $exercices = Exercise::whereIn('id', $ids)->horsBrouillon()->with('exerciseType:id,name,slug,component_key')->get(['id', 'exercise_type_id', 'content'])->keyBy('id');
+        // La derniere tentative de chaque exercice depuis la publication : elle dit
+        // « fait » et donne le score affiche a cote du titre.
+        $tentatives = \App\Models\UserExerciseAttempt::where('user_id', $user->id)
             ->whereIn('exercise_id', $ids)
             ->where('created_at', '>=', $assignment->published_at)
-            ->pluck('exercise_id')->map(fn ($id) => (int) $id)->unique();
+            ->orderByDesc('id')
+            ->get(['id', 'exercise_id', 'accuracy_percent'])
+            ->unique('exercise_id')
+            ->keyBy(fn ($t) => (int) $t->exercise_id);
 
         return Inertia::render('devoirs/show', [
             'devoir' => $devoir,
@@ -68,7 +73,11 @@ class MesDevoirsController extends Controller
                 'type' => $exercices->get($id)?->exerciseType?->name ?? 'Exercice',
                 'type_slug' => $exercices->get($id)?->exerciseType?->slug,
                 'component_key' => $exercices->get($id)?->exerciseType?->component_key,
-                'fait' => $faits->contains((int) $id),
+                // Le vrai titre de l'exercice (« Lecture A1 — Le message de Julie »), s'il en a un.
+                'titre' => is_string($exercices->get($id)?->content['title'] ?? null) ? $exercices->get($id)->content['title'] : null,
+                'fait' => $tentatives->has((int) $id),
+                'score' => $tentatives->get((int) $id)?->accuracy_percent !== null ? (int) round((float) $tentatives->get((int) $id)->accuracy_percent) : null,
+                'tentative_id' => $tentatives->get((int) $id)?->id,
             ])->filter(fn ($e) => $exercices->has($e['id']))->values(),
         ]);
     }

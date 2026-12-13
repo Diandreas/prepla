@@ -72,7 +72,8 @@
     "delete_confirm_desc": "This action is permanent. All your progress, XP and achievements will be deleted forever.",
     "password": "Password",
     "password_placeholder": "Confirm with your password",
-    "delete_permanently": "Delete permanently"
+    "delete_permanently": "Delete permanently",
+    "retake_test_level": "Retake the placement test"
   },
   "sidebar": {
     "home": "Home",
@@ -109,7 +110,7 @@
     "generator": "Exercise Generator",
     "recommendations": "Recommendations",
     "ai_tools": "AI Tools",
-    "errors": "Recovery Center",
+    "errors": "My mistakes",
     "results": "Results",
     "profile": "Profile",
     "leaderboard": "Leaderboard",
@@ -151,7 +152,9 @@
     "exam_rule_validate": "Use the Next button at the bottom to validate each question.",
     "exam_rule_submit": "On the last question, the button becomes Submit.",
     "exam_rule_noback": "You won't be able to go back once you've started.",
-    "exam_start_cta": "Start exam"
+    "exam_start_cta": "Start exam",
+    "exam_quit": "Leave without starting",
+    "exam_rules_title": "Before you start"
   },
   "lesson": {
     "objective_progress": "Objective {{current}} / {{total}}",
@@ -486,6 +489,8 @@
     "path_done_text": "You have done every session. You can review them any time."
   },
   "live": {
+    "aujourdhui": "today",
+    "demain": "tomorrow",
     "titre": "Live class",
     "rejoindre": "Join on Google Meet",
     "rejoindre_court": "Join",
@@ -548,7 +553,8 @@
     "video_erreur": "The video could not open here.",
     "video_entrer": "Enter the video room",
     "video_chargement": "Connecting to the room…",
-    "video_onglet": "Open the video in a tab"
+    "video_onglet": "Open the video in a tab",
+    "messages": "Messages"
   },
   "achievements": {
     "title": "Achievements",

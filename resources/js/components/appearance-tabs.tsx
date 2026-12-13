@@ -1,33 +1,47 @@
 import { Appearance, useAppearance } from '@/hooks/use-appearance';
 import { cn } from '@/lib/utils';
-import { HTMLAttributes } from 'react';
+import { Check } from 'lucide-react';
 
-export default function AppearanceToggleTab({ className = '', ...props }: HTMLAttributes<HTMLDivElement>) {
+const CHOIX: { value: Appearance; icon: string; label: string }[] = [
+    { value: 'light', icon: 'sun', label: 'Clair' },
+    { value: 'dark', icon: 'moon', label: 'Sombre' },
+    { value: 'system', icon: 'monitor', label: 'Comme le téléphone' },
+];
+
+/**
+ * Le choix du thème : trois lignes de 56 px, un bouton radio par ligne.
+ * À placer dans une liste groupée (le parent porte la bordure).
+ */
+export default function AppearanceToggleTab({ className = '' }: { className?: string }) {
     const { appearance, updateAppearance } = useAppearance();
 
-    const tabs: { value: Appearance; icon: string; label: string }[] = [
-        { value: 'light', icon: 'sun', label: 'Light' },
-        { value: 'dark', icon: 'moon', label: 'Dark' },
-        { value: 'system', icon: 'monitor', label: 'System' },
-    ];
-
     return (
-        <div className={cn('inline-flex gap-1 rounded-lg bg-neutral-100 p-1 dark:bg-neutral-800', className)} {...props}>
-            {tabs.map(({ value, icon, label }) => (
-                <button
-                    key={value}
-                    onClick={() => updateAppearance(value)}
-                    className={cn(
-                        'flex items-center rounded-md px-3.5 py-1.5 transition-colors',
-                        appearance === value
-                            ? 'bg-white shadow-xs dark:bg-neutral-700 dark:text-neutral-100'
-                            : 'text-neutral-500 hover:bg-neutral-200/60 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-700/60',
-                    )}
-                >
-                    <img src={`/icons/${icon}.png`} alt="" width={16} height={16} style={{ objectFit: 'contain' }} className="-ml-1" />
-                    <span className="ml-1.5 text-sm">{label}</span>
-                </button>
-            ))}
+        <div role="radiogroup" aria-label="Thème" className={cn('divide-border divide-y', className)}>
+            {CHOIX.map(({ value, icon, label }) => {
+                const actif = appearance === value;
+                return (
+                    <button
+                        key={value}
+                        type="button"
+                        role="radio"
+                        aria-checked={actif}
+                        onClick={() => updateAppearance(value)}
+                        className="hover:bg-muted/50 focus-visible:ring-ring flex min-h-14 w-full items-center gap-3 px-4 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                    >
+                        <img src={`/icons/${icon}.png`} alt="" width={22} height={22} className="h-[22px] w-[22px] shrink-0 object-contain" />
+                        <span className={cn('min-w-0 flex-1 text-[15px]', actif ? 'text-foreground font-bold' : 'text-foreground font-medium')}>{label}</span>
+                        <span
+                            aria-hidden="true"
+                            className={cn(
+                                'grid size-6 shrink-0 place-items-center rounded-full border-2 transition-colors',
+                                actif ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/40',
+                            )}
+                        >
+                            {actif && <Check className="size-3.5" strokeWidth={3} />}
+                        </span>
+                    </button>
+                );
+            })}
         </div>
     );
 }

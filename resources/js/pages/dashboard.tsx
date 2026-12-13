@@ -324,9 +324,6 @@ export default function Dashboard() {
         <AppLayout>
             <Head title="Accueil" />
 
-            {/* Live class : « Live en cours — Rejoindre », ou le prochain live de ses classes. */}
-            {centerMode && <BandeauLive className="mx-auto w-full max-w-3xl px-4 pt-4" />}
-
             {/* Le salut, le niveau et LA prochaine action (devoir, étape ou leçon). */}
             {nextAction && (
                 <DailyMission
@@ -356,6 +353,9 @@ export default function Dashboard() {
 
             <div className="mx-auto max-w-lg px-4 pt-2 pb-4 lg:grid lg:max-w-5xl lg:grid-cols-3 lg:items-start lg:gap-6 lg:pt-4">
                 <div className="space-y-3 lg:col-span-2">
+                    {/* Cours en direct : une ligne sous l'action principale, jamais au-dessus. */}
+                    {centerMode && <BandeauLive ligne />}
+
                     {/* La place de cette ligne ne change jamais, meme a zero : c'est ce
                         qui permet d'y jeter un oeil sans la chercher. */}
                     {aujourdhui && (
@@ -387,15 +387,15 @@ export default function Dashboard() {
                                 <button
                                     onClick={() => setViewedChapterIdx((i) => Math.max(0, i - 1))}
                                     disabled={viewedChapterIdx === 0}
-                                    className="hover:bg-muted flex size-11 shrink-0 items-center justify-center rounded-full transition disabled:opacity-25"
+                                    className="text-foreground hover:bg-muted focus-visible:ring-ring flex size-11 shrink-0 items-center justify-center rounded-full transition focus-visible:ring-2 focus-visible:outline-none disabled:opacity-30"
                                     aria-label="Chapitre précédent"
                                 >
-                                    <ChevronLeft size={18} aria-hidden="true" />
+                                    <ChevronLeft size={24} strokeWidth={2.5} aria-hidden="true" />
                                 </button>
                                 <div className="min-w-0 flex-1 py-1">
                                     <div className="flex items-center gap-2">
-                                        <span className="text-muted-foreground truncate text-xs font-bold tracking-wide uppercase">
-                                            Ch. {viewedChapterIdx + 1}/{chapters.length}
+                                        <span className="text-muted-foreground truncate text-[13px] font-semibold">
+                                            Chapitre {viewedChapterIdx + 1}/{chapters.length}
                                         </span>
                                         {isViewingActive && (
                                             <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.vert}`}>En cours</span>
@@ -425,10 +425,10 @@ export default function Dashboard() {
                                 <button
                                     onClick={() => setViewedChapterIdx((i) => Math.min(chapters.length - 1, i + 1))}
                                     disabled={viewedChapterIdx >= chapters.length - 1 || viewedChapterIdx >= activeChapterIdx}
-                                    className="hover:bg-muted flex size-11 shrink-0 items-center justify-center rounded-full transition disabled:opacity-25"
+                                    className="text-foreground hover:bg-muted focus-visible:ring-ring flex size-11 shrink-0 items-center justify-center rounded-full transition focus-visible:ring-2 focus-visible:outline-none disabled:opacity-30"
                                     aria-label="Chapitre suivant"
                                 >
-                                    <ChevronRight size={18} aria-hidden="true" />
+                                    <ChevronRight size={24} strokeWidth={2.5} aria-hidden="true" />
                                 </button>
                             </div>
 

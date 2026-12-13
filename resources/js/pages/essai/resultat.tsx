@@ -1,8 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
-import { Check, Lightbulb, X } from 'lucide-react';
+import { CheckCircle2, ChevronDown, X, XCircle } from 'lucide-react';
 import { Fragment, type ReactNode } from 'react';
-import { EssaiEntete } from '@/components/essai/essai-entete';
-import { Badge } from '@/components/ui/badge';
+import { Renard } from '@/components/renard';
 import { useApparenceEnregistree } from '@/hooks/use-appearance';
 
 interface QuestionCorrigee {
@@ -19,6 +18,8 @@ interface Props {
     exercise: { id: number; titre: string; examen: string; niveau: string | null; officiel: boolean; langue?: string | null };
     score: { justes: number; total: number; pourcentage: number };
     questions: QuestionCorrigee[];
+    /** Secondes passees sur l'exercice (envoyees par le lecteur). */
+    temps?: number;
 }
 
 /** Le texte d'une option, quelle que soit sa forme dans le contenu. */
@@ -96,168 +97,149 @@ function phraseReconstituee(texte: string | null, bonne: unknown, options: unkno
     ));
 }
 
-/** L'anneau de score : vert si c'est reussi, orange sinon, jamais la couleur seule. */
-function AnneauDeScore({ justes, total, reussi }: { justes: number; total: number; reussi: boolean }) {
-    const rayon = 52;
-    const tour = 2 * Math.PI * rayon;
-    const part = total > 0 ? justes / total : 0;
-
-    return (
-        <div className="relative h-36 w-36 shrink-0" role="img" aria-label={`${justes} bonnes réponses sur ${total}`}>
-            <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
-                <circle cx="60" cy="60" r={rayon} fill="none" strokeWidth="10" className="stroke-muted" />
-                <circle
-                    cx="60"
-                    cy="60"
-                    r={rayon}
-                    fill="none"
-                    strokeWidth="10"
-                    strokeLinecap="round"
-                    strokeDasharray={tour}
-                    strokeDashoffset={tour * (1 - part)}
-                    className={reussi ? 'stroke-emerald-600 dark:stroke-emerald-400' : 'stroke-amber-600 dark:stroke-amber-400'}
-                />
-            </svg>
-            <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-['Plus_Jakarta_Sans',system-ui,sans-serif] text-4xl font-extrabold tabular-nums leading-none">{justes}</span>
-                <span className="mt-1 text-[0.875rem] font-semibold text-muted-foreground">sur {total}</span>
-            </div>
-        </div>
-    );
-}
-
-export default function EssaiResultat({ exercise, score, questions }: Props) {
+export default function EssaiResultat({ exercise, score, questions, temps = 0 }: Props) {
     useApparenceEnregistree();
     const reussi = score.total > 0 && score.justes / score.total >= 0.6;
-    const erreurs = Math.max(0, score.total - score.justes);
     // « Essayer un autre exercice » rouvre la liste dans la langue de l'exercice.
     const autreExercice = exercise.langue ? route('essai.index', { langue: exercise.langue }) : route('essai.index');
+    const pourcent = score.total > 0 ? Math.round((score.justes / score.total) * 100) : 0;
+    const mins = Math.floor(temps / 60);
+    const secs = temps % 60;
+    // La premiere erreur est ouverte d'office : on voit tout de suite a quoi
+    // ressemble une explication ; les autres se deplient au toucher.
+    const premiereErreur = questions.findIndex((q) => !q.juste);
 
     return (
         <>
             <Head title={`Résultat — ${exercise.titre}`} />
-            {/* Style en ligne : `.learning-canvas` (hors couche) ecrase `min-h-screen`. */}
-            <div className="palette-lecteur learning-canvas" style={{ minHeight: '100dvh' }}>
-                <EssaiEntete />
+            <div className="palette-lecteur bg-background text-foreground" style={{ minHeight: '100dvh' }}>
+                {/* Barre haute fine : fermer, titre */}
+                <header className="border-border/70 bg-background/90 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+                    <div className="mx-auto flex h-12 max-w-2xl items-center gap-1 px-1">
+                        <Link
+                            href={autreExercice}
+                            aria-label="Fermer et revenir aux essais"
+                            className="text-foreground hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                        >
+                            <X className="size-5" aria-hidden="true" />
+                        </Link>
+                        <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">{exercise.titre}</p>
+                        <span className="mr-2 shrink-0 rounded-full bg-[var(--essai)] px-2.5 py-1 text-[13px] font-bold text-[var(--sur-essai)]">Essai</span>
+                    </div>
+                </header>
 
-                <main className="mx-auto max-w-3xl px-4 pt-8 pb-24 sm:pt-10">
-                    <section className="rounded-3xl border-[1.5px] border-border bg-card p-6 sm:p-8">
-                        <div className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
-                            {exercise.officiel ? (
-                                <Badge className="bg-emerald-700 text-white hover:bg-emerald-700">Format officiel</Badge>
-                            ) : (
-                                <Badge variant="secondary">Entraînement</Badge>
-                            )}
-                            <span className="text-muted-foreground">
+                <main className="mx-auto max-w-2xl space-y-4 px-4 pt-[calc(3.75rem+env(safe-area-inset-top))] pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
+                    {/* Le score et le renard */}
+                    <section className="flex items-center gap-4">
+                        <Renard pose={reussi ? 'bravo' : 'encourage'} size={96} className="mx-0 h-24 w-24 shrink-0" />
+                        <div className="min-w-0 flex-1">
+                            <h1 className="text-2xl leading-tight font-black tracking-tight">{reussi ? 'Excellent !' : 'Exercice terminé !'}</h1>
+                            <p className="text-muted-foreground mt-1 text-sm leading-snug">
                                 {exercise.examen}
                                 {exercise.niveau ? ` · ${exercise.niveau}` : ''}
-                            </span>
+                                {' · '}
+                                {exercise.officiel ? <span className="font-semibold text-emerald-700 dark:text-emerald-400">Format officiel</span> : 'Entraînement'}
+                            </p>
                         </div>
-                        <h1 className="mt-3 font-['Plus_Jakarta_Sans',system-ui,sans-serif] text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
-                            {exercise.titre}
-                        </h1>
-
-                        <div className="mt-6 flex flex-col items-center gap-5 sm:flex-row sm:items-center sm:gap-7">
-                            <AnneauDeScore justes={score.justes} total={score.total} reussi={reussi} />
-                            <div className="text-center sm:text-left">
-                                <p className="text-lg font-bold">
-                                    {erreurs === 0 ? 'Aucune erreur.' : erreurs === 1 ? '1 erreur à revoir' : `${erreurs} erreurs à revoir`}
-                                </p>
-                                <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted-foreground">
-                                    {reussi
-                                        ? 'Belle base. Un parcours adapté te ferait viser plus haut, plus vite.'
-                                        : 'Chaque erreur ci-dessous a son explication. C’est exactement là qu’un parcours adapté fait la différence.'}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                            <Link
-                                href={route('register')}
-                                className="inline-flex min-h-13 items-center justify-center rounded-full bg-[var(--essai)] px-6 text-base font-extrabold text-[var(--sur-essai)] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                            >
-                                Créer mon compte — 7 jours gratuits
-                            </Link>
-                            <Link
-                                href={autreExercice}
-                                className="inline-flex min-h-12 items-center justify-center rounded-full border-[1.5px] border-primary/50 px-6 text-[0.9375rem] font-bold text-foreground transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                            >
-                                Essayer un autre exercice
-                            </Link>
-                        </div>
-                        <p className="mt-3 text-[0.8125rem] text-muted-foreground">
-                            Avec un compte : test de niveau, parcours construit pour ton examen, suivi de tes erreurs.
-                        </p>
                     </section>
 
-                    <h2 className="mt-10 font-['Plus_Jakarta_Sans',system-ui,sans-serif] text-xl font-extrabold">
-                        Ta <em className="font-['Cormorant_Garamond',Georgia,serif] text-2xl font-bold italic">correction</em>, question par question
-                    </h2>
-                    <ol className="mt-4 space-y-4">
+                    {/* Les chiffres, en une bande */}
+                    <div className="border-border divide-border grid grid-cols-3 divide-x rounded-2xl border">
+                        <div className="flex flex-col items-center justify-center px-2 py-2.5">
+                            <p className={`text-xl font-black tabular-nums ${reussi ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}`}>{pourcent} %</p>
+                            <p className="text-muted-foreground text-xs font-semibold">Score</p>
+                        </div>
+                        <div className="flex flex-col items-center justify-center px-2 py-2.5">
+                            <p className="text-xl font-black tabular-nums">
+                                {score.justes}/{score.total}
+                            </p>
+                            <p className="text-muted-foreground text-xs font-semibold">Justes</p>
+                        </div>
+                        <div className="flex flex-col items-center justify-center px-2 py-2.5">
+                            <p className="text-xl font-black tabular-nums">
+                                {mins}:{String(secs).padStart(2, '0')}
+                            </p>
+                            <p className="text-muted-foreground text-xs font-semibold">Temps</p>
+                        </div>
+                    </div>
+
+                    <p className="text-muted-foreground text-[15px] leading-snug">
+                        Rien n'est enregistré. Avec un compte : test de niveau, parcours fait pour ton examen et suivi de tes erreurs.
+                    </p>
+
+                    {/* La correction, question par question */}
+                    <section className="space-y-2" aria-labelledby="revoir-reponses">
+                        <h2 id="revoir-reponses" className="text-muted-foreground px-1 pt-1 text-xs font-bold tracking-wider uppercase">
+                            Comprendre tes réponses
+                        </h2>
                         {questions.map((q, i) => {
                             const phrase = q.bonne_reponse === null ? null : phraseReconstituee(q.texte, q.bonne_reponse, q.options);
                             return (
-                                <li
+                                <details
                                     key={q.id ?? i}
-                                    className={`rounded-2xl border-[1.5px] bg-card p-4 sm:p-5 ${q.juste ? 'border-emerald-300 dark:border-emerald-800' : 'border-red-300 dark:border-red-900'}`}
+                                    open={i === premiereErreur}
+                                    className={`group rounded-2xl border border-l-4 ${q.juste ? 'border-border border-l-emerald-500' : 'border-red-200 border-l-red-500 bg-red-50/50 dark:border-red-900 dark:bg-red-950/20'}`}
                                 >
-                                    <div className="flex items-start gap-3">
-                                        <span
-                                            className={`mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white ${q.juste ? 'bg-emerald-700' : 'bg-red-700'}`}
-                                        >
-                                            {q.juste ? <Check aria-hidden="true" className="h-4 w-4" /> : <X aria-hidden="true" className="h-4 w-4" />}
-                                            <span className="sr-only">{q.juste ? 'Juste' : 'Faux'}</span>
+                                    <summary className="flex min-h-14 cursor-pointer list-none items-start gap-2.5 p-3 [&::-webkit-details-marker]:hidden">
+                                        {q.juste ? (
+                                            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                                        ) : (
+                                            <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
+                                        )}
+                                        <span className="min-w-0 flex-1">
+                                            <span className={`block text-xs font-bold ${q.juste ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>
+                                                Question {i + 1} · {q.juste ? 'Bonne réponse' : 'À revoir'}
+                                            </span>
+                                            <span className="block text-[15px] leading-snug font-bold break-words whitespace-pre-line">{q.texte ?? `Question ${i + 1}`}</span>
                                         </span>
-                                        <div className="min-w-0 flex-1">
-                                            <p className="text-[0.8125rem] font-semibold text-muted-foreground">Question {i + 1}</p>
-                                            {q.texte && <p className="mt-0.5 text-base font-semibold leading-relaxed whitespace-pre-line">{q.texte}</p>}
-                                            <dl className="mt-2 grid gap-1 text-[0.9375rem]">
-                                                <div className="flex flex-wrap gap-x-2">
-                                                    <dt className="text-muted-foreground">Ta réponse :</dt>
-                                                    <dd className={q.juste ? '' : 'line-through decoration-red-500 decoration-2'}>{lisible(q.ta_reponse, q.options)}</dd>
-                                                </div>
-                                                {!q.juste && (
-                                                    <div className="flex flex-wrap gap-x-2">
-                                                        <dt className="text-muted-foreground">Bonne réponse :</dt>
-                                                        <dd className="font-semibold text-emerald-800 dark:text-emerald-300">{lisible(q.bonne_reponse, q.options)}</dd>
-                                                    </div>
-                                                )}
-                                            </dl>
-                                            {phrase && (
-                                                <p className="mt-3 rounded-xl border-[1.5px] border-emerald-200 bg-emerald-50/60 px-3 py-2 text-base leading-relaxed dark:border-emerald-900 dark:bg-emerald-950/30">
-                                                    <span className="sr-only">La phrase complète : </span>
-                                                    {phrase}
-                                                </p>
-                                            )}
-                                            {q.explication && (
-                                                <div className="mt-3 rounded-xl bg-muted/60 px-4 py-3">
-                                                    <p className="flex items-center gap-1.5 text-[0.8125rem] font-bold text-foreground">
-                                                        <Lightbulb aria-hidden="true" className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                                                        Pourquoi
-                                                    </p>
-                                                    <p className="mt-1 text-[0.9375rem] leading-relaxed text-foreground">{q.explication}</p>
-                                                </div>
-                                            )}
-                                        </div>
+                                        <ChevronDown className="text-muted-foreground mt-0.5 size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+                                    </summary>
+                                    <div className="space-y-1 px-3 pb-3 pl-[2.625rem]">
+                                        <p className="text-muted-foreground text-[15px] break-words">
+                                            Ta réponse : <span className={q.juste ? 'text-foreground' : 'text-foreground line-through decoration-red-500 decoration-2'}>{lisible(q.ta_reponse, q.options)}</span>
+                                        </p>
+                                        {!q.juste && (
+                                            <p className="text-foreground text-[15px] break-words">
+                                                Bonne réponse : <strong className="text-emerald-700 dark:text-emerald-300">{lisible(q.bonne_reponse, q.options)}</strong>
+                                            </p>
+                                        )}
+                                        {phrase && (
+                                            <p className="text-[15px] leading-relaxed">
+                                                <span className="sr-only">La phrase complète : </span>
+                                                {phrase}
+                                            </p>
+                                        )}
+                                        {q.explication && (
+                                            <p className="border-border/70 text-muted-foreground mt-1 border-t pt-2 text-[15px] leading-relaxed break-words">
+                                                <span className="mr-1 font-bold text-indigo-700 dark:text-indigo-300">Explication :</span>
+                                                {q.explication}
+                                            </p>
+                                        )}
                                     </div>
-                                </li>
+                                </details>
                             );
                         })}
-                    </ol>
+                    </section>
+                </main>
 
-                    <div className="mt-10 rounded-3xl border-[1.5px] border-primary/20 bg-primary/5 p-6 text-center">
-                        <p className="text-lg font-bold">Tu veux continuer sur ton examen ?</p>
-                        <p className="mt-1 text-[0.9375rem] text-muted-foreground">
-                            Un test de niveau, puis des exercices choisis pour toi, au format de ton épreuve.
-                        </p>
+                {/* La suite, toujours visible : barre collee en bas */}
+                <nav className="border-border/70 bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl" aria-label="Et maintenant ?">
+                    <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+                        <Link
+                            href={autreExercice}
+                            className="border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring inline-flex h-12 shrink-0 items-center justify-center rounded-xl border px-4 text-[15px] font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                        >
+                            Autre exercice
+                        </Link>
                         <Link
                             href={route('register')}
-                            className="mt-4 inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 text-[0.9375rem] font-bold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                            data-action-principale
+                            className="focus-visible:ring-ring inline-flex h-12 min-w-0 flex-1 items-center justify-center rounded-xl bg-[var(--essai)] px-4 text-base font-bold text-[var(--sur-essai)] transition hover:brightness-105 focus-visible:ring-2 focus-visible:outline-none"
                         >
-                            Commencer gratuitement
+                            <span className="truncate">Créer mon compte gratuit</span>
                         </Link>
                     </div>
-                </main>
+                </nav>
             </div>
         </>
     );

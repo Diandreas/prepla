@@ -88,7 +88,7 @@ class ErreursDeRedaction
             $erreur = UserError::updateOrCreate(
                 ['user_id' => $user->id, 'exercise_id' => null, 'question_id' => $cle],
                 [
-                    'question_text' => $this->enonce($faute, $texteSoumis, $oral),
+                    'question_text' => self::enonce($faute, $texteSoumis, $oral),
                     'user_answer' => $faute,
                     'correct_answer' => $juste,
                     'explanation' => $correction['explanation'] ?: null,
@@ -135,9 +135,12 @@ class ErreursDeRedaction
      * De quoi reconnaître la faute au moment de la revoir.
      *
      * Sans un bout de phrase autour, le centre de révision afficherait « leur »
-     * tout seul, et l'apprenant ne saurait pas de quoi on parle.
+     * tout seul, et l'apprenant ne saurait pas de quoi on parle. On garde la
+     * PHRASE entière qui contient la faute : un extrait coupé à 40 caractères
+     * tombait au milieu des mots, et la révision demande maintenant de corriger
+     * la phrase, pas un fragment.
      */
-    private function enonce(string $faute, ?string $texte, bool $oral = false): string
+    public static function enonce(string $faute, ?string $texte, bool $oral = false): string
     {
         $ou = $oral ? 'Dans ta réponse orale' : 'Dans ta rédaction';
 
@@ -150,9 +153,23 @@ class ErreursDeRedaction
             return $ou.' : « '.$faute.' »';
         }
 
-        $debut = max(0, $position - 40);
-        $extrait = trim(mb_substr($texte, $debut, mb_strlen($faute) + 80));
+        $avant = mb_substr($texte, 0, $position);
+        $apres = mb_substr($texte, $position + mb_strlen($faute));
+        // Debut de phrase : apres le dernier point, ou un saut de ligne.
+        $debutPhrase = preg_match('/^(.*[.!?\n])\s*/us', $avant, $d) ? mb_strlen($d[0]) : 0;
+        // Fin de phrase : le premier point qui suit, inclus.
+        $finPhrase = preg_match('/^[^.!?\n]*[.!?]?/u', $apres, $f) ? mb_strlen($f[0]) : mb_strlen($apres);
 
-        return $ou.' : « …'.$extrait.'… »';
+        $phrase = trim(mb_substr($avant, $debutPhrase).mb_substr($texte, $position, mb_strlen($faute)).mb_substr($apres, 0, $finPhrase));
+
+        // Une « phrase » sans ponctuation peut faire tout le texte : on revient alors à un extrait.
+        if (mb_strlen($phrase) > 240) {
+            $debut = max(0, $position - 60);
+            $extrait = trim(mb_substr($texte, $debut, mb_strlen($faute) + 120));
+
+            return $ou.' : « '.($debut > 0 ? '…' : '').$extrait.'… »';
+        }
+
+        return $ou.' : « '.$phrase.' »';
     }
 }

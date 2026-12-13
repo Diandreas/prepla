@@ -1,93 +1,162 @@
-import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
-import { ArrowLeft, ArrowRight, CheckCircle2, Circle } from 'lucide-react';
 import { libelleDuType } from '@/lib/createur-exercices';
+import { Head, Link } from '@inertiajs/react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Circle } from 'lucide-react';
 import type { DevoirDeLEleve } from './index';
 
-interface ExerciceDuDevoir { id: number; type: string; type_slug: string | null; component_key: string | null; fait: boolean }
+interface ExerciceDuDevoir {
+    id: number;
+    type: string;
+    type_slug: string | null;
+    component_key: string | null;
+    /** Le vrai titre de l'exercice, s'il en a un. */
+    titre?: string | null;
+    fait: boolean;
+    /** Score de la dernière tentative, en %. */
+    score?: number | null;
+    tentative_id?: number | null;
+}
+
+const principal =
+    'bg-primary text-primary-foreground focus-visible:ring-ring inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-base font-bold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none';
 
 /** Un devoir : consigne, échéance, progression et ses exercices dans l'ordre. */
 export default function Devoir({ devoir, exercices }: { devoir: DevoirDeLEleve; exercices: ExerciceDuDevoir[] }) {
     const enRetard = devoir.overdue && !devoir.termine;
     const pourcent = devoir.total > 0 ? Math.round((devoir.done / devoir.total) * 100) : 0;
 
+    // L'action principale, toujours visible en bas : passer l'examen blanc,
+    // commencer ou continuer, ou, devoir rendu, revenir aux résultats.
+    let action: React.ReactNode = null;
+    if (devoir.termine) {
+        action = (
+            <Link href={route('results.index')} data-action-principale className={principal}>
+                Voir mes résultats <ArrowRight className="size-5" aria-hidden="true" />
+            </Link>
+        );
+    } else if (devoir.examen_blanc_id) {
+        // Un vrai lien de page : le lecteur d'examen blanc se charge en entier.
+        action = (
+            <a href={`/examens-blancs/${devoir.examen_blanc_id}`} data-action-principale className={principal}>
+                Passer l’examen blanc <ArrowRight className="size-5" aria-hidden="true" />
+            </a>
+        );
+    } else if (devoir.next_exercise_id) {
+        action = (
+            <Link href={route('exercise.show', devoir.next_exercise_id)} data-action-principale className={principal}>
+                {devoir.done > 0 ? 'Continuer mon devoir' : 'Commencer mon devoir'} <ArrowRight className="size-5" aria-hidden="true" />
+            </Link>
+        );
+    }
+
     return (
         <AppLayout>
             <Head title={devoir.title} />
-            <div className="mx-auto w-full max-w-3xl space-y-5 p-4 md:p-6">
-                <Link href={route('devoirs.index')} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-                    <ArrowLeft size={15} aria-hidden="true" /> Mes devoirs
-                </Link>
-
-                <div className="rounded-2xl border border-border bg-card p-5">
-                    {devoir.classe && <p className="text-xs font-semibold text-muted-foreground">Classe « {devoir.classe} »</p>}
-                    <h1 className="mt-1 text-2xl font-bold tracking-tight">{devoir.title}</h1>
-                    {devoir.echeance && (
-                        <p className={`mt-1 text-sm font-semibold ${enRetard ? 'text-rose-600 dark:text-rose-400' : 'text-muted-foreground'}`}>
-                            {devoir.echeance.charAt(0).toUpperCase() + devoir.echeance.slice(1)}
+            <div className={`mx-auto w-full max-w-3xl space-y-4 px-4 pt-1 sm:py-6 ${action ? 'pb-24' : 'pb-6'}`}>
+                {/* En-tête de tâche : retour 44 px et titre */}
+                <div className="-ml-2 flex items-start gap-1">
+                    <Link
+                        href={route('devoirs.index')}
+                        aria-label="Retour à mes devoirs"
+                        className="text-foreground hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                    >
+                        <ArrowLeft className="size-5" aria-hidden="true" />
+                    </Link>
+                    <div className="min-w-0 flex-1 pt-1.5">
+                        <h1 className="text-foreground text-xl leading-tight font-black tracking-tight">{devoir.title}</h1>
+                        <p className="text-muted-foreground mt-0.5 text-sm">
+                            {devoir.classe && <>Classe « {devoir.classe} »</>}
+                            {devoir.classe && devoir.echeance && ' · '}
+                            {devoir.echeance && (
+                                <span className={enRetard ? 'font-semibold text-rose-700 dark:text-rose-300' : ''}>{devoir.echeance}</span>
+                            )}
                         </p>
-                    )}
-                    {devoir.instructions && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{devoir.instructions}</p>}
-
-                    <div className="mt-4">
-                        <div className="mb-1 flex justify-between text-xs font-semibold text-muted-foreground">
-                            <span>Progression</span>
-                            <span>{devoir.done}/{devoir.total} exercice{devoir.total > 1 ? 's' : ''}</span>
-                        </div>
-                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pourcent} aria-valuemin={0} aria-valuemax={100}>
-                            <div className="h-full rounded-full bg-primary" style={{ width: `${pourcent}%` }} />
-                        </div>
                     </div>
+                </div>
 
-                    {devoir.termine ? (
-                        <p className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-emerald-600">
-                            <CheckCircle2 size={18} aria-hidden="true" /> Devoir terminé. Bravo !
-                        </p>
-                    ) : devoir.examen_blanc_id ? (
-                        // Un vrai lien de page : le lecteur d'examen blanc se charge en entier.
-                        <a
-                            href={`/examens-blancs/${devoir.examen_blanc_id}`}
-                            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90"
-                        >
-                            Passer l’examen blanc <ArrowRight size={16} aria-hidden="true" />
-                        </a>
-                    ) : devoir.next_exercise_id ? (
-                        <Link
-                            href={route('exercise.show', devoir.next_exercise_id)}
-                            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90"
-                        >
-                            {devoir.done > 0 ? 'Continuer mon devoir' : 'Commencer mon devoir'} <ArrowRight size={16} aria-hidden="true" />
-                        </Link>
-                    ) : null}
+                {devoir.instructions && (
+                    <p className="text-foreground border-border rounded-2xl border p-3 text-[15px] leading-relaxed whitespace-pre-line">{devoir.instructions}</p>
+                )}
+
+                <div>
+                    <div className="mb-1.5 flex items-center justify-between text-sm font-semibold">
+                        {devoir.termine ? (
+                            <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300">
+                                <CheckCircle2 className="size-4" aria-hidden="true" /> Devoir terminé. Bravo !
+                            </span>
+                        ) : (
+                            <span className="text-muted-foreground">Progression</span>
+                        )}
+                        <span className="text-muted-foreground">
+                            {devoir.done}/{devoir.total} exercice{devoir.total > 1 ? 's' : ''}
+                        </span>
+                    </div>
+                    <div
+                        className="bg-muted h-2 w-full overflow-hidden rounded-full"
+                        role="progressbar"
+                        aria-label="Progression du devoir"
+                        aria-valuenow={pourcent}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                    >
+                        <div className={`h-full rounded-full ${devoir.termine ? 'bg-emerald-500' : 'bg-primary'}`} style={{ width: `${pourcent}%` }} />
+                    </div>
                 </div>
 
                 {exercices.length > 0 && (
                     <section aria-labelledby="exercices" className="space-y-2">
-                        <h2 id="exercices" className="text-sm font-bold">Les exercices</h2>
-                        <ol className="space-y-2">
-                            {exercices.map((e, i) => (
-                                <li key={e.id}>
-                                    <Link
-                                        href={route('exercise.show', e.id)}
-                                        className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 text-sm transition hover:border-primary/40"
-                                    >
-                                        <span className="min-w-0 truncate">
-                                            <span className="mr-2 text-muted-foreground">{i + 1}.</span>
-                                            {/* « Questions à choix multiples », pas « Multiple Choice ». */}
-                                            {libelleDuType({ slug: e.type_slug, component_key: e.component_key, name: e.type })}
-                                        </span>
-                                        {e.fait ? (
-                                            <CheckCircle2 size={18} className="shrink-0 text-emerald-600" aria-label="Fait" />
-                                        ) : (
-                                            <Circle size={18} className="shrink-0 text-muted-foreground" aria-label="À faire" />
-                                        )}
-                                    </Link>
-                                </li>
-                            ))}
+                        <h2 id="exercices" className="text-muted-foreground px-1 text-xs font-bold tracking-wider uppercase">
+                            Les exercices
+                        </h2>
+                        <ol className="border-border divide-border divide-y overflow-hidden rounded-2xl border">
+                            {exercices.map((e, i) => {
+                                // « Questions à choix multiples », pas « Multiple Choice ».
+                                const type = libelleDuType({ slug: e.type_slug, component_key: e.component_key, name: e.type });
+                                const titre = e.titre?.trim() || type;
+                                return (
+                                    <li key={e.id}>
+                                        <Link
+                                            // Exercice déjà fait : on ouvre sa correction ; sinon l'exercice.
+                                            href={e.fait && e.tentative_id ? route('results.attempt', e.tentative_id) : route('exercise.show', e.id)}
+                                            className="hover:bg-muted/50 focus-visible:ring-ring flex min-h-14 items-center gap-3 px-3 py-2 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                                        >
+                                            {e.fait ? (
+                                                <CheckCircle2 className="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label="Fait" />
+                                            ) : (
+                                                <Circle className="text-muted-foreground size-5 shrink-0" aria-label="À faire" />
+                                            )}
+                                            <div className="min-w-0 flex-1">
+                                                <p className="text-foreground truncate text-[15px] leading-tight font-bold">
+                                                    <span className="text-muted-foreground mr-1.5 font-semibold">{i + 1}.</span>
+                                                    {titre}
+                                                </p>
+                                                {titre !== type && <p className="text-muted-foreground mt-0.5 truncate text-sm">{type}</p>}
+                                            </div>
+                                            {e.fait && typeof e.score === 'number' && (
+                                                <span
+                                                    className={`shrink-0 rounded-lg px-2 py-1 text-xs font-black ${e.score >= 80 ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200' : 'bg-sky-50 text-sky-800 dark:bg-sky-950/50 dark:text-sky-200'}`}
+                                                >
+                                                    {e.score} %
+                                                </span>
+                                            )}
+                                        </Link>
+                                    </li>
+                                );
+                            })}
                         </ol>
                     </section>
                 )}
             </div>
+
+            {action && (
+                // Collée au-dessus de la barre d'onglets (variable partagée), jamais dessous.
+                <nav
+                    aria-label="Action du devoir"
+                    className="border-border/70 bg-background/95 fixed inset-x-0 bottom-[var(--app-tabbar-total)] z-30 border-t backdrop-blur md:static md:border-0 md:bg-transparent"
+                >
+                    <div className="mx-auto flex max-w-3xl px-4 py-2 md:px-4 md:py-0 md:pb-6">{action}</div>
+                </nav>
+            )}
         </AppLayout>
     );
 }

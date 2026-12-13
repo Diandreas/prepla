@@ -1,8 +1,8 @@
 import { router, useForm, usePage } from '@inertiajs/react';
 
-import { Badge } from '@/components/ui/badge';
+import { champ, erreur, Liste, MenuActions, type ActionMenu } from '@/components/admin/admin-ui';
+import { BadgeStatut } from '@/components/center/liste-centre';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export interface DomaineDuCentre {
     id: number;
@@ -60,82 +60,82 @@ export default function DomainesDuCentre({
         router.delete(route('admin.centers.domaines.destroy', [centreId, d.id]), options);
     }
 
-    const inputClass =
-        'w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
-
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle className="text-base">Adresses du centre</CardTitle>
-                <p className="text-xs text-muted-foreground">
-                    Un mot seul crée un sous-domaine (« ecole » donne ecole.{reglages.racine}), actif tout de suite. Un domaine
-                    propre (prepa.ecole.cm) n'est actif qu'après vérification DNS.
+        <div className="space-y-3">
+            <p className="text-muted-foreground text-sm">
+                Un mot seul crée un sous-domaine (« ecole » donne ecole.{reglages.racine}), actif tout de suite. Un domaine propre (prepa.ecole.cm)
+                n'est actif qu'après vérification DNS.
+            </p>
+
+            {flash?.error && (
+                <p
+                    role="alert"
+                    className="rounded-xl border border-red-300 bg-red-50 p-3 text-[15px] text-red-900 dark:border-red-800 dark:bg-red-950/40 dark:text-red-100"
+                >
+                    {flash.error}
                 </p>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                {flash?.error && (
-                    <div className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-300">
-                        {flash.error}
-                    </div>
-                )}
+            )}
 
-                {domaines.length === 0 && <p className="text-sm text-muted-foreground">Aucune adresse : le centre s'ouvre sur l'adresse principale.</p>}
+            {domaines.length === 0 ? (
+                <p className="text-muted-foreground py-1 text-[15px]">Aucune adresse : le centre s'ouvre sur l'adresse principale.</p>
+            ) : (
+                <Liste label="Adresses du centre">
+                    {domaines.map((d) => {
+                        const actions: ActionMenu[] = [];
+                        if (d.verifie && !d.principal) actions.push({ libelle: 'Rendre principale', onSelect: () => rendrePrincipal(d) });
+                        actions.push({ libelle: 'Retirer', onSelect: () => retirer(d), danger: true });
+                        return (
+                            <li key={d.id} className="px-4 py-2.5">
+                                <div className="flex min-h-12 items-center gap-3">
+                                    <div className="min-w-0 flex-1">
+                                        <p className="text-base font-medium break-all">{d.host}</p>
+                                        <p className="text-muted-foreground flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px]">
+                                            {d.type === 'subdomain' ? 'Sous-domaine' : 'Domaine propre'}
+                                            {d.principal && <> · principale</>}
+                                        </p>
+                                    </div>
+                                    <BadgeStatut libelle={d.verifie ? 'Vérifié' : 'À vérifier'} ton={d.verifie ? 'succes' : 'alerte'} />
+                                    <MenuActions libelle={`Actions pour ${d.host}`} actions={actions} />
+                                </div>
 
-                {domaines.map((d) => (
-                    <div key={d.id} className="space-y-2 rounded-lg border border-border p-3 text-sm">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-medium break-all">{d.host}</span>
-                            <Badge variant="secondary">{d.type === 'subdomain' ? 'Sous-domaine' : 'Domaine propre'}</Badge>
-                            {d.verifie ? <Badge>Vérifié</Badge> : <Badge variant="outline">À vérifier</Badge>}
-                            {d.principal && <Badge variant="outline">Principale</Badge>}
-                        </div>
+                                {!d.verifie && (
+                                    <div className="mt-2 space-y-2">
+                                        <div className="bg-muted space-y-1 rounded-lg p-3 text-sm">
+                                            <p>Demandez au centre de créer chez son hébergeur DNS l'un des deux enregistrements :</p>
+                                            <p>
+                                                TXT <code className="break-all">{d.txt_nom}</code> = <code className="break-all">{d.txt_valeur}</code>
+                                            </p>
+                                            <p>
+                                                ou CNAME <code className="break-all">{d.host}</code> → <code>{reglages.cible_cname}</code>
+                                            </p>
+                                        </div>
+                                        <Button type="button" className="h-11 w-full sm:w-auto" onClick={() => verifier(d)}>
+                                            Vérifier
+                                        </Button>
+                                    </div>
+                                )}
+                            </li>
+                        );
+                    })}
+                </Liste>
+            )}
 
-                        {!d.verifie && (
-                            <div className="space-y-1 rounded-md bg-muted p-2 text-xs">
-                                <p>Demandez au centre de créer chez son hébergeur DNS l'un des deux enregistrements :</p>
-                                <p>
-                                    TXT <code className="break-all">{d.txt_nom}</code> = <code className="break-all">{d.txt_valeur}</code>
-                                </p>
-                                <p>
-                                    ou CNAME <code className="break-all">{d.host}</code> → <code>{reglages.cible_cname}</code>
-                                </p>
-                            </div>
-                        )}
-
-                        <div className="flex flex-wrap gap-2">
-                            {!d.verifie && (
-                                <Button type="button" size="sm" onClick={() => verifier(d)}>
-                                    Vérifier
-                                </Button>
-                            )}
-                            {d.verifie && !d.principal && (
-                                <Button type="button" size="sm" variant="outline" onClick={() => rendrePrincipal(d)}>
-                                    Rendre principale
-                                </Button>
-                            )}
-                            <Button type="button" size="sm" variant="outline" onClick={() => retirer(d)}>
-                                Retirer
-                            </Button>
-                        </div>
-                    </div>
-                ))}
-
-                <form onSubmit={ajouter} className="flex flex-col gap-2 sm:flex-row sm:items-start">
-                    <div className="flex-1">
-                        <input
-                            className={inputClass}
-                            value={form.data.host}
-                            placeholder={`ecole ou prepa.ecole.cm`}
-                            aria-label="Nouvelle adresse"
-                            onChange={(e) => form.setData('host', e.target.value)}
-                        />
-                        {form.errors.host && <p className="mt-1 text-xs text-red-600">{form.errors.host}</p>}
-                    </div>
-                    <Button type="submit" disabled={form.processing || form.data.host.trim() === ''}>
-                        {form.processing ? 'Ajout…' : 'Ajouter'}
-                    </Button>
-                </form>
-            </CardContent>
-        </Card>
+            <form onSubmit={ajouter} className="flex gap-2">
+                <div className="min-w-0 flex-1">
+                    <input
+                        className={champ}
+                        value={form.data.host}
+                        placeholder="ecole ou prepa.ecole.cm"
+                        aria-label="Nouvelle adresse"
+                        autoCapitalize="none"
+                        onChange={(e) => form.setData('host', e.target.value)}
+                    />
+                    {form.errors.host && <span className={erreur}>{form.errors.host}</span>}
+                </div>
+                <Button type="submit" variant="outline" className="h-11 shrink-0" disabled={form.processing || form.data.host.trim() === ''}>
+                    {form.processing ? 'Ajout…' : 'Ajouter'}
+                </Button>
+            </form>
+        </div>
     );
 }

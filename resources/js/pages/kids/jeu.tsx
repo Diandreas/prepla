@@ -133,6 +133,18 @@ function Etoiles({ n, grand = false }: { n: number; grand?: boolean }) {
     );
 }
 
+/** La barre d'avancement : un fond visible sur le ciel clair, et « 2/8 » a cote. */
+function Progression({ fait, total }: { fait: number; total: number }) {
+    return (
+        <div className="flex items-center gap-3">
+            <div className="h-3 flex-1 overflow-hidden rounded-full bg-white/60 ring-1 ring-sky-900/15" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={fait}>
+                <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${(fait / total) * 100}%` }} />
+            </div>
+            <span className="shrink-0 text-base font-black tabular-nums text-slate-700">{Math.min(fait + 1, total)}/{total}</span>
+        </div>
+    );
+}
+
 // ---------------------------------------------------------------- Decouvre
 function Decouvrir({ mots, dire, t, onFin }: { mots: Mot[]; dire: (s: string) => void; t: typeof TXT.fr; onFin: (score: number, rates: string[]) => void }) {
     const [i, setI] = useState(0);
@@ -141,7 +153,7 @@ function Decouvrir({ mots, dire, t, onFin }: { mots: Mot[]; dire: (s: string) =>
 
     return (
         <div className="space-y-5 text-center">
-            <p className="text-lg font-bold text-slate-600">{t.decouvre}</p>
+            <p className="text-xl font-bold text-slate-800">{t.decouvre}</p>
             <button type="button" onClick={() => dire(m.mot)} className="mx-auto flex w-full max-w-sm flex-col items-center gap-3 rounded-[2.5rem] bg-white p-8 shadow-xl transition active:scale-95">
                 <Visuel image={m.image} fichier={m.fichier} className="h-44 w-44" texte="text-[8rem]" />
                 <span className="text-4xl font-black">{m.mot}</span>
@@ -197,10 +209,8 @@ function Quiz({ mots, dire, t, lecture, onFin }: { mots: Mot[]; dire: (s: string
 
     return (
         <div className="space-y-6 text-center">
-            <p className="text-lg font-bold text-slate-600">{lecture ? t.lis : t.ecoute}</p>
-            <div className="h-3 overflow-hidden rounded-full bg-white">
-                <div className="h-full rounded-full bg-emerald-400 transition-all" style={{ width: `${(i / tours.length) * 100}%` }} />
-            </div>
+            <p className="text-xl font-bold text-slate-800">{lecture ? t.lis : t.ecoute}</p>
+            <Progression fait={i} total={tours.length} />
             {lecture ? (
                 <div>
                     <p className="text-5xl font-black tracking-tight sm:text-6xl">{tour.cible.mot}</p>
@@ -369,10 +379,8 @@ function Dis({ mots, dire, t, theme, onFin }: { mots: Mot[]; dire: (s: string) =
 
     return (
         <div className="space-y-5 text-center">
-            <p className="text-lg font-bold text-slate-600">{t.dis}</p>
-            <div className="h-3 overflow-hidden rounded-full bg-white">
-                <div className="h-full rounded-full bg-emerald-400 transition-all" style={{ width: `${(i / tours.length) * 100}%` }} />
-            </div>
+            <p className="text-xl font-bold text-slate-800">{t.dis}</p>
+            <Progression fait={i} total={tours.length} />
             <button
                 type="button"
                 onClick={() => dire(tour.mot)}
@@ -449,8 +457,8 @@ function Paires({ mots, dire, t, onFin }: { mots: Mot[]; dire: (s: string) => vo
 
     return (
         <div className="space-y-5 text-center">
-            <p className="text-lg font-bold text-slate-600">{t.paires}</p>
-            <p className="text-sm font-bold text-slate-500">{essais} {t.essais}</p>
+            <p className="text-xl font-bold text-slate-800">{t.paires}</p>
+            <p className="text-base font-bold text-slate-700">{essais} {t.essais}</p>
             <div className="mx-auto grid max-w-2xl grid-cols-3 gap-3 sm:grid-cols-4">
                 {cartes.map((c) => {
                     const visible = ouvertes.includes(c.id) || trouvees.includes(c.cle);

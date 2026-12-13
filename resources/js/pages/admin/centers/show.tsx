@@ -1,9 +1,9 @@
+import { champ, ChoixEnLignes, erreur, libelle, LienRetour, LigneInterrupteur, LigneVide, Liste, Section } from '@/components/admin/admin-ui';
+import { AvatarInitiales, BadgeStatut } from '@/components/center/liste-centre';
 import DomainesDuCentre, { type DomaineDuCentre, type ReglagesDomaines } from '@/components/domaines-du-centre';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { Head, useForm, usePage } from '@inertiajs/react';
 
 interface Center {
     id: number;
@@ -86,178 +86,168 @@ export default function CenterShow({
         formule.patch(route('admin.centers.formule', center.id), { preserveScroll: true });
     }
 
-    const inputClass =
-        'mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
+    const enregistrer = 'h-11 w-full sm:w-auto';
 
     return (
         <AppLayout>
             <Head title={center.name} />
-            <div className="mx-auto w-full max-w-3xl space-y-5 p-4 md:p-6">
+            <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pt-1 pb-4 md:p-6">
                 <div>
-                    <Link href={route('admin.centers.index')} className="text-muted-foreground hover:text-foreground text-sm">
-                        ← Centres
-                    </Link>
-                    <div className="mt-1 flex items-center gap-3">
-                        <h1 className="text-2xl font-bold tracking-tight">{center.name}</h1>
-                        <Badge variant={center.is_active ? 'default' : 'secondary'}>{center.is_active ? 'Actif' : 'Inactif'}</Badge>
+                    <LienRetour href={route('admin.centers.index')}>Centres</LienRetour>
+                    <div className="flex items-center gap-2">
+                        <h1 className="min-w-0 truncate text-xl font-bold tracking-tight sm:text-2xl">{center.name}</h1>
+                        <BadgeStatut libelle={center.is_active ? 'Actif' : 'Inactif'} ton={center.is_active ? 'succes' : 'neutre'} />
                     </div>
                     <p className="text-muted-foreground text-sm">
                         {center.seats_used} / {center.seats_limit} sièges utilisés
+                        {center.default_exam && <> · {center.default_exam}</>}
                     </p>
                 </div>
 
                 {flash?.success && (
-                    <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
+                    <p
+                        role="status"
+                        className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-[15px] text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100"
+                    >
                         {flash.success}
-                    </div>
+                    </p>
                 )}
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-base">Paramètres</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <form onSubmit={save} className="space-y-4">
-                            <div>
-                                <label className="text-sm font-medium">Nom</label>
-                                <input className={inputClass} value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />
-                            </div>
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <div>
-                                    <label className="text-sm font-medium">Sièges</label>
-                                    <input
-                                        type="number"
-                                        min={1}
-                                        className={inputClass}
-                                        value={form.data.seats_limit}
-                                        onChange={(e) => form.setData('seats_limit', Number(e.target.value))}
-                                    />
-                                </div>
-                                <div>
-                                    <label className="text-sm font-medium">Examen par défaut</label>
-                                    <select
-                                        className={inputClass}
-                                        value={form.data.default_exam_id}
-                                        onChange={(e) => form.setData('default_exam_id', e.target.value)}
-                                    >
-                                        <option value="">— Aucun —</option>
-                                        {exams.map((ex) => (
-                                            <option key={ex.id} value={ex.id}>
-                                                {ex.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                            </div>
-                            <label className="flex items-center gap-2 text-sm">
-                                <input type="checkbox" checked={form.data.is_active} onChange={(e) => form.setData('is_active', e.target.checked)} />
-                                Centre actif
+                <Section titre="Paramètres">
+                    <form onSubmit={save} className="space-y-3">
+                        <label className="block">
+                            <span className={libelle}>Nom</span>
+                            <input id="centre-nom" className={champ} value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />
+                            {form.errors.name && <span className={erreur}>{form.errors.name}</span>}
+                        </label>
+                        <div className="grid grid-cols-2 gap-3">
+                            <label className="block">
+                                <span className={libelle}>Sièges</span>
+                                <input
+                                    id="centre-sieges"
+                                    type="number"
+                                    inputMode="numeric"
+                                    min={1}
+                                    className={champ}
+                                    value={form.data.seats_limit}
+                                    onChange={(e) => form.setData('seats_limit', Number(e.target.value))}
+                                />
+                                {form.errors.seats_limit && <span className={erreur}>{form.errors.seats_limit}</span>}
                             </label>
-                            <Button type="submit" disabled={form.processing}>
-                                {form.processing ? 'Enregistrement…' : 'Enregistrer'}
-                            </Button>
-                        </form>
-                    </CardContent>
-                </Card>
+                            <label className="block">
+                                <span className={libelle}>Examen par défaut</span>
+                                <select
+                                    id="centre-examen"
+                                    className={champ}
+                                    value={form.data.default_exam_id}
+                                    onChange={(e) => form.setData('default_exam_id', e.target.value)}
+                                >
+                                    <option value="">— Aucun —</option>
+                                    {exams.map((ex) => (
+                                        <option key={ex.id} value={ex.id}>
+                                            {ex.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                        </div>
+                        <LigneInterrupteur titre="Centre actif" actif={form.data.is_active} onChange={(v) => form.setData('is_active', v)} />
+                        <Button type="submit" disabled={form.processing} className={enregistrer}>
+                            {form.processing ? 'Enregistrement…' : 'Enregistrer'}
+                        </Button>
+                    </form>
+                </Section>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-base">Formule</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <form onSubmit={saveFormule} className="space-y-4">
-                            <div className="space-y-2">
-                                {FORMULES.map((f) => (
-                                    <label key={f.valeur} className="flex items-start gap-2 text-sm">
-                                        <input
-                                            type="radio"
-                                            name="formule"
-                                            className="mt-1"
-                                            checked={formule.data.formule === f.valeur}
-                                            onChange={() => formule.setData('formule', f.valeur)}
-                                        />
-                                        <span>
-                                            <span className="font-medium">{f.titre}</span>
-                                            <span className="text-muted-foreground block text-xs">{f.aide}</span>
-                                        </span>
-                                    </label>
-                                ))}
-                                {formule.errors.formule && <p className="text-xs text-red-600">{formule.errors.formule}</p>}
+                <Section titre="Formule">
+                    <form onSubmit={saveFormule} className="space-y-3">
+                        <ChoixEnLignes
+                            nom="formule"
+                            options={FORMULES.map((f) => ({ valeur: f.valeur, titre: f.titre, aide: f.aide }))}
+                            valeur={formule.data.formule}
+                            onChange={(v) => formule.setData('formule', v)}
+                        />
+                        {formule.errors.formule && <span className={erreur}>{formule.errors.formule}</span>}
+                        {formule.data.formule === 'revente' && (
+                            <div className="grid grid-cols-2 gap-3">
+                                <label className="block">
+                                    <span className={libelle}>Prix d'un accès (FCFA)</span>
+                                    <input
+                                        id="prix-acces"
+                                        type="number"
+                                        inputMode="numeric"
+                                        min={0}
+                                        step={1}
+                                        className={champ}
+                                        value={formule.data.prix_acces}
+                                        onChange={(e) => formule.setData('prix_acces', e.target.value === '' ? '' : Number(e.target.value))}
+                                    />
+                                    {formule.errors.prix_acces && <span className={erreur}>{formule.errors.prix_acces}</span>}
+                                </label>
+                                <label className="block">
+                                    <span className={libelle}>Durée d'un accès (jours)</span>
+                                    <input
+                                        id="duree-acces"
+                                        type="number"
+                                        inputMode="numeric"
+                                        min={1}
+                                        max={366}
+                                        className={champ}
+                                        value={formule.data.duree_acces_jours}
+                                        placeholder="30"
+                                        onChange={(e) => formule.setData('duree_acces_jours', e.target.value === '' ? '' : Number(e.target.value))}
+                                    />
+                                    {formule.errors.duree_acces_jours && <span className={erreur}>{formule.errors.duree_acces_jours}</span>}
+                                </label>
                             </div>
-                            {formule.data.formule === 'revente' && (
-                                <div className="grid gap-4 sm:grid-cols-2">
-                                    <div>
-                                        <label className="text-sm font-medium">Prix d'un accès (FCFA)</label>
-                                        <input
-                                            type="number"
-                                            min={0}
-                                            step={1}
-                                            className={inputClass}
-                                            value={formule.data.prix_acces}
-                                            onChange={(e) => formule.setData('prix_acces', e.target.value === '' ? '' : Number(e.target.value))}
-                                        />
-                                        {formule.errors.prix_acces && <p className="mt-1 text-xs text-red-600">{formule.errors.prix_acces}</p>}
+                        )}
+                        <Button type="submit" variant="outline" disabled={formule.processing} className={enregistrer}>
+                            {formule.processing ? 'Enregistrement…' : 'Enregistrer la formule'}
+                        </Button>
+                    </form>
+                </Section>
+
+                {domainesReglages && (
+                    <Section titre="Adresses du centre">
+                        <DomainesDuCentre centreId={center.id} domaines={domaines} reglages={domainesReglages} />
+                    </Section>
+                )}
+
+                <Section titre={`Administrateurs et enseignants (${staff.length})`}>
+                    {staff.length === 0 ? (
+                        <LigneVide>Aucun membre du personnel.</LigneVide>
+                    ) : (
+                        <Liste label="Personnel du centre">
+                            {staff.map((s) => (
+                                <li key={s.id} className="flex min-h-16 items-center gap-3 px-4 py-2.5">
+                                    <AvatarInitiales nom={s.name} />
+                                    <div className="min-w-0 flex-1">
+                                        <p className="truncate text-base font-medium">{s.name}</p>
+                                        <p className="text-muted-foreground truncate text-[13px]">{s.email}</p>
                                     </div>
-                                    <div>
-                                        <label className="text-sm font-medium">Durée d'un accès (jours)</label>
-                                        <input
-                                            type="number"
-                                            min={1}
-                                            max={366}
-                                            className={inputClass}
-                                            value={formule.data.duree_acces_jours}
-                                            placeholder="30"
-                                            onChange={(e) =>
-                                                formule.setData('duree_acces_jours', e.target.value === '' ? '' : Number(e.target.value))
-                                            }
-                                        />
-                                        {formule.errors.duree_acces_jours && (
-                                            <p className="mt-1 text-xs text-red-600">{formule.errors.duree_acces_jours}</p>
-                                        )}
-                                    </div>
-                                </div>
-                            )}
-                            <Button type="submit" disabled={formule.processing}>
-                                {formule.processing ? 'Enregistrement…' : 'Enregistrer la formule'}
-                            </Button>
-                        </form>
-                    </CardContent>
-                </Card>
+                                    <BadgeStatut
+                                        libelle={s.role === 'center_admin' ? 'Admin' : 'Enseignant'}
+                                        ton={s.role === 'center_admin' ? 'primaire' : 'neutre'}
+                                    />
+                                </li>
+                            ))}
+                        </Liste>
+                    )}
+                </Section>
 
-                {domainesReglages && <DomainesDuCentre centreId={center.id} domaines={domaines} reglages={domainesReglages} />}
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-base">Administrateurs & enseignants</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2">
-                        {staff.length === 0 && <p className="text-muted-foreground text-sm">Aucun membre du personnel.</p>}
-                        {staff.map((s) => (
-                            <div key={s.id} className="border-border flex items-center justify-between rounded-lg border p-2.5 text-sm">
-                                <div>
-                                    <p className="font-medium">{s.name}</p>
-                                    <p className="text-muted-foreground text-xs">{s.email}</p>
-                                </div>
-                                <Badge variant="secondary">{s.role === 'center_admin' ? 'Admin' : 'Enseignant'}</Badge>
-                            </div>
-                        ))}
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-base">Classes ({classrooms.length})</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2">
-                        {classrooms.length === 0 && <p className="text-muted-foreground text-sm">Aucune classe encore créée par le centre.</p>}
-                        {classrooms.map((c) => (
-                            <div key={c.id} className="border-border flex items-center justify-between rounded-lg border p-2.5 text-sm">
-                                <span className="font-medium">{c.name}</span>
-                                <code className="bg-muted rounded px-2 py-0.5 text-xs">{c.invite_code}</code>
-                            </div>
-                        ))}
-                    </CardContent>
-                </Card>
+                <Section titre={`Classes (${classrooms.length})`}>
+                    {classrooms.length === 0 ? (
+                        <LigneVide>Aucune classe encore créée par le centre.</LigneVide>
+                    ) : (
+                        <Liste label="Classes du centre">
+                            {classrooms.map((c) => (
+                                <li key={c.id} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
+                                    <span className="min-w-0 truncate text-base font-medium">{c.name}</span>
+                                    <code className="bg-muted shrink-0 rounded px-2 py-0.5 text-sm">{c.invite_code}</code>
+                                </li>
+                            ))}
+                        </Liste>
+                    )}
+                </Section>
             </div>
         </AppLayout>
     );

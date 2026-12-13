@@ -44,7 +44,7 @@ class ResultsController extends Controller
         $attempts = UserExerciseAttempt::where('user_id', auth()->id())
             ->with(['exercise.exerciseType', 'exercise.exam.language'])
             ->latest()
-            ->paginate(20);
+            ->paginate(12);
 
         return Inertia::render('results/attempts', [
             'attempts' => $attempts,
@@ -59,6 +59,8 @@ class ResultsController extends Controller
 
         return Inertia::render('results/attempt-detail', [
             'attempt' => $attempt,
+            // Comme a la fin de l'exercice : la note de l'enseignant prime sur l'IA.
+            'correctionEnseignant' => $attempt->correctionEnseignant()->with('teacher:id,name')->latest('updated_at')->latest('id')->first()?->pourEleve(),
         ]);
     }
 }

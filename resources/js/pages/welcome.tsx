@@ -2,8 +2,6 @@ import { instanceCourante } from '@/lib/instance';
 import { Head } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { CentresSection } from '@/components/landing/centres-section';
-import { CtaSection } from '@/components/landing/cta-section';
-import { EssaiSection } from '@/components/landing/essai-section';
 import { FeaturesSection } from '@/components/landing/features-section';
 import { HeroSection } from '@/components/landing/hero-section';
 import { HowItWorks } from '@/components/landing/how-it-works';
@@ -21,8 +19,8 @@ interface WelcomeProps {
 }
 
 /**
- * La page d'accueil : la question de la video, l'essai sans compte, les etapes,
- * les epreuves, les vrais prix et l'offre aux centres. Chaque chiffre est
+ * La page d'accueil : la question de la video, l'essai sans compte (une seule
+ * fois, en haut), les etapes, les epreuves, les vrais prix et l'offre aux centres. Chaque chiffre est
  * calcule — le nombre d'examens vient de la configuration, les prix de Stripe.
  */
 function WelcomeInner({ languages, video, essai }: WelcomeProps) {
@@ -58,12 +56,12 @@ function WelcomeInner({ languages, video, essai }: WelcomeProps) {
             <LandingNavbar />
             <main id="contenu">
                 <HeroSection langues={languages} essai={essai} video={video} />
+                {/* L'essai sans compte n'est propose qu'une fois, en haut de page
+                    (le choix d'examen du premier ecran porte l'ancre #essayer). */}
                 <HowItWorks video={video} />
-                <EssaiSection langues={languages} essai={essai} />
                 <FeaturesSection />
                 {!instanceCourante().masquer_prix_publics && <PricingSection />}
                 <CentresSection />
-                <CtaSection avecVideo={!!video} />
             </main>
             <LandingFooter nombreDExamens={examens.length} />
         </div>

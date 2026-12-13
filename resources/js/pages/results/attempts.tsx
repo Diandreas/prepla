@@ -1,8 +1,9 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { Illustration } from '@/components/illustration';
 import { instanceCourante } from '@/lib/instance';
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { AttemptRow } from './index';
 import * as Flags from 'country-flag-icons/react/3x2';
 import type { ExerciseAttempt } from '@/types';
@@ -32,78 +33,117 @@ interface Props {
     };
 }
 
+/** « Aujourd’hui », « Hier », « vendredi 5 déc. » : le jour d'une tentative. */
+function jourDe(iso: string): { cle: string; libelle: string } {
+    const d = new Date(iso);
+    const cle = d.toLocaleDateString('fr-CA');
+    const aujourdhui = new Date();
+    const hier = new Date();
+    hier.setDate(aujourdhui.getDate() - 1);
+    if (cle === aujourdhui.toLocaleDateString('fr-CA')) return { cle, libelle: 'Aujourd’hui' };
+    if (cle === hier.toLocaleDateString('fr-CA')) return { cle, libelle: 'Hier' };
+    const memeAnnee = d.getFullYear() === aujourdhui.getFullYear();
+    return { cle, libelle: d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short', ...(memeAnnee ? {} : { year: 'numeric' }) }) };
+}
+
 export default function Attempts({ attempts }: Props) {
+    // « Voir plus » ajoute la page suivante sous les précédentes (pas de pagination).
+    const [liste, setListe] = useState<ExerciseAttempt[]>(attempts.data);
+    const [chargement, setChargement] = useState(false);
+    useEffect(() => {
+        setListe((avant) => {
+            if (attempts.current_page <= 1) return attempts.data;
+            const deja = new Set(avant.map((a) => a.id));
+            return [...avant, ...attempts.data.filter((a) => !deja.has(a.id))];
+        });
+    }, [attempts]);
+
+    const voirPlus = () => {
+        if (!attempts.next_page_url) return;
+        router.get(attempts.next_page_url, {}, {
+            only: ['attempts'],
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+            onStart: () => setChargement(true),
+            onFinish: () => setChargement(false),
+        });
+    };
+
+    // Groupées par jour, dans l'ordre (les plus récentes d'abord).
+    const jours: { cle: string; libelle: string; tentatives: ExerciseAttempt[] }[] = [];
+    for (const attempt of liste) {
+        const jour = jourDe(attempt.created_at);
+        const dernier = jours[jours.length - 1];
+        if (dernier && dernier.cle === jour.cle) dernier.tentatives.push(attempt);
+        else jours.push({ ...jour, tentatives: [attempt] });
+    }
+
     return (
         <AppLayout>
             <Head title="Mes tentatives" />
-            <div className="mx-auto max-w-3xl space-y-3 px-4 pt-3 pb-6 md:py-6">
-                <div className="flex items-center gap-1">
+            <div className="mx-auto max-w-3xl space-y-4 px-4 pt-1 pb-6 md:py-6">
+                <div className="-ml-2 flex items-center gap-1">
                     <Link
                         href={route('results.index')}
                         aria-label="Retour aux résultats"
-                        className="hover:bg-muted focus-visible:ring-ring -ml-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
+                        className="text-foreground hover:bg-muted focus-visible:ring-ring inline-flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
                     >
                         <ArrowLeft className="h-5 w-5" aria-hidden="true" />
                     </Link>
-                    <h1 className="text-foreground min-w-0 flex-1 text-lg font-extrabold">Mes tentatives</h1>
-                    {attempts.last_page > 1 && (
-                        <span className="text-muted-foreground text-xs font-semibold">
-                            Page {attempts.current_page} / {attempts.last_page}
-                        </span>
-                    )}
+                    <h1 className="text-foreground min-w-0 flex-1 text-xl font-black tracking-tight">Mes tentatives</h1>
                 </div>
 
-                {attempts.data.length === 0 ? (
-                    <div className="border-border flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-10 text-center">
+                {liste.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center px-4 py-8 text-center">
                         {instanceCourante().mascotte ? (
                             <Illustration src="/illustrations/etats/carnet-vide.webp" alt="" size={112} className="mb-3" />
                         ) : (
                             <img src="/icons/tasks.png" alt="" width={48} height={48} className="mb-4 opacity-40" style={{ objectFit: 'contain' }} />
                         )}
-                        <p className="text-foreground text-base font-bold">Aucune tentative pour le moment</p>
-                        <p className="text-muted-foreground mt-1 text-sm">Complète des exercices pour voir tes résultats ici.</p>
+                        <p className="text-foreground text-lg font-black">Aucune tentative pour le moment</p>
+                        <p className="text-muted-foreground mt-1 text-[15px]">Fais des exercices pour voir tes résultats ici.</p>
                         <Link
                             href={route('practice.index')}
-                            className="bg-primary text-primary-foreground mt-5 inline-flex h-12 items-center gap-2 rounded-xl px-5 text-base font-bold transition-opacity hover:opacity-90"
+                            className="bg-primary text-primary-foreground mt-5 flex h-12 w-full max-w-sm items-center justify-center rounded-xl px-5 text-base font-bold transition-opacity hover:opacity-90"
                         >
                             Commencer à pratiquer
                         </Link>
                     </div>
                 ) : (
-                    <ul className="border-border divide-border divide-y overflow-hidden rounded-2xl border">
-                        {attempts.data.map((attempt) => (
-                            <li key={attempt.id}>
-                                <AttemptRow
-                                    attempt={attempt}
-                                    flag={
-                                        attempt.exercise?.exam?.language?.flag ? (
-                                            <span className="mr-1">
-                                                <FlagImg flag={attempt.exercise.exam.language.flag} size={14} />
-                                            </span>
-                                        ) : null
-                                    }
-                                />
-                            </li>
-                        ))}
-                    </ul>
+                    jours.map((jour) => (
+                        <section key={jour.cle} aria-label={jour.libelle} className="space-y-2">
+                            <h2 className="text-muted-foreground px-1 text-xs font-bold tracking-wider uppercase">{jour.libelle}</h2>
+                            <ul className="border-border divide-border divide-y overflow-hidden rounded-2xl border">
+                                {jour.tentatives.map((attempt) => (
+                                    <li key={attempt.id}>
+                                        <AttemptRow
+                                            attempt={attempt}
+                                            sansDate
+                                            flag={
+                                                attempt.exercise?.exam?.language?.flag ? (
+                                                    <span className="mr-1">
+                                                        <FlagImg flag={attempt.exercise.exam.language.flag} size={14} />
+                                                    </span>
+                                                ) : null
+                                            }
+                                        />
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    ))
                 )}
 
-                {/* Pagination */}
-                {attempts.last_page > 1 && (
-                    <nav aria-label="Pages" className="grid grid-cols-2 gap-2">
-                        {attempts.prev_page_url ? (
-                            <Link href={attempts.prev_page_url} className="border-border hover:bg-muted inline-flex h-11 items-center justify-center gap-1 rounded-xl border text-sm font-bold">
-                                <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Précédent
-                            </Link>
-                        ) : (
-                            <span />
-                        )}
-                        {attempts.next_page_url && (
-                            <Link href={attempts.next_page_url} className="border-border hover:bg-muted inline-flex h-11 items-center justify-center gap-1 rounded-xl border text-sm font-bold">
-                                Suivant <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                            </Link>
-                        )}
-                    </nav>
+                {attempts.next_page_url && liste.length > 0 && (
+                    <button
+                        type="button"
+                        onClick={voirPlus}
+                        disabled={chargement}
+                        className="border-border text-foreground hover:bg-muted focus-visible:ring-ring flex h-12 w-full items-center justify-center rounded-xl border text-[15px] font-semibold focus-visible:ring-2 focus-visible:outline-none disabled:opacity-60"
+                    >
+                        {chargement ? 'Chargement…' : 'Voir plus'}
+                    </button>
                 )}
             </div>
         </AppLayout>

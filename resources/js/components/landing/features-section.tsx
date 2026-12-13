@@ -25,21 +25,24 @@ export function FeaturesSection() {
                 </h2>
                 <p className="accueil-section-chapo">{t('landing.epreuves_chapo')}</p>
 
-                <ul className="accueil-grille quatre">
+                {/* Telephone : une ligne par epreuve ; ecran large : quatre cartes. */}
+                <ul className="accueil-grille quatre lignes">
                     {EPREUVES.map((epreuve) => (
                         <li key={epreuve.cle} className="accueil-carte p-5">
-                            <img src={epreuve.icone} alt="" width={44} height={44} loading="lazy" decoding="async" className="h-11 w-11 object-contain" />
-                            <h3 className="mt-4 text-base font-bold" style={{ color: 'var(--texte)' }}>
-                                {t(`landing.epreuve_${epreuve.cle}_titre`)}
-                            </h3>
-                            <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--texte-moyen)' }}>
-                                {t(`landing.epreuve_${epreuve.cle}_texte`)}
-                            </p>
+                            <img src={epreuve.icone} alt="" width={44} height={44} loading="lazy" decoding="async" className="h-11 w-11 shrink-0 object-contain" />
+                            <div className="min-w-0">
+                                <h3 className="text-base font-bold sm:mt-4" style={{ color: 'var(--texte)' }}>
+                                    {t(`landing.epreuve_${epreuve.cle}_titre`)}
+                                </h3>
+                                <p className="mt-1 text-[15px] leading-snug sm:mt-2 sm:leading-relaxed" style={{ color: 'var(--texte-moyen)' }}>
+                                    {t(`landing.epreuve_${epreuve.cle}_texte`)}
+                                </p>
+                            </div>
                         </li>
                     ))}
                 </ul>
 
-                <p className="mx-auto mt-6 max-w-3xl text-center text-xs leading-relaxed" style={{ color: 'var(--texte-doux)' }}>
+                <p className="mx-auto mt-5 max-w-3xl text-center text-[13px] leading-relaxed" style={{ color: 'var(--texte-doux)' }}>
                     {t('landing.epreuves_note_ia')}
                 </p>
             </div>

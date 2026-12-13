@@ -1011,13 +1011,9 @@ class DemoCompleter extends Command
             // La meme cle que ErreursDeRedaction : la meme faute ne fait qu'une erreur.
             $cle = ($oral ? 'oral-' : 'redaction-').$categorie.'-'.substr(md5(mb_strtolower($c['original'])), 0, 10);
 
-            $position = mb_stripos($texte, $c['original']);
-            $extrait = $position === false
-                ? $c['original']
-                : '…'.trim(mb_substr($texte, max(0, $position - 40), mb_strlen($c['original']) + 80)).'…';
-
             $this->erreur($eleve, null, $cle, [
-                'question_text' => ($oral ? 'Dans ta réponse orale' : 'Dans ta rédaction').' : « '.$extrait.' »',
+                // La phrase entiere, comme dans l'application : la revision la fait corriger.
+                'question_text' => \App\Services\Content\ErreursDeRedaction::enonce($c['original'], $texte, $oral),
                 'user_answer' => $c['original'],
                 'correct_answer' => $c['corrected'],
                 'explanation' => $c['explanation'] ?: null,

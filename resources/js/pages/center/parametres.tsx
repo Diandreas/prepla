@@ -1,7 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { ArrowRight, BookOpen, Cloud, Check, Copy, Gift, Globe, KeyRound, Palette, Settings, Users, Wallet } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, ChevronRight, Cloud, Copy, Gift, Globe, KeyRound, Palette, Users, Wallet } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { LogoDeCentre } from '@/components/app-logo';
 import OngletsParametresCentre from '@/components/onglets-parametres-centre';
@@ -83,45 +83,65 @@ function nomDuMois(mois: string, locale: string): string {
     return new Date(a, m - 1, 1).toLocaleDateString(locale, { month: 'long', year: 'numeric' });
 }
 
-/** Une carte de reglage : son etat actuel en resume, et le chemin vers la page. */
-function Carte({
+/** Une rubrique du hub : icone, titre, resume d'une ligne, chevron (lien ou repli). */
+function Rubrique({
     icone,
     titre,
+    resume,
     etat,
+    href,
+    externe,
     children,
-    lien,
 }: {
     icone: ReactNode;
     titre: string;
+    resume: ReactNode;
     etat?: ReactNode;
-    children: ReactNode;
-    lien: { libelle: string; href: string; externe?: boolean };
+    href?: string;
+    externe?: boolean;
+    /** Sans page dediee : le detail se deplie sur place. */
+    children?: ReactNode;
 }) {
-    const classesLien =
-        'mt-auto inline-flex items-center gap-1.5 self-start rounded-lg border border-border bg-background px-3 py-1.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted';
-
+    const contenu = (
+        <>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">{icone}</span>
+            <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2">
+                    <span className="truncate text-[15px] font-semibold">{titre}</span>
+                    {etat}
+                </span>
+                <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">{resume}</span>
+            </span>
+        </>
+    );
+    const ligne = 'flex min-h-[4.5rem] w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-muted/40 sm:px-3';
+    if (children) {
+        return (
+            <li>
+                <details className="group">
+                    <summary className={`${ligne} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+                        {contenu}
+                        <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+                    </summary>
+                    <div className="space-y-2 px-4 pb-4 pl-[4.25rem] text-sm sm:px-3 sm:pl-16">{children}</div>
+                </details>
+            </li>
+        );
+    }
     return (
-        <section className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm md:p-5">
-            <header className="flex items-start justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">{icone}</span>
-                    <h2 className="truncate text-base font-bold tracking-tight">{titre}</h2>
-                </div>
-                {etat}
-            </header>
-            <div className="min-w-0 space-y-2 text-sm">{children}</div>
-            {lien.externe ? (
-                <a href={lien.href} target="_blank" rel="noopener noreferrer" className={classesLien}>
-                    {lien.libelle}
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        <li>
+            {externe ? (
+                <a href={href} target="_blank" rel="noopener noreferrer" className={ligne}>
+                    {contenu}
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 </a>
             ) : (
-                <Link href={lien.href} className={classesLien}>
-                    {lien.libelle}
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <Link href={href ?? '#'} className={ligne}>
+                    {contenu}
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 </Link>
             )}
-        </section>
+        </li>
     );
 }
 
@@ -151,28 +171,23 @@ function Ligne({ libelle, children }: { libelle: string; children: ReactNode }) 
 }
 
 /**
- * Les parametres du centre, pour son responsable : une carte par reglage, qui
- * resume l'etat actuel et mene a la page ou on le change.
+ * Les parametres du centre, pour son responsable : une liste de rubriques,
+ * comme des Reglages. Chaque ligne resume l'etat actuel et mene a la page ou
+ * on le change.
  */
 export default function ParametresDuCentre({ centre, identite, examens, adresse, formule, acces, parrainage, equipe, drive = null }: Props) {
     const { t, locale } = useT();
     const [copie, setCopie] = useState(false);
     const nombre = (n: number) => n.toLocaleString(locale);
 
-    const f =FORMULES[formule.formule] ?? FORMULES.paliers;
+    const f = FORMULES[formule.formule] ?? FORMULES.paliers;
     const limite = Math.max(0, formule.sieges_limite);
     const part = limite > 0 ? Math.min(100, Math.round((formule.sieges_utilises / limite) * 100)) : 0;
     const presquePlein = limite > 0 && part >= 90;
 
     const domainesActifs = adresse.domaines.filter((d) => d.verifie);
     const principal = adresse.domaines.find((d) => d.principal && d.verifie) ?? domainesActifs[0];
-
-    // Les examens retenus, groupes par langue.
-    const parLangue = examens.liste.reduce<Record<string, string[]>>((acc, e) => {
-        const l = e.langue ?? '—';
-        (acc[l] ??= []).push(e.name);
-        return acc;
-    }, {});
+    const langues = [...new Set(examens.liste.map((e) => e.langue ?? '—'))];
 
     async function copier() {
         if (!parrainage) return;
@@ -188,115 +203,137 @@ export default function ParametresDuCentre({ centre, identite, examens, adresse,
     return (
         <AppLayout>
             <Head title={t('Paramètres du centre — {nom}', { nom: centre.name })} />
-            <div className="mx-auto w-full max-w-5xl space-y-5 p-4 md:p-6">
-                <div className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
-                        <Settings className="h-6 w-6" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                        <p className="truncate text-sm text-muted-foreground">{centre.name}</p>
-                        <h1 className="text-2xl font-bold tracking-tight">{t('Paramètres du centre')}</h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            {t('Tout ce qui règle votre centre, au même endroit : votre image, vos examens, votre adresse, votre formule et votre équipe.')}
-                        </p>
-                    </div>
+            <div className="mx-auto w-full max-w-3xl space-y-4 p-4 md:p-6">
+                <div>
+                    <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t('Paramètres du centre')}</h1>
+                    <p className="mt-0.5 text-sm text-muted-foreground">{t('Votre image, vos examens, votre formule et votre équipe.')}</p>
                 </div>
 
                 <OngletsParametresCentre />
 
-                <div className="grid gap-4 md:grid-cols-2">
-                    {/* Identite et marque */}
-                    <Carte
+                {/* Apercu de l'identite : tel que vos eleves le voient. */}
+                <Link href="/center/personnalisation" className="flex items-center gap-3 rounded-xl border border-border bg-card px-3 py-3 transition-colors hover:bg-muted/40">
+                    <span className="flex min-w-0 flex-1 items-center">
+                        <LogoDeCentre
+                            nom={identite.nom_affiche}
+                            logoUrl={identite.logo_url}
+                            masquerPrepla={identite.masquer_prepla}
+                            primaire={identite.primaire}
+                            texteSurPrimaire={texteSur(identite.primaire)}
+                            accent={identite.accent}
+                        />
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </Link>
+
+                <ul className="-mx-4 divide-y divide-border border-y border-border bg-card sm:mx-0 sm:overflow-hidden sm:rounded-xl sm:border">
+                    <Rubrique
                         icone={<Palette className="h-5 w-5" aria-hidden="true" />}
                         titre={t('Identité et marque')}
-                        etat={identite.couleurs_personnalisees || identite.logo_url || identite.nom_personnalise
-                            ? <EtatOk>{t('Personnalisée')}</EtatOk>
-                            : <EtatNeutre>{t('Par défaut')}</EtatNeutre>}
-                        lien={{ libelle: t('Modifier l’identité'), href: '/center/personnalisation' }}
-                    >
-                        <div className="flex items-center rounded-xl border border-border bg-background p-3">
-                            <div className="flex min-w-0 flex-1 items-center">
-                                <LogoDeCentre
-                                    nom={identite.nom_affiche}
-                                    logoUrl={identite.logo_url}
-                                    masquerPrepla={identite.masquer_prepla}
-                                    primaire={identite.primaire}
-                                    texteSurPrimaire={texteSur(identite.primaire)}
-                                    accent={identite.accent}
-                                />
-                            </div>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-3">
-                            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                                <span className="h-4 w-4 rounded-full ring-1 ring-black/10" style={{ background: identite.primaire }} aria-hidden="true" />
-                                {t('Principale')} <span className="font-mono text-xs text-foreground">{identite.primaire}</span>
-                            </span>
-                            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                                <span className="h-4 w-4 rounded-full ring-1 ring-black/10" style={{ background: identite.accent }} aria-hidden="true" />
-                                {t('Accent')} <span className="font-mono text-xs text-foreground">{identite.accent}</span>
-                            </span>
-                        </div>
-                        <p className="text-muted-foreground">
-                            {identite.masquer_prepla ? t('Marque blanche : PrePla n’apparaît pas à vos élèves.') : t('Affiché « avec PrePla » sous votre nom.')}
-                        </p>
-                    </Carte>
-
-                    {/* Examens proposes */}
-                    <Carte
+                        etat={identite.couleurs_personnalisees || identite.logo_url || identite.nom_personnalise ? <EtatOk>{t('Personnalisée')}</EtatOk> : undefined}
+                        resume={
+                            <>
+                                <span className="mr-1 inline-block h-3 w-3 rounded-full align-[-1px] ring-1 ring-black/10" style={{ background: identite.primaire }} aria-hidden="true" />
+                                {[identite.nom_affiche, identite.primaire, identite.masquer_prepla ? t('marque blanche') : t('avec PrePla')].join(' · ')}
+                            </>
+                        }
+                        href="/center/personnalisation"
+                    />
+                    <Rubrique
                         icone={<BookOpen className="h-5 w-5" aria-hidden="true" />}
                         titre={t('Examens proposés')}
-                        etat={<EtatNeutre>{examens.tous ? t('Tous') : t('{n} sur {total}', { n: examens.liste.length, total: examens.total_proposables })}</EtatNeutre>}
-                        lien={{ libelle: t('Choisir les examens'), href: '/center/personnalisation#examens' }}
+                        resume={[
+                            examens.tous ? t('Tous les examens') : t('{n} sur {total}', { n: examens.liste.length, total: examens.total_proposables }),
+                            langues.length ? langues.map((l) => t(l)).join(', ') : null,
+                            examens.contenu_eleves ? (examens.contenu_eleves === 'centre' ? t('parcours du centre') : t('parcours PrePla')) : null,
+                        ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        href="/center/personnalisation#examens"
+                    />
+                    <Rubrique
+                        icone={<Wallet className="h-5 w-5" aria-hidden="true" />}
+                        titre={t('Formule et sièges')}
+                        etat={presquePlein ? <EtatNeutre>{t('Presque plein')}</EtatNeutre> : undefined}
+                        resume={`${t(f.titre)} · ${t('{u} / {l} sièges', { u: nombre(formule.sieges_utilises), l: nombre(limite) })}`}
                     >
-                        <p className="text-muted-foreground">
-                            {examens.tous
-                                ? t('Vos élèves voient tous les examens de PrePla, y compris ceux ajoutés plus tard.')
-                                : t('Vos élèves ne voient que les examens que vous avez retenus.')}
-                        </p>
-                        {examens.contenu_eleves && (
-                            <p className="text-muted-foreground">
-                                {t('Parcours des élèves :')}{' '}
-                                <span className="font-medium text-foreground">
-                                    {examens.contenu_eleves === 'centre' ? t('parcours créé par le centre') : t('parcours PrePla par défaut')}
-                                </span>
-                            </p>
-                        )}
-                        {examens.liste.length === 0 ? (
-                            <p className="text-muted-foreground">{t('Aucun examen disponible pour l’instant.')}</p>
-                        ) : (
-                            <ul className="space-y-1.5">
-                                {Object.entries(parLangue).map(([langue, noms]) => (
-                                    <li key={langue} className="flex flex-wrap items-baseline gap-1.5">
-                                        <span className="w-20 shrink-0 text-xs font-semibold text-muted-foreground">{t(langue)}</span>
-                                        {noms.map((n) => (
-                                            <span key={n} className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium">{n}</span>
-                                        ))}
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </Carte>
-
-                    {/* Adresse web */}
-                    <Carte
+                        <p className="text-muted-foreground">{t(f.texte)}</p>
+                        <div
+                            className="h-2 overflow-hidden rounded-full bg-muted"
+                            role="progressbar"
+                            aria-label={t('Sièges utilisés')}
+                            aria-valuemin={0}
+                            aria-valuemax={limite}
+                            aria-valuenow={formule.sieges_utilises}
+                        >
+                            <div className={`h-full rounded-full ${presquePlein ? 'bg-amber-500' : 'bg-primary'}`} style={{ width: `${part}%` }} />
+                        </div>
+                        {presquePlein && <p className="text-[13px] text-amber-700 dark:text-amber-300">{t('Presque plein : demandez des sièges en plus.')}</p>}
+                        <Ligne libelle={t('Élèves actifs ({mois})', { mois: nomDuMois(formule.mois, locale) })}>
+                            <span className="tabular-nums">{nombre(formule.eleves_actifs)}</span>
+                        </Ligne>
+                        {formule.formule === 'paliers' && <Ligne libelle={t('Palier du mois')}>{PALIERS[formule.palier] ? t(PALIERS[formule.palier]) : formule.palier}</Ligne>}
+                        <a href={PLATEFORME_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary">
+                            {t('Changer de formule')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </a>
+                    </Rubrique>
+                    {acces && (
+                        <Rubrique
+                            icone={<KeyRound className="h-5 w-5" aria-hidden="true" />}
+                            titre={t('Accès vendus')}
+                            etat={acces.en_cours > 0 ? <EtatOk>{t('{n} en cours', { n: nombre(acces.en_cours) })}</EtatOk> : undefined}
+                            resume={[
+                                acces.prix !== null ? `${nombre(acces.prix)} ${acces.devise === 'XAF' ? 'FCFA' : acces.devise}` : t('Prix non fixé'),
+                                acces.duree_jours > 1 ? t('{n} jours', { n: nombre(acces.duree_jours) }) : t('{n} jour', { n: nombre(acces.duree_jours) }),
+                            ].join(' · ')}
+                            href="/center/acces"
+                        />
+                    )}
+                    {parrainage && (
+                        <Rubrique
+                            icone={<Gift className="h-5 w-5" aria-hidden="true" />}
+                            titre={t('Parrainage')}
+                            resume={`${t('{n} comptes', { n: nombre(parrainage.comptes) })} · ${t('Gains ({mois})', { mois: nomDuMois(parrainage.periode, locale) })} : ${
+                                // Les gains arrivent en euros ou en francs selon le paiement : sans
+                                // commission, on ne devine pas une devise, on le dit.
+                                parrainage.totaux.length === 0
+                                    ? t('Aucun pour l’instant')
+                                    : parrainage.totaux.map((tot) => formaterMontant(tot.commission, tot.devise)).join(' + ')
+                            }`}
+                            href="/center/parrainage"
+                        />
+                    )}
+                    <Rubrique
+                        icone={<Users className="h-5 w-5" aria-hidden="true" />}
+                        titre={t('Équipe')}
+                        etat={
+                            equipe.invitations > 0 ? (
+                                <EtatNeutre>
+                                    {equipe.invitations > 1 ? t('{n} invitations', { n: nombre(equipe.invitations) }) : t('{n} invitation', { n: nombre(equipe.invitations) })}
+                                </EtatNeutre>
+                            ) : undefined
+                        }
+                        resume={[
+                            equipe.responsables > 1 ? t('{n} responsables', { n: nombre(equipe.responsables) }) : t('{n} responsable', { n: nombre(equipe.responsables) }),
+                            equipe.enseignants > 1 ? t('{n} enseignants', { n: nombre(equipe.enseignants) }) : t('{n} enseignant', { n: nombre(equipe.enseignants) }),
+                            equipe.classes > 1 ? t('{n} classes', { n: nombre(equipe.classes) }) : t('{n} classe', { n: nombre(equipe.classes) }),
+                        ].join(' · ')}
+                        href="/center/equipe"
+                    />
+                    <Rubrique
                         icone={<Globe className="h-5 w-5" aria-hidden="true" />}
                         titre={t('Adresse web')}
-                        etat={domainesActifs.length > 0 ? <EtatOk>{t('Adresse propre active')}</EtatOk> : <EtatNeutre>{t('Adresse PrePla')}</EtatNeutre>}
-                        lien={{
-                            libelle: adresse.domaines.length > 0 ? t('Demander un changement') : t('Demander une adresse à votre nom'),
-                            href: PLATEFORME_WHATSAPP_URL,
-                            externe: true,
-                        }}
+                        etat={domainesActifs.length > 0 ? <EtatOk>{t('Active')}</EtatOk> : undefined}
+                        resume={principal ? principal.host : adresse.commune}
                     >
                         <Ligne libelle={t('Adresse PrePla')}>{adresse.commune}</Ligne>
-                        {principal && <Ligne libelle={t('Votre adresse')}>{principal.host}</Ligne>}
                         {adresse.domaines.length > 0 ? (
-                            <ul className="space-y-1.5">
+                            <ul className="divide-y divide-border">
                                 {adresse.domaines.map((d) => (
-                                    <li key={d.id} className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2">
+                                    <li key={d.id} className="flex min-h-12 items-center justify-between gap-2 py-1.5">
                                         <span className="min-w-0">
                                             <span className="block truncate font-medium">{d.host}</span>
-                                            <span className="text-xs text-muted-foreground">
+                                            <span className="text-[13px] text-muted-foreground">
                                                 {d.type === 'subdomain' ? t('Sous-domaine PrePla') : t('Domaine propre')}
                                                 {d.principal ? t(' · principale') : ''}
                                             </span>
@@ -306,119 +343,38 @@ export default function ParametresDuCentre({ centre, identite, examens, adresse,
                                 ))}
                             </ul>
                         ) : (
-                            <p className="text-muted-foreground">
-                                {t('Vos élèves peuvent entrer par une adresse à votre nom (sous-domaine ou domaine propre). L’équipe PrePla la met en place pour vous.')}
-                            </p>
+                            <p className="text-muted-foreground">{t('Vos élèves peuvent entrer par une adresse à votre nom. L’équipe PrePla la met en place pour vous.')}</p>
                         )}
-                    </Carte>
+                        <a href={PLATEFORME_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary">
+                            {adresse.domaines.length > 0 ? t('Demander un changement') : t('Demander une adresse à votre nom')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </a>
+                    </Rubrique>
+                </ul>
 
-                    {/* Formule et sieges */}
-                    <Carte
-                        icone={<Wallet className="h-5 w-5" aria-hidden="true" />}
-                        titre={t('Formule et sièges')}
-                        etat={<EtatNeutre>{t(f.titre)}</EtatNeutre>}
-                        lien={{ libelle: t('Changer de formule'), href: PLATEFORME_WHATSAPP_URL, externe: true }}
-                    >
-                        <p className="text-muted-foreground">{t(f.texte)}</p>
-                        <div>
-                            <div className="flex items-baseline justify-between gap-3">
-                                <span className="text-muted-foreground">{t('Sièges utilisés')}</span>
-                                <span className="font-semibold tabular-nums">
-                                    {nombre(formule.sieges_utilises)} / {nombre(limite)}
-                                </span>
-                            </div>
-                            <div
-                                className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted"
-                                role="progressbar"
-                                aria-label={t('Sièges utilisés')}
-                                aria-valuemin={0}
-                                aria-valuemax={limite}
-                                aria-valuenow={formule.sieges_utilises}
-                            >
-                                <div className={`h-full rounded-full ${presquePlein ? 'bg-amber-500' : 'bg-primary'}`} style={{ width: `${part}%` }} />
-                            </div>
-                            {presquePlein && <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">{t('Presque plein : demandez des sièges en plus.')}</p>}
-                        </div>
-                        <Ligne libelle={t('Élèves actifs ({mois})', { mois: nomDuMois(formule.mois, locale) })}>
-                            <span className="tabular-nums">{nombre(formule.eleves_actifs)}</span>
-                        </Ligne>
-                        {formule.formule === 'paliers' && <Ligne libelle={t('Palier du mois')}>{PALIERS[formule.palier] ? t(PALIERS[formule.palier]) : formule.palier}</Ligne>}
-                    </Carte>
-
-                    {/* Acces vendus : en formule revente seulement */}
-                    {acces && (
-                        <Carte
-                            icone={<KeyRound className="h-5 w-5" aria-hidden="true" />}
-                            titre={t('Accès vendus')}
-                            etat={acces.en_cours > 0 ? <EtatOk>{t('{n} en cours', { n: nombre(acces.en_cours) })}</EtatOk> : <EtatNeutre>{t('Aucun en cours')}</EtatNeutre>}
-                            lien={{ libelle: t('Gérer les accès'), href: '/center/acces' }}
+                {parrainage && (
+                    <div className="flex items-center gap-2">
+                        <span className="min-w-0 flex-1 truncate rounded-lg border border-border bg-muted/40 px-3 py-2.5 text-sm" title={parrainage.lien}>
+                            {parrainage.lien}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={copier}
+                            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-semibold hover:bg-muted"
                         >
-                            <Ligne libelle={t('Élèves avec un accès')}>{nombre(acces.en_cours)}</Ligne>
-                            <Ligne libelle={t('Prix d’un accès')}>
-                                {acces.prix !== null
-                                    ? `${nombre(acces.prix)} ${acces.devise === 'XAF' ? 'FCFA' : acces.devise}`
-                                    : t('Non fixé')}
-                            </Ligne>
-                            <Ligne libelle={t('Durée')}>
-                                {acces.duree_jours > 1 ? t('{n} jours', { n: nombre(acces.duree_jours) }) : t('{n} jour', { n: nombre(acces.duree_jours) })}
-                            </Ligne>
-                        </Carte>
-                    )}
-
-                    {/* Parrainage */}
-                    {parrainage && (
-                        <Carte
-                            icone={<Gift className="h-5 w-5" aria-hidden="true" />}
-                            titre={t('Parrainage')}
-                            etat={<EtatNeutre>{t('{taux} % reversés', { taux: parrainage.taux })}</EtatNeutre>}
-                            lien={{ libelle: t('Voir le parrainage'), href: '/center/parrainage' }}
-                        >
-                            <div className="flex items-center gap-2 rounded-lg border border-border bg-background p-2">
-                                <span className="min-w-0 flex-1 truncate font-mono text-xs" title={parrainage.lien}>{parrainage.lien}</span>
-                                <button
-                                    type="button"
-                                    onClick={copier}
-                                    className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-primary hover:bg-primary/10"
-                                >
-                                    {copie ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
-                                    {copie ? t('Copié') : t('Copier')}
-                                </button>
-                            </div>
-                            <Ligne libelle={t('Comptes parrainés')}>{nombre(parrainage.comptes)}</Ligne>
-                            <Ligne libelle={t('Gains ({mois})', { mois: nomDuMois(parrainage.periode, locale) })}>
-                                {/* Les gains arrivent en euros ou en francs selon le paiement : sans
-                                    commission, on ne devine pas une devise, on le dit. */}
-                                {parrainage.totaux.length === 0
-                                    ? t('Aucun pour l’instant')
-                                    : parrainage.totaux.map((tot) => formaterMontant(tot.commission, tot.devise)).join(' + ')}
-                            </Ligne>
-                        </Carte>
-                    )}
-
-                    {/* Equipe */}
-                    <Carte
-                        icone={<Users className="h-5 w-5" aria-hidden="true" />}
-                        titre={t('Équipe')}
-                        etat={equipe.invitations > 0 ? (
-                            <EtatNeutre>
-                                {equipe.invitations > 1
-                                    ? t('{n} invitations', { n: nombre(equipe.invitations) })
-                                    : t('{n} invitation', { n: nombre(equipe.invitations) })}
-                            </EtatNeutre>
-                        ) : undefined}
-                        lien={{ libelle: t('Gérer l’équipe'), href: '/center/equipe' }}
-                    >
-                        <Ligne libelle={t('Responsables')}>{nombre(equipe.responsables)}</Ligne>
-                        <Ligne libelle={t('Enseignants')}>{nombre(equipe.enseignants)}</Ligne>
-                        <Ligne libelle={t('Classes ouvertes')}>{nombre(equipe.classes)}</Ligne>
-                    </Carte>
-                </div>
+                            {copie ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+                            {copie ? t('Copié') : t('Copier le lien')}
+                        </button>
+                    </div>
+                )}
 
                 {drive && <StockageDrive drive={drive} />}
 
-                <p className="text-center text-xs text-muted-foreground">
+                <p className="text-center text-[13px] text-muted-foreground">
                     {t('Votre compte personnel (nom, mot de passe, langue) se règle dans')}{' '}
-                    <Link href="/settings/profile" className="font-medium text-foreground underline underline-offset-2">{t('Mon compte')}</Link>.
+                    <Link href="/settings/profile" className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-2">
+                        {t('Mon compte')}
+                    </Link>
+                    .
                 </p>
             </div>
         </AppLayout>
@@ -433,7 +389,7 @@ function StockageDrive({ drive }: { drive: EtatDrive }) {
     const action = (nom: string) => router.post(route(nom), {}, { preserveScroll: true, onStart: () => setOccupe(true), onFinish: () => setOccupe(false) });
 
     return (
-        <section aria-labelledby="stockage-drive" className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm md:p-5">
+        <section aria-labelledby="stockage-drive" className="space-y-3 border-t border-border pt-4">
             <header className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2.5">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Cloud className="h-5 w-5" aria-hidden="true" /></span>

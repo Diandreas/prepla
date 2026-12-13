@@ -23,24 +23,18 @@ export default function Leaderboard({ entries, currentUserId }: Props) {
         <AppLayout>
             <Head title="Classement" />
             <div className="mx-auto max-w-2xl space-y-3 px-4 pt-3 pb-6 md:py-8">
-                <div className="flex items-end justify-between gap-3 px-1">
-                    <div>
-                        <h1 className="text-foreground text-lg leading-tight font-extrabold md:text-2xl">Classement</h1>
-                        <p className="text-muted-foreground text-sm">XP gagnés cette semaine</p>
-                    </div>
-                    {monRang >= 0 && (
-                        <p className="text-primary-texte text-sm font-bold">
-                            Tu es {monRang + 1}
-                            <sup>{monRang === 0 ? 'er' : 'e'}</sup>
-                        </p>
-                    )}
+                {/* « Classement » est deja dans l'en-tete : le titre reste pour les lecteurs d'ecran. */}
+                <h1 className="sr-only">Classement</h1>
+                <div className="flex min-h-11 items-center justify-between gap-3 px-1">
+                    <p className="text-muted-foreground text-[15px]">XP gagnés cette semaine</p>
+                    {monRang >= 0 && <p className="text-primary-texte text-[15px] font-bold">Tu es n° {monRang + 1}</p>}
                 </div>
 
                 {entries.length === 0 ? (
-                    <div className="border-border space-y-2 rounded-2xl border px-4 py-8 text-center">
+                    <div className="space-y-2 px-4 py-8 text-center">
                         <Illustration src="/illustrations/etats/classement-vide.webp" alt="Un podium encore vide" size={130} />
                         <p className="text-foreground text-base font-bold">Personne encore cette semaine.</p>
-                        <p className="text-muted-foreground text-sm">Termine un exercice pour gagner des XP et entrer au classement.</p>
+                        <p className="text-muted-foreground text-[15px]">Termine un exercice pour gagner des XP et entrer au classement.</p>
                     </div>
                 ) : (
                     <ol className="border-border divide-border divide-y overflow-hidden rounded-2xl border">
@@ -63,7 +57,7 @@ export default function Leaderboard({ entries, currentUserId }: Props) {
                                     </span>
                                     <span className="text-foreground min-w-0 flex-1 truncate text-[15px] font-bold">
                                         {entry.user?.name ?? 'Utilisateur'}
-                                        {moi && <span className="text-primary-texte ml-1.5 text-xs font-bold">(toi)</span>}
+                                        {moi && <span className="text-primary-texte ml-1.5 text-sm font-bold">(toi)</span>}
                                     </span>
                                     <span className="inline-flex shrink-0 items-center gap-1 text-sm font-black text-amber-700 tabular-nums dark:text-amber-300">
                                         <Trophy className="h-4 w-4" aria-hidden="true" />
@@ -73,6 +67,15 @@ export default function Leaderboard({ entries, currentUserId }: Props) {
                             );
                         })}
                     </ol>
+                )}
+
+                {entries.length > 0 && entries.length < 3 && (
+                    <div className="flex items-center gap-3 px-1 pt-2">
+                        <Illustration src="/illustrations/etats/classement-vide.webp" alt="" size={72} className="mx-0 shrink-0" />
+                        <p className="text-muted-foreground text-[15px] leading-snug">
+                            À plusieurs, c'est plus motivant : invite ta classe à faire un exercice cette semaine.
+                        </p>
+                    </div>
                 )}
             </div>
         </AppLayout>

@@ -83,11 +83,12 @@ function LogoPrePla() {
                         className="bg-[#1f5fb8]/10 text-[#1f5fb8] dark:bg-[#7db4f0]/15 dark:text-[#9cc6f5]"
                         style={{
                             marginLeft: '0.3rem',
-                            padding: '0.1rem 0.3rem',
+                            padding: '0 0.25rem',
                             borderRadius: '0.2rem',
-                            fontSize: '0.5rem',
+                            // 12 px : le minimum lisible pour un badge (8 px avant).
+                            fontSize: '0.75rem',
                             fontWeight: 700,
-                            letterSpacing: '0.08em',
+                            letterSpacing: '0.04em',
                             textTransform: 'uppercase' as const,
                         }}
                     >IA</span>

@@ -1,5 +1,6 @@
 import { instanceCourante } from '@/lib/instance';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { ArrowLeft, Lock, Star } from 'lucide-react';
 import * as Flags from 'country-flag-icons/react/3x2';
 import { type ReactNode, useMemo, useState } from 'react';
 
@@ -53,7 +54,7 @@ export const TXT = {
         nouvelles: 'nouvelle(s) étoile(s) !', ecoute: 'Écoute et touche la bonne image', lis: 'Lis le mot et touche la bonne image',
         paires: "Retourne les cartes et trouve les paires : l'image et son mot", decouvre: 'Touche la carte pour entendre le mot',
         reecouter: 'Réécouter', suivantMot: 'Suivant', fini: "J'ai fini !", verrouEtoiles: 'Gagne des étoiles au thème d’avant pour ouvrir celui-ci',
-        verrouPlus: 'Demande à tes parents de débloquer ce thème', choisis: 'Choisis un jeu', mots: 'Les mots du thème', essais: 'essais',
+        verrouPlus: 'Demande à tes parents de débloquer ce thème', choisis: 'Choisis un jeu', choisisTheme: 'Choisis un thème', mots: 'Les mots du thème', essais: 'essais',
         dis: 'Écoute bien, puis dis le mot au micro', appuie: 'Appuie et parle', jecoute: "Je t'écoute…", reflechis: 'Je réfléchis…',
         reessaie: 'Essaie encore !', entendu: "J'ai entendu", passer: 'Passer', onContinue: 'On continue !',
         micro: "Le micro ne marche pas. Demande à un adulte de l'autoriser, ou passe ce jeu.", panne: "Oups, je n'ai pas pu t'écouter. Réessaie !", silence: "Je n'ai rien entendu. Parle plus fort, tout près du micro !",
@@ -65,7 +66,7 @@ export const TXT = {
         nouvelles: 'new star(s)!', ecoute: 'Listen and tap the right picture', lis: 'Read the word and tap the right picture',
         paires: 'Turn the cards and find the pairs: the picture and its word', decouvre: 'Tap the card to hear the word',
         reecouter: 'Listen again', suivantMot: 'Next', fini: "I'm done!", verrouEtoiles: 'Win stars in the previous topic to open this one',
-        verrouPlus: 'Ask your parents to unlock this topic', choisis: 'Choose a game', mots: 'Words in this topic', essais: 'tries',
+        verrouPlus: 'Ask your parents to unlock this topic', choisis: 'Choose a game', choisisTheme: 'Choose a topic', mots: 'Words in this topic', essais: 'tries',
         dis: 'Listen carefully, then say the word into the microphone', appuie: 'Tap and speak', jecoute: "I'm listening…", reflechis: 'Thinking…',
         reessaie: 'Try again!', entendu: 'I heard', passer: 'Skip', onContinue: "Let's go on!",
         micro: "The microphone isn't working. Ask a grown-up to allow it, or skip this game.", panne: "Oops, I couldn't hear you. Try again!", silence: "I didn't hear anything. Speak louder, close to the microphone!",
@@ -108,31 +109,52 @@ export default function KidsLayout({ titre, enfant, children, retour }: { titre:
     const [porte, setPorte] = useState(false);
     const aide = enfant?.aide ?? 'fr';
     const t = TXT[aide];
+    const connecte = Boolean((usePage().props as { auth?: { user?: unknown } }).auth?.user);
+    const mascotte = instanceCourante().mascotte;
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-sky-200 via-sky-100 to-amber-50 font-sans text-slate-800">
+        <div className="min-h-screen bg-gradient-to-b from-sky-100 via-sky-50 to-amber-50 font-sans text-slate-800">
             <Head title={`${titre} · ${instanceCourante().nom} Kids`} />
-            <header className="sticky top-0 z-30 border-b border-white/60 bg-white/70 backdrop-blur">
-                <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">
+            <header className="sticky top-0 z-30 border-b border-sky-200/70 bg-white">
+                <div className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-4">
                     {retour ? (
-                        <Link href={retour} className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm" aria-label={t.retour}>←</Link>
+                        <Link href={retour} className="-ml-2 flex h-11 w-11 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100" aria-label={t.retour}>
+                            <ArrowLeft className="h-6 w-6" aria-hidden="true" />
+                        </Link>
                     ) : (
-                        <img src={RENARD} alt="" className="h-12 w-12 object-contain" />
+                        <Link href={route('kids.accueil')} className="flex h-11 items-center gap-2" aria-label={`${instanceCourante().nom} Kids`}>
+                            {mascotte && <img src={RENARD} alt="" className="h-9 w-9 object-contain" />}
+                            <span className={`whitespace-nowrap text-lg font-black tracking-tight ${enfant ? 'hidden sm:inline' : ''}`}>
+                                {instanceCourante().nom} <span className="rounded-lg bg-amber-400 px-1.5 text-amber-950">Kids</span>
+                            </span>
+                        </Link>
                     )}
-                    <span className={`whitespace-nowrap text-lg font-black tracking-tight ${enfant ? 'hidden sm:inline' : ''}`}>
-                        PrePla <span className="rounded-lg bg-amber-400 px-1.5 text-amber-950">Kids</span>
-                    </span>
-                    {enfant && (
+                    {enfant ? (
                         <div className="ml-auto flex items-center gap-2">
-                            <span className="flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-100 px-3 py-1.5 text-sm font-black text-amber-700" title={t.etoiles}>⭐ {enfant.etoiles}</span>
-                            {enfant.serie > 0 && <span className="hidden items-center gap-1 rounded-full bg-orange-100 px-3 py-1.5 text-sm font-black text-orange-700 sm:flex" title={t.jours}>🔥 {enfant.serie}</span>}
-                            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-2xl shadow-sm" title={enfant.prenom}>{enfant.avatar}</span>
-                            <button type="button" onClick={() => setPorte(true)} className="h-10 whitespace-nowrap rounded-full bg-slate-800 px-3 text-xs font-bold text-white" aria-label={t.parents}>🔒<span className="hidden sm:inline"> {t.parents}</span></button>
+                            <span className="flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-amber-100 px-3 text-base font-black text-amber-800" aria-label={`${enfant.etoiles} ${t.etoiles}`}>
+                                <Star className="h-5 w-5 fill-amber-400 text-amber-500" aria-hidden="true" /> {enfant.etoiles}
+                            </span>
+                            {enfant.serie > 0 && <span className="hidden h-11 items-center gap-1 rounded-full bg-orange-100 px-3 text-base font-black text-orange-800 sm:flex" aria-label={`${enfant.serie} ${t.jours}`}>🔥 {enfant.serie}</span>}
+                            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sky-50 text-2xl ring-1 ring-sky-200" title={enfant.prenom} aria-label={enfant.prenom} role="img">{enfant.avatar}</span>
+                            <button
+                                type="button"
+                                onClick={() => setPorte(true)}
+                                className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-slate-100 px-3 text-sm font-bold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-200"
+                                aria-label={t.parents}
+                            >
+                                <Lock className="h-5 w-5" aria-hidden="true" /><span className="hidden sm:inline">{t.parents}</span>
+                            </button>
                         </div>
+                    ) : (
+                        !connecte && (
+                            <Link href={route('login')} className="ml-auto flex h-11 items-center rounded-full px-4 text-base font-bold text-sky-800 hover:bg-sky-50">
+                                Se connecter
+                            </Link>
+                        )
                     )}
                 </div>
             </header>
-            <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+            <main className="mx-auto max-w-5xl px-4 py-5">{children}</main>
             {porte && <PorteParent aide={aide} onFermer={() => setPorte(false)} />}
         </div>
     );

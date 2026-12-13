@@ -2,7 +2,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { Illustration } from '@/components/illustration';
 import BandeauLive from '@/components/live/bandeau-live';
-import { ArrowRight, CheckCircle2, Circle, Lock } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ChevronRight, Circle, Lock } from 'lucide-react';
 
 interface EtapeDeLEleve {
     id: number;
@@ -30,107 +30,126 @@ interface Parcours {
 export default function MonParcours({ classe, parcours, devoirsEnAttente }: { classe: string | null; parcours: Parcours | null; devoirsEnAttente: number }) {
     const { flash } = usePage().props as { flash?: { success?: string } };
 
+    const etapeEnCours = parcours?.etapes.find((e) => e.statut === 'en_cours') ?? null;
+
     return (
         <AppLayout>
             <Head title="Mon parcours" />
-            <div className="mx-auto w-full max-w-3xl space-y-6 p-4 md:p-6">
+            <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pt-3 pb-6 sm:py-8">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Mon parcours</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <h1 className="text-foreground text-xl font-black tracking-tight sm:text-2xl">Mon parcours</h1>
+                    <p className="text-muted-foreground mt-0.5 text-sm">
                         {classe ? `Préparé par ton centre pour ta classe « ${classe} ».` : 'Préparé par ton centre pour ta classe.'}
                     </p>
                 </div>
 
-                {/* Les lives de sa classe : en cours, ou le prochain. */}
-                <BandeauLive />
-
                 {flash?.success && (
-                    <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
+                    <p role="status" className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-[15px] text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
                         {flash.success}
+                    </p>
+                )}
+
+                {/* L'action du jour d'abord : le devoir à rendre. */}
+                {devoirsEnAttente > 0 && (
+                    <div className="border-primary/25 bg-primary/5 rounded-2xl border p-4">
+                        <p className="text-foreground text-[15px] font-bold">
+                            Tu as {devoirsEnAttente} devoir{devoirsEnAttente > 1 ? 's' : ''} à faire
+                        </p>
+                        <p className="text-muted-foreground mt-0.5 text-sm">Commence par là, ton parcours t’attend juste après.</p>
+                        <Link
+                            href={route('devoirs.index')}
+                            data-action-principale
+                            className="bg-primary text-primary-foreground focus-visible:ring-ring mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-base font-bold hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none"
+                        >
+                            Faire mon devoir <ArrowRight className="size-5" aria-hidden="true" />
+                        </Link>
                     </div>
                 )}
 
-                {devoirsEnAttente > 0 && (
-                    <Link
-                        href={route('devoirs.index')}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200"
-                    >
-                        <span>
-                            Tu as {devoirsEnAttente} devoir{devoirsEnAttente > 1 ? 's' : ''} à faire : commence par là.
-                        </span>
-                        <ArrowRight size={18} aria-hidden="true" />
-                    </Link>
-                )}
+                {/* Puis les cours en direct de sa classe, en ligne de liste. */}
+                <BandeauLive ligne />
 
                 {!classe ? (
-                    <div className="flex items-center gap-3 rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
-                        <Illustration src="/illustrations/etats/premiere-lecon.webp" alt="" size={64} className="mx-0 shrink-0" />
-                        <p className="min-w-0 flex-1">
-                            Tu n’es dans aucune classe pour le moment.{' '}
-                            <Link href={route('center.join')} className="font-semibold text-primary hover:underline">Rejoindre une classe</Link>
-                        </p>
-                    </div>
+                    <section className="flex flex-col items-center px-2 py-4 text-center">
+                        <Illustration src="/illustrations/etats/premiere-lecon.webp" alt="" size={112} className="mb-2" />
+                        <p className="text-foreground text-lg font-black">Pas encore de classe</p>
+                        <p className="text-muted-foreground mt-1 max-w-sm text-[15px] leading-relaxed">Entre le code que t’a donné ton enseignant pour voir ton parcours.</p>
+                        <Link
+                            href={route('center.join')}
+                            className="bg-primary text-primary-foreground focus-visible:ring-ring mt-4 flex h-12 w-full max-w-sm items-center justify-center rounded-xl px-4 text-base font-bold hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none"
+                        >
+                            Rejoindre une classe
+                        </Link>
+                    </section>
                 ) : !parcours || parcours.total === 0 ? (
-                    <div className="flex items-center gap-3 rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
-                        <Illustration src="/illustrations/etats/carnet-vide.webp" alt="" size={64} className="mx-0 shrink-0" />
-                        <p className="min-w-0 flex-1">Ton centre n’a pas encore préparé le parcours de ta classe. Ton enseignant te donnera bientôt du travail.</p>
-                    </div>
+                    <section className="flex flex-col items-center px-2 py-4 text-center">
+                        <Illustration src="/illustrations/etats/carnet-vide.webp" alt="" size={112} className="mb-2" />
+                        <p className="text-foreground text-lg font-black">Parcours en préparation</p>
+                        <p className="text-muted-foreground mt-1 max-w-sm text-[15px] leading-relaxed">
+                            Ton centre n’a pas encore préparé le parcours de ta classe. Ton enseignant te donnera bientôt du travail.
+                        </p>
+                    </section>
                 ) : (
-                    <section aria-labelledby="etapes" className="space-y-3">
-                        <div className="flex items-center justify-between">
-                            <h2 id="etapes" className="text-sm font-bold">Étapes</h2>
-                            <span className="text-xs text-muted-foreground tabular-nums">
+                    <section aria-labelledby="etapes" className="space-y-2">
+                        <div className="flex items-baseline justify-between gap-2 px-1">
+                            <h2 id="etapes" className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
+                                Étapes
+                            </h2>
+                            <span className="text-muted-foreground text-sm tabular-nums">
                                 {parcours.faites}/{parcours.total} faite{parcours.faites > 1 ? 's' : ''}
                             </span>
                         </div>
                         {parcours.termine && (
-                            <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
+                            <p className="rounded-2xl border border-emerald-300 bg-emerald-50 p-3 text-[15px] text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
                                 Tu as terminé ton parcours. Bravo ! Ton enseignant t’en préparera la suite.
-                            </div>
+                            </p>
                         )}
-                        <ol className="space-y-2">
+                        <ol className="border-border divide-border divide-y overflow-hidden rounded-2xl border">
                             {parcours.etapes.map((etape) => {
+                                const enCours = etape.statut === 'en_cours';
+                                const meta = [
+                                    `Étape ${etape.numero}/${etape.total}`,
+                                    etape.competence,
+                                    etape.seuil_reussite && etape.statut !== 'fait' ? `à réussir à ${etape.seuil_reussite} %` : null,
+                                ]
+                                    .filter(Boolean)
+                                    .join(' · ');
                                 const contenu = (
                                     <>
                                         <span className="shrink-0">
                                             {etape.statut === 'fait' ? (
-                                                <CheckCircle2 size={20} className="text-emerald-600" aria-label="Faite" />
-                                            ) : etape.statut === 'en_cours' ? (
-                                                <Circle size={20} className="text-primary" aria-label="En cours" />
+                                                <CheckCircle2 className="size-5 text-emerald-600 dark:text-emerald-400" aria-label="Faite" />
+                                            ) : enCours ? (
+                                                <Circle className="text-primary-texte size-5" aria-label="En cours" />
                                             ) : (
-                                                <Lock size={18} className="text-muted-foreground" aria-label="À venir" />
+                                                <Lock className="text-muted-foreground size-[18px]" aria-label="À venir" />
                                             )}
                                         </span>
                                         <span className="min-w-0 flex-1">
-                                            <span className="block text-xs text-muted-foreground">
-                                                Étape {etape.numero} sur {etape.total}
-                                                {etape.competence && ` · ${etape.competence}`}
+                                            <span className={`block truncate text-[15px] leading-tight font-bold ${etape.statut === 'a_venir' ? 'text-muted-foreground' : 'text-foreground'}`}>
+                                                {etape.titre}
                                             </span>
-                                            <span className="block truncate text-sm font-bold">{etape.titre}</span>
-                                            {etape.consigne && etape.statut === 'en_cours' && <span className="mt-1 block text-xs">{etape.consigne}</span>}
-                                            {etape.seuil_reussite && etape.statut !== 'fait' && (
-                                                <span className="mt-0.5 block text-xs text-muted-foreground">À réussir à {etape.seuil_reussite} % au moins</span>
-                                            )}
+                                            <span className="text-muted-foreground mt-0.5 block truncate text-sm">{meta}</span>
+                                            {etape.consigne && enCours && <span className="text-foreground mt-1 block text-sm leading-snug">{etape.consigne}</span>}
                                         </span>
-                                        {etape.statut === 'en_cours' && <ArrowRight size={18} className="shrink-0 text-primary" aria-hidden="true" />}
+                                        {etape.statut !== 'a_venir' && <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />}
                                     </>
                                 );
-                                const classes = `flex items-center gap-3 rounded-xl border p-4 ${
-                                    etape.statut === 'en_cours' ? 'border-primary/50 bg-primary/5' : 'border-border bg-card'
-                                } ${etape.statut === 'a_venir' ? 'opacity-70' : ''}`;
+                                const classes = `flex min-h-16 items-center gap-3 px-4 py-2.5 ${enCours ? 'bg-primary/5' : ''}`;
+                                const lien = `${classes} hover:bg-muted/50 focus-visible:ring-ring transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset`;
 
                                 // On refait une étape faite si on veut ; celle à venir attend son tour.
                                 return (
-                                    <li key={etape.id}>
+                                    <li key={etape.id} aria-current={enCours ? 'step' : undefined}>
                                         {etape.statut === 'a_venir' ? (
                                             <div className={classes}>{contenu}</div>
                                         ) : etape.kind === 'replay' ? (
                                             // Le replay part vers l'enregistrement (Drive, YouTube…) : lien classique, nouvel onglet.
-                                            <a href={etape.url} target="_blank" rel="noopener noreferrer" className={`${classes} transition hover:border-primary/40`}>
+                                            <a href={etape.url} target="_blank" rel="noopener noreferrer" className={lien}>
                                                 {contenu}
                                             </a>
                                         ) : (
-                                            <Link href={etape.url} className={`${classes} transition hover:border-primary/40`}>
+                                            <Link href={etape.url} className={lien}>
                                                 {contenu}
                                             </Link>
                                         )}
@@ -138,6 +157,16 @@ export default function MonParcours({ classe, parcours, devoirsEnAttente }: { cl
                                 );
                             })}
                         </ol>
+                        {/* Sans devoir en attente, l'étape en cours est l'action du jour : elle a son bouton. */}
+                        {etapeEnCours && devoirsEnAttente === 0 && etapeEnCours.kind !== 'replay' && (
+                            <Link
+                                href={etapeEnCours.url}
+                                data-action-principale
+                                className="bg-primary text-primary-foreground focus-visible:ring-ring mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-base font-bold hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none"
+                            >
+                                Continuer : étape {etapeEnCours.numero} <ArrowRight className="size-5" aria-hidden="true" />
+                            </Link>
+                        )}
                     </section>
                 )}
             </div>

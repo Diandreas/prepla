@@ -1,5 +1,6 @@
 import { instanceCourante } from '@/lib/instance';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { BookOpen, Clock, Flame, Gamepad2, Pencil, Play, Plus, Star } from 'lucide-react';
 import { useState } from 'react';
 import KidsLayout, { Drapeau } from '@/layouts/kids-layout';
 
@@ -29,19 +30,19 @@ function Formulaire({ enfant, avatars, langues, onFini }: { enfant?: Enfant; ava
         if (enfant) form.put(route('kids.enfants.update', enfant.id), o);
         else form.post(route('kids.enfants.store'), o);
     };
-    const pastille = (actif: boolean) => `rounded-2xl border-2 px-3 py-2 font-bold transition ${actif ? 'border-sky-400 bg-sky-50' : 'border-slate-200 bg-white'}`;
+    const pastille = (actif: boolean) => `min-h-11 rounded-2xl border-2 px-3 py-1.5 text-base font-bold transition ${actif ? 'border-sky-600 bg-sky-50' : 'border-slate-200 bg-white'}`;
 
     return (
         <form onSubmit={envoyer} className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block">
                     <span className="text-sm font-bold text-slate-600">Prénom</span>
-                    <input required maxLength={40} value={form.data.prenom} onChange={(e) => form.setData('prenom', e.target.value)} className="mt-1 h-12 w-full rounded-2xl border-2 border-slate-200 px-3 font-bold" />
-                    {form.errors.prenom && <span className="text-xs text-rose-600">{form.errors.prenom}</span>}
+                    <input required maxLength={40} value={form.data.prenom} onChange={(e) => form.setData('prenom', e.target.value)} className="mt-1 h-12 w-full rounded-2xl border-2 border-slate-200 bg-white px-3 text-base font-bold text-slate-800 focus:border-sky-500 focus:outline-none" />
+                    {form.errors.prenom && <span className="mt-1 block text-sm text-rose-700">{form.errors.prenom}</span>}
                 </label>
                 <label className="block">
                     <span className="text-sm font-bold text-slate-600">Âge</span>
-                    <input required type="number" min={3} max={14} value={form.data.age} onChange={(e) => form.setData('age', e.target.value)} className="mt-1 h-12 w-full rounded-2xl border-2 border-slate-200 px-3 font-bold" />
+                    <input required type="number" min={3} max={14} value={form.data.age} onChange={(e) => form.setData('age', e.target.value)} className="mt-1 h-12 w-full rounded-2xl border-2 border-slate-200 bg-white px-3 text-base font-bold text-slate-800 focus:border-sky-500 focus:outline-none" />
                 </label>
             </div>
             <fieldset>
@@ -69,8 +70,8 @@ function Formulaire({ enfant, avatars, langues, onFini }: { enfant?: Enfant; ava
                 </div>
             </fieldset>
             <div className="flex gap-2">
-                <button type="button" onClick={onFini} className="h-12 rounded-2xl bg-slate-100 px-5 font-bold text-slate-600">Annuler</button>
-                <button type="submit" disabled={form.processing} className="h-12 flex-1 rounded-2xl bg-sky-700 font-black text-white">{enfant ? 'Enregistrer' : 'Ajouter'}</button>
+                <button type="button" onClick={onFini} className="h-12 rounded-2xl border-2 border-slate-200 bg-white px-5 text-base font-bold text-slate-700">Annuler</button>
+                <button type="submit" disabled={form.processing} className="h-12 flex-1 rounded-2xl bg-sky-700 text-base font-black text-white disabled:opacity-60">{enfant ? 'Enregistrer' : 'Ajouter'}</button>
             </div>
         </form>
     );
@@ -89,85 +90,84 @@ export default function Parents({ enfants, langues, avatars, premium, gratuits, 
 
     return (
         <KidsLayout titre="Espace parent">
-            <div className="space-y-6">
-                <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                        <h1 className="text-3xl font-black tracking-tight">Espace parent</h1>
-                        <p className="font-medium text-slate-600">Ajoutez vos enfants, puis laissez-les jouer : vous suivez ici leurs progrès.</p>
-                    </div>
-                    {enfants.length > 0 && (
-                        <Link href={route('kids.accueil')} className="flex h-12 items-center rounded-2xl bg-amber-400 px-5 font-black text-amber-950 shadow-[0_4px_0_0_#d97706]">▶ Faire jouer un enfant</Link>
-                    )}
+            <div className="mx-auto max-w-2xl space-y-4">
+                <div>
+                    <h1 className="text-2xl font-black tracking-tight">Espace parent</h1>
+                    <p className="text-base font-medium text-slate-700">Ajoutez vos enfants, puis laissez-les jouer : vous suivez ici leurs progrès.</p>
                 </div>
 
                 {flash?.success && <p role="status" className="rounded-2xl bg-emerald-100 p-3 font-bold text-emerald-800">{flash.success}</p>}
 
                 {!premium && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white p-4 shadow-sm">
-                        <p className="font-medium text-slate-700">
+                    <div className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 ring-1 ring-sky-100">
+                        <p className="text-base font-medium text-slate-700">
                             Les {gratuits} premiers thèmes sont gratuits. <strong>{instanceCourante().nom} Plus</strong> ouvre les {nbThemes} thèmes pour tous vos enfants.
                         </p>
-                        <Link href={route('subscription.index')} className="rounded-2xl bg-slate-800 px-4 py-2.5 text-sm font-bold text-white">Débloquer</Link>
+                        <Link href={route('subscription.index')} className="flex h-11 shrink-0 items-center rounded-2xl bg-slate-800 px-4 text-base font-bold text-white">Débloquer</Link>
                     </div>
                 )}
 
                 {enfants.map((e) => (
-                    <div key={e.id} className="space-y-4 rounded-3xl bg-white p-5 shadow-md">
-                        <div className="flex flex-wrap items-center gap-4">
-                            <span className="text-6xl">{e.avatar}</span>
+                    <section key={e.id} className="space-y-4 rounded-2xl bg-white p-4 ring-1 ring-sky-100" aria-label={e.prenom}>
+                        <div className="flex items-center gap-3">
+                            <span className="text-5xl leading-none">{e.avatar}</span>
                             <div className="min-w-0 flex-1">
-                                <p className="text-2xl font-black">{e.prenom} <span className="text-base font-bold text-slate-400">{e.age} ans</span></p>
-                                <p className="font-semibold text-slate-500">Apprend : <Drapeau langue={e.langue} /> {langues[e.langue]?.nom}</p>
-                            </div>
-                            <div className="flex w-full gap-2 sm:w-auto">
-                                <button type="button" onClick={() => router.post(route('kids.jouer', e.id))} className="h-11 flex-1 rounded-2xl bg-sky-700 px-4 font-black text-white sm:flex-none">▶ Jouer</button>
-                                <button type="button" onClick={() => setEdition(edition === e.id ? null : e.id)} className="h-11 rounded-2xl bg-slate-100 px-4 font-bold text-slate-600">Modifier</button>
+                                <h2 className="text-xl font-black">{e.prenom} <span className="text-base font-bold text-slate-600">{e.age} ans</span></h2>
+                                <p className="text-base font-semibold text-slate-600">Apprend : <Drapeau langue={e.langue} /> {langues[e.langue]?.nom}</p>
                             </div>
                         </div>
-                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                            {[
-                                ['⭐ Étoiles', String(e.bilan.etoiles)],
-                                ['📚 Mots appris', `${e.bilan.mots_appris} / ${e.bilan.mots_total}`],
-                                ['🎮 Parties (7 j)', String(e.bilan.parties_semaine)],
-                                ['⏱️ Temps (7 j)', `${e.bilan.minutes_semaine} min`],
-                            ].map(([l, v]) => (
-                                <div key={l} className="rounded-2xl bg-sky-50 p-3">
-                                    <p className="text-xs font-bold text-slate-500">{l}</p>
-                                    <p className="text-xl font-black">{v}</p>
+                        <div className="flex gap-2">
+                            <button type="button" onClick={() => router.post(route('kids.jouer', e.id))} className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-sky-700 px-4 text-base font-black text-white">
+                                <Play className="h-5 w-5 shrink-0 fill-current" aria-hidden="true" /> <span className="truncate">Faire jouer {e.prenom}</span>
+                            </button>
+                            <button type="button" onClick={() => setEdition(edition === e.id ? null : e.id)} aria-expanded={edition === e.id} className="flex h-12 items-center gap-1.5 rounded-2xl border-2 border-slate-200 px-4 text-base font-bold text-slate-700">
+                                <Pencil className="h-4 w-4" aria-hidden="true" /> Modifier
+                            </button>
+                        </div>
+                        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-slate-100 pt-3 sm:grid-cols-4">
+                            {([
+                                [Star, 'Étoiles', String(e.bilan.etoiles)],
+                                [BookOpen, 'Mots appris', `${e.bilan.mots_appris} / ${e.bilan.mots_total}`],
+                                [Gamepad2, 'Parties (7 j)', String(e.bilan.parties_semaine)],
+                                [Clock, 'Temps (7 j)', `${e.bilan.minutes_semaine} min`],
+                            ] as const).map(([Icone, l, v]) => (
+                                <div key={l}>
+                                    <dt className="flex items-center gap-1.5 text-sm font-semibold text-slate-600"><Icone className="h-4 w-4" aria-hidden="true" /> {l}</dt>
+                                    <dd className="text-xl font-black">{v}</dd>
                                 </div>
                             ))}
-                        </div>
-                        <p className="text-sm text-slate-600">
+                        </dl>
+                        <p className="text-base text-slate-700">
                             {e.bilan.derniere ? <>Dernière partie : {new Date(e.bilan.derniere).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}. </> : <>Pas encore joué. </>}
-                            {e.bilan.serie > 1 && <>🔥 {e.bilan.serie} jours de suite. </>}
+                            {e.bilan.serie > 1 && <><Flame className="inline h-4 w-4 align-[-2px] text-orange-600" aria-hidden="true" /> {e.bilan.serie} jours de suite. </>}
                             {e.bilan.themes_finis > 0 && <>{e.bilan.themes_finis} thème(s) réussi(s).</>}
                         </p>
                         {e.bilan.a_revoir.length > 0 && (
-                            <p className="text-sm"><span className="font-bold text-slate-700">À revoir ensemble :</span> {e.bilan.a_revoir.join(', ')}</p>
+                            <p className="text-base"><span className="font-bold text-slate-800">À revoir ensemble :</span> {e.bilan.a_revoir.join(', ')}</p>
                         )}
                         {edition === e.id && (
-                            <div className="space-y-3 rounded-2xl border-2 border-slate-100 p-4">
+                            <div className="space-y-3 border-t border-slate-100 pt-4">
                                 <Formulaire enfant={e} avatars={avatars} langues={langues} onFini={() => setEdition(null)} />
-                                <button type="button" onClick={() => supprimer(e)} className="text-sm font-bold text-rose-600">Supprimer ce profil</button>
+                                <button type="button" onClick={() => supprimer(e)} className="h-11 text-base font-bold text-rose-700">Supprimer ce profil</button>
                             </div>
                         )}
-                    </div>
+                    </section>
                 ))}
 
                 {ajout ? (
-                    <div className="rounded-3xl bg-white p-5 shadow-md">
+                    <section className="rounded-2xl bg-white p-4 ring-1 ring-sky-100">
                         <h2 className="mb-3 text-xl font-black">Ajouter un enfant</h2>
                         <Formulaire avatars={avatars} langues={langues} onFini={() => setAjout(false)} />
-                    </div>
+                    </section>
                 ) : (
                     enfants.length < 6 && (
-                        <button type="button" onClick={() => setAjout(true)} className="w-full rounded-3xl border-4 border-dashed border-white bg-white/40 p-5 text-lg font-black text-slate-600">
-                            + Ajouter un enfant
+                        <button type="button" onClick={() => setAjout(true)} className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 bg-white/50 text-base font-black text-slate-700 hover:bg-white">
+                            <Plus className="h-5 w-5" aria-hidden="true" /> Ajouter un enfant
                         </button>
                     )
                 )}
 
-                <p className="text-center text-xs text-slate-500">
+                <p className="text-center text-sm text-slate-600">
                     Nous ne gardons de vos enfants que leur prénom, leur âge et leurs parties. Ils jouent depuis votre compte, sans e-mail ni mot de passe.
                 </p>
             </div>

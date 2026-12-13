@@ -1,10 +1,10 @@
-import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { useState } from 'react';
-import AppLayout from '@/layouts/app-layout';
-import { Badge } from '@/components/ui/badge';
+import { champ, erreur, libelle, LigneInterrupteur, LigneVide, Liste, MenuActions, TitreSection, Tuile } from '@/components/admin/admin-ui';
+import { BadgeStatut } from '@/components/center/liste-centre';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle2, ChevronDown, Copy, Plus, Users } from 'lucide-react';
+import AppLayout from '@/layouts/app-layout';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { CheckCircle2, ChevronDown, Copy, Plus, X } from 'lucide-react';
+import { useState } from 'react';
 
 interface Bilan {
     inscrits: number;
@@ -41,24 +41,51 @@ interface Delegue {
     etudiants: Etudiant[];
 }
 
-const champ = 'w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
 const fcfa = (n: number) => `${n.toLocaleString('fr-FR')} FCFA`;
 const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '—');
 
-type Donnees = { nom: string; telephone: string; code: string; salle: string; taux: string; reduction: string; prix_mensuel: string; prix_barre: string; actif: boolean; email: string };
-const vide: Donnees = { nom: '', telephone: '', code: '', salle: '', taux: '20', reduction: '10', prix_mensuel: '', prix_barre: '', actif: true, email: '' };
+type Donnees = {
+    nom: string;
+    telephone: string;
+    code: string;
+    salle: string;
+    taux: string;
+    reduction: string;
+    prix_mensuel: string;
+    prix_barre: string;
+    actif: boolean;
+    email: string;
+};
+const vide: Donnees = {
+    nom: '',
+    telephone: '',
+    code: '',
+    salle: '',
+    taux: '20',
+    reduction: '10',
+    prix_mensuel: '',
+    prix_barre: '',
+    actif: true,
+    email: '',
+};
 
 function Formulaire({ initial, onFini, delegue }: { initial: Donnees; onFini: () => void; delegue?: Delegue }) {
     const form = useForm<Donnees>(initial);
     function envoyer(e: React.FormEvent) {
         e.preventDefault();
-        const options = { preserveScroll: true, onSuccess: () => { form.reset(); onFini(); } };
+        const options = {
+            preserveScroll: true,
+            onSuccess: () => {
+                form.reset();
+                onFini();
+            },
+        };
         if (delegue) form.put(route('admin.delegues.update', delegue.id), options);
         else form.post(route('admin.delegues.store'), options);
     }
-    const ligne = (cle: keyof Donnees, libelle: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
-        <div>
-            <label htmlFor={`${cle}-${delegue?.id ?? 'n'}`} className="text-xs font-medium text-muted-foreground">{libelle}</label>
+    const ligne = (cle: keyof Donnees, etiquette: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+        <label className="block">
+            <span className={libelle}>{etiquette}</span>
             <input
                 id={`${cle}-${delegue?.id ?? 'n'}`}
                 value={String(form.data[cle])}
@@ -66,8 +93,8 @@ function Formulaire({ initial, onFini, delegue }: { initial: Donnees; onFini: ()
                 className={champ}
                 {...props}
             />
-            {form.errors[cle] && <p className="mt-1 text-xs text-rose-500">{form.errors[cle]}</p>}
-        </div>
+            {form.errors[cle] && <span className={erreur}>{form.errors[cle]}</span>}
+        </label>
     );
     return (
         <form onSubmit={envoyer} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -80,11 +107,21 @@ function Formulaire({ initial, onFini, delegue }: { initial: Donnees; onFini: ()
             {ligne('email', 'E-mail de son compte PrePla (facultatif)', { type: 'email', placeholder: 'pour sa page « Mon code »' })}
             {ligne('prix_mensuel', 'Prix du mois imposé, FCFA (facultatif)', { type: 'number', min: 0, placeholder: 'ex. 5000 pour une offre' })}
             {ligne('prix_barre', 'Prix barré affiché, FCFA (facultatif)', { type: 'number', min: 0, placeholder: 'ex. 7500' })}
-            <div className="flex items-end gap-3">
-                <label className="flex items-center gap-2 text-sm">
-                    <input type="checkbox" checked={form.data.actif} onChange={(e) => form.setData('actif', e.target.checked)} /> Actif
-                </label>
-                <Button type="submit" disabled={form.processing} className="ml-auto">{delegue ? 'Enregistrer' : 'Créer le délégué'}</Button>
+            <div className="sm:col-span-2 lg:col-span-4">
+                <LigneInterrupteur
+                    titre="Délégué actif"
+                    aide={form.data.actif ? 'Son code promo fonctionne.' : 'Son code promo est coupé.'}
+                    actif={form.data.actif}
+                    onChange={(v) => form.setData('actif', v)}
+                />
+            </div>
+            <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
+                <Button type="submit" disabled={form.processing} className="h-11 flex-1 sm:flex-none sm:px-6">
+                    {delegue ? 'Enregistrer' : 'Créer le délégué'}
+                </Button>
+                <Button type="button" variant="outline" className="h-11" onClick={onFini}>
+                    Fermer
+                </Button>
             </div>
         </form>
     );
@@ -107,130 +144,204 @@ export default function Delegues({ delegues, totaux }: { delegues: Delegue[]; to
         setTimeout(() => setCopie(null), 1500);
     };
     const verser = (d: Delegue) => {
-        if (window.confirm(`Marquer ${fcfa(d.bilan.du)} comme versés à ${d.nom} ?`)) router.post(route('admin.delegues.verser', d.id), {}, { preserveScroll: true });
+        if (window.confirm(`Marquer ${fcfa(d.bilan.du)} comme versés à ${d.nom} ?`))
+            router.post(route('admin.delegues.verser', d.id), {}, { preserveScroll: true });
     };
+
+    const nb = (n: number, un: string, plusieurs: string) => `${n} ${Math.abs(n) > 1 ? plusieurs : un}`;
 
     return (
         <AppLayout>
             <Head title="Délégués" />
-            <div className="mx-auto w-full max-w-6xl space-y-5 p-4 md:p-6">
-                <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight">Délégués</h1>
-                        <p className="text-sm text-muted-foreground">
+            <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pt-3 pb-4 md:p-6">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                    <div className="min-w-0">
+                        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Délégués</h1>
+                        <p className="text-muted-foreground text-sm">
                             Chaque délégué a son code promo : l'étudiant paie moins cher, le délégué touche sa part de chaque paiement Mobile Money.
                         </p>
                     </div>
-                    <Button onClick={() => setCreer((v) => !v)}><Plus className="mr-1.5 h-4 w-4" /> Nouveau délégué</Button>
+                    <Button
+                        onClick={() => setCreer((v) => !v)}
+                        variant={creer ? 'outline' : 'default'}
+                        aria-expanded={creer}
+                        className="h-11 w-full shrink-0 sm:w-auto"
+                    >
+                        {creer ? <X className="h-4 w-4" aria-hidden /> : <Plus className="h-4 w-4" aria-hidden />}{' '}
+                        {creer ? 'Fermer' : 'Nouveau délégué'}
+                    </Button>
                 </div>
 
                 {flash?.success && (
-                    <p role="status" className="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-medium text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100">
+                    <p
+                        role="status"
+                        className="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-[15px] font-medium text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100"
+                    >
                         <CheckCircle2 className="h-4 w-4 shrink-0" /> {flash.success}
                     </p>
                 )}
 
-                <div className="grid gap-3 sm:grid-cols-3">
-                    {[['Encaissé grâce aux délégués', totaux.encaisse], ['À verser aux délégués', totaux.du], ['Déjà versé', totaux.verse]].map(([libelle, n]) => (
-                        <Card key={libelle as string}>
-                            <CardContent className="p-4">
-                                <p className="text-xs text-muted-foreground">{libelle}</p>
-                                <p className="text-2xl font-black tabular-nums">{fcfa(n as number)}</p>
-                            </CardContent>
-                        </Card>
-                    ))}
+                <div className="grid grid-cols-3 gap-2">
+                    <Tuile libelle="Encaissé grâce à eux" valeur={fcfa(totaux.encaisse)} />
+                    <Tuile libelle="À verser" valeur={fcfa(totaux.du)} ton={totaux.du > 0 ? 'alerte' : undefined} />
+                    <Tuile libelle="Déjà versé" valeur={fcfa(totaux.verse)} />
                 </div>
 
                 {creer && (
-                    <Card>
-                        <CardHeader className="pb-2"><CardTitle className="text-base">Nouveau délégué</CardTitle></CardHeader>
-                        <CardContent><Formulaire initial={vide} onFini={() => setCreer(false)} /></CardContent>
-                    </Card>
+                    <section className="border-border space-y-3 rounded-xl border p-4" aria-labelledby="titre-nouveau-delegue">
+                        <TitreSection id="titre-nouveau-delegue">Nouveau délégué</TitreSection>
+                        <Formulaire initial={vide} onFini={() => setCreer(false)} />
+                    </section>
                 )}
 
                 {delegues.length === 0 ? (
-                    <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Aucun délégué pour l'instant.</p>
+                    <LigneVide>Aucun délégué pour l'instant.</LigneVide>
                 ) : (
-                    <div className="space-y-3">
-                        {delegues.map((d) => (
-                            <Card key={d.id} className={d.actif ? '' : 'opacity-60'}>
-                                <CardContent className="space-y-3 p-4">
-                                    <div className="flex flex-wrap items-start justify-between gap-3">
-                                        <div className="min-w-0">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <span className="text-base font-bold">{d.nom}</span>
-                                                <Badge variant="secondary" className="font-mono">{d.code}</Badge>
-                                                {!d.actif && <Badge variant="outline">Inactif</Badge>}
-                                            </div>
-                                            <p className="text-xs text-muted-foreground">
-                                                {[d.salle, d.telephone, d.email].filter(Boolean).join(' · ') || '—'} · {d.taux} % pour lui · {d.prix_mensuel ? <>mois à {fcfa(d.prix_mensuel)}{d.prix_barre ? <> au lieu de {fcfa(d.prix_barre)}</> : null}</> : <>−{d.reduction} % pour l'étudiant</>}
-                                            </p>
-                                            <button type="button" onClick={() => copier(d.lien)} className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
-                                                <Copy className="h-3 w-3" /> {copie === d.lien ? 'Lien copié' : d.lien}
-                                            </button>
-                                        </div>
-                                        <div className="flex flex-wrap gap-2">
-                                            <Button variant="outline" size="sm" asChild><Link href={route('admin.delegues.kit', d.id)}>Kit</Link></Button>
-                                            <Button variant="outline" size="sm" onClick={() => setEdition(edition === d.id ? null : d.id)}>Modifier</Button>
-                                            <Button size="sm" disabled={d.bilan.du <= 0} onClick={() => verser(d)}>Marquer versé</Button>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-5">
-                                        {[
-                                            ['Inscrits', String(d.bilan.inscrits)],
-                                            ['Abonnés', String(d.bilan.abonnes)],
-                                            ['Encaissé', fcfa(d.bilan.encaisse)],
-                                            ['À verser', fcfa(d.bilan.du)],
-                                            ['Versé', fcfa(d.bilan.verse)],
-                                        ].map(([l, v]) => (
-                                            <div key={l} className="rounded-lg bg-muted/50 px-3 py-2">
-                                                <p className="text-[11px] text-muted-foreground">{l}</p>
-                                                <p className={`font-bold tabular-nums ${l === 'À verser' && d.bilan.du > 0 ? 'text-amber-600' : ''}`}>{v}</p>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    {d.bilan.a_reprendre > 0 && (
-                                        <p className="text-xs font-medium text-rose-600">{fcfa(d.bilan.a_reprendre)} versés sur des paiements annulés depuis : à reprendre.</p>
-                                    )}
-
-                                    {edition === d.id && (
-                                        <div className="rounded-xl border p-3">
-                                            <Formulaire
-                                                delegue={d}
-                                                onFini={() => setEdition(null)}
-                                                initial={{ nom: d.nom, telephone: d.telephone ?? '', code: d.code, salle: d.salle ?? '', taux: String(d.taux), reduction: String(d.reduction), prix_mensuel: d.prix_mensuel ? String(d.prix_mensuel) : '', prix_barre: d.prix_barre ? String(d.prix_barre) : '', actif: d.actif, email: d.email ?? '' }}
+                    <Liste label="Délégués">
+                        {delegues.map((d) => {
+                            const deplie = ouvert === d.id || edition === d.id;
+                            return (
+                                <li key={d.id} className={d.actif ? '' : 'bg-muted/30'}>
+                                    <div className="flex min-h-[72px] items-center gap-1 pr-4">
+                                        <button
+                                            type="button"
+                                            aria-expanded={deplie}
+                                            onClick={() => {
+                                                setOuvert(deplie ? null : d.id);
+                                                if (deplie) setEdition(null);
+                                            }}
+                                            className="hover:bg-muted/40 flex min-h-[72px] min-w-0 flex-1 items-center gap-3 py-2.5 pl-4 text-left transition-colors"
+                                        >
+                                            <span className="min-w-0 flex-1">
+                                                <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                                    <span className={`truncate text-base font-semibold ${d.actif ? '' : 'text-muted-foreground'}`}>
+                                                        {d.nom}
+                                                    </span>
+                                                    <code className="bg-muted rounded px-1.5 py-0.5 text-xs font-semibold">{d.code}</code>
+                                                    {!d.actif && <BadgeStatut libelle="Inactif" ton="neutre" />}
+                                                </span>
+                                                <span className="text-muted-foreground block text-[13px]">
+                                                    {nb(d.bilan.inscrits, 'inscrit', 'inscrits')} ·{' '}
+                                                    <span className={d.bilan.du > 0 ? 'font-semibold text-amber-700 dark:text-amber-400' : ''}>
+                                                        {fcfa(d.bilan.du)} à verser
+                                                    </span>
+                                                </span>
+                                            </span>
+                                            <ChevronDown
+                                                className={`text-muted-foreground h-4 w-4 shrink-0 transition-transform ${deplie ? 'rotate-180' : ''}`}
+                                                aria-hidden
                                             />
-                                        </div>
-                                    )}
+                                        </button>
+                                        <MenuActions
+                                            libelle={`Actions pour ${d.nom}`}
+                                            actions={[
+                                                { libelle: 'Kit du délégué', href: route('admin.delegues.kit', d.id), onSelect: () => {} },
+                                                {
+                                                    libelle: 'Modifier',
+                                                    onSelect: () => {
+                                                        setOuvert(d.id);
+                                                        setEdition(d.id);
+                                                    },
+                                                },
+                                                { libelle: copie === d.lien ? 'Lien copié' : 'Copier le lien', onSelect: () => copier(d.lien) },
+                                                {
+                                                    libelle: d.bilan.du > 0 ? `Marquer ${fcfa(d.bilan.du)} versés` : 'Rien à verser',
+                                                    onSelect: () => verser(d),
+                                                    desactive: d.bilan.du <= 0,
+                                                },
+                                            ]}
+                                        />
+                                    </div>
 
-                                    <button type="button" onClick={() => setOuvert(ouvert === d.id ? null : d.id)} className="flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
-                                        <Users className="h-3.5 w-3.5" /> {d.etudiants.length} étudiant{d.etudiants.length > 1 ? 's' : ''} rattaché{d.etudiants.length > 1 ? 's' : ''}
-                                        <ChevronDown className={`h-3.5 w-3.5 transition ${ouvert === d.id ? 'rotate-180' : ''}`} />
-                                    </button>
-                                    {ouvert === d.id && d.etudiants.length > 0 && (
-                                        <div className="overflow-x-auto">
-                                            <table className="w-full text-sm">
-                                                <thead className="text-left text-[11px] uppercase text-muted-foreground">
-                                                    <tr><th className="py-1 pr-3">Étudiant</th><th className="py-1 pr-3">Rattaché le</th><th className="py-1 pr-3">A payé</th><th className="py-1">Accès</th></tr>
-                                                </thead>
-                                                <tbody>
-                                                    {d.etudiants.map((e) => (
-                                                        <tr key={e.email} className="border-t">
-                                                            <td className="py-1.5 pr-3"><span className="font-medium">{e.nom}</span> <span className="text-xs text-muted-foreground">{e.email}</span></td>
-                                                            <td className="py-1.5 pr-3 text-muted-foreground">{date(e.le)}</td>
-                                                            <td className="py-1.5 pr-3 tabular-nums">{e.paye > 0 ? fcfa(e.paye) : '—'}</td>
-                                                            <td className="py-1.5">{e.acces_actif ? <Badge className="bg-emerald-600 hover:bg-emerald-600">Plus</Badge> : <span className="text-xs text-muted-foreground">gratuit</span>}</td>
-                                                        </tr>
-                                                    ))}
-                                                </tbody>
-                                            </table>
+                                    {deplie && (
+                                        <div className="space-y-3 px-4 pb-4">
+                                            <p className="text-muted-foreground text-sm">
+                                                {[d.salle, d.telephone, d.email].filter(Boolean).join(' · ') || 'Aucune coordonnée'}
+                                            </p>
+                                            <p className="text-sm">
+                                                {d.taux} % pour lui ·{' '}
+                                                {d.prix_mensuel ? (
+                                                    <>
+                                                        mois à {fcfa(d.prix_mensuel)}
+                                                        {d.prix_barre ? <> au lieu de {fcfa(d.prix_barre)}</> : null}
+                                                    </>
+                                                ) : (
+                                                    <>−{d.reduction} % pour l'étudiant</>
+                                                )}
+                                            </p>
+                                            <p className="text-sm">
+                                                {nb(d.bilan.abonnes, 'abonné', 'abonnés')} · {fcfa(d.bilan.encaisse)} encaissés ·{' '}
+                                                {fcfa(d.bilan.verse)} versés
+                                            </p>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                onClick={() => copier(d.lien)}
+                                                className="h-11 w-full justify-start overflow-hidden sm:w-auto"
+                                            >
+                                                <Copy className="h-4 w-4" aria-hidden />{' '}
+                                                <span className="truncate">{copie === d.lien ? 'Lien copié' : d.lien}</span>
+                                            </Button>
+                                            {d.bilan.a_reprendre > 0 && (
+                                                <p className="text-sm font-medium text-rose-600 dark:text-rose-400">
+                                                    {fcfa(d.bilan.a_reprendre)} versés sur des paiements annulés depuis : à reprendre.
+                                                </p>
+                                            )}
+
+                                            {edition === d.id && (
+                                                <div className="border-border border-t pt-3">
+                                                    <Formulaire
+                                                        delegue={d}
+                                                        onFini={() => setEdition(null)}
+                                                        initial={{
+                                                            nom: d.nom,
+                                                            telephone: d.telephone ?? '',
+                                                            code: d.code,
+                                                            salle: d.salle ?? '',
+                                                            taux: String(d.taux),
+                                                            reduction: String(d.reduction),
+                                                            prix_mensuel: d.prix_mensuel ? String(d.prix_mensuel) : '',
+                                                            prix_barre: d.prix_barre ? String(d.prix_barre) : '',
+                                                            actif: d.actif,
+                                                            email: d.email ?? '',
+                                                        }}
+                                                    />
+                                                </div>
+                                            )}
+
+                                            <div>
+                                                <h3 className="text-muted-foreground text-[13px] font-bold tracking-wide uppercase">
+                                                    {nb(d.etudiants.length, 'étudiant rattaché', 'étudiants rattachés')}
+                                                </h3>
+                                                {d.etudiants.length > 0 && (
+                                                    <ul className="divide-border border-border mt-1 divide-y border-t">
+                                                        {d.etudiants.map((e) => (
+                                                            <li key={e.email} className="flex min-h-14 items-center justify-between gap-3 py-2">
+                                                                <span className="min-w-0">
+                                                                    <span className="block truncate text-[15px] font-medium">{e.nom}</span>
+                                                                    <span className="text-muted-foreground block truncate text-[13px]">
+                                                                        {e.email} · le {date(e.le)}
+                                                                    </span>
+                                                                </span>
+                                                                <span className="flex shrink-0 flex-col items-end gap-0.5 text-[13px]">
+                                                                    {e.acces_actif ? (
+                                                                        <BadgeStatut libelle="Plus" ton="succes" />
+                                                                    ) : (
+                                                                        <span className="text-muted-foreground">gratuit</span>
+                                                                    )}
+                                                                    <span className="tabular-nums">{e.paye > 0 ? fcfa(e.paye) : '—'}</span>
+                                                                </span>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                )}
+                                            </div>
                                         </div>
                                     )}
-                                </CardContent>
-                            </Card>
-                        ))}
-                    </div>
+                                </li>
+                            );
+                        })}
+                    </Liste>
                 )}
             </div>
         </AppLayout>

@@ -1,9 +1,11 @@
-import { Head, Link } from '@inertiajs/react';
+import { ArtIcon } from '@/components/art-icon';
+import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import type { ExerciseRecord, ExamRecord } from '@/types';
+import { competence } from '@/lib/suivi';
+import { nomDuType } from '@/lib/types-exercice';
+import type { ExamRecord, ExerciseRecord } from '@/types';
+import { Head, Link, router } from '@inertiajs/react';
+import { ArrowRight, ChevronRight, X } from 'lucide-react';
 
 interface Props {
     exercises: ExerciseRecord[];
@@ -11,72 +13,103 @@ interface Props {
     difficulty: string;
 }
 
+const ICONES: Record<string, { icone: string; ton: 'blue' | 'mint' | 'amber' | 'rose' }> = {
+    reading: { icone: 'book', ton: 'blue' },
+    listening: { icone: 'listening', ton: 'mint' },
+    writing: { icone: 'writing', ton: 'rose' },
+    speaking: { icone: 'speaking', ton: 'amber' },
+};
+
 export default function BatchResults({ exercises, exam, difficulty }: Props) {
+    const total = exercises.length;
+    const premier = exercises[0];
+    const resume = [`${total} exercice${total > 1 ? 's' : ''}`, exam?.name, difficulty ? `Niveau ${difficulty}` : null].filter(Boolean).join(' · ');
+
     return (
-        <AppLayout>
-            <Head title="Résultats de la génération" />
-            <div className="mx-auto max-w-5xl space-y-8 p-4 md:p-8">
-                <div className="relative overflow-hidden rounded-[40px] bg-indigo-600 p-8 text-white shadow-2xl shadow-indigo-600/30 md:p-12">
-                    <div className="relative z-10 space-y-4">
-                        <div className="flex items-center gap-3">
-                            <Badge className="bg-white/20 text-white backdrop-blur-md">
-                                {difficulty}
-                            </Badge>
-                            <span className="text-sm font-bold uppercase tracking-wider opacity-60">
-                                {exam.name}
-                            </span>
-                        </div>
-                        <h1 className="text-4xl font-black md:text-5xl">Génération Terminée !</h1>
-                        <p className="max-w-md text-lg font-medium text-indigo-100">
-                            L'IA a concocté {exercises.length} exercices personnalisés pour toi. Prêt à relever le défi ?
+        <AppLayout focusMode>
+            <Head title="Tes exercices sont prêts" />
+
+            {/* Barre haute fine : fermer, titre. */}
+            <header className="border-border/70 bg-background/90 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+                <div className="mx-auto flex h-12 max-w-2xl items-center gap-1 px-1">
+                    <Link
+                        href={route('ai-tools.generator')}
+                        aria-label="Retour au générateur"
+                        className="text-foreground hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                    >
+                        <X className="size-5" aria-hidden="true" />
+                    </Link>
+                    <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">Créer des exercices</p>
+                    <span className="size-11 shrink-0" aria-hidden="true" />
+                </div>
+            </header>
+
+            <main className="text-foreground mx-auto max-w-2xl space-y-4 px-4 pt-[calc(3.75rem+env(safe-area-inset-top))] pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
+                <section className="flex items-center gap-3">
+                    <Renard pose={total > 0 ? 'bravo' : 'encourage'} size={72} decoratif className="mx-0 h-[72px] w-[72px] shrink-0" />
+                    <div className="min-w-0">
+                        <h1 className="text-xl leading-tight font-bold">{total > 0 ? 'Tes exercices sont prêts' : 'Aucun exercice créé'}</h1>
+                        <p className="text-muted-foreground mt-1 text-sm leading-snug">
+                            {total > 0 ? resume : 'La création n’a pas abouti. Réessaie dans quelques instants.'}
                         </p>
                     </div>
-                    {/* Decorative blobs */}
-                    <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-                    <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-indigo-400/20 blur-3xl" />
-                </div>
+                </section>
 
-                <div className="grid gap-6">
-                    {exercises.map((ex, i) => (
-                        <Card 
-                            key={ex.id} 
-                            className="group overflow-hidden rounded-[32px] border-none bg-white shadow-xl shadow-slate-200/50 transition-all hover:-translate-y-1 hover:shadow-2xl hover:shadow-indigo-600/10"
-                        >
-                            <CardContent className="flex items-center gap-6 p-6 md:p-8">
-                                <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-slate-50 font-black text-slate-300 transition-colors group-hover:bg-indigo-50 group-hover:text-indigo-600 md:h-20 md:w-20 md:text-2xl">
-                                    {String(i + 1).padStart(2, '0')}
-                                </div>
-                                <div className="flex-1 space-y-1">
-                                    <h3 className="text-xl font-black text-slate-900 md:text-2xl">
-                                        {ex.exercise_type?.name || 'Exercice'}
-                                    </h3>
-                                    <div className="flex items-center gap-4">
-                                        <Badge variant="secondary" className="bg-slate-100 text-slate-600">
-                                            {ex.exercise_type?.skill_type}
-                                        </Badge>
-                                        <span className="text-sm font-bold text-slate-400">
-                                            {ex.questions?.length || 0} Questions
+                {total > 0 && (
+                    <ul className="border-border divide-border bg-card divide-y overflow-hidden rounded-2xl border" aria-label="Tes exercices">
+                        {exercises.map((ex) => {
+                            const skill = ex.exercise_type?.skill_type ?? '';
+                            const icone = ICONES[skill] ?? { icone: 'puzzle', ton: 'blue' as const };
+                            const nbQuestions = ex.questions?.length ?? 0;
+                            return (
+                                <li key={ex.id}>
+                                    <Link
+                                        href={route('exercise.show', ex.id)}
+                                        className="hover:bg-muted/50 focus-visible:ring-ring flex min-h-[68px] items-center gap-3 px-3 py-2.5 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                                    >
+                                        <ArtIcon name={icone.icone} size={40} tone={icone.ton} className="shrink-0" />
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block truncate text-base leading-tight font-semibold">
+                                                {nomDuType(ex.exercise_type)}
+                                            </span>
+                                            <span className="text-muted-foreground mt-0.5 block truncate text-[13px]">
+                                                {[competence(skill), `${nbQuestions} question${nbQuestions > 1 ? 's' : ''}`]
+                                                    .filter(Boolean)
+                                                    .join(' · ')}
+                                            </span>
                                         </span>
-                                    </div>
-                                </div>
-                                <Link href={route('exercise.show', ex.id)}>
-                                    <Button size="lg" className="h-14 rounded-2xl bg-indigo-600 px-8 font-black uppercase tracking-wider text-white shadow-lg shadow-indigo-600/20 hover:bg-indigo-700">
-                                        Commencer
-                                    </Button>
-                                </Link>
-                            </CardContent>
-                        </Card>
-                    ))}
-                </div>
+                                        <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
+                                    </Link>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                )}
+            </main>
 
-                <div className="flex justify-center pt-4">
-                    <Link href={route('ai-tools.generator')}>
-                        <Button variant="ghost" className="font-bold text-slate-500 hover:text-indigo-600">
-                            ← Retour au générateur
-                        </Button>
+            {/* Barre d'action collée en bas : l'action secondaire courte, la principale en pleine largeur. */}
+            <nav className="border-border/70 bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl" aria-label="Et maintenant ?">
+                <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+                    <Link
+                        href={route('ai-tools.generator')}
+                        className={`border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring inline-flex h-12 items-center justify-center rounded-xl border px-4 text-[15px] font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none ${premier ? 'shrink-0' : 'flex-1'}`}
+                    >
+                        <span className="sm:hidden">Retour</span>
+                        <span className="hidden sm:inline">Retour au générateur</span>
                     </Link>
+                    {premier && (
+                        <button
+                            type="button"
+                            data-action-principale
+                            onClick={() => router.visit(route('exercise.show', premier.id))}
+                            className="bg-primary text-primary-foreground focus-visible:ring-ring inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-base font-bold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none"
+                        >
+                            <span className="truncate">Commencer le premier</span>
+                            <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
+                        </button>
+                    )}
                 </div>
-            </div>
+            </nav>
         </AppLayout>
     );
 }

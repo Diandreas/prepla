@@ -1,4 +1,4 @@
-import { AlertCircle, ArrowDown, ArrowUp, CheckCircle2, ChevronDown, Copy, Plus, Trash2, X } from 'lucide-react';
+import { AlertCircle, ArrowUp, CheckCircle2, ChevronDown, Plus, X } from 'lucide-react';
 import { useId, useState } from 'react';
 import {
     AlertDialog,
@@ -11,6 +11,7 @@ import {
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { MenuActions } from '@/components/center/mobile-ui';
 import {
     accepteLesDeuxModes,
     choixVraiFaux,
@@ -95,13 +96,18 @@ export function EditeurQuestion({
                     <span className="min-w-0 truncate text-sm text-muted-foreground">{resume || t('Sans énoncé')}</span>
                     {pret
                         ? <CheckCircle2 className="ml-auto h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label={t('Complète')} />
-                        : <span className="ml-auto shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">{t('À compléter')}</span>}
+                        : <span className="ml-auto shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[12px] font-semibold text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">{t('À compléter')}</span>}
                 </button>
                 <div className="flex shrink-0 items-center">
-                    <Button type="button" variant="ghost" size="icon" className="h-9 w-9" disabled={index === 0} onClick={onMonter} aria-label={t('Monter la question {n}', { n: index + 1 })}><ArrowUp className="h-4 w-4" /></Button>
-                    <Button type="button" variant="ghost" size="icon" className="h-9 w-9" disabled={index === total - 1} onClick={onDescendre} aria-label={t('Descendre la question {n}', { n: index + 1 })}><ArrowDown className="h-4 w-4" /></Button>
-                    <Button type="button" variant="ghost" size="icon" className="hidden h-9 w-9 sm:inline-flex" onClick={onDupliquer} aria-label={t('Dupliquer la question {n}', { n: index + 1 })}><Copy className="h-4 w-4" /></Button>
-                    <Button type="button" variant="ghost" size="icon" className="h-9 w-9 text-rose-600 hover:text-rose-700 dark:text-rose-400" onClick={() => setConfirmer(true)} aria-label={t('Supprimer la question {n}', { n: index + 1 })}><Trash2 className="h-4 w-4" /></Button>
+                    <MenuActions
+                        libelle={t('Actions de la question {n}', { n: index + 1 })}
+                        actions={[
+                            index > 0 && { libelle: t('Monter'), onSelect: onMonter },
+                            index < total - 1 && { libelle: t('Descendre'), onSelect: onDescendre },
+                            { libelle: t('Dupliquer'), onSelect: onDupliquer },
+                            { libelle: t('Supprimer'), onSelect: () => setConfirmer(true), danger: true },
+                        ]}
+                    />
                 </div>
             </div>
 
@@ -140,7 +146,6 @@ export function EditeurQuestion({
                         </div>
                     )}
 
-                    <Button type="button" variant="outline" size="sm" className="sm:hidden" onClick={onDupliquer}><Copy className="h-4 w-4" aria-hidden="true" /> {t('Dupliquer')}</Button>
                 </div>
             )}
 
@@ -227,15 +232,18 @@ function ReponseExacte({ question, componentKey, problemes, onChange }: { questi
             <legend className="text-sm font-medium">{t('Propositions')} <span className="font-normal text-muted-foreground">{t('— cochez la bonne réponse')}</span></legend>
             {options.map((opt, i) => (
                 <div key={i} className={cn('flex items-center gap-2 rounded-xl border-[1.5px] p-1.5 pl-2', bonne === i ? 'border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30' : 'border-border')}>
-                    <input
-                        type="radio"
-                        name={nom}
-                        checked={bonne === i}
-                        onChange={() => onChange(cocherOption(question, i))}
-                        className="h-5 w-5 shrink-0 accent-emerald-600"
-                        aria-label={t('Proposition {lettre} : bonne réponse', { lettre: lettre(i) })}
-                    />
-                    <span className="w-5 shrink-0 text-center text-xs font-bold text-muted-foreground" aria-hidden="true">{lettre(i)}</span>
+                    {/* Zone de 44 px autour du bouton radio : facile a toucher au pouce. */}
+                    <label className="-my-1 -ml-1 flex size-11 shrink-0 cursor-pointer items-center justify-center">
+                        <input
+                            type="radio"
+                            name={nom}
+                            checked={bonne === i}
+                            onChange={() => onChange(cocherOption(question, i))}
+                            className="h-5 w-5 accent-emerald-600"
+                            aria-label={t('Proposition {lettre} : bonne réponse', { lettre: lettre(i) })}
+                        />
+                    </label>
+                    <span className="w-5 shrink-0 text-center text-[13px] font-bold text-muted-foreground" aria-hidden="true">{lettre(i)}</span>
                     <input
                         className={cn(champ, 'border-transparent bg-transparent focus:bg-background')}
                         placeholder={t('Proposition {lettre}', { lettre: lettre(i) })}
@@ -247,14 +255,14 @@ function ReponseExacte({ question, componentKey, problemes, onChange }: { questi
                             onChange({ ...question, options: next });
                         }}
                     />
-                    <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0" disabled={options.length <= 2} onClick={() => onChange(retirerOption(question, i))} aria-label={t('Retirer la proposition {lettre}', { lettre: lettre(i) })}>
+                    <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0" disabled={options.length <= 2} onClick={() => onChange(retirerOption(question, i))} aria-label={t('Retirer la proposition {lettre}', { lettre: lettre(i) })}>
                         <X className="h-4 w-4" />
                     </Button>
                 </div>
             ))}
             <div className="flex flex-wrap items-center gap-3">
                 {options.length < MAX_OPTIONS && (
-                    <Button type="button" variant="outline" size="sm" onClick={() => onChange({ ...question, options: [...options, ''] })}>
+                    <Button type="button" variant="outline" size="touch" onClick={() => onChange({ ...question, options: [...options, ''] })}>
                         <Plus className="h-4 w-4" aria-hidden="true" /> {t('Ajouter une proposition')}
                     </Button>
                 )}
@@ -283,10 +291,10 @@ function Grille({ question, problemes, onChange }: { question: Question; problem
                 <div key={i} className="flex items-center gap-2">
                     <input className={`${champ} w-24 shrink-0`} aria-label={t('Repère du trou {n}', { n: i + 1 })} placeholder={t('Repère')} value={k} onChange={(e) => ecrire(entrees.map((p, j) => (j === i ? [e.target.value, p[1]] : p)))} />
                     <input className={champ} aria-label={t('Réponse du trou {n}', { n: i + 1 })} placeholder={t('Réponse attendue')} value={v} onChange={(e) => ecrire(entrees.map((p, j) => (j === i ? [p[0], e.target.value] : p)))} />
-                    <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0" onClick={() => ecrire(entrees.filter((_, j) => j !== i))} aria-label={t('Retirer le trou {n}', { n: i + 1 })}><X className="h-4 w-4" /></Button>
+                    <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0" onClick={() => ecrire(entrees.filter((_, j) => j !== i))} aria-label={t('Retirer le trou {n}', { n: i + 1 })}><X className="h-4 w-4" /></Button>
                 </div>
             ))}
-            <Button type="button" variant="outline" size="sm" onClick={() => {
+            <Button type="button" variant="outline" size="touch" onClick={() => {
                 let n = entrees.length + 1;
                 while (map[String(n)] !== undefined) n++;
                 ecrire([...entrees, [String(n), '']]);
@@ -308,11 +316,11 @@ function Ordre({ question, problemes, onChange }: { question: Question; probleme
                 <div key={i} className="flex items-center gap-2">
                     <span className="w-5 shrink-0 text-center text-xs font-bold text-muted-foreground" aria-hidden="true">{i + 1}</span>
                     <input className={champ} aria-label={t('Élément {n}', { n: i + 1 })} value={it} onChange={(e) => ecrire(items.map((x, j) => (j === i ? e.target.value : x)))} />
-                    <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0" disabled={i === 0} onClick={() => { const n = [...items]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; ecrire(n); }} aria-label={t('Monter l’élément {n}', { n: i + 1 })}><ArrowUp className="h-4 w-4" /></Button>
-                    <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0" onClick={() => ecrire(items.filter((_, j) => j !== i))} aria-label={t('Retirer l’élément {n}', { n: i + 1 })}><X className="h-4 w-4" /></Button>
+                    <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0" disabled={i === 0} onClick={() => { const n = [...items]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; ecrire(n); }} aria-label={t('Monter l’élément {n}', { n: i + 1 })}><ArrowUp className="h-4 w-4" /></Button>
+                    <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0" onClick={() => ecrire(items.filter((_, j) => j !== i))} aria-label={t('Retirer l’élément {n}', { n: i + 1 })}><X className="h-4 w-4" /></Button>
                 </div>
             ))}
-            <Button type="button" variant="outline" size="sm" onClick={() => ecrire([...items, ''])}><Plus className="h-4 w-4" aria-hidden="true" /> {t('Ajouter un élément')}</Button>
+            <Button type="button" variant="outline" size="touch" onClick={() => ecrire([...items, ''])}><Plus className="h-4 w-4" aria-hidden="true" /> {t('Ajouter un élément')}</Button>
             <Message problemes={problemes} champ="items" />
         </fieldset>
     );
@@ -347,10 +355,10 @@ function Points({ question, problemes, onChange }: { question: Question; problem
                 <div key={i} className="flex items-center gap-2">
                     <span className="text-muted-foreground" aria-hidden="true">•</span>
                     <input className={champ} aria-label={t('Point attendu {n}', { n: i + 1 })} value={p} placeholder={t('Ex. : se présenter')} onChange={(e) => ecrire(points.map((x, j) => (j === i ? e.target.value : x)))} />
-                    <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0" disabled={points.length <= 1} onClick={() => ecrire(points.filter((_, j) => j !== i))} aria-label={t('Retirer le point {n}', { n: i + 1 })}><X className="h-4 w-4" /></Button>
+                    <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0" disabled={points.length <= 1} onClick={() => ecrire(points.filter((_, j) => j !== i))} aria-label={t('Retirer le point {n}', { n: i + 1 })}><X className="h-4 w-4" /></Button>
                 </div>
             ))}
-            <Button type="button" variant="outline" size="sm" onClick={() => ecrire([...points, ''])}><Plus className="h-4 w-4" aria-hidden="true" /> {t('Ajouter un point')}</Button>
+            <Button type="button" variant="outline" size="touch" onClick={() => ecrire([...points, ''])}><Plus className="h-4 w-4" aria-hidden="true" /> {t('Ajouter un point')}</Button>
             <Message problemes={problemes} champ="expected_points" />
         </fieldset>
     );

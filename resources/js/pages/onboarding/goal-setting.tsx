@@ -38,12 +38,19 @@ interface Props {
  * qu'il est B2. Les deux sont donc affiches ensemble.
  */
 const SENS_DES_NIVEAUX: Record<string, string> = {
-    A1: 'Je comprends et j’utilise des expressions simples du quotidien.',
-    A2: 'Je me débrouille dans les situations courantes : courses, trajets, travail.',
-    B1: 'Je peux tenir une conversation et raconter un événement.',
-    B2: 'Je discute avec aisance et je défends un point de vue.',
-    C1: 'Je m’exprime couramment sur des sujets complexes.',
-    C2: 'Je comprends tout sans effort et je nuance ce que je dis.',
+    A1: 'J’utilise des expressions simples.',
+    A2: 'Je me débrouille au quotidien.',
+    B1: 'Je tiens une conversation simple.',
+    B2: 'Je discute et je défends un avis.',
+    C1: 'Je parle couramment de sujets complexes.',
+    C2: 'Je comprends tout et je nuance.',
+};
+
+/** Une couleur par palier (A, B, C), le texte reste lisible en clair et en sombre. */
+const TEINTES: Record<string, string> = {
+    A: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-100',
+    B: 'bg-sky-100 text-sky-900 dark:bg-sky-900/50 dark:text-sky-100',
+    C: 'bg-violet-100 text-violet-900 dark:bg-violet-900/50 dark:text-violet-100',
 };
 
 export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl }: Props) {
@@ -95,17 +102,22 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
     }
 
     const niveaux = niveauxProposes.length > 0 ? niveauxProposes : ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-    const ligne = (id: string, label: string, sens: string) => (
+    // Une ligne par choix : pastille, nom, une phrase. Une seule colonne pour que
+    // rien ne soit coupe et que toutes les lignes aient la meme hauteur.
+    const ligne = (id: string, pastille: string, teinte: string, label: string, sens: string) => (
         <button
             key={id}
             type="button"
             aria-pressed={currentLevel === id}
             onClick={() => setCurrentLevel(id)}
-            className={choiceClass(currentLevel === id, 'col-span-2 flex min-h-14 items-center px-3.5 py-2')}
+            className={choiceClass(currentLevel === id, 'flex min-h-16 w-full items-center gap-3 px-3 py-2 text-left [@media(max-height:760px)]:min-h-14 [@media(max-height:760px)]:py-1.5')}
         >
+            <span aria-hidden="true" className={`grid h-10 w-11 shrink-0 place-items-center rounded-lg text-[15px] font-black ${teinte}`}>
+                {pastille}
+            </span>
             <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold">{label}</span>
-                <span className="block text-[13px] leading-snug text-muted-foreground">{sens}</span>
+                <span className="block text-[15px] leading-snug font-semibold">{label}</span>
+                <span className="text-muted-foreground block text-[14px] leading-snug">{sens}</span>
             </span>
         </button>
     );
@@ -137,30 +149,13 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
                         title="Quel est ton niveau actuel ?"
                         hint={exam ? `Pour le ${exam.name}. Choisis ce qui te ressemble le plus.` : 'Choisis ce qui te ressemble le plus.'}
                     />
-                    <div className="grid grid-cols-2 gap-2">
-                        {ligne('TEST', 'Je ne sais pas, fais-moi passer le test', 'Une dizaine de minutes, et on situe ton niveau.')}
-                        {ligne('A0', "Je n'ai jamais étudié cette langue", 'On partira vraiment du début.')}
+                    <div className="flex flex-col gap-2 [@media(max-height:760px)]:gap-1.5">
+                        {ligne('TEST', '?', 'bg-muted text-foreground', 'Je ne sais pas : fais-moi le test', 'Dix minutes pour situer ton niveau.')}
+                        {ligne('A0', '0', 'bg-muted text-foreground', "Je n'ai jamais étudié cette langue", 'On partira vraiment du début.')}
                         {niveaux.map((n) => {
                             // Le nom officiel de la fiche CECRL (« Seuil », « Autonome »…).
                             const nom = niveauCecrl(n)?.nom;
-                            return (
-                            <button
-                                key={n}
-                                type="button"
-                                aria-pressed={currentLevel === n}
-                                onClick={() => setCurrentLevel(n)}
-                                title={SENS_DES_NIVEAUX[n] ?? ''}
-                                className={choiceClass(currentLevel === n, 'flex min-h-14 flex-col justify-center px-3 py-2')}
-                            >
-                                <span className="block text-[15px] font-semibold">
-                                    Niveau {n}
-                                    {nom && <span className="font-medium text-muted-foreground"> · {nom}</span>}
-                                </span>
-                                {SENS_DES_NIVEAUX[n] && (
-                                    <span className="line-clamp-2 block text-[12px] leading-snug text-muted-foreground">{SENS_DES_NIVEAUX[n]}</span>
-                                )}
-                            </button>
-                            );
+                            return ligne(n, n, TEINTES[n.charAt(0)] ?? 'bg-muted text-foreground', nom ? `${n} · ${nom}` : `Niveau ${n}`, SENS_DES_NIVEAUX[n] ?? '');
                         })}
                     </div>
 
@@ -170,7 +165,7 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
                         const n = niveauCecrl(currentLevel ?? '');
                         if (!n) return null;
                         return (
-                            <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-[13px] leading-snug" role="status">
+                            <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-[14px] leading-snug" role="status">
                                 <p className="font-bold text-foreground">
                                     {n.code} · {n.nom} — à ce niveau, on…
                                 </p>

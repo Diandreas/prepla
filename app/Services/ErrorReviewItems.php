@@ -98,6 +98,35 @@ class ErrorReviewItems
         return is_array($pose) ? $pose : null;
     }
 
+    /**
+     * Retient la phrase posee pour une faute d'ecrit : la phrase attendue reste
+     * cote serveur, comme la reponse d'une question fermee.
+     *
+     * @param  array{phrase: string, fragment: string, attendue: string}  $pose
+     */
+    public function poserPhrase(UserError $error, array $pose): void
+    {
+        session()->put(self::SESSION . '.' . $error->id, ['mode' => 'phrase'] + $pose);
+    }
+
+    /** Cle de session : une auto-evaluation attendue apres une correction montree. */
+    public const SESSION_AUTO = 'error_review_self';
+
+    /**
+     * Sans jugement possible (pas d'IA, pas de correction connue), l'apprenant
+     * dira lui-meme s'il avait trouve. On retient qu'une auto-evaluation, et une
+     * seule, est attendue pour cette erreur : pas de rejeu pour remonter son score.
+     */
+    public function attendreAutoEvaluation(UserError $error): void
+    {
+        session()->put(self::SESSION_AUTO . '.' . $error->id, true);
+    }
+
+    public function consommerAutoEvaluation(UserError $error): bool
+    {
+        return session()->pull(self::SESSION_AUTO . '.' . $error->id) === true;
+    }
+
     /** Cle de session qui retient l'exercice similaire pose pour chaque erreur. */
     public const SESSION_SIMILAIRE = 'error_similar_items';
 

@@ -111,15 +111,15 @@ export default function ExerciseLayout({
                     )}
                 </header>
 
+                {/* Telephone : une seule ligne (« Rien n'est enregistre. Cree un compte »). */}
                 {essai && (
-                    <p className="mx-auto w-full max-w-6xl px-4 pt-2 text-[13px] text-muted-foreground">
+                    <p className="mx-auto w-full max-w-6xl px-4 text-[14px] leading-snug text-muted-foreground">
                         <span className="sm:hidden">Rien n’est enregistré.</span>
                         <span className="hidden sm:inline">Tes réponses sont corrigées, pas enregistrées.</span>{' '}
-                        <Link href={route('register')} className="font-semibold text-primary-texte underline underline-offset-4 sm:no-underline sm:hover:underline">
+                        <Link href={route('register')} className="inline-flex min-h-11 items-center font-semibold text-primary-texte underline underline-offset-4 sm:no-underline sm:hover:underline">
                             Crée un compte
                         </Link>{' '}
                         <span className="hidden sm:inline">pour suivre ta progression.</span>
-                        <span className="sm:hidden">pour garder tes progrès.</span>
                     </p>
                 )}
 
