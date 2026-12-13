@@ -235,12 +235,12 @@ export default function ErrorsPractice({ errors }: Props) {
                                         <p className="text-sm text-red-700 dark:text-red-300 font-medium whitespace-pre-line">{error.user_answer}</p>
                                     </div>
                                     {error.explanation && (
-                                        <div className="p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl border border-indigo-100 dark:border-indigo-800/30">
-                                            <p className="text-xs font-bold text-indigo-400 uppercase tracking-wide mb-1 flex items-center gap-1">
+                                        <div className="p-3 bg-primary/5 rounded-xl border border-primary/15">
+                                            <p className="text-xs font-bold text-primary-texte uppercase tracking-wide mb-1 flex items-center gap-1">
                                                 <Icon name="sparkles" size={11} />
                                                 {t('errors.explanation', 'Explication')}
                                             </p>
-                                            <p className="text-sm text-indigo-700 dark:text-indigo-300 leading-relaxed">{error.explanation}</p>
+                                            <p className="text-[15px] text-foreground leading-relaxed">{error.explanation}</p>
                                         </div>
                                     )}
                                     <button
@@ -266,7 +266,7 @@ export default function ErrorsPractice({ errors }: Props) {
                                                     key={`${index}-${option}`}
                                                     onClick={() => attemptRecall(error, option)}
                                                     disabled={loading === error.id}
-                                                    className="text-left rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold hover:border-blue-300 disabled:opacity-60 dark:bg-slate-900"
+                                                    className="text-left rounded-xl border-2 border-border bg-background min-h-12 px-4 py-2.5 text-[15px] font-semibold hover:border-primary/50 disabled:opacity-60"
                                                 >
                                                     {option}
                                                 </button>
@@ -284,7 +284,7 @@ export default function ErrorsPractice({ errors }: Props) {
                                             <button
                                                 onClick={() => attemptRecall(error)}
                                                 disabled={loading === error.id || !(typed[error.id] ?? '').trim()}
-                                                className="duo-press w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold text-sm disabled:opacity-40"
+                                                className="duo-press w-full h-12 rounded-xl bg-primary text-primary-foreground font-bold text-base disabled:opacity-40"
                                                 style={{ boxShadow: '0 4px 0 0 #1e4fa0' }}
                                             >
                                                 {loading === error.id ? '...' : t('errors.check', 'Vérifier')}
@@ -300,7 +300,7 @@ export default function ErrorsPractice({ errors }: Props) {
                             ) : (
                                 <>
                                     {/* Result of the recall attempt */}
-                                    <div className={`rounded-xl p-3 text-center font-black ${wasCorrect[error.id] ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
+                                    <div className={`rounded-xl p-3 text-center font-black ${wasCorrect[error.id] ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200' : 'bg-red-50 text-red-800 dark:bg-red-950/50 dark:text-red-200'}`}>
                                         {wasCorrect[error.id]
                                             ? t('errors.recall_ok', '✓ Bravo, tu as retenu !')
                                             : t('errors.recall_ko', '✗ Pas encore — revois ci-dessous')}
@@ -312,26 +312,26 @@ export default function ErrorsPractice({ errors }: Props) {
                                             <p className="text-sm text-red-700 dark:text-red-300 font-medium">{typed[error.id] || error.user_answer}</p>
                                         </div>
                                         <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-100 dark:border-green-800/30">
-                                            <p className="text-xs font-bold text-green-400 uppercase tracking-wide mb-1">{t('errors.correct_answer', 'Bonne réponse')}</p>
+                                            <p className="text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wide mb-1">{t('errors.correct_answer', 'Bonne réponse')}</p>
                                             <p className="text-sm text-green-700 dark:text-green-300 font-medium">{correction[error.id]?.answer}</p>
                                         </div>
                                     </div>
 
                                     {correction[error.id]?.explanation && (
-                                        <div className="p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl border border-indigo-100 dark:border-indigo-800/30">
-                                            <p className="text-xs font-bold text-indigo-400 uppercase tracking-wide mb-1 flex items-center gap-1">
+                                        <div className="p-3 bg-primary/5 rounded-xl border border-primary/15">
+                                            <p className="text-xs font-bold text-primary-texte uppercase tracking-wide mb-1 flex items-center gap-1">
                                                 <Icon name="sparkles" size={11} />
                                                 {t('errors.explanation', 'Explication')}
                                             </p>
-                                            <p className="text-sm text-indigo-700 dark:text-indigo-300 leading-relaxed">{correction[error.id]?.explanation}</p>
+                                            <p className="text-[15px] text-foreground leading-relaxed">{correction[error.id]?.explanation}</p>
                                         </div>
                                     )}
 
                                     {/* Le concept, pas la phrase : un exercice neuf sur la meme
                                         difficulte, sinon on memorise un enonce sans comprendre. */}
                                     {fresh[error.id] ? (
-                                        <div className="p-4 rounded-xl border-2 border-indigo-200 dark:border-indigo-800/40 bg-indigo-50/40 dark:bg-indigo-900/10 space-y-3">
-                                            <p className="text-xs font-bold text-indigo-400 uppercase tracking-wide">
+                                        <div className="pt-3 border-t border-border space-y-3">
+                                            <p className="text-xs font-bold text-primary-texte uppercase tracking-wide">
                                                 {t('errors.similar_title', 'Même difficulté, autre phrase')}
                                             </p>
                                             {fresh[error.id]!.options.length > 0 ? (
@@ -358,9 +358,9 @@ export default function ErrorsPractice({ errors }: Props) {
                                                                 key={`${index}-${option}`}
                                                                 onClick={() => checkFresh(error.id, option)}
                                                                 disabled={freshChecking === error.id || (freshVerdict[error.id] !== null && freshVerdict[error.id] !== undefined)}
-                                                                className="text-left rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold hover:border-indigo-300 disabled:opacity-60 dark:bg-slate-900"
+                                                                className="text-left rounded-xl border-2 border-border bg-background min-h-12 px-4 py-2.5 text-[15px] font-semibold hover:border-primary/50 disabled:opacity-60"
                                                             >
-                                                                <span className="text-indigo-400 font-black mr-2">{letter}</span>{option}
+                                                                <span className="text-primary-texte font-black mr-2">{letter}</span>{option}
                                                             </button>
                                                         );
                                                     })}
@@ -369,7 +369,7 @@ export default function ErrorsPractice({ errors }: Props) {
                                                 <button
                                                     onClick={() => checkFresh(error.id, freshAnswer[error.id] ?? '')}
                                                     disabled={freshChecking === error.id || !(freshAnswer[error.id] ?? '').trim() || (freshVerdict[error.id] !== null && freshVerdict[error.id] !== undefined)}
-                                                    className="duo-press w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm disabled:opacity-40"
+                                                    className="duo-press w-full h-12 rounded-xl bg-primary text-primary-foreground font-bold text-base disabled:opacity-40"
                                                 >
                                                     {t('errors.check', 'Vérifier')}
                                                 </button>
@@ -377,18 +377,18 @@ export default function ErrorsPractice({ errors }: Props) {
 
                                             {freshVerdict[error.id] !== null && freshVerdict[error.id] !== undefined && (
                                                 <div className="space-y-2">
-                                                    <p className={`rounded-xl p-2.5 text-center font-black text-sm ${freshVerdict[error.id] ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
+                                                    <p className={`rounded-xl p-2.5 text-center font-black text-sm ${freshVerdict[error.id] ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200' : 'bg-red-50 text-red-800 dark:bg-red-950/50 dark:text-red-200'}`}>
                                                         {freshVerdict[error.id]
                                                             ? t('errors.recall_ok', '✓ Bravo, tu as retenu !')
                                                             : `${t('errors.correct_answer', 'Bonne réponse')} : ${freshCorrection[error.id]?.answer ?? ''}`}
                                                     </p>
                                                     {freshCorrection[error.id]?.explanation && (
-                                                        <p className="text-sm text-indigo-700 dark:text-indigo-300 leading-relaxed">{freshCorrection[error.id]?.explanation}</p>
+                                                        <p className="text-[15px] text-foreground leading-relaxed">{freshCorrection[error.id]?.explanation}</p>
                                                     )}
                                                     <button
                                                         onClick={() => askSimilar(error.id)}
                                                         disabled={freshLoading === error.id}
-                                                        className="w-full py-2 rounded-xl border-2 border-indigo-200 text-indigo-700 font-bold text-sm disabled:opacity-40"
+                                                        className="w-full min-h-11 rounded-xl border-2 border-primary/30 text-primary-texte font-bold text-[15px] disabled:opacity-40"
                                                     >
                                                         {freshLoading === error.id
                                                             ? t('errors.similar_loading', 'Écriture en cours…')
@@ -401,7 +401,7 @@ export default function ErrorsPractice({ errors }: Props) {
                                         <button
                                             onClick={() => askSimilar(error.id)}
                                             disabled={freshLoading === error.id}
-                                            className="duo-press w-full py-2.5 rounded-xl border-2 border-indigo-300 text-indigo-700 dark:text-indigo-300 font-bold text-sm disabled:opacity-40"
+                                            className="duo-press w-full h-12 rounded-xl border-2 border-primary/40 text-primary-texte font-bold text-base disabled:opacity-40"
                                         >
                                             {freshLoading === error.id
                                                 ? t('errors.similar_loading', 'Écriture en cours…')
@@ -415,7 +415,7 @@ export default function ErrorsPractice({ errors }: Props) {
 
                                     <button
                                         onClick={() => dismiss(error)}
-                                        className="duo-press w-full py-2.5 rounded-xl bg-green-700 text-white font-bold text-sm"
+                                        className="duo-press w-full h-12 rounded-xl bg-primary text-primary-foreground font-bold text-base"
                                         style={{ boxShadow: '0 4px 0 0 #2d7d52' }}
                                     >
                                         {t('errors.continue', 'Continuer')}
@@ -442,7 +442,7 @@ export default function ErrorsPractice({ errors }: Props) {
                 {/* Completion message */}
                 {errors.length > 0 && pending.length === 0 && (
                     <div className="text-center py-10 space-y-3">
-                        <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-2xl flex items-center justify-center mx-auto animate-bounce">
+                        <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-2xl flex items-center justify-center mx-auto">
                             <Icon name="trophy" size={32} style={{ }} />
                         </div>
                         <p className="font-black text-slate-900 dark:text-white text-lg">{t('errors.all_done', 'Session terminée !')}</p>

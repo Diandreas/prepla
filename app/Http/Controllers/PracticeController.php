@@ -345,7 +345,7 @@ class PracticeController extends Controller
 
         if (! $exercice) {
             return redirect()->route('practice.exam', $exam->id)
-                ->with('error', "Impossible de preparer un exercice pour le moment. Reessaie dans un instant.");
+                ->with('error', "Impossible de préparer un exercice pour le moment. Réessaie dans un instant.");
         }
 
         return redirect()->route('exercise.show', $exercice->id)->with('pourquoi', $propose['pourquoi']);

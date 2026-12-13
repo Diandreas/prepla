@@ -6,7 +6,7 @@ import { appel } from '@/lib/cours-api';
 import { useT } from '@/lib/i18n/traduire';
 import { Head, Link, router } from '@inertiajs/react';
 import {
-    ArrowDown, ArrowUp, Bold, ChevronLeft, Copy, Eye, GripVertical, MoreHorizontal, Heading2, Heading3, ImageIcon, Italic, Link2, List, ListOrdered, Plus, Trash2, Underline, Upload,
+    ArrowDown, ArrowUp, Bold, ChevronDown, ChevronLeft, Copy, Eye, GripVertical, MoreHorizontal, Heading2, Heading3, ImageIcon, Italic, Link2, List, ListOrdered, Plus, Trash2, Underline, Upload,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
@@ -57,6 +57,7 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
             ?? initial.modules[0]?.seances[0]?.id ?? null,
     );
     const [etat, setEtat] = useState<'ok' | 'en_cours' | 'erreur'>('ok');
+    const [plusActions, setPlusActions] = useState(false);
     const [erreur, setErreur] = useState<string | null>(null);
     const minuteries = useRef<Record<string, number>>({});
     const enVol = useRef(0);
@@ -185,36 +186,41 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
         <AppLayout>
             <Head title={p.titre} />
             <div className="mx-auto w-full max-w-7xl space-y-4 p-4 md:p-6">
-                {/* En-tete du parcours */}
-                <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-                    <div className="min-w-0 flex-1 space-y-2">
-                        <Link href="/center/cours" className="-ml-1 inline-flex min-h-11 items-center gap-0.5 pr-2 text-sm text-muted-foreground hover:text-foreground lg:min-h-0">
+                {/* En-tete du parcours. Telephone : retour en icone a cote du titre, actions sur une ligne, copie et suppression sous « … ». */}
+                <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between lg:gap-3">
+                    <div className="min-w-0 flex-1 space-y-1 sm:space-y-2">
+                        <Link href="/center/cours" className="-ml-1 hidden min-h-11 items-center gap-0.5 pr-2 text-sm text-muted-foreground hover:text-foreground sm:inline-flex lg:min-h-0">
                             <ChevronLeft className="h-4 w-4" aria-hidden /> {t('Parcours et cours')}
                         </Link>
-                        <input
-                            aria-label={t('Titre du parcours')}
-                            className="min-h-11 w-full rounded-md border-transparent bg-transparent px-1 text-xl font-bold tracking-tight hover:border-input focus:border-input sm:text-2xl"
-                            value={p.titre}
-                            maxLength={160}
-                            onChange={(e) => majParcours({ titre: e.target.value })}
-                        />
+                        <div className="flex items-center gap-1">
+                            <Link href="/center/cours" aria-label={t('Parcours et cours')} className="-ml-2 inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted sm:hidden">
+                                <ChevronLeft className="size-5" aria-hidden />
+                            </Link>
+                            <input
+                                aria-label={t('Titre du parcours')}
+                                className="min-h-11 w-full min-w-0 rounded-md border-transparent bg-transparent px-1 text-lg font-bold tracking-tight hover:border-input focus:border-input sm:text-2xl"
+                                value={p.titre}
+                                maxLength={160}
+                                onChange={(e) => majParcours({ titre: e.target.value })}
+                            />
+                        </div>
                         <textarea
                             aria-label={t('Description du parcours')}
                             placeholder={t('Description (facultative)')}
                             rows={2}
-                            className="w-full rounded-md border bg-background p-2 text-base sm:text-sm"
+                            className="max-h-32 min-h-11 w-full rounded-md border bg-background px-2.5 py-2 text-base field-sizing-content sm:p-2 sm:text-sm sm:field-sizing-fixed"
                             value={p.description ?? ''}
                             onChange={(e) => majParcours({ description: e.target.value || null })}
                         />
                     </div>
                     <div className="flex min-w-0 flex-col gap-2 lg:items-end">
-                        <span className="text-xs text-muted-foreground" role="status" aria-live="polite">
+                        <span className="text-xs text-muted-foreground max-sm:sr-only" role="status" aria-live="polite">
                             {etat === 'en_cours' ? t('Enregistrement…') : etat === 'erreur' ? t('Non enregistré') : t('Enregistré')}
                         </span>
                         <div className="flex flex-wrap gap-2 lg:justify-end">
                             <select
                                 aria-label={t('Classe du parcours')}
-                                className="h-11 w-full min-w-0 rounded-md border bg-background px-2 text-base sm:h-9 sm:w-auto sm:text-sm"
+                                className="h-11 min-w-0 flex-1 rounded-md border bg-background px-2 text-base sm:h-9 sm:w-auto sm:flex-none sm:text-sm"
                                 value={p.classroom_id ?? ''}
                                 onChange={(e) => majParcours({ classroom_id: e.target.value ? Number(e.target.value) : null })}
                             >
@@ -222,15 +228,27 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
                                 {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                             </select>
                             <Button
+                                variant="outline"
+                                className="size-11 shrink-0 px-0 sm:hidden"
+                                aria-label={t('Plus d’actions')}
+                                aria-expanded={plusActions}
+                                onClick={() => setPlusActions((v) => !v)}
+                            >
+                                <MoreHorizontal className="size-5" />
+                            </Button>
+                            <span aria-hidden className="basis-full sm:hidden" />
+                            <Button
                                 variant={p.statut === 'publie' ? 'outline' : 'default'}
-                                className="max-sm:h-11 max-sm:flex-1"
+                                className="max-sm:h-11 max-sm:min-w-0 max-sm:flex-1 max-sm:basis-0 max-sm:px-2 max-sm:whitespace-normal max-sm:leading-tight"
                                 onClick={() => majParcours({ statut: p.statut === 'publie' ? 'brouillon' : 'publie' })}
                             >
-                                {p.statut === 'publie' ? t('Repasser en brouillon') : t('Publier le parcours')}
+                                <span className="sm:truncate">{p.statut === 'publie' ? t('Repasser en brouillon') : t('Publier le parcours')}</span>
                             </Button>
-                            {p.classroom_id && <Button asChild variant="outline" className="max-sm:h-11 max-sm:flex-1"><Link href={`/center/cours/${p.id}/suivi`}>{t('Suivi des élèves')}</Link></Button>}
+                            {p.classroom_id && <Button asChild variant="outline" className="max-sm:h-11 max-sm:min-w-0 max-sm:flex-1 max-sm:basis-0 max-sm:px-2 max-sm:whitespace-normal max-sm:leading-tight"><Link href={`/center/cours/${p.id}/suivi`}><span className="sm:truncate">{t('Suivi des élèves')}</span></Link></Button>}
                         </div>
-                        <Dupliquer parcoursId={p.id} classes={classes} />
+                        <div className={plusActions ? '' : 'max-sm:hidden'}>
+                            <Dupliquer parcoursId={p.id} classes={classes} />
+                        </div>
                     </div>
                 </div>
                 {p.statut === 'publie' && !p.classroom_id && (
@@ -257,7 +275,15 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
                                     <span draggable onDragStart={() => setGlisse({ kind: 'module', id: m.id })} onDragEnd={() => setGlisse(null)} className="hidden cursor-grab text-muted-foreground lg:inline" title={t('Glisser pour déplacer')}>
                                         <GripVertical className="size-4" />
                                     </span>
-                                    <input aria-label={t('Titre du module')} className="min-h-9 min-w-0 flex-1 rounded border-transparent bg-transparent px-1 text-base font-semibold hover:border-input focus:border-input lg:min-h-0" value={m.titre} maxLength={160} onChange={(e) => majModule(m.id, { titre: e.target.value })} />
+                                    <textarea
+                                        aria-label={t('Titre du module')}
+                                        rows={1}
+                                        className="min-h-11 min-w-0 flex-1 resize-none rounded border-transparent bg-transparent px-1 py-2.5 text-base leading-snug font-semibold field-sizing-content hover:border-input focus:border-input lg:min-h-0 lg:py-0.5"
+                                        value={m.titre}
+                                        maxLength={160}
+                                        onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+                                        onChange={(e) => majModule(m.id, { titre: e.target.value.replace(/\n/g, ' ') })}
+                                    />
                                     <BoutonIcone label={t('Monter le module')} onClick={() => deplacerModule(m.id, mi - 1)} disabled={mi === 0}><ArrowUp className="size-3.5" /></BoutonIcone>
                                     <BoutonIcone label={t('Descendre le module')} onClick={() => deplacerModule(m.id, mi + 1)} disabled={mi === p.modules.length - 1}><ArrowDown className="size-3.5" /></BoutonIcone>
                                     <BoutonIcone
@@ -267,7 +293,7 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
                                         <Trash2 className="size-3.5" />
                                     </BoutonIcone>
                                 </div>
-                                <ul className="mt-1 space-y-1">
+                                <ul className="mt-0.5">
                                     {m.seances.map((s, si) => (
                                         <li
                                             key={s.id}
@@ -285,15 +311,15 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
                                                 if (glisse?.kind === 'bloc') deplacerBloc(glisse.id, s.id, s.blocs.length);
                                                 setGlisse(null);
                                             }}
-                                            className={`flex items-center gap-1 rounded-md px-1 py-0.5 text-sm lg:py-1 ${s.id === choisie ? 'bg-primary/10' : 'hover:bg-muted'}`}
+                                            className={`flex items-center gap-0.5 rounded-md px-1 text-base lg:gap-1 lg:py-1 lg:text-sm ${s.id === choisie ? 'bg-primary/10' : 'hover:bg-muted'}`}
                                         >
                                             <GripVertical className="hidden size-3.5 shrink-0 cursor-grab text-muted-foreground lg:block" />
-                                            <button type="button" onClick={() => setChoisie(s.id)} className="min-h-9 min-w-0 flex-1 truncate text-left lg:min-h-0" aria-current={s.id === choisie ? 'true' : undefined}>
+                                            <button type="button" onClick={() => setChoisie(s.id)} className="min-h-11 min-w-0 flex-1 truncate text-left lg:min-h-0" aria-current={s.id === choisie ? 'true' : undefined}>
                                                 {s.titre}
                                             </button>
                                             {s.statut === 'brouillon' && <Badge variant="secondary" className="shrink-0 text-xs">{t('Brouillon')}</Badge>}
-                                            <BoutonIcone label={t('Monter la séance')} onClick={() => si > 0 ? deplacerSeance(s.id, m.id, si - 1) : mi > 0 && deplacerSeance(s.id, p.modules[mi - 1].id, p.modules[mi - 1].seances.length)} disabled={si === 0 && mi === 0}><ArrowUp className="size-3" /></BoutonIcone>
-                                            <BoutonIcone label={t('Descendre la séance')} onClick={() => si < m.seances.length - 1 ? deplacerSeance(s.id, m.id, si + 1) : mi < p.modules.length - 1 && deplacerSeance(s.id, p.modules[mi + 1].id, 0)} disabled={si === m.seances.length - 1 && mi === p.modules.length - 1}><ArrowDown className="size-3" /></BoutonIcone>
+                                            <BoutonIcone label={t('Monter la séance')} onClick={() => si > 0 ? deplacerSeance(s.id, m.id, si - 1) : mi > 0 && deplacerSeance(s.id, p.modules[mi - 1].id, p.modules[mi - 1].seances.length)} disabled={si === 0 && mi === 0}><ArrowUp className="size-4 lg:size-3" /></BoutonIcone>
+                                            <BoutonIcone label={t('Descendre la séance')} onClick={() => si < m.seances.length - 1 ? deplacerSeance(s.id, m.id, si + 1) : mi < p.modules.length - 1 && deplacerSeance(s.id, p.modules[mi + 1].id, 0)} disabled={si === m.seances.length - 1 && mi === p.modules.length - 1}><ArrowDown className="size-4 lg:size-3" /></BoutonIcone>
                                         </li>
                                     ))}
                                 </ul>
@@ -346,7 +372,7 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
 
 function BoutonIcone({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
     return (
-        <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30 lg:size-7">
+        <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className="inline-flex h-11 w-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30 lg:size-7">
             {children}
         </button>
     );
@@ -413,6 +439,17 @@ function EditeurSeance(props: PropsSeance) {
     const { t } = useT();
     const [ajout, setAjout] = useState('texte');
     const nombre = (v: string) => (v === '' ? null : Number(v));
+    const [reglesOuvertes, setReglesOuvertes] = useState(false);
+    useEffect(() => {
+        if (window.matchMedia('(min-width: 640px)').matches) setReglesOuvertes(true);
+    }, []);
+    const libellesOuverture: Record<string, string> = {
+        libre: t('Ordre libre : toujours ouverte'),
+        completion: t('Après la séance précédente terminée'),
+        quiz: t('Après réussite des quiz de la séance précédente'),
+        date: t('À une date'),
+    };
+    const resumeRegles = [libellesOuverture[s.deblocage] ?? '', s.duree_minutes ? `${s.duree_minutes} min` : ''].filter(Boolean).join(' · ');
 
     return (
         <div className="space-y-4">
@@ -464,10 +501,17 @@ function EditeurSeance(props: PropsSeance) {
                         <Trash2 className="size-4" />
                     </Button>
                 </div>
-                <textarea aria-label={t('Description de la séance')} placeholder={t('Description (facultative)')} rows={2} className={champ} value={s.description ?? ''} onChange={(e) => majSeance(s.id, { description: e.target.value || null })} />
+                <textarea aria-label={t('Description de la séance')} placeholder={t('Description (facultative)')} rows={2} className={`${champ} max-h-40 min-h-11 field-sizing-content sm:field-sizing-fixed`} value={s.description ?? ''} onChange={(e) => majSeance(s.id, { description: e.target.value || null })} />
 
-                <fieldset className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    <legend className="mb-2 text-sm font-semibold">{t('Règles de déroulement')}</legend>
+                {/* Telephone : regles repliees (resume dans la ligne) ; ouvertes d'office a partir de 640 px. */}
+                <details open={reglesOuvertes} onToggle={(e) => setReglesOuvertes(e.currentTarget.open)} className="group">
+                <summary className="-mx-1 flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-1 text-sm hover:bg-muted sm:hidden [&::-webkit-details-marker]:hidden">
+                    <span className="font-semibold">{t('Règles de déroulement')}</span>
+                    <span className="min-w-0 flex-1 truncate text-right text-muted-foreground">{resumeRegles}</span>
+                    <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+                </summary>
+                <fieldset className="grid gap-3 max-sm:pt-2 sm:grid-cols-2 lg:grid-cols-3">
+                    <legend className="mb-2 text-sm font-semibold max-sm:sr-only">{t('Règles de déroulement')}</legend>
                     <Champ label={t('Ouverture')}>
                         <select className={champ} value={s.deblocage} onChange={(e) => majSeance(s.id, { deblocage: e.target.value as Seance['deblocage'] })}>
                             <option value="libre">{t('Ordre libre : toujours ouverte')}</option>
@@ -502,6 +546,7 @@ function EditeurSeance(props: PropsSeance) {
                         <input type="checkbox" className="size-5 shrink-0" checked={s.blocs_ordre_impose} onChange={(e) => majSeance(s.id, { blocs_ordre_impose: e.target.checked })} /> {t('Blocs dans l’ordre imposé')}
                     </label>
                 </fieldset>
+                </details>
             </div>
 
             <ol className="space-y-3">

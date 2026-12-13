@@ -1,10 +1,9 @@
-import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
 import { useEffect } from 'react';
 import { ConfettiBurst } from '@/components/confetti-burst';
 import { playSound } from '@/hooks/use-sound';
 import { motion } from 'framer-motion';
-import { Check, CheckCircle2, Clock, Sparkles, TrendingUp, TriangleAlert, X } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, Clock, RotateCcw, Sparkles, TrendingUp, TriangleAlert, X } from 'lucide-react';
 import { CeQuilFautRetenir } from '@/components/exercises/ce-quil-faut-retenir';
 import { cn } from '@/lib/utils';
 import { Renard } from '@/components/renard';
@@ -154,45 +153,48 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
     };
 
     const statut = unavailable ? 'Correction incomplète' : isExam ? (passed ? 'Palier validé' : 'Reprises personnalisées') : (passed ? 'Concept validé' : 'À consolider');
-    const bouton = 'inline-flex h-12 w-full items-center justify-center rounded-xl px-6 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:w-auto';
-    const boutonSecondaire = cn(bouton, 'border border-border bg-background text-foreground hover:bg-muted');
+    // Memes boutons que la seance de reference et la page de resultat d'exercice.
+    const secondaire = 'inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3 sm:px-4 text-[15px] font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+    const principal = 'inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-base font-bold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
-    // Actions — adapt CTA to whether user mastered the concept. Affichees avant
-    // le detail (sur telephone, la suite du parcours ne doit pas attendre la fin
-    // d'une longue correction), et de nouveau apres.
-    const actions = (
-        <motion.div variants={item} className="flex flex-col items-stretch justify-center gap-2 sm:flex-row sm:items-center">
-            {passed ? (
-                <>
-                    <Link href="/lessons/next" className={cn(bouton, 'bg-emerald-700 text-white hover:bg-emerald-800')}>
-                        {isExam ? 'Continuer mon parcours →' : 'Concept suivant →'}
-                    </Link>
-                    <Link href="/dashboard" className={boutonSecondaire}>
-                        Retour au parcours
-                    </Link>
-                </>
-            ) : (
-                <>
-                    <Link
-                        href={!unavailable && (isExam || hasRemediation) ? '/lessons/next' : route('node.start', node.id)}
-                        className={cn(bouton, 'bg-[var(--essai)] text-[var(--sur-essai)] hover:brightness-105')}
-                    >
-                        {unavailable ? 'Réessayer la séance →' : isExam || hasRemediation ? 'Comprendre mes erreurs →' : `↻ Refaire pour valider (≥${threshold} %)`}
-                    </Link>
-                    <Link href={isExam ? '/dashboard' : lessonId ? `/lessons/${lessonId}` : '/lessons/next'} className={boutonSecondaire}>
-                        {isExam ? 'Voir mes reprises' : 'Revoir la leçon'}
-                    </Link>
-                </>
-            )}
-        </motion.div>
-    );
+    // L'action adaptee au resultat, toujours visible dans la barre basse fixe.
+    const actionPrincipale = passed
+        ? { label: isExam ? 'Continuer mon parcours' : 'Concept suivant', href: '/lessons/next', icone: ArrowRight }
+        : unavailable
+            ? { label: 'Réessayer la séance', href: route('node.start', node.id), icone: RotateCcw }
+            : isExam || hasRemediation
+                ? { label: 'Comprendre mes erreurs', href: '/lessons/next', icone: ArrowRight }
+                : { label: 'Refaire la séance', href: route('node.start', node.id), icone: RotateCcw };
+    const actionSecondaire = passed
+        ? { label: 'Parcours', href: '/dashboard' }
+        : { label: isExam ? 'Mes reprises' : 'Revoir la leçon', href: isExam ? '/dashboard' : lessonId ? `/lessons/${lessonId}` : '/lessons/next' };
+    const IconePrincipale = actionPrincipale.icone;
 
     return (
-        <AppLayout>
+        <>
             <Head title={`Résultats : ${nodeTitle}`} />
             {passed && accuracy >= 80 && <ConfettiBurst />}
 
-            <div className="palette-lecteur mx-auto max-w-4xl px-4 pt-3 pb-6 sm:px-6 sm:py-10 lg:px-8">
+            {/* Barre haute fine : fermer, titre, bilan */}
+            <header className="fixed inset-x-0 top-0 z-40 border-b border-border/70 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+                <div className="mx-auto flex h-12 max-w-4xl items-center gap-1 px-1">
+                    <Link
+                        href="/dashboard"
+                        aria-label="Fermer les résultats"
+                        className="grid size-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                        <X className="size-5" aria-hidden="true" />
+                    </Link>
+                    <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">Résultats de la séance</p>
+                    {details.length > 0 && (
+                        <span className="shrink-0 px-3 text-[13px] font-medium tabular-nums text-muted-foreground">
+                            {reussis}/{details.length}
+                        </span>
+                    )}
+                </div>
+            </header>
+
+            <main className="palette-lecteur mx-auto max-w-4xl px-4 pt-[calc(3.75rem+env(safe-area-inset-top))] pb-[calc(5.5rem+env(safe-area-inset-bottom))] text-foreground sm:px-6 lg:px-8">
                 <motion.div
                     variants={container}
                     initial="hidden"
@@ -275,19 +277,17 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                         />
                     </motion.div>
 
-                    {actions}
-
                     {/* Detailed Analysis */}
                     {details.length > 0 && (
-                        <motion.section variants={item} className="space-y-3">
-                            <h2 className={cn(POLICE_TITRES, 'text-[18px] font-extrabold text-foreground sm:text-xl')}>
+                        <motion.section variants={item}>
+                            <h2 className={cn(POLICE_TITRES, 'mb-1 text-[18px] font-extrabold text-foreground sm:text-xl')}>
                                 Ta correction, exercice par exercice
                             </h2>
                             {details.map((detail, idx) => {
                                 const exerciceReussi = (detail.accuracy ?? 0) >= 60;
                                 return (
-                                    <article key={idx} className="overflow-hidden rounded-2xl border-[1.5px] border-border bg-card">
-                                        <header className="flex min-h-14 items-center justify-between gap-3 border-b border-border px-3 py-2 sm:px-4">
+                                    <article key={idx} className="border-b border-border">
+                                        <header className="flex min-h-14 items-center justify-between gap-3 py-2">
                                             <div className="flex min-w-0 items-center gap-3">
                                                 <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-[14px] font-bold text-primary-texte">
                                                     {idx + 1}
@@ -309,11 +309,11 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                                                 {Math.round(detail.accuracy ?? 0)}%
                                             </span>
                                         </header>
-                                        <ol className="divide-y divide-border">
+                                        <ol className="divide-y divide-border/60">
                                             {(Array.isArray(detail.feedback) ? detail.feedback : []).map((f, fIdx) => (
                                                 <li
                                                     key={fIdx}
-                                                    className="px-3 py-3 sm:px-4"
+                                                    className="py-3"
                                                 >
                                                     <div className="flex items-start gap-3">
                                                         <span
@@ -360,10 +360,22 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                             })}
                         </motion.section>
                     )}
-                    {/* Les memes actions apres une longue correction : pas besoin de remonter. */}
-                    {details.length > 0 && actions}
                 </motion.div>
-            </div>
-        </AppLayout>
+            </main>
+
+            {/* Barre d'action basse, hors des sections animees (un parent transforme
+                deviendrait le repere du position:fixed). */}
+            <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/90 backdrop-blur-xl" aria-label="Et maintenant ?">
+                <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+                    <Link href={actionSecondaire.href} className={secondaire}>
+                        {actionSecondaire.label}
+                    </Link>
+                    <Link href={actionPrincipale.href} data-action-principale className={principal}>
+                        <span className="truncate">{actionPrincipale.label}</span>
+                        <IconePrincipale className="size-5 shrink-0 max-[399px]:hidden" aria-hidden="true" />
+                    </Link>
+                </div>
+            </nav>
+        </>
     );
 }

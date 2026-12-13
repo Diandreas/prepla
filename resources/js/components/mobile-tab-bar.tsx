@@ -109,7 +109,7 @@ export function MobileTabBar() {
 
     return (
         <nav className="app-mobile-nav fixed inset-x-0 bottom-0 z-50 md:hidden">
-            <div className="flex h-[var(--app-tabbar-h)] items-stretch justify-around px-1">
+            <div className="flex h-[var(--app-tabbar-h)] items-stretch justify-around px-0.5">
                 {tabs.map((tab) => {
                     const isActive = tab.href === actif;
 
@@ -127,7 +127,7 @@ export function MobileTabBar() {
                             <span className="app-mobile-icon" aria-hidden="true">
                                 <img src={`/icons/${tab.icon}.png`} alt="" width={24} height={24} className="h-6 w-6 object-contain" />
                             </span>
-                            <span className="app-mobile-label max-w-full truncate px-0.5 text-[11px] leading-tight font-semibold text-muted-foreground">
+                            <span className="app-mobile-label max-w-full truncate text-xs leading-tight font-semibold tracking-tight text-muted-foreground">
                                 {t(tab.labelKey, tab.label ?? tab.labelKey)}
                             </span>
                         </Link>
