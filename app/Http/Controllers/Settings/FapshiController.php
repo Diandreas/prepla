@@ -57,13 +57,17 @@ class FapshiController extends Controller
     {
         abort_unless($paiement->user_id === $request->user()->id, 404);
 
+        // verifier() relit la ligne en base meme sans appeler Fapshi : le webhook
+        // a peut-etre ouvert l'acces pendant cette requete.
         $paiement = $paiements->verifier($paiement);
         $redirection = redirect()->route('subscription.index');
 
         // L'etat du paiement pour l'ecran de retour (attente, reussi, echec...).
+        // Reussi sans note : l'activation est en cours ailleurs, l'ecran se
+        // remet a jour tout seul ('attente'). Avec une note : verification a la main.
         $etat = match (true) {
             $paiement->activation_manuelle_id !== null => 'reussi',
-            $paiement->statut === 'SUCCESSFUL' => 'verification',
+            $paiement->statut === 'SUCCESSFUL' && filled($paiement->note) => 'verification',
             $paiement->statut === 'FAILED' => 'echec',
             $paiement->statut === 'EXPIRED' => 'expire',
             default => 'attente',
@@ -76,10 +80,10 @@ class FapshiController extends Controller
             return $redirection->with('success', "C'est payé ! PrePla Plus est ouvert jusqu'au {$fin}.");
         }
 
-        return match ($paiement->statut) {
-            'SUCCESSFUL' => $redirection->with('error', "Ton paiement est bien reçu. On le vérifie à la main : ton accès s'ouvre très vite. Si rien ne bouge, écris-nous sur WhatsApp."),
-            'FAILED' => $redirection->with('error', "Le paiement n'a pas abouti. Vérifie ton solde puis réessaie."),
-            'EXPIRED' => $redirection->with('error', 'Ce lien a expiré, relance le paiement.'),
+        return match ($etat) {
+            'verification' => $redirection->with('error', "Ton paiement est bien reçu. On le vérifie à la main : ton accès s'ouvre très vite. Si rien ne bouge, écris-nous sur WhatsApp."),
+            'echec' => $redirection->with('error', "Le paiement n'a pas abouti. Vérifie ton solde puis réessaie."),
+            'expire' => $redirection->with('error', 'Ce lien a expiré, relance le paiement.'),
             default => $redirection->with('error', 'Ton paiement est en cours de confirmation. Recharge la page dans une minute.'),
         };
     }

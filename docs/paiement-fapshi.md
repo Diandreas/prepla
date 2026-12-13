@@ -21,7 +21,10 @@ FAPSHI_ENV=sandbox            # sandbox pour tester, live pour le vrai argent
 FAPSHI_API_USER=...
 FAPSHI_API_KEY=...
 FAPSHI_WEBHOOK_SECRET=...     # une longue phrase secrète que tu inventes
+FAPSHI_TIMEOUT=20             # facultatif : délai max d'un appel à Fapshi, en secondes
 ```
+
+`FAPSHI_TIMEOUT` vaut 20 secondes par défaut. Plus il est court, plus un appel lent finit en « pas de réponse » (PrePla cherche alors la transaction au lieu d'en créer une autre). Le verrou contre le double clic s'adapte tout seul à ce délai.
 
 Puis, sur le serveur :
 
@@ -50,9 +53,11 @@ Même avec un webhook valide, PrePla redemande toujours le statut à Fapshi avan
 
 Fapshi n'envoie chaque webhook **qu'une fois**, sans nouvel essai. La commande `fapshi:verifier` passe toutes les 10 minutes pour rattraper les oublis. Elle :
 
+- relit pendant 48 h tous les liens pas encore activés, même ceux en échec (Fapshi laisse réessayer 24 h sur le même lien) ;
 - ouvre l'accès des paiements confirmés ;
-- expire les liens de plus de 24 h ;
-- retrouve les paiements dont la réponse de Fapshi s'était perdue.
+- marque expirés les liens de plus de 26 h, seulement après une lecture réussie chez Fapshi ;
+- retrouve les paiements dont la réponse de Fapshi s'était perdue ;
+- affiche un avertissement s'il reste des paiements « à vérifier » (voir plus bas).
 
 Vérifie que le planificateur Laravel tourne (`* * * * * php artisan schedule:run`). Tu peux aussi lancer `php artisan fapshi:verifier` à la main.
 
@@ -81,5 +86,6 @@ Tout autre numéro donne un résultat au hasard.
 - **Frais** : Fapshi garde 3 % de chaque paiement. Le montant reçu est enregistré dans la colonne `revenu`.
 - **Remboursement** : Fapshi n'a pas de remboursement automatique. Rembourse depuis un service payout séparé (ou à la main), puis annule l'activation dans admin/activations.
 - **Activations** : chaque paiement Fapshi crée une ligne dans admin/activations, avec l'auteur « Fapshi » et le moyen `fapshi-orange` ou `fapshi-mtn`. La référence est le transId Fapshi.
-- **Paiement à vérifier** : si un paiement est réussi mais ne correspond pas (montant ou identifiant), l'accès n'est **pas** ouvert. Le log contient une erreur critique, et la colonne `note` de `fapshi_paiements` commence par `a_verifier`. Vérifie alors dans le tableau de bord Fapshi, puis active à la main si tout va bien.
+- **Paiement à vérifier** : si un paiement est réussi mais ne correspond pas (montant ou identifiant), l'accès n'est **pas** ouvert. Le log contient une erreur critique, et la colonne `note` de `fapshi_paiements` commence par `a_verifier`. `php artisan prepla:check` et `php artisan fapshi:verifier` le signalent aussi. Vérifie alors dans le tableau de bord Fapshi, puis active à la main si tout va bien.
+- **Choix de l'opérateur** : l'apprenant choisit Orange Money ou MTN MoMo sur la page Fapshi, pas dans PrePla (initiate-pay ne prend pas d'opérateur). Le paiement direct sur le téléphone (`direct-pay`) n'est pas utilisé : il est désactivé par défaut en live et ses demandes n'expirent jamais.
 - **Support Fapshi** : support@fapshi.com.

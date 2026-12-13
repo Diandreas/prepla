@@ -8,7 +8,9 @@ use Illuminate\Support\Facades\Schema;
  * Un paiement PrePla Plus par Fapshi (Orange Money ou MTN MoMo).
  * Une ligne = une tentative : son external_id est cree AVANT l'appel a Fapshi,
  * ce qui permet de retrouver la transaction si la reponse se perd.
- * activation_manuelle_id est unique : un paiement n'ouvre l'acces qu'une fois.
+ * activation_manuelle_id est unique : une activation ne sert qu'a un paiement.
+ * Ce n'est pas lui qui empeche d'activer deux fois le meme paiement : c'est
+ * l'UPDATE conditionnel de PaiementsFapshi::activer() (SUCCESSFUL -> ACTIVATION).
  */
 return new class extends Migration
 {
@@ -22,6 +24,7 @@ return new class extends Migration
             $table->string('formule', 20); // mensuel | annuel
             $table->unsignedInteger('montant'); // XAF attendus, calcules par le serveur
             // en_cours, puis CREATED | PENDING | SUCCESSFUL | FAILED | EXPIRED, ou ERREUR
+            // (ACTIVATION n'existe que le temps de la transaction qui ouvre l'acces)
             $table->string('statut', 20)->default('en_cours');
             $table->string('lien', 500)->nullable();
             $table->string('medium', 20)->nullable(); // "orange money" | "mobile money"

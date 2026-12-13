@@ -81,6 +81,10 @@ class PaiementsFapshi
 
             // Toujours le prix du serveur, jamais un montant venu du navigateur.
             $montant = (int) Delegues::prix($user)[$formule];
+            if ($montant < 100) {
+                // Minimum Fapshi : on refuse avant de creer quoi que ce soit.
+                throw new InvalidArgumentException('Fapshi refuse les montants sous 100 XAF.');
+            }
 
             // FAILED compte aussi : pendant 24 h, Fapshi laisse reessayer sur le
             // meme lien. On le ferme avant d'en creer un autre (sinon deux liens

@@ -2,9 +2,11 @@
 
 namespace App\Console\Commands;
 
+use App\Models\FapshiPaiement;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Contrôle d'après-déploiement.
@@ -114,6 +116,18 @@ class CheckDeploymentCommand extends Command
         }
         if (app()->environment('production') && ! str_starts_with((string) config('app.url'), 'https://')) {
             $avertissements[] = 'APP_URL n\'est pas en https : le webhook et le retour Fapshi doivent passer en HTTPS.';
+        }
+
+        // Paiements recus mais non conformes : l'acces n'est pas ouvert, l'equipe tranche.
+        try {
+            if (Schema::hasTable('fapshi_paiements')) {
+                $aVerifier = FapshiPaiement::whereNull('activation_manuelle_id')->where('note', 'like', 'a_verifier%')->count();
+                if ($aVerifier > 0) {
+                    $avertissements[] = "{$aVerifier} paiement(s) Fapshi reçu(s) mais à vérifier à la main (colonne note de fapshi_paiements, voir docs/paiement-fapshi.md).";
+                }
+            }
+        } catch (\Throwable) {
+            // Base injoignable : deja signale plus haut.
         }
 
         return $avertissements;

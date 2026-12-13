@@ -48,7 +48,6 @@ export default function PaiementMobileMoney({ mobileMoney }: { mobileMoney: Mobi
     const [envoi, setEnvoi] = useState(false);
     const fapshi = mobileMoney.fapshi === true;
     const enAttente = fapshi ? (mobileMoney.fapshiEnAttente ?? null) : null;
-    const nomMoyen = moyen === 'orange' ? 'Orange Money' : 'MTN MoMo';
 
     // Le serveur calcule le montant et repond par une redirection vers Fapshi.
     function payerAvecFapshi() {
@@ -177,24 +176,6 @@ export default function PaiementMobileMoney({ mobileMoney }: { mobileMoney: Mobi
 
                 {fapshi ? (
                     <>
-                        <div className="space-y-2">
-                            <p className="text-sm font-semibold">Tu paies avec</p>
-                            <div className="grid grid-cols-2 gap-2">
-                                {([['orange', 'Orange Money', 'border-orange-500 bg-orange-50 dark:bg-orange-950/30', 'bg-[#ff7900]'], ['mtn', 'MTN MoMo', 'border-yellow-400 bg-yellow-50 dark:bg-yellow-950/30', 'bg-[#ffcc00]']] as const).map(([cle, nom, actif, pastille]) => (
-                                    <button
-                                        key={cle}
-                                        type="button"
-                                        onClick={() => setMoyen(cle)}
-                                        aria-pressed={moyen === cle}
-                                        className={`flex min-h-12 items-center gap-2 rounded-xl border-2 px-3 text-left text-sm font-bold transition ${moyen === cle ? actif : 'border-border'}`}
-                                    >
-                                        <span aria-hidden className={`h-4 w-4 shrink-0 rounded-full ${pastille}`} />
-                                        {nom}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
                         {enAttente && (
                             <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-900/50 dark:bg-amber-950/30">
                                 <p className="font-semibold text-amber-900 dark:text-amber-200">
@@ -213,10 +194,10 @@ export default function PaiementMobileMoney({ mobileMoney }: { mobileMoney: Mobi
                                 disabled={envoi}
                                 className="flex h-12 w-full items-center justify-center rounded-2xl bg-primary px-4 text-base font-black text-primary-foreground shadow-md transition hover:bg-primary/90 disabled:opacity-60"
                             >
-                                {envoi ? 'Ouverture du paiement…' : `Payer ${fcfa(montant)} par ${nomMoyen}`}
+                                {envoi ? 'Ouverture du paiement…' : `Payer ${fcfa(montant)} par Orange Money ou MTN MoMo`}
                             </button>
                             <p className="text-center text-xs text-muted-foreground">
-                                Page de paiement sécurisée Fapshi. Tu valides sur ton téléphone avec ton code secret, et ton accès s'ouvre tout de suite.
+                                Sur la page sécurisée Fapshi, choisis Orange Money (ou MTN MoMo) et valide sur ton téléphone avec ton code secret. Ton accès s'ouvre tout de suite.
                             </p>
                         </div>
 

@@ -6,7 +6,9 @@ use App\Models\Delegue;
 use App\Models\FapshiPaiement;
 use App\Models\User;
 use App\Models\UserProfile;
+use App\Services\Billing\ActivationMobileMoney;
 use App\Services\Billing\Delegues;
+use App\Services\Billing\Fapshi\PaiementsFapshi;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
@@ -395,11 +397,12 @@ test('un 404 sur payment-status ne fait pas passer le paiement en FAILED', funct
     expect($p->fresh()->statut)->toBe('PENDING')->and(ActivationManuelle::count())->toBe(0);
 });
 
-test('fapshi:verifier active un paiement devenu reussi et expire un lien de plus de 24 h', function () {
+test('fapshi:verifier active un paiement devenu reussi et expire un lien de plus de 26 h', function () {
     $awa = fpApprenant();
     $paul = fpApprenant('paul@exemple.cm');
     $paye = fpPaiement($awa, ['trans_id' => 'paye1', 'statut' => 'PENDING']);
-    $vieux = fpPaiement($paul, ['trans_id' => 'vieux1', 'expire_le' => now()->subHour()]);
+    $vieux = fpPaiement($paul, ['trans_id' => 'vieux1', 'expire_le' => now()->subHours(3)]);
+    $vieux->forceFill(['created_at' => now()->subHours(27)])->save();
     Http::fake([
         'sandbox.fapshi.com/payment-status/paye1' => Http::response(fpTransaction($paye)),
         'sandbox.fapshi.com/payment-status/vieux1' => Http::response(fpTransaction($vieux, ['status' => 'CREATED'])),
@@ -461,4 +464,213 @@ test('le retour donne a la page d abonnement l etat du paiement pour l ecran de 
             ->where('fapshiRetour.etat', 'echec')
             ->where('fapshiRetour.paiement', $p->id)
             ->where('mobileMoney.fapshi', true));
+});
+
+test('fermer : si expire-pay echoue, le lien reste ouvert et fapshi:verifier l active quand meme', function () {
+    $awa = fpApprenant();
+    $ancien = fpPaiement($awa, ['trans_id' => 'tenace1', 'formule' => 'mensuel']);
+    Http::fake([
+        'sandbox.fapshi.com/expire-pay' => Http::response(['message' => 'Erreur serveur'], 500),
+        'sandbox.fapshi.com/initiate-pay' => Http::response(['link' => 'https://checkout.fapshi.com/payment/n2', 'transId' => 'n2']),
+        'sandbox.fapshi.com/payment-status/tenace1' => Http::response(fpTransaction($ancien)),
+        'sandbox.fapshi.com/payment-status/n2' => Http::response(['transId' => 'n2', 'status' => 'CREATED']),
+    ]);
+
+    $this->actingAs($awa)->post(route('subscription.fapshi'), ['formule' => 'annuel']);
+    expect($ancien->fresh()->statut)->toBe('CREATED');
+
+    $this->artisan('fapshi:verifier')->assertSuccessful();
+    expect($ancien->fresh()->activation_manuelle_id)->not->toBeNull();
+});
+
+test('expire-pay qui repond « Link already expired » compte comme un succes', function () {
+    $awa = fpApprenant();
+    $ancien = fpPaiement($awa, ['trans_id' => 'deja1', 'formule' => 'mensuel']);
+    Http::fake([
+        'sandbox.fapshi.com/expire-pay' => Http::response(['message' => 'Link already expired'], 400),
+        'sandbox.fapshi.com/initiate-pay' => Http::response(['link' => 'https://checkout.fapshi.com/payment/n3', 'transId' => 'n3']),
+    ]);
+
+    $this->actingAs($awa)->post(route('subscription.fapshi'), ['formule' => 'annuel'])
+        ->assertRedirect('https://checkout.fapshi.com/payment/n3');
+
+    expect($ancien->fresh()->statut)->toBe('EXPIRED')
+        ->and($ancien->fresh()->payload['status'])->toBe('EXPIRED');
+});
+
+test('un nouvel essai apres un echec expire d abord le lien FAILED', function () {
+    $awa = fpApprenant();
+    $echoue = fpPaiement($awa, ['trans_id' => 'echoue1', 'statut' => 'FAILED']);
+    fpInitierOk('neuf1');
+
+    $this->actingAs($awa)->post(route('subscription.fapshi'), ['formule' => 'mensuel'])
+        ->assertRedirect('https://checkout.fapshi.com/payment/neuf1');
+
+    Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/expire-pay') && $r['transId'] === 'echoue1');
+    expect($echoue->fresh()->statut)->toBe('EXPIRED');
+});
+
+test('une creation encore en cours bloque un deuxieme initiate-pay', function () {
+    Http::fake();
+    $awa = fpApprenant();
+    fpPaiement($awa, ['trans_id' => null, 'lien' => null, 'statut' => 'en_cours']);
+
+    $this->actingAs($awa)->from(route('subscription.index'))
+        ->post(route('subscription.fapshi'), ['formule' => 'mensuel'])
+        ->assertRedirect(route('subscription.index'))
+        ->assertSessionHas('error');
+
+    Http::assertNothingSent();
+    expect(FapshiPaiement::count())->toBe(1);
+});
+
+test('le verrou anti double clic dure plus longtemps que la creation la plus lente', function () {
+    config(['services.fapshi.timeout' => 20]);
+
+    // initiate-pay (5 + 20 s), puis la recherche : 3 essais de 25 s au pire.
+    expect(PaiementsFapshi::dureeMaxCreation())->toBeGreaterThan(4 * 25);
+});
+
+test('fapshi:verifier retrouve une creation coupee net (en_cours depuis plus d une heure)', function () {
+    $awa = fpApprenant();
+    $p = fpPaiement($awa, ['trans_id' => null, 'statut' => 'en_cours', 'lien' => null]);
+    $p->forceFill(['created_at' => now()->subHours(2)])->save();
+    Http::fake([
+        'sandbox.fapshi.com/transaction/*' => Http::response([fpTransaction($p, ['transId' => 'coupe1', 'status' => 'CREATED'])]),
+    ]);
+
+    $this->artisan('fapshi:verifier')->assertSuccessful();
+
+    expect($p->fresh()->only(['trans_id', 'statut']))->toBe(['trans_id' => 'coupe1', 'statut' => 'CREATED']);
+});
+
+test('fapshi:verifier relit un paiement FAILED : un nouvel essai reussi sur le meme lien ouvre l acces', function () {
+    $awa = fpApprenant();
+    $p = fpPaiement($awa, ['trans_id' => 'relance1', 'statut' => 'FAILED']);
+    Http::fake(['sandbox.fapshi.com/payment-status/relance1' => Http::response(fpTransaction($p))]);
+
+    $this->artisan('fapshi:verifier')->assertSuccessful();
+
+    expect($p->fresh()->activation_manuelle_id)->not->toBeNull();
+});
+
+test('fapshi:verifier ne marque pas EXPIRED un vieux lien quand la lecture echoue', function () {
+    $awa = fpApprenant();
+    $p = fpPaiement($awa, ['trans_id' => 'muet1', 'expire_le' => now()->subHours(3)]);
+    $p->forceFill(['created_at' => now()->subHours(27)])->save();
+    Http::fake(['sandbox.fapshi.com/payment-status/muet1' => Http::response(['message' => 'Erreur'], 500)]);
+
+    $this->artisan('fapshi:verifier')->assertSuccessful();
+
+    expect($p->fresh()->statut)->toBe('CREATED');
+});
+
+test('fapshi:verifier ne relit pas un lien dont Fapshi a confirme l expiration', function () {
+    $awa = fpApprenant();
+    fpPaiement($awa, ['trans_id' => 'fini1', 'statut' => 'EXPIRED', 'payload' => ['status' => 'EXPIRED']]);
+    Http::fake();
+
+    $this->artisan('fapshi:verifier')->assertSuccessful();
+
+    Http::assertNothingSent();
+});
+
+test('fapshi:verifier : un paiement qui plante ne bloque pas les suivants', function () {
+    $awa = fpApprenant();
+    fpPaiement($awa, ['trans_id' => 'id invalide', 'statut' => 'PENDING']);
+    $bon = fpPaiement(fpApprenant('paul@exemple.cm'), ['trans_id' => 'suivant1', 'statut' => 'PENDING']);
+    Http::fake(['sandbox.fapshi.com/payment-status/suivant1' => Http::response(fpTransaction($bon))]);
+
+    $this->artisan('fapshi:verifier')->assertSuccessful();
+
+    expect($bon->fresh()->activation_manuelle_id)->not->toBeNull();
+});
+
+test('fapshi:verifier et prepla:check signalent les paiements a verifier a la main', function () {
+    $awa = fpApprenant();
+    fpPaiement($awa, ['trans_id' => 'louche1', 'statut' => 'SUCCESSFUL', 'note' => 'a_verifier : montant']);
+    Http::fake();
+
+    $this->artisan('fapshi:verifier')->expectsOutputToContain('a verifier a la main')->assertSuccessful();
+    $this->artisan('prepla:check')->expectsOutputToContain('à vérifier à la main');
+});
+
+test('un webhook recu dans les 12 s apres une lecture du retour ouvre quand meme l acces', function () {
+    $awa = fpApprenant();
+    $p = fpPaiement($awa, ['trans_id' => 'course1']);
+    Http::fake(['sandbox.fapshi.com/payment-status/course1' => Http::sequence()
+        ->push(fpTransaction($p, ['status' => 'PENDING']))
+        ->push(fpTransaction($p))]);
+
+    $this->actingAs($awa)->get(route('subscription.fapshi.retour', $p))
+        ->assertSessionHas('fapshi_retour', ['etat' => 'attente', 'paiement' => $p->id, 'formule' => 'mensuel']);
+    $this->postJson(route('fapshi.webhook'), ['transId' => 'course1'], ['x-wh-secret' => 'secret-test'])->assertOk();
+
+    expect($p->fresh()->activation_manuelle_id)->not->toBeNull();
+    Http::assertSentCount(2);
+});
+
+test('hors production, le webhook sans secret configure est accepte et relit le statut', function () {
+    config(['services.fapshi.webhook_secret' => null]);
+    $awa = fpApprenant();
+    $p = fpPaiement($awa, ['trans_id' => 'local1']);
+    Http::fake(['sandbox.fapshi.com/payment-status/local1' => Http::response(fpTransaction($p))]);
+
+    $this->postJson(route('fapshi.webhook'), ['transId' => 'local1'])->assertOk();
+
+    Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/payment-status/local1'));
+    expect($p->fresh()->activation_manuelle_id)->not->toBeNull();
+});
+
+test('un prix sous 100 FCFA (reduction delegue) est refuse sans appel a Fapshi', function () {
+    Http::fake();
+    $petit = Delegue::create(['nom' => 'Petit', 'code' => 'PETIT', 'taux' => 20, 'reduction' => 0, 'prix_mensuel' => 50, 'actif' => true]);
+    $awa = fpApprenant();
+    $awa->forceFill(['delegue_id' => $petit->id])->save();
+
+    $this->actingAs($awa)->from(route('subscription.index'))
+        ->post(route('subscription.fapshi'), ['formule' => 'mensuel'])
+        ->assertRedirect(route('subscription.index'))
+        ->assertSessionHas('error');
+
+    Http::assertNothingSent();
+    expect(FapshiPaiement::count())->toBe(0);
+});
+
+test('payment-status : un 429 est relance puis le statut est lu', function () {
+    $awa = fpApprenant();
+    $p = fpPaiement($awa, ['trans_id' => 'limite2']);
+    Http::fake(['sandbox.fapshi.com/payment-status/limite2' => Http::sequence()
+        ->push(['message' => 'Too many requests'], 429)
+        ->push(fpTransaction($p))]);
+
+    $this->actingAs($awa)->get(route('subscription.fapshi.retour', $p))->assertSessionHas('success');
+
+    Http::assertSentCount(2);
+    expect($p->fresh()->activation_manuelle_id)->not->toBeNull();
+});
+
+test('une activation qui plante laisse le paiement SUCCESSFUL, et le passage suivant l active', function () {
+    $awa = fpApprenant();
+    $p = fpPaiement($awa, ['trans_id' => 'plante1']);
+    Http::fake(['sandbox.fapshi.com/payment-status/plante1' => Http::response(fpTransaction($p))]);
+    $vraie = app(ActivationMobileMoney::class);
+    app()->instance(ActivationMobileMoney::class, new class extends ActivationMobileMoney
+    {
+        public function activer(User $compte, ?User $auteur, string $formule, ?int $jours, string $moyen, ?int $montant, ?string $reference): ActivationManuelle
+        {
+            throw new RuntimeException('base occupee');
+        }
+    });
+
+    $this->actingAs($awa)->get(route('subscription.fapshi.retour', $p))->assertRedirect(route('subscription.index'));
+    expect($p->fresh()->only(['statut', 'activation_manuelle_id']))->toBe(['statut' => 'SUCCESSFUL', 'activation_manuelle_id' => null]);
+
+    app()->instance(ActivationMobileMoney::class, $vraie);
+    Cache::flush();
+    $this->artisan('fapshi:verifier')->assertSuccessful();
+
+    expect($p->fresh()->statut)->toBe('SUCCESSFUL')
+        ->and(ActivationManuelle::count())->toBe(1)
+        ->and($p->fresh()->activation_manuelle_id)->toBe(ActivationManuelle::sole()->id);
 });
