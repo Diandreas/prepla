@@ -189,24 +189,21 @@ export default function ClassesIndex({
         { key: 'invite_code', header: t("Code d'invitation"), cell: (c) => <CodeInvitation code={c.invite_code} /> },
     ];
 
+    // Telephone : une ligne dense par classe. Le code d'invitation se copie
+    // depuis la fiche de la classe, ou depuis le tableau sur grand ecran.
     const carte = (c: ClassroomRow) => (
-        <div className="space-y-2.5">
-            <div className="flex items-start justify-between gap-2">
-                <p className="font-semibold leading-snug">{c.name}</p>
-                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold tabular-nums">
-                    <Users className="h-4 w-4 text-muted-foreground" /> {c.students_count}
-                </span>
+        <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold leading-5">{c.name}</p>
+                <p className="truncate text-xs leading-5 text-muted-foreground">
+                    {[c.level, c.langue ? t(c.langue.nom) : null, c.room, c.teachers.length ? c.teachers.map((p) => p.name).join(', ') : sansEnseignantTexte]
+                        .filter(Boolean)
+                        .join(' · ')}
+                </p>
             </div>
-            <div className="flex flex-wrap items-center gap-1">
-                <BadgeLangue langue={c.langue && { ...c.langue, nom: t(c.langue.nom) }} />
-                <BadgeNiveau niveau={c.level} />
-                {c.exam && <span className="text-xs text-muted-foreground">· {c.exam}</span>}
-            </div>
-            <SalleHoraire c={c} />
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <PileAvatars noms={c.teachers.map((p) => p.name)} vide={sansEnseignantTexte} />
-                <CodeInvitation code={c.invite_code} />
-            </div>
+            <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold tabular-nums">
+                <Users className="h-4 w-4 text-muted-foreground" aria-hidden /> {c.students_count}
+            </span>
         </div>
     );
 
@@ -348,7 +345,7 @@ export default function ClassesIndex({
                     )
                 ) : (
                     <>
-                        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                        <div className="grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
                             <CarteKpi icone={School} ton="primaire" libelle={t('Classes')} valeur={classrooms.length} />
                             <CarteKpi icone={Users} ton="succes" libelle={t('Élèves inscrits')} valeur={elevesTotal} detail={t('Comptés une fois chacun')} />
                             <CarteKpi icone={Armchair} ton={seatsAvailable > 0 ? 'neutre' : 'alerte'} libelle={t('Sièges disponibles')} valeur={seatsAvailable} />

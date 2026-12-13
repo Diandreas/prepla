@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import axios from 'axios';
-import { AlertTriangle, CalendarClock, Lightbulb, RefreshCw, Sparkles, Star, Target, TrendingUp } from 'lucide-react';
+import { AlertTriangle, CalendarClock, ChevronDown, Lightbulb, RefreshCw, Sparkles, Star, Target, TrendingUp } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -91,8 +91,21 @@ const INDISPONIBLE: Analyse = {
     actualisable_dans: 0,
 };
 
-export default function AnalyseIa({ sujet, url, className = '' }: { sujet: Sujet; url: string; className?: string }) {
+export default function AnalyseIa({
+    sujet,
+    url,
+    className = '',
+    repliable = false,
+}: {
+    sujet: Sujet;
+    url: string;
+    className?: string;
+    /** Telephone : la carte se replie sur son titre (et le probleme principal) ; grand ecran : toujours ouverte. */
+    repliable?: boolean;
+}) {
     const { t, locale } = useT();
+    const [ouvert, setOuvert] = useState(false);
+    const replie = repliable && !ouvert;
     const [analyse, setAnalyse] = useState<Analyse | null>(null);
     const [enCours, setEnCours] = useState(false);
     const [avis, setAvis] = useState<string | null>(null);
@@ -168,14 +181,34 @@ export default function AnalyseIa({ sujet, url, className = '' }: { sujet: Sujet
 
     return (
         <Card className={`overflow-hidden border-primary/25 ${className}`}>
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 border-b border-border bg-primary/5 pb-3">
-                <CardTitle className="flex items-center gap-2 text-base">
-                    <Sparkles className="h-4 w-4 text-primary" aria-hidden />
-                    {t('Analyse IA')}
-                    <span className="text-sm font-normal text-muted-foreground">
-                        · {sujet === 'eleve' ? t('élève') : sujet === 'classe' ? t('classe') : t('centre')}
-                    </span>
-                </CardTitle>
+            <CardHeader
+                className={`flex-row flex-wrap items-center justify-between gap-2 space-y-0 border-border bg-primary/5 pb-3 max-sm:px-4 max-sm:pt-3 ${replie ? 'max-lg:py-2 lg:border-b' : 'border-b'}`}
+            >
+                {repliable ? (
+                    <button
+                        type="button"
+                        onClick={() => setOuvert((o) => !o)}
+                        aria-expanded={ouvert}
+                        className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left lg:pointer-events-none lg:min-h-0"
+                    >
+                        <Sparkles className="h-4 w-4 shrink-0 text-primary" aria-hidden />
+                        <span className="min-w-0 flex-1">
+                            <span className="block text-base font-semibold leading-tight">{t('Analyse IA')}</span>
+                            {replie && contenu && 'probleme' in contenu && (
+                                <span className="block truncate text-xs text-muted-foreground lg:hidden">{contenu.probleme.titre}</span>
+                            )}
+                        </span>
+                        <ChevronDown className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform lg:hidden ${ouvert ? 'rotate-180' : ''}`} aria-hidden />
+                    </button>
+                ) : (
+                    <CardTitle className="flex items-center gap-2 text-base">
+                        <Sparkles className="h-4 w-4 text-primary" aria-hidden />
+                        {t('Analyse IA')}
+                        <span className="text-sm font-normal text-muted-foreground">
+                            · {sujet === 'eleve' ? t('élève') : sujet === 'classe' ? t('classe') : t('centre')}
+                        </span>
+                    </CardTitle>
+                )}
                 {risque && (
                     <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${risque.classe}`} title={(contenu as Commun).risque.raison}>
                         {t(risque.libelle)}
@@ -183,7 +216,7 @@ export default function AnalyseIa({ sujet, url, className = '' }: { sujet: Sujet
                 )}
             </CardHeader>
 
-            <CardContent className="space-y-4 p-4">
+            <CardContent className={`space-y-4 p-4 ${replie ? 'max-lg:hidden' : ''}`}>
                 {(analyse === null || analyse.etat === 'a_generer' || analyse.etat === 'en_cours') && <Squelette />}
 
                 {analyse && analyse.etat !== 'pret' && analyse.etat !== 'a_generer' && (

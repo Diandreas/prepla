@@ -169,7 +169,7 @@ function Statut({ a }: { a: AssignmentRow }) {
 }
 
 export default function AssignmentsIndex({ assignments, classrooms = [] }: { assignments: AssignmentRow[]; classrooms?: { id: number; name: string }[] }) {
-    const { t } = useT();
+    const { t, langue, locale } = useT();
     const CRITERES = useMemo(() => criteres(t), [t]);
     const { etat, poser, reinitialiser } = useVueDansAdresse(VUE);
     const tri = (TRIS.some((o) => o.cle === etat.tri) ? etat.tri : 'echeance') as TriDevoirs;
@@ -214,7 +214,7 @@ export default function AssignmentsIndex({ assignments, classrooms = [] }: { ass
                         {a.creator && (
                             <>
                                 <span aria-hidden>·</span>
-                                <AvatarInitiales nom={a.creator} taille="sm" className="!h-5 !w-5 !text-[11px]" />
+                                <AvatarInitiales nom={a.creator} taille="sm" className="!h-5 !w-5 !text-xs" />
                                 <span className="truncate">{a.creator}</span>
                             </>
                         )}
@@ -228,27 +228,35 @@ export default function AssignmentsIndex({ assignments, classrooms = [] }: { ass
         { key: 'statut', header: t('Statut'), cell: (a) => <Statut a={a} />, sortValue: (a) => ['publie', 'brouillon', 'termine'].indexOf(a.statut) },
     ];
 
-    const carte = (a: AssignmentRow) => (
-        <div className="space-y-3">
-            <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                    <p className="font-semibold leading-snug">{a.title}</p>
-                    <p className="text-xs text-muted-foreground">
-                        {a.classroom?.name ?? t('Sans classe')} · {compte(t, a.exercises_count, '{n} exercice', '{n} exercices')}
+    // Telephone : une ligne dense par devoir (titre, classe, echeance, rendus).
+    const carte = (a: AssignmentRow) => {
+        const e = echeanceTraduite(a, t, langue, locale);
+        const { students, finished } = a.progress;
+        return (
+            <div className="flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold leading-5">{a.title}</p>
+                    <p className="flex min-w-0 items-center gap-1 text-xs leading-5 text-muted-foreground">
+                        <span className="truncate">{a.classroom?.name ?? t('Sans classe')}</span>
+                        <span aria-hidden>·</span>
+                        <span className={`shrink-0 font-medium ${TON_ECHEANCE[e.ton]}`}>{e.texte}</span>
                     </p>
                 </div>
-                <Statut a={a} />
+                <div className="shrink-0 text-right leading-5">
+                    {a.statut === 'brouillon' ? (
+                        <BadgeStatut libelle={t(STATUTS_DEVOIR[a.statut])} ton={TON_STATUT[a.statut]} />
+                    ) : (
+                        <>
+                            <span className="block text-sm font-semibold tabular-nums">
+                                {finished}/{students}
+                            </span>
+                            <span className="block text-xs text-muted-foreground">{a.en_retard ? <span className="text-rose-700 dark:text-rose-400">{t('En retard')}</span> : t('ont fini')}</span>
+                        </>
+                    )}
+                </div>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-                <BadgeNiveau niveau={a.classroom?.level} />
-                <BadgeLangue langue={a.classroom?.langue && { ...a.classroom.langue, nom: t(a.classroom.langue.nom) }} />
-                <span className="ml-auto text-sm">
-                    <Echeance a={a} empile={false} />
-                </span>
-            </div>
-            <Progression a={a} />
-        </div>
-    );
+        );
+    };
 
     const liste = (lignes: AssignmentRow[], vide: React.ReactNode) => (
         <ListeAdaptative columns={columns} rows={lignes} rowKey={(a) => a.id} lien={(a) => route('center.assignments.show', a.id)} carte={carte} empty={vide} />
@@ -293,7 +301,7 @@ export default function AssignmentsIndex({ assignments, classrooms = [] }: { ass
                     />
                 ) : (
                     <>
-                        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                        <div className="grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
                             <CarteKpi
                                 icone={ClipboardList}
                                 ton="primaire"
@@ -360,12 +368,12 @@ export default function AssignmentsIndex({ assignments, classrooms = [] }: { ass
                             onRegroupement={(v) => poser('groupe', v)}
                             onReinitialiser={reinitialiser}
                             actions={
-                                <label className="flex min-w-0 items-center gap-2 text-sm">
+                                <label className="flex min-w-0 items-center gap-2 text-sm max-sm:w-full">
                                     <span className="shrink-0 text-muted-foreground">{t('Trier par')}</span>
                                     <select
                                         value={tri}
                                         onChange={(e) => poser('tri', e.target.value === 'echeance' ? '' : e.target.value)}
-                                        className="h-9 min-w-0 rounded-lg border border-border bg-background px-2.5 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                                        className="h-11 min-w-0 flex-1 rounded-lg border border-border bg-background px-2.5 text-base sm:h-9 sm:flex-none sm:text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                                     >
                                         {TRIS.map((o) => (
                                             <option key={o.cle} value={o.cle}>
