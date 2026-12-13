@@ -739,8 +739,8 @@ class ExerciseGeneratorService
                 ->contains(fn ($t) => is_string($t) && mb_strlen(trim($t)) > 80);
             // Le texte est parfois ecrit dans la question elle-meme (un message a
             // corriger, une lettre a laquelle repondre) : une question longue le porte.
-            $questionLongue = collect($questions)->contains(fn ($q) => is_array($q) && is_string($q['text'] ?? null) && mb_strlen(trim($q['text'])) > 250);
-            if (! $unTexte && ! $questionLongue && preg_match('/(testo|texto|text|Text|texte)\b.{0,40}(letto|leído|lu|read|gelesen)|appena letto|acabas de leer|que vous avez lu|you have read|gelesen hast|testo seguente|seguente testo|texto siguiente|este texto|le texte suivant|the following text|folgenden Text/iu', $consignes)) {
+            $questionLongue = collect($questions)->contains(fn ($q) => is_array($q) && is_string($q['text'] ?? null) && mb_strlen(trim($q['text'])) > 120);
+            if (! $unTexte && ! $questionLongue && preg_match('/\b(testo|texto|text|texte)\b.{0,40}\b(letto|leído|lu|read|gelesen)\b|appena letto|acabas de leer|que vous avez lu|you have read|gelesen hast|testo seguente|seguente testo|texto siguiente|este texto|le texte suivant|the following text|folgenden Text/iu', $consignes)) {
                 $defauts[] = 'consigne qui renvoie a un texte absent';
             }
         }

@@ -449,3 +449,16 @@ test('les fausses alertes : une photo racontee ou un texte ecrit dans la questio
     ]]];
     expect($defauts($texteDansLaQuestion))->not->toContain('consigne qui renvoie a un texte absent');
 });
+
+test('un message court ecrit dans la question et le mot context ne declenchent pas l alerte texte', function () {
+    $generateur = app(ExerciseGeneratorService::class);
+    [$exam, $type] = nlcType('spanish', 'essay-editor', 'writing');
+    $defauts = fn (array $c) => nlcPrive($generateur, 'defautsDeQualite', $c, $type, 'A1', 'writing', null, null, 'Français');
+    $message = ['content' => ['instructions' => 'Escribe un mensaje corto para responder al texto siguiente.'], 'questions' => [[
+        'id' => 'q1', 'type' => 'essay-editor', 'text' => 'Tu amigo Luis te escribe esto: ¡Hola! Mañana voy al parque con mi perro. ¿Quieres venir? Luis. Responde a Luis con un mensaje corto.', 'correct_answer' => null,
+    ]]];
+    $contexte = ['content' => ['instructions' => 'Pay attention to the context clues in each sentence.'], 'questions' => [['id' => 'q1', 'type' => 'essay-editor', 'text' => 'I ___ at 6:30.', 'correct_answer' => null]]];
+
+    expect($defauts($message))->not->toContain('consigne qui renvoie a un texte absent')
+        ->and($defauts($contexte))->not->toContain('consigne qui renvoie a un texte absent');
+});
