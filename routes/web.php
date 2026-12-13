@@ -291,6 +291,12 @@ Route::middleware('auth')->group(function () {
     Route::post('invitations', [\App\Http\Controllers\TeacherInvitationController::class, 'store'])->name('teach.invitations.store');
 });
 
+// Webhook Fapshi (paiement Orange Money / MTN MoMo) : sans compte ni jeton
+// CSRF, authentifie par l'en-tete x-wh-secret. Le statut est toujours relu
+// chez Fapshi avant d'ouvrir un acces.
+Route::post('fapshi/webhook', \App\Http\Controllers\FapshiWebhookController::class)
+    ->middleware('throttle:60,1')->name('fapshi.webhook');
+
 // Ouvert sans compte : l'invite n'en a precisement pas encore.
 Route::get('invitation/{token}', [\App\Http\Controllers\TeacherInvitationController::class, 'show'])->name('teach.invitation.show');
 Route::post('invitation/{token}', [\App\Http\Controllers\TeacherInvitationController::class, 'accept'])->name('teach.invitation.accept');

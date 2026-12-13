@@ -76,7 +76,7 @@ export function FlowChartCompletion({ question, onAnswer, selectedAnswer, disabl
                             {/* Step card */}
                             {blank ? (
                                 <div className="w-full max-w-md rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 p-3">
-                                    <div className="mb-1 text-center text-[11px] font-bold uppercase tracking-wider text-primary/60">
+                                    <div className="mb-1 text-center text-xs font-bold uppercase tracking-wider text-primary/60">
                                         Étape {i + 1}
                                     </div>
                                     <input
@@ -84,8 +84,8 @@ export function FlowChartCompletion({ question, onAnswer, selectedAnswer, disabl
                                         value={values[String(i)] ?? ''}
                                         onChange={(e) => setBoth(String(i), e.target.value)}
                                         disabled={disabled}
-                                        className="w-full rounded border border-border bg-background px-3 py-2 text-center text-sm focus:border-primary focus:outline-none disabled:opacity-50"
-                                        placeholder="Complétez cette étape..."
+                                        className="w-full rounded border border-border bg-background px-3 py-2 text-center text-base focus:border-primary focus:outline-none disabled:opacity-50"
+                                        placeholder="Complète cette étape..."
                                     />
                                 </div>
                             ) : (

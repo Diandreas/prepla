@@ -1,7 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { X } from 'lucide-react';
 import { createContext, PropsWithChildren, useContext, useMemo, useState } from 'react';
-import { ExerciseProgress } from '@/components/exercises/exercise-progress';
 import { useApparenceEnregistree } from '@/hooks/use-appearance';
 
 interface ExerciseLayoutProps {
@@ -24,18 +23,22 @@ interface Progression {
  */
 const ProgressionContext = createContext<((p: Progression | null) => void) | null>(null);
 
+/** L'emplacement du minuteur dans la barre du haut (le lecteur y rend le sien par un portail). */
+const EmplacementOutilsContext = createContext<HTMLElement | null>(null);
+
 export function useProgressionDansLEntete() {
     return useContext(ProgressionContext);
 }
 
+export function useEmplacementOutilsDeLEntete() {
+    return useContext(EmplacementOutilsContext);
+}
+
 /**
- * L'en-tete du lecteur d'exercices : une seule bande fine et collante.
- *
- * Avant, trois bandeaux s'empilaient au-dessus de la question (mode essai,
- * grande carte de presentation, encadre « Bibliotheque ») : sur ordinateur, la
- * question tombait sous la ligne de flottaison. Tout tient maintenant sur une
- * ligne — croix, titre, pastille « Essai » — et la barre de progression court
- * sur toute la largeur, juste en dessous.
+ * La barre du haut du lecteur d'exercices, sur le modele de la seance de cours :
+ * une ligne de 44 px (fermer, titre, « 2/4 », minuteur) et une progression de
+ * 4 px sur toute la largeur. Le nom de l'examen ne s'affiche que sur grand ecran :
+ * sur telephone, chaque ligne gagnee remonte la question.
  */
 export default function ExerciseLayout({
     title,
@@ -45,37 +48,43 @@ export default function ExerciseLayout({
     children,
 }: PropsWithChildren<ExerciseLayoutProps>) {
     const [progression, setProgression] = useState<Progression | null>(null);
+    const [outils, setOutils] = useState<HTMLElement | null>(null);
     const fournir = useMemo(() => setProgression, []);
     useApparenceEnregistree();
+    const pourcent = progression && progression.total > 0 ? Math.min(100, (progression.current / progression.total) * 100) : 0;
 
     return (
         <>
             <Head title={title} />
-            {/* Hauteur d'ecran en style en ligne : `.learning-canvas` (CSS hors
-                couche, `min-height: 100%`) l'emportait sur `min-h-screen`. La racine
-                ne faisait pas la hauteur de l'ecran, et sur telephone les actions
-                « collees en bas » flottaient au milieu quand la question est courte. */}
-            <div className="learning-canvas palette-lecteur flex flex-col" style={{ minHeight: '100dvh' }}>
-                <header className="sticky top-0 z-30 border-b border-border/70 bg-background/90 backdrop-blur-xl">
-                    <div className="mx-auto flex max-w-6xl items-center gap-2 px-2 py-1.5 sm:px-4">
+            {/* Hauteur d'ecran en style en ligne : la barre d'actions du lecteur se
+                pose en bas de l'ecran meme quand la question est courte. */}
+            <div className="palette-lecteur flex flex-col bg-background" style={{ minHeight: '100dvh' }}>
+                <header className="sticky top-0 z-30 border-b border-border/70 bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+                    <div className="mx-auto flex h-11 max-w-6xl items-center gap-1 px-1 sm:h-14 sm:gap-2 sm:px-4">
                         <button
                             type="button"
                             aria-label="Quitter l’exercice"
                             onClick={() => router.visit(backUrl)}
-                            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="grid size-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                            <X className="h-5 w-5" aria-hidden="true" />
+                            <X className="size-5" aria-hidden="true" />
                         </button>
                         <div className="min-w-0 flex-1">
-                            <h1 className="truncate text-[0.9375rem] font-semibold leading-tight">{title}</h1>
-                            {examName && <p className="truncate text-[0.8125rem] leading-tight text-muted-foreground">{examName}</p>}
+                            <h1 className="truncate text-[15px] font-semibold leading-tight">{title}</h1>
+                            {examName && <p className="hidden truncate text-[13px] leading-tight text-muted-foreground sm:block">{examName}</p>}
                         </div>
+                        {progression && (
+                            <span className="shrink-0 px-1 text-[13px] font-medium tabular-nums text-muted-foreground" aria-hidden="true">
+                                {progression.current}/{progression.total}
+                            </span>
+                        )}
+                        <div ref={setOutils} className="flex shrink-0 items-center empty:hidden" />
                         {essai && (
-                            <div className="flex shrink-0 items-center gap-2">
-                                <span className="rounded-full bg-[var(--essai)] px-2.5 py-1 text-[0.8125rem] font-bold text-[var(--sur-essai)]">Essai</span>
+                            <div className="flex shrink-0 items-center gap-2 pr-2">
+                                <span className="rounded-full bg-[var(--essai)] px-2.5 py-1 text-[13px] font-bold text-[var(--sur-essai)]">Essai</span>
                                 <Link
                                     href={route('register')}
-                                    className="hidden min-h-11 items-center rounded-full px-3 text-[0.875rem] font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
+                                    className="hidden min-h-11 items-center rounded-full px-3 text-[14px] font-semibold text-primary-texte underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
                                 >
                                     Crée un compte
                                 </Link>
@@ -84,16 +93,29 @@ export default function ExerciseLayout({
                     </div>
                     {progression && (
                         <div className="mx-auto max-w-6xl px-3 pb-2 sm:px-4">
-                            <ExerciseProgress current={progression.current} total={progression.total} />
+                            <span aria-live="polite" className="sr-only">
+                                Question {progression.current}/{progression.total}
+                            </span>
+                            <div
+                                role="progressbar"
+                                aria-label="Progression dans l’exercice"
+                                aria-valuemin={0}
+                                aria-valuemax={progression.total}
+                                aria-valuenow={progression.current}
+                                aria-valuetext={`Question ${progression.current} sur ${progression.total}`}
+                                className="h-1 overflow-hidden rounded-full bg-muted"
+                            >
+                                <div className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${pourcent}%` }} />
+                            </div>
                         </div>
                     )}
                 </header>
 
                 {essai && (
-                    <p className="mx-auto w-full max-w-6xl px-4 pt-3 text-[0.8125rem] text-muted-foreground">
+                    <p className="mx-auto w-full max-w-6xl px-4 pt-2 text-[13px] text-muted-foreground">
                         <span className="sm:hidden">Rien n’est enregistré.</span>
                         <span className="hidden sm:inline">Tes réponses sont corrigées, pas enregistrées.</span>{' '}
-                        <Link href={route('register')} className="font-semibold text-primary underline underline-offset-4 sm:no-underline sm:hover:underline">
+                        <Link href={route('register')} className="font-semibold text-primary-texte underline underline-offset-4 sm:no-underline sm:hover:underline">
                             Crée un compte
                         </Link>{' '}
                         <span className="hidden sm:inline">pour suivre ta progression.</span>
@@ -101,10 +123,12 @@ export default function ExerciseLayout({
                     </p>
                 )}
 
-                {/* Pas de marge basse sur telephone : la barre d'actions du lecteur doit
-                    toucher le bas de l'ecran (elle porte deja la zone de securite). */}
+                {/* La barre d'actions du lecteur est fixe en bas sur telephone : le
+                    lecteur reserve lui-meme sa hauteur sous le contenu. */}
                 <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-3 sm:pt-4 lg:pb-6">
-                    <ProgressionContext.Provider value={fournir}>{children}</ProgressionContext.Provider>
+                    <EmplacementOutilsContext.Provider value={outils}>
+                        <ProgressionContext.Provider value={fournir}>{children}</ProgressionContext.Provider>
+                    </EmplacementOutilsContext.Provider>
                 </main>
             </div>
         </>

@@ -50,7 +50,7 @@ export default function DeleteUser() {
                     <Button variant="destructive" className="w-full font-bold">{t('profile.delete_account', 'Supprimer mon compte')}</Button>
                 </DialogTrigger>
                 <DialogContent>
-                    <DialogTitle>{t('profile.delete_confirm_title', 'Êtes-vous sûr de vouloir supprimer votre compte ?')}</DialogTitle>
+                    <DialogTitle>{t('profile.delete_confirm_title', 'Tu veux vraiment supprimer ton compte ?')}</DialogTitle>
                     <DialogDescription>
                         {t('profile.delete_confirm_desc', 'Cette action est définitive. Toutes tes données de progression, XP et accomplissements seront supprimés à jamais.')}
                     </DialogDescription>

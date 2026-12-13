@@ -16,7 +16,7 @@ class ActivationMobileMoney
 {
     public const FORMULES = ['mensuel' => 30, 'trimestriel' => 90, 'annuel' => 365];
 
-    public function activer(User $compte, User $auteur, string $formule, ?int $jours, string $moyen, ?int $montant, ?string $reference): ActivationManuelle
+    public function activer(User $compte, ?User $auteur, string $formule, ?int $jours, string $moyen, ?int $montant, ?string $reference): ActivationManuelle
     {
         $duree = self::FORMULES[$formule] ?? max(1, (int) $jours);
 
@@ -29,7 +29,7 @@ class ActivationMobileMoney
 
             $activation = ActivationManuelle::create([
                 'user_id' => $compte->id,
-                'activated_by' => $auteur->id,
+                'activated_by' => $auteur?->id, // null : activation automatique (Fapshi)
                 'email' => $compte->email,
                 'formule' => $formule,
                 'jours' => $duree,

@@ -94,7 +94,7 @@ export function TableCompletion({ question, onAnswer, selectedAnswer, disabled }
                                                         value={values[key] ?? ''}
                                                         onChange={(e) => handleChange(key, e.target.value)}
                                                         disabled={disabled}
-                                                        className="w-full rounded border border-border bg-background px-2 py-1 text-sm focus:border-primary focus:outline-none disabled:opacity-50"
+                                                        className="w-full rounded border border-border bg-background px-2 py-1 text-base focus:border-primary focus:outline-none disabled:opacity-50"
                                                         placeholder="..."
                                                     />
                                                 ) : (

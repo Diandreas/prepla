@@ -67,7 +67,7 @@ export function usePushNotifications(vapidKey?: string) {
             setIsSubscribed(true);
         } catch (err) {
             console.error('Push subscription failed', err);
-            setError('Activation impossible pour le moment. Réessayez plus tard.');
+            setError('Activation impossible pour le moment. Réessaie plus tard.');
         } finally {
             setIsLoading(false);
         }
@@ -99,7 +99,7 @@ export function usePushNotifications(vapidKey?: string) {
             setIsSubscribed(false);
         } catch (err) {
             console.error('Push unsubscribe failed', err);
-            setError('Désactivation impossible pour le moment. Réessayez plus tard.');
+            setError('Désactivation impossible pour le moment. Réessaie plus tard.');
         } finally {
             setIsLoading(false);
         }

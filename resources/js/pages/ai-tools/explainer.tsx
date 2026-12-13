@@ -216,7 +216,7 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
                                     <Send className="h-4 w-4" aria-hidden="true" />
                                 </Button>
                             </form>
-                            <p className="mt-2 px-1 text-[11px] leading-relaxed text-muted-foreground">L’IA peut se tromper. Vérifie les points importants avec tes supports de cours.</p>
+                            <p className="mt-2 px-1 text-xs leading-relaxed text-muted-foreground">L’IA peut se tromper. Vérifie les points importants avec tes supports de cours.</p>
                         </div>
                     </CardContent>
                 </Card>

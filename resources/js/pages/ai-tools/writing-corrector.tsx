@@ -162,7 +162,7 @@ export default function WritingCorrector() {
             });
             const extracted = (res.data?.text ?? '').trim();
             if (!extracted) {
-                setOcrError("Aucun texte n'a pu être lu sur l'image. Réessayez avec une photo plus nette.");
+                setOcrError("Aucun texte n'a pu être lu sur l'image. Réessaie avec une photo plus nette.");
             } else {
                 // Append to any existing text so multiple pages can be captured.
                 setText((prev) => (prev.trim() ? `${prev.trim()}\n\n${extracted}` : extracted));
@@ -195,7 +195,7 @@ export default function WritingCorrector() {
                     <div className="flex items-start gap-4">
                         <ArtIcon name="writing" size={64} tone="blue" className="shrink-0" />
                         <div className="min-w-0">
-                            <p className="studio-kicker mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">Ton atelier d’écriture</p>
+                            <p className="studio-kicker mb-2 text-xs font-bold uppercase tracking-[0.14em] text-primary">Ton atelier d’écriture</p>
                             <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Fais progresser ta plume.</h1>
                             <p className="hero-detail mt-2 text-sm leading-relaxed text-muted-foreground">
                                 Écris, importe une photo, puis découvre ce que tu peux améliorer — et pourquoi.
@@ -221,7 +221,7 @@ export default function WritingCorrector() {
                                 <p className="mt-1 text-sm text-muted-foreground">
                                     Prends une photo nette et bien cadrée. Le texte sera ajouté ci-dessous ; relis-le avant de lancer l’analyse.
                                 </p>
-                                <p className="mt-2 text-[11px] text-muted-foreground">JPG, PNG ou WebP · 8 Mo maximum</p>
+                                <p className="mt-2 text-xs text-muted-foreground">JPG, PNG ou WebP · 8 Mo maximum</p>
                             </div>
                             <div className="flex shrink-0 flex-wrap gap-2">
                                 <Button

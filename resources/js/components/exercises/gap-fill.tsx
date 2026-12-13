@@ -52,7 +52,7 @@ export function GapFill({ question, onAnswer, selectedAnswer, disabled, revealed
                     </span>
                     {parts.slice(1).join('___')}
                 </p>
-                <div className="grid gap-2.5">
+                <div className="grid gap-2">
                     {options.map((opt, i) => {
                         const letter = lettreDuChoix(i);
                         const isSel = selLetter === letter;

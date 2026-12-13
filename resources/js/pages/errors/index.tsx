@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Illustration } from '@/components/illustration';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
+import { ArrowRight } from 'lucide-react';
 
 function Icon({ name, size = 20, className, style }: { name: string; size?: number; className?: string; style?: React.CSSProperties }) {
     return <img src={`/icons/${name}.png`} alt="" width={size} height={size} className={className} style={{ objectFit: 'contain', ...style }} />;
@@ -39,80 +40,96 @@ interface Props {
     dueForReviewCount: number;
 }
 
-const OXFORD = '#1A2B48';
-const SKY = '#4A90E2';
-const RED = '#E74C3C';
-const GREEN = '#48b77b';
-const GOLD = '#F5A623';
-
 const skillColors: Record<string, string> = {
-    reading:   'bg-blue-100 text-blue-700',
-    listening: 'bg-purple-100 text-purple-700',
-    writing:   'bg-green-100 text-green-700',
-    grammar:   'bg-orange-100 text-orange-700',
-    speaking:  'bg-pink-100 text-pink-700',
+    reading: 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-200',
+    listening: 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-200',
+    writing: 'bg-green-100 text-green-800 dark:bg-green-950/60 dark:text-green-200',
+    grammar: 'bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-200',
+    speaking: 'bg-pink-100 text-pink-800 dark:bg-pink-950/60 dark:text-pink-200',
 };
 
 const skillIcons: Record<string, string> = {
-    reading:   'book',
+    reading: 'book',
     listening: 'headphones',
-    writing:   'writing',
-    grammar:   'target',
-    speaking:  'speaking',
+    writing: 'writing',
+    grammar: 'target',
+    speaking: 'speaking',
 };
+
+// Les compétences en français : « WRITING » s'affichait tel quel.
+const skillLabels: Record<string, string> = {
+    reading: 'Lecture',
+    listening: 'Écoute',
+    writing: 'Écrit',
+    grammar: 'Grammaire',
+    speaking: 'Oral',
+    vocabulary: 'Vocabulaire',
+};
+const libelle = (skill: string) => skillLabels[skill] ?? skill;
 
 export default function ErrorsIndex({ errors, errorsBySkill, comprehensionBySkill = {}, dueForReviewCount }: Props) {
     const { t } = useTranslation();
     const totalErrors = errors.total;
+    const titreSection = 'text-muted-foreground mb-2 px-1 text-xs font-bold tracking-wider uppercase';
+    const pastille = (skill: string, count: number, lien: boolean) => {
+        const contenu = (
+            <>
+                <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${skillColors[skill] ?? 'bg-muted text-muted-foreground'}`}>
+                    <Icon name={skillIcons[skill] ?? 'book'} size={16} />
+                </span>
+                <span className="text-foreground min-w-0 flex-1 truncate text-sm font-bold">{libelle(skill)}</span>
+                <span className="text-lg font-black text-red-600 tabular-nums dark:text-red-400">{count}</span>
+            </>
+        );
+        const classe = 'border-border bg-card flex min-h-14 items-center gap-2.5 rounded-2xl border px-3 py-2';
+        return lien ? (
+            <Link key={skill} href={`/errors/practice?skill=${skill}`} className={`${classe} hover:border-primary/50 focus-visible:ring-ring transition-colors focus-visible:ring-2 focus-visible:outline-none`} aria-label={`${libelle(skill)} : ${count} erreur${count !== 1 ? 's' : ''}, réviser`}>
+                {contenu}
+            </Link>
+        ) : (
+            <div key={skill} className={classe}>
+                {contenu}
+            </div>
+        );
+    };
 
     return (
         <AppLayout>
             <Head title="Centre de Récupération" />
 
-            <div className="mx-auto max-w-3xl px-4 py-10 space-y-8">
-                {/* Header */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                    <div className="flex items-center gap-4">
-                        <div className="h-12 w-12 rounded-2xl flex items-center justify-center shadow-lg" style={{ background: `linear-gradient(135deg, ${RED}, #c0392b)` }}>
-                            <Icon name="x-circle" size={26} className="brightness-0 invert" />
-                        </div>
-                        <div>
-                            <h1 className="text-2xl font-black" style={{ color: OXFORD }}>Centre de Récupération</h1>
-                            <p className="text-sm text-muted-foreground font-medium">
-                                {totalErrors} erreur{totalErrors !== 1 ? 's' : ''} non maîtrisée{totalErrors !== 1 ? 's' : ''}
-                            </p>
-                        </div>
+            <div className="mx-auto max-w-3xl space-y-5 px-4 pt-3 pb-6 md:py-8">
+                {/* En-tête : le compte, puis l'action principale, visible tout de suite */}
+                <div className="space-y-3">
+                    <div>
+                        <h1 className="text-foreground text-lg leading-tight font-extrabold md:text-2xl">Centre de Récupération</h1>
+                        <p className="text-muted-foreground text-sm">
+                            {totalErrors} erreur{totalErrors !== 1 ? 's' : ''} non maîtrisée{totalErrors !== 1 ? 's' : ''}
+                        </p>
                     </div>
-
-                    {dueForReviewCount > 0 && (
+                    {totalErrors > 0 && (
                         <Link
                             href="/errors/practice"
-                            className="inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-black text-white shadow-lg"
-                            style={{ background: `linear-gradient(135deg, ${RED}, #c0392b)` }}
+                            data-action-principale
+                            className="bg-primary text-primary-foreground focus-visible:ring-ring inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-base font-bold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none md:w-auto"
                         >
-                            <Icon name="flame" size={18} className="brightness-0 invert" />
-                            Réviser ({dueForReviewCount} dû{dueForReviewCount > 1 ? 's' : ''})
-                        </Link>
-                    )}
-                    {dueForReviewCount === 0 && totalErrors > 0 && (
-                        <Link
-                            href="/errors/practice"
-                            className="inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-black text-white shadow-lg"
-                            style={{ background: `linear-gradient(135deg, ${SKY}, #3478c8)` }}
-                        >
-                            <Icon name="target" size={18} className="brightness-0 invert" />
-                            Pratiquer les erreurs
+                            {dueForReviewCount > 0
+                                ? `Réviser (${dueForReviewCount} dû${dueForReviewCount > 1 ? 's' : ''})`
+                                : 'Pratiquer les erreurs'}
+                            <ArrowRight className="size-5" aria-hidden="true" />
                         </Link>
                     )}
                 </div>
 
                 {/* Empty state */}
                 {totalErrors === 0 && (
-                    <div className="text-center py-20 space-y-4">
-                        <Illustration src="/illustrations/etats/zero-erreur.webp" alt="Un carnet d’erreurs vide, le renard est content" size={160} />
-                        <h2 className="text-xl font-black" style={{ color: OXFORD }}>Aucune erreur !</h2>
-                        <p className="text-sm text-muted-foreground">Continuez à pratiquer pour identifier vos points à améliorer.</p>
-                        <Link href="/practice" className="inline-block mt-4 rounded-2xl px-6 py-2.5 text-sm font-black text-white" style={{ background: `linear-gradient(135deg, ${SKY}, #3478c8)` }}>
+                    <div className="space-y-3 py-8 text-center">
+                        <Illustration src="/illustrations/etats/zero-erreur.webp" alt="Un carnet d’erreurs vide, le renard est content" size={140} />
+                        <h2 className="text-foreground text-xl font-black">Aucune erreur !</h2>
+                        <p className="text-muted-foreground text-sm">Continue à pratiquer pour repérer tes points à améliorer.</p>
+                        <Link
+                            href="/practice"
+                            className="bg-primary text-primary-foreground mt-2 inline-flex h-12 items-center rounded-xl px-6 text-base font-bold"
+                        >
                             Aller pratiquer
                         </Link>
                     </div>
@@ -120,125 +137,83 @@ export default function ErrorsIndex({ errors, errorsBySkill, comprehensionBySkil
 
                 {/* Stats by skill */}
                 {Object.keys(errorsBySkill).length > 0 && (
-                    <div>
-                        <h2 className="text-sm font-black uppercase tracking-widest mb-4" style={{ color: GOLD }}>Erreurs par compétence</h2>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                            {Object.entries(errorsBySkill).map(([skill, count]) => (
-                                <Link
-                                    key={skill}
-                                    href={`/errors/practice?skill=${skill}`}
-                                    className="p-4 bg-white rounded-2xl border border-gray-100 hover:shadow-md transition-all group"
-                                >
-                                    <div className="flex items-center gap-2 mb-2">
-                                        <span className={`p-1.5 rounded-lg ${skillColors[skill] ?? 'bg-gray-100 text-gray-600'}`}>
-                                            <Icon name={skillIcons[skill] ?? 'book'} size={14} />
-                                        </span>
-                                        <span className="text-xs font-black uppercase tracking-wide text-muted-foreground">{skill}</span>
-                                    </div>
-                                    <p className="text-2xl font-black" style={{ color: RED }}>{count}</p>
-                                    <p className="text-xs text-muted-foreground">erreur{count !== 1 ? 's' : ''}</p>
-                                </Link>
-                            ))}
+                    <section>
+                        <h2 className={titreSection}>À réviser, par compétence</h2>
+                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                            {Object.entries(errorsBySkill).map(([skill, count]) => pastille(skill, count, true))}
                         </div>
-                    </div>
+                    </section>
                 )}
 
-                {/* Erreurs de comprehension : un bilan, pas une porte. Elles etaient
-                    melees aux autres et chaque tuile menait a une revision toujours
-                    vide — rien a l'ecran ne disait pourquoi. */}
+                {/* Erreurs de comprehension : un bilan, pas une porte. Une question de
+                    lecture ou d'ecoute ne se rejoue pas sans son texte d'origine. */}
                 {Object.keys(comprehensionBySkill).length > 0 && (
-                    <div>
-                        <h2 className="text-sm font-black uppercase tracking-widest mb-2" style={{ color: GOLD }}>
-                            Comprehension
-                        </h2>
-                        <p className="text-xs text-muted-foreground mb-4">
-                            Ces erreurs portent sur un texte ou un enregistrement precis : elles ne se
-                            rejouent pas telles quelles. Refais plutot une seance de la competence.
-                        </p>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                            {Object.entries(comprehensionBySkill).map(([skill, count]) => (
-                                <div key={skill} className="p-4 bg-white rounded-2xl border border-gray-100">
-                                    <div className="flex items-center gap-2 mb-2">
-                                        <span className={`p-1.5 rounded-lg ${skillColors[skill] ?? 'bg-gray-100 text-gray-600'}`}>
-                                            <Icon name={skillIcons[skill] ?? 'book'} size={14} />
-                                        </span>
-                                        <span className="text-xs font-black uppercase tracking-wide text-muted-foreground">{skill}</span>
-                                    </div>
-                                    <p className="text-2xl font-black" style={{ color: RED }}>{count}</p>
-                                    <p className="text-xs text-muted-foreground">erreur{count !== 1 ? 's' : ''}</p>
-                                </div>
-                            ))}
+                    <section>
+                        <h2 className={titreSection}>Compréhension</h2>
+                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                            {Object.entries(comprehensionBySkill).map(([skill, count]) => pastille(skill, count, false))}
                         </div>
-                    </div>
+                        <p className="text-muted-foreground mt-2 px-1 text-xs leading-snug">
+                            Ces erreurs portent sur un texte ou un enregistrement précis : elles ne se rejouent pas telles quelles. Refais plutôt une séance de la compétence.
+                        </p>
+                    </section>
                 )}
 
                 {/* Error list */}
                 {errors.data.length > 0 && (
-                    <div>
-                        <h2 className="text-sm font-black uppercase tracking-widest mb-4" style={{ color: OXFORD }}>Erreurs récentes</h2>
-                        <div className="space-y-3">
+                    <section>
+                        <h2 className={titreSection}>Erreurs récentes</h2>
+                        <ul className="border-border divide-border divide-y overflow-hidden rounded-2xl border">
                             {errors.data.map((error) => (
-                                <div key={error.id} className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-                                    <div className="px-5 py-3 border-b border-gray-50 flex items-center justify-between">
-                                        <span className={`px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wide ${skillColors[error.skill_type] ?? 'bg-gray-100 text-gray-600'}`}>
-                                            {error.skill_type}
+                                <li key={error.id} className="px-3 py-2.5">
+                                    <div className="flex items-center gap-2">
+                                        <span className={`rounded-md px-2 py-0.5 text-xs font-bold ${skillColors[error.skill_type] ?? 'bg-muted text-muted-foreground'}`}>
+                                            {libelle(error.skill_type)}
                                         </span>
-                                        <div className="flex items-center gap-3">
-                                            {error.next_review_at && (
-                                                <span className="text-xs text-muted-foreground">
-                                                    Prochain : {new Date(error.next_review_at).toLocaleDateString('fr-FR')}
-                                                </span>
-                                            )}
-                                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${error.mastered ? 'bg-green-100 text-green-700' : 'bg-red-50 text-red-600'}`}>
-                                                {error.mastered ? 'Maîtrisé' : `${error.review_count}× revu`}
-                                            </span>
-                                        </div>
+                                        <span className="text-muted-foreground min-w-0 flex-1 truncate text-xs">
+                                            {error.next_review_at && <>Prochaine révision : {new Date(error.next_review_at).toLocaleDateString('fr-FR')}</>}
+                                        </span>
+                                        <span className={`shrink-0 text-xs font-bold ${error.mastered ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}>
+                                            {error.mastered ? 'Maîtrisé' : `${error.review_count}× revu`}
+                                        </span>
                                     </div>
-                                    <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                        <div className="p-3 rounded-xl" style={{ background: '#fef2f2' }}>
-                                            <p className="text-xs font-bold uppercase tracking-wide mb-1" style={{ color: RED }}>Votre réponse</p>
-                                            <p className="text-sm font-medium text-red-700 line-clamp-2">{error.user_answer}</p>
-                                        </div>
-                                        <div className="p-3 rounded-xl" style={{ background: '#f0fdf4' }}>
-                                            <p className="text-xs font-bold uppercase tracking-wide mb-1" style={{ color: GREEN }}>{t('errors.correct_answer', 'Bonne réponse')}</p>
-                                            {/* La solution n'est plus envoyee avant la revision : la lire ici
-                                                gacherait le rappel. Elle s'affiche apres la reponse. */}
-                                            <p className="text-sm font-medium text-green-700 line-clamp-2">
-                                                {error.mastered && error.correct_answer ? error.correct_answer : t('errors.to_recall', 'À retrouver pendant la révision')}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
+                                    <p className="mt-1.5 line-clamp-2 text-sm text-red-700 dark:text-red-300">
+                                        <span className="text-muted-foreground font-semibold">Ta réponse : </span>
+                                        {error.user_answer}
+                                    </p>
+                                    {/* La solution n'est plus envoyee avant la revision : la lire ici
+                                        gacherait le rappel. Elle s'affiche apres la reponse. */}
+                                    <p className="mt-0.5 line-clamp-2 text-sm text-green-700 dark:text-green-300">
+                                        <span className="text-muted-foreground font-semibold">{t('errors.correct_answer', 'Bonne réponse')} : </span>
+                                        {error.mastered && error.correct_answer ? error.correct_answer : t('errors.to_recall', 'À retrouver pendant la révision')}
+                                    </p>
+                                </li>
                             ))}
-                        </div>
+                        </ul>
 
-                        {/* La page annoncait « Page 1 sur 3 » sans aucun moyen d'atteindre
-                            les suivantes : les erreurs passe les vingt premieres etaient
-                            inaccessibles. */}
+                        {/* Les erreurs passe les vingt premieres doivent rester atteignables. */}
                         {errors.last_page > 1 && (
-                            <div className="flex items-center justify-center gap-2 mt-4">
-                                {errors.current_page > 1 && (
-                                    <Link
-                                        href={`/errors?page=${errors.current_page - 1}`}
-                                        className="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold hover:shadow-sm"
-                                    >
-                                        Precedent
+                            <nav aria-label="Pages" className="mt-3 flex items-center justify-between gap-2">
+                                {errors.current_page > 1 ? (
+                                    <Link href={`/errors?page=${errors.current_page - 1}`} className="border-border hover:bg-muted inline-flex h-11 items-center rounded-xl border px-4 text-sm font-bold">
+                                        Précédent
                                     </Link>
+                                ) : (
+                                    <span />
                                 )}
-                                <p className="text-center text-xs text-muted-foreground">
+                                <p className="text-muted-foreground text-center text-xs">
                                     Page {errors.current_page} sur {errors.last_page}
                                 </p>
-                                {errors.current_page < errors.last_page && (
-                                    <Link
-                                        href={`/errors?page=${errors.current_page + 1}`}
-                                        className="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold hover:shadow-sm"
-                                    >
+                                {errors.current_page < errors.last_page ? (
+                                    <Link href={`/errors?page=${errors.current_page + 1}`} className="border-border hover:bg-muted inline-flex h-11 items-center rounded-xl border px-4 text-sm font-bold">
                                         Suivant
                                     </Link>
+                                ) : (
+                                    <span />
                                 )}
-                            </div>
+                            </nav>
                         )}
-                    </div>
+                    </section>
                 )}
             </div>
         </AppLayout>

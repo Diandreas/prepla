@@ -5,10 +5,6 @@ import { useAttenteLeconSuivante } from "@/components/generation-en-cours";
 import { useEffect, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 
-function Icon({ name, size = 20, style }: { name: string; size?: number; style?: React.CSSProperties }) {
-    return <img src={`/icons/${name}.png`} alt="" width={size} height={size} style={{ objectFit: 'contain', ...style }} />;
-}
-
 interface Objective {
     order: number;
     title: string;
@@ -119,231 +115,161 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
         <AppLayout>
             <Head title="Mon Parcours" />
             {attenteLecon}
-            <div className="mx-auto max-w-2xl px-4 py-4 sm:py-8">
-                {/* Header */}
-                <div className="mb-4 sm:mb-8" style={stagger(0)}>
-                    <h1 className="text-2xl font-black tracking-tight text-foreground">
-                         Mon Parcours
-                    </h1>
-                    <p className="mt-1 text-sm font-bold text-muted-foreground">
-                        Ton programme adaptatif — chaque leçon s'adapte à tes progrès
-                    </p>
+            <div className="mx-auto max-w-2xl px-4 pt-3 pb-6 sm:py-8">
+                {/* En-tete court : le bouton de la prochaine lecon arrive tout de suite. */}
+                <div className="mb-3" style={stagger(0)}>
+                    <h1 className="text-[22px] font-bold tracking-tight text-foreground">Mon Parcours</h1>
+                    <p className="text-[14px] text-muted-foreground">Chaque leçon s’adapte à tes progrès.</p>
                 </div>
 
-                {/* Next lesson CTA */}
-                <div className="mb-6" style={stagger(1)}>
+                {/* Prochaine lecon : l'action principale, visible sans defiler */}
+                <div className="mb-5" style={stagger(1)}>
                     <Link
                         href="/lessons/next"
-                                    onClick={attendreLecon}
-                        className="duo-press group relative block overflow-hidden rounded-2xl p-6 text-white"
-                        style={{
-                            background: `linear-gradient(135deg, ${SKY}, #3478c8)`,
-                            '--duo-shadow': '#2a6fc0',
-                            boxShadow: `0 5px 0 0 #2a6fc0, 0 8px 24px rgba(74,144,226,0.3)`,
-                        } as React.CSSProperties}
+                        onClick={attendreLecon}
+                        className="group flex min-h-[72px] items-center gap-3 rounded-2xl bg-primary px-4 py-3 text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
-                        <div className="relative z-10 flex items-center justify-between gap-3">
-                            <div className="min-w-0 flex-1">
-                                <p className="text-xs font-black uppercase tracking-widest opacity-80">
-                                    Prochaine leçon
-                                </p>
-                                <p className="mt-1 text-lg font-black break-words">
-                                    {skeleton?.current_objective?.title || 'Commencer mon apprentissage'}
-                                </p>
-                                {skeleton?.current_objective?.concept && (
-                                    <p className="mt-0.5 text-xs font-semibold opacity-70">
-                                        {getCategoryLabel(skeleton.current_objective.concept)}
-                                    </p>
-                                )}
-                            </div>
-                            <div
-                                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl transition-transform group-hover:scale-110"
-                                style={{
-                                    background: 'rgba(255,255,255,0.2)',
-                                    backdropFilter: 'blur(4px)',
-                                }}
-                            >
-                                <ChevronRight className="h-7 w-7" aria-hidden="true" />
-                            </div>
+                        <div className="min-w-0 flex-1">
+                            <p className="text-xs font-bold uppercase tracking-wide opacity-90">Prochaine leçon</p>
+                            <p className="mt-0.5 text-[17px] font-bold leading-snug break-words">
+                                {skeleton?.current_objective?.title || 'Commencer mon apprentissage'}
+                            </p>
+                            {skeleton?.current_objective?.concept && (
+                                <p className="mt-0.5 text-[13px] opacity-90">{getCategoryLabel(skeleton.current_objective.concept)}</p>
+                            )}
                         </div>
-                        {/* Decorative */}
-                        <div
-                            className="absolute -right-6 -top-6 h-32 w-32 rounded-full opacity-10"
-                            style={{ background: '#fff' }}
-                        />
+                        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-foreground/15" aria-hidden="true">
+                            <ChevronRight className="size-6 transition-transform group-hover:translate-x-0.5" />
+                        </span>
                     </Link>
                 </div>
 
-                {/* Skeleton progress */}
+                {/* Progression du programme : une ligne dense par objectif */}
                 {skeleton && (
-                    <div className="duo-card mb-6 p-5" style={stagger(2)}>
-                        <div className="mb-3 flex items-center justify-between">
-                            <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-                                Progression du programme
-                            </p>
-                            <span className="text-sm font-black text-primary">
-                                {skeleton.progress_percent}%
-                            </span>
+                    <section className="mb-5" style={stagger(2)} aria-labelledby="titre-programme">
+                        <div className="mb-2 flex items-center justify-between">
+                            <h2 id="titre-programme" className="text-[13px] font-bold uppercase tracking-wide text-muted-foreground">Progression du programme</h2>
+                            <span className="text-[14px] font-bold tabular-nums text-primary-texte">{skeleton.progress_percent}%</span>
                         </div>
-                        <div className="duo-progress mb-4" style={{ height: '0.6rem' }}>
+                        <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Progression du programme" aria-valuemin={0} aria-valuemax={100} aria-valuenow={skeleton.progress_percent}>
                             <div
-                                className="h-full rounded-full transition-all duration-1000 ease-out"
-                                style={{
-                                    width: mounted ? `${skeleton.progress_percent}%` : '0%',
-                                    background: `linear-gradient(90deg, ${SKY}, ${GREEN})`,
-                                    boxShadow: 'inset 0 -2px 0 rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.3)',
-                                }}
+                                className="h-full rounded-full bg-primary transition-[width] duration-700 ease-out motion-reduce:transition-none"
+                                style={{ width: mounted ? `${skeleton.progress_percent}%` : '0%' }}
                             />
                         </div>
-
-                        {/* Objectives timeline */}
-                        <div className="space-y-1.5 overflow-x-hidden">
+                        <ol className="divide-y divide-border">
                             {skeleton.objectives.map((obj, i) => {
                                 const isDone = obj.status === 'done';
                                 const isCurrent = obj.status === 'current';
                                 const isSkipped = obj.status === 'skipped';
                                 return (
-                                    <div
+                                    <li
                                         key={i}
-                                        className="flex items-center gap-3 rounded-xl px-3 py-2 transition-all min-w-0 overflow-hidden"
-                                        style={{
-                                            background: isCurrent ? 'rgba(74,144,226,0.08)' : 'transparent',
-                                            borderLeft: isCurrent ? '3px solid var(--primary)' : isDone ? `3px solid ${GREEN}` : '3px solid var(--border)',
-                                        }}
+                                        aria-current={isCurrent ? 'step' : undefined}
+                                        className={`flex min-h-11 min-w-0 items-center gap-3 py-1.5 ${isCurrent ? 'font-semibold' : ''}`}
                                     >
-                                        <div
-                                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-black"
-                                            style={{
-                                                // Variables du theme : lisible en clair comme en sombre.
-                                                background: isDone ? GREEN : isCurrent ? 'var(--primary)' : 'var(--muted)',
-                                                color: isDone ? '#fff' : isCurrent ? 'var(--primary-foreground)' : 'var(--muted-foreground)',
-                                                boxShadow: isCurrent ? `0 0 10px ${SKY}44` : 'none',
-                                            }}
+                                        <span
+                                            className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${isDone ? 'text-white' : isCurrent ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
+                                            style={isDone ? { background: GREEN } : undefined}
+                                            aria-hidden="true"
                                         >
                                             {isDone ? '✓' : isSkipped ? '—' : (obj.order !== undefined ? obj.order + 1 : i + 1)}
-                                        </div>
+                                        </span>
                                         <p
-                                            className="min-w-0 flex-1 text-xs font-bold truncate"
-                                            style={{
-                                                color: isDone ? 'var(--muted-foreground)' : isCurrent ? 'var(--primary)' : 'var(--foreground)',
-                                                textDecoration: isDone || isSkipped ? 'line-through' : 'none',
-                                            }}
+                                            className={`min-w-0 flex-1 truncate text-[15px] ${isDone ? 'text-muted-foreground' : isCurrent ? 'text-primary-texte' : 'text-foreground'}`}
+                                            style={{ textDecoration: isDone || isSkipped ? 'line-through' : 'none' }}
                                         >
                                             {obj.title}
+                                            {isDone && <span className="sr-only"> (fait)</span>}
                                         </p>
                                         {obj.priority === 'high' && (
-                                            <span className="ml-auto shrink-0 rounded bg-red-100 px-1.5 py-0.5 text-[11px] font-black text-red-600">
-                                                PRIORITÉ
+                                            <span className="shrink-0 rounded bg-red-100 px-1.5 py-0.5 text-xs font-bold text-red-800 dark:bg-red-950/60 dark:text-red-200">
+                                                Priorité
                                             </span>
                                         )}
-                                    </div>
+                                    </li>
                                 );
                             })}
-                        </div>
-                    </div>
+                        </ol>
+                    </section>
                 )}
 
-                {/* Error weaknesses (Pilier 4 dashboard) */}
+                {/* Points faibles */}
                 {errorStats && errorStats.length > 0 && (
-                    <div className="duo-card mb-6 overflow-hidden p-0" style={stagger(3)}>
-                        <div className="border-b-2 border-gray-100 px-5 py-3 flex items-center justify-between">
-                            <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-                                 Tes points faibles
-                            </p>
-                            <Link href="/errors" className="text-[11px] font-bold text-primary">
-                                Voir tout →
+                    <section className="mb-5" style={stagger(3)} aria-labelledby="titre-faibles">
+                        <div className="flex items-center justify-between">
+                            <h2 id="titre-faibles" className="text-[13px] font-bold uppercase tracking-wide text-muted-foreground">Tes points faibles</h2>
+                            <Link href="/errors" className="inline-flex min-h-11 items-center gap-0.5 px-1 text-[14px] font-semibold text-primary-texte hover:underline">
+                                Voir tout <ChevronRight className="size-4" aria-hidden="true" />
                             </Link>
                         </div>
-                        <div className="divide-y divide-gray-100">
+                        <ul className="divide-y divide-border">
                             {errorStats.slice(0, 6).map((stat, i) => (
-                                <div key={i} className="flex items-center justify-between px-5 py-3">
-                                    <div className="flex items-center gap-3">
-                                        <div
-                                            className="h-3 w-3 rounded-full"
-                                            style={{ background: getCategoryColor(stat.error_category) }}
-                                        />
-                                        <div>
-                                            <p className="text-xs font-bold text-foreground">
-                                                {getCategoryLabel(stat.error_category)}
-                                            </p>
-                                            {stat.subcategory && (
-                                                <p className="text-[11px] text-muted-foreground">
-                                                    {stat.subcategory.replace(/_/g, ' ')}
-                                                </p>
-                                            )}
-                                        </div>
+                                <li key={i} className="flex min-h-14 items-center gap-3 py-2">
+                                    <span className="size-2.5 shrink-0 rounded-full" style={{ background: getCategoryColor(stat.error_category) }} aria-hidden="true" />
+                                    <div className="min-w-0 flex-1">
+                                        <p className="truncate text-[15px] font-semibold text-foreground">{getCategoryLabel(stat.error_category)}</p>
+                                        {stat.subcategory && (
+                                            <p className="truncate text-[13px] text-muted-foreground">{stat.subcategory.replace(/_/g, ' ')}</p>
+                                        )}
                                     </div>
-                                    <div className="flex items-center gap-2">
-                                        <span
-                                            className="rounded-lg px-2 py-0.5 text-[11px] font-black text-white"
-                                            style={{
-                                                // Rouge, orange et gris fonces : texte blanc lisible (4,5:1 minimum).
-                                                background: stat.count >= 5 ? '#c0392b' : stat.count >= 3 ? '#b85a12' : '#5f6b7a',
-                                            }}
-                                        >
-                                            {stat.count} erreur{stat.count > 1 ? 's' : ''}
-                                        </span>
-                                    </div>
-                                </div>
+                                    <span
+                                        className="shrink-0 rounded-md px-2 py-0.5 text-xs font-bold text-white"
+                                        style={{
+                                            // Rouge, orange et gris fonces : texte blanc lisible (4,5:1 minimum).
+                                            background: stat.count >= 5 ? '#c0392b' : stat.count >= 3 ? '#b85a12' : '#5f6b7a',
+                                        }}
+                                    >
+                                        {stat.count} erreur{stat.count > 1 ? 's' : ''}
+                                    </span>
+                                </li>
                             ))}
-                        </div>
-                    </div>
+                        </ul>
+                    </section>
                 )}
 
-                {/* Recent lessons */}
-                <div className="duo-card overflow-hidden p-0" style={stagger(4)}>
-                    <div className="border-b-2 border-gray-100 px-5 py-3">
-                        <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-                            Leçons récentes
-                        </p>
-                    </div>
+                {/* Lecons recentes : lignes denses, pas de carte dans une carte */}
+                <section style={stagger(4)} aria-labelledby="titre-recentes">
+                    <h2 id="titre-recentes" className="mb-1 text-[13px] font-bold uppercase tracking-wide text-muted-foreground">Leçons récentes</h2>
                     {lessons.data.length === 0 ? (
-                        <div className="py-12 text-center">
-                            <Illustration src="/illustrations/etats/premiere-lecon.webp" alt="Le renard ouvre un livre pour ta première leçon" size={150} className="mb-3" />
-                            <p className="text-sm font-bold text-muted-foreground">
-                                Aucune leçon encore. Clique sur "Prochaine leçon" pour commencer !
+                        <div className="py-8 text-center">
+                            <Illustration src="/illustrations/etats/premiere-lecon.webp" alt="Le renard ouvre un livre pour ta première leçon" size={120} className="mb-3" />
+                            <p className="text-[15px] text-muted-foreground">
+                                Aucune leçon encore. Touche « Prochaine leçon » pour commencer !
                             </p>
                         </div>
                     ) : (
-                        <div className="flex flex-col gap-2.5 p-4">
-                            {lessons.data.map((lesson, i) => (
-                                <Link
-                                    key={lesson.id}
-                                    href={`/lessons/${lesson.id}`}
-                                    className="duo-row group flex items-center justify-between px-4 py-3"
-                                >
-                                    <div className="flex items-center gap-3">
-                                        <div
-                                            className="flex h-9 w-9 items-center justify-center rounded-xl text-sm font-black"
-                                            style={{
-                                                background: lesson.status === 'consolidation'
-                                                    ? 'rgba(231,76,60,0.1)'
-                                                    : 'rgba(74,144,226,0.1)',
-                                                color: lesson.status === 'consolidation' ? '#E74C3C' : SKY,
-                                            }}
+                        <ul className="divide-y divide-border">
+                            {lessons.data.map((lesson) => (
+                                <li key={lesson.id}>
+                                    <Link
+                                        href={`/lessons/${lesson.id}`}
+                                        className="group -mx-2 flex min-h-14 items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    >
+                                        <span
+                                            className={`flex size-9 shrink-0 items-center justify-center rounded-xl text-[15px] font-bold ${lesson.status === 'consolidation' ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200' : 'bg-primary/10 text-primary-texte'}`}
+                                            aria-hidden="true"
                                         >
                                             {(lesson.title || '?').charAt(0).toUpperCase()}
-                                        </div>
-                                        <div>
-                                            <p className="text-sm font-bold text-foreground">
-                                                {lesson.title}
-                                            </p>
-                                            <p className="text-[11px] text-muted-foreground">
+                                        </span>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="truncate text-[15px] font-semibold text-foreground">{lesson.title}</p>
+                                            <p className="text-[13px] text-muted-foreground">
                                                 {new Date(lesson.created_at).toLocaleDateString('fr-FR')}
                                                 {lesson.status === 'consolidation' && (
-                                                    <span className="ml-1.5 rounded bg-orange-100 px-1 py-0.5 text-[11px] font-bold text-orange-600">
+                                                    <span className="ml-1.5 rounded bg-orange-100 px-1 py-0.5 text-xs font-semibold text-orange-800 dark:bg-orange-950/60 dark:text-orange-200">
                                                         Consolidation
                                                     </span>
                                                 )}
                                             </p>
                                         </div>
-                                    </div>
-                                    <span className="text-base font-black transition-transform group-hover:translate-x-1 text-primary">→</span>
-                                </Link>
+                                        <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                                    </Link>
+                                </li>
                             ))}
-                        </div>
+                        </ul>
                     )}
-                </div>
+                </section>
             </div>
         </AppLayout>
     );

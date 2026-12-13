@@ -1,12 +1,12 @@
 import { Head, Link } from '@inertiajs/react';
-import { BellRing, CalendarCheck, Download, Flame, GraduationCap, MoonStar, TrendingUp, Trophy, Upload, UserCheck, Zap } from 'lucide-react';
-import { useMemo } from 'react';
+import { BellRing, CalendarCheck, ChevronDown, Download, Flame, GraduationCap, MoonStar, TrendingUp, Trophy, Upload, UserCheck, Zap } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import { type Column } from '@/components/ui/data-table';
 import { BarreClassement, Drapeau, EnTeteGroupe, useVueDansAdresse } from '@/components/center/barre-classement';
 import { AvatarInitiales, BadgeNiveau, BadgeStatut as Pastille, CarteKpi, EnTetePage, EtatVide, ListeAdaptative, type Ton } from '@/components/center/liste-centre';
-import { PastilleRang, Podium } from '@/components/center/podium';
+import { medaille, PastilleRang, Podium } from '@/components/center/podium';
 import { ilYALangue } from '@/components/center/statistiques';
 import { useT } from '@/lib/i18n/traduire';
 import {
@@ -127,7 +127,7 @@ function BadgeDistinction({ cle }: { cle: Distinction }) {
     const { t } = useT();
     const { icone: Icone, classe } = STYLE_DISTINCTION[cle];
     return (
-        <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[11px] font-semibold ${classe}`}>
+        <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-1.5 py-0.5 text-xs font-semibold ${classe}`}>
             <Icone className="h-3 w-3" /> {t(DISTINCTIONS[cle])}
         </span>
     );
@@ -138,6 +138,8 @@ const part = (n: number, total: number, t: ReturnType<typeof useT>['t']) => (tot
 export default function StudentsIndex({ students, joursAvantRelance = 7 }: { students: StudentRow[]; joursAvantRelance?: number }) {
     const { t, langue } = useT();
     const { etat, poser, reinitialiser } = useVueDansAdresse(VUE);
+    // Telephone : le classement est replie sous la liste ; sur grand ecran il reste ouvert.
+    const [classementOuvert, setClassementOuvert] = useState(false);
     // Pluriels : « 1 élève », « 3 élèves » — une phrase par forme, pour l'anglais.
     const nbEleves = (n: number) => (Math.abs(n) > 1 ? t('{n} élèves', { n }) : t('{n} élève', { n }));
     const nbExercices = (n: number) => (Math.abs(n) > 1 ? t('{n} exercices', { n }) : t('{n} exercice', { n }));
@@ -323,48 +325,51 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
         { key: 'statut', header: t('Statut'), cell: (s) => <BadgeStatut statut={s.statut} />, sortValue: (s) => ORDRE_STATUTS.indexOf(s.statut) },
     ];
 
-    const carte = (groupeCourant: string | null) => (s: StudentRow) => (
-        <div className="space-y-3">
-            <div className="flex items-start gap-3">
+    // Telephone : une ligne dense (environ 64 px) par eleve. Le detail (serie,
+    // distinctions, e-mail) reste sur la fiche et dans le tableau du bureau.
+    const POINT_STATUT: Record<Statut, string> = { actif: 'bg-emerald-500', a_relancer: 'bg-amber-500', jamais: 'bg-muted-foreground/50' };
+    const carte = (groupeCourant: string | null) => (s: StudentRow) => {
+        const rang = rangs[s.id];
+        const classes =
+            groupeChoisi === 'classe' && groupeCourant
+                ? s.classes.filter((c) => String(c.id) !== groupeCourant).map((c) => c.name)
+                : s.classes.map((c) => c.name);
+        const precision = s.periodes[periode].precision;
+        return (
+            <div className="flex items-center gap-3">
                 <span className="relative">
                     <AvatarInitiales nom={s.name} />
-                    {rangs[s.id] && rangs[s.id] <= 3 && (
-                        <span className="absolute -bottom-1 -right-2 scale-75">
-                            <PastilleRang rang={rangs[s.id]} />
+                    {rang && rang <= 3 && (
+                        <span
+                            className="absolute -bottom-1 -right-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-black text-white ring-2 ring-card"
+                            style={{ background: medaille(rang)?.fond }}
+                            title={`#${rang}`}
+                        >
+                            {rang}
                         </span>
                     )}
                 </span>
                 <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-2">
-                        <p className="font-semibold leading-snug">
-                            {rangs[s.id] && rangs[s.id] > 3 && <span className="mr-1 text-muted-foreground tabular-nums">#{rangs[s.id]}</span>}
-                            {s.name}
-                        </p>
-                        <BadgeStatut statut={s.statut} />
-                    </div>
-                    <div className="mt-0.5 text-xs text-muted-foreground">{classesDe(s, groupeCourant)}</div>
+                    <p className="truncate font-semibold leading-5">{s.name}</p>
+                    <p className="flex min-w-0 items-center gap-1.5 text-xs leading-5 text-muted-foreground">
+                        <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${POINT_STATUT[s.statut]}`} />
+                        <span className="sr-only">{t(STATUTS[s.statut])}</span>
+                        <span className="truncate">
+                            {[classes.join(', ') || null, s.niveaux.join(', ') || null, s.derniere_activite ? activite(s.derniere_activite, s.statut) : t('Jamais')]
+                                .filter(Boolean)
+                                .join(' · ')}
+                        </span>
+                    </p>
+                </div>
+                <div className="shrink-0 text-right leading-5">
+                    <span className="inline-flex items-center gap-0.5 text-sm font-bold tabular-nums text-amber-600 dark:text-amber-400">
+                        <Zap className="h-3.5 w-3.5 fill-current" aria-hidden /> {s.periodes[periode].xp}
+                    </span>
+                    <span className="block text-xs tabular-nums text-muted-foreground">{precision === null ? '—' : `${precision} %`}</span>
                 </div>
             </div>
-            {distinctions[s.id] && (
-                <div className="flex flex-wrap gap-1">
-                    {distinctions[s.id].map((d) => (
-                        <BadgeDistinction key={d} cle={d} />
-                    ))}
-                </div>
-            )}
-            {/* Une ligne de chiffres au lieu d'un bloc de trois cases : la fiche
-                passe d'environ 180 a 110 px, et la liste se lit d'un coup d'oeil. */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                <span className="flex items-center gap-1"><span className="text-muted-foreground">XP</span> {xpDe(s)}</span>
-                <span className="flex items-center gap-1"><span className="text-muted-foreground">{t('Série')}</span> <Serie jours={s.serie} /></span>
-                <span className="flex min-w-0 items-center gap-1"><span className="text-muted-foreground">{t('Précision')}</span> <Precision valeur={s.periodes[periode].precision} /></span>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                {niveauDe(s)}
-                <span>{t('Dernière activité :')} {activiteDe(s)}</span>
-            </div>
-        </div>
-    );
+        );
+    };
 
     const tableau = (lignes: StudentRow[], vide: React.ReactNode, groupeCourant: string | null = null) => (
         <ListeAdaptative
@@ -430,7 +435,7 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                     />
                 ) : (
                     <>
-                        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                        <div className="grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
                             <CarteKpi icone={GraduationCap} ton="primaire" libelle={t('Élèves')} valeur={compte.total} actif={etat.statut === ''} onClick={() => poser('statut', '')} />
                             <CarteKpi
                                 icone={UserCheck}
@@ -462,8 +467,27 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
 
                         {/* Telephone : le classement passe apres la liste, qui est la tache principale. */}
                         <section className="overflow-hidden rounded-2xl border border-border bg-card max-lg:order-last">
-                            <div className="flex flex-col gap-3 border-b border-border bg-gradient-to-r from-amber-500/10 via-transparent to-sky-500/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                                <div className="flex items-center gap-2.5">
+                            <div
+                                className={`flex flex-col gap-3 border-border bg-gradient-to-r from-amber-500/10 via-transparent to-sky-500/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between lg:border-b ${classementOuvert ? 'border-b' : ''}`}
+                            >
+                                <button
+                                    type="button"
+                                    onClick={() => setClassementOuvert((o) => !o)}
+                                    aria-expanded={classementOuvert}
+                                    className="flex min-h-11 w-full items-center gap-2.5 text-left lg:hidden"
+                                >
+                                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                                        <Trophy className="h-5 w-5" />
+                                    </span>
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block font-bold leading-tight">{t('Classement')}</span>
+                                        <span className="block truncate text-xs text-muted-foreground">
+                                            {podium[0] ? `${podium[0].eleve.name} · ${t('{n} XP', { n: podium[0].xp })}` : t('Par XP gagnés')}
+                                        </span>
+                                    </span>
+                                    <ChevronDown className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform ${classementOuvert ? 'rotate-180' : ''}`} aria-hidden />
+                                </button>
+                                <div className="hidden items-center gap-2.5 lg:flex">
                                     <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
                                         <Trophy className="h-5 w-5" />
                                     </span>
@@ -474,7 +498,7 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                                         </p>
                                     </div>
                                 </div>
-                                <div role="radiogroup" aria-label={t('Période du classement')} className="inline-flex rounded-lg border border-border bg-background p-0.5">
+                                <div role="radiogroup" aria-label={t('Période du classement')} className={`${classementOuvert ? 'flex' : 'hidden'} self-start rounded-lg border border-border bg-background p-0.5 lg:inline-flex`}>
                                     {(Object.keys(PERIODES) as Periode[]).map((p) => (
                                         <button
                                             key={p}
@@ -482,7 +506,7 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                                             role="radio"
                                             aria-checked={periode === p}
                                             onClick={() => poser('periode', p === 'semaine' ? '' : p)}
-                                            className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors sm:px-3 sm:text-sm ${
+                                            className={`min-h-9 rounded-md px-3 py-1.5 text-sm font-semibold transition-colors lg:min-h-0 ${
                                                 periode === p ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
                                             }`}
                                         >
@@ -491,7 +515,7 @@ export default function StudentsIndex({ students, joursAvantRelance = 7 }: { stu
                                     ))}
                                 </div>
                             </div>
-                            <div className="grid gap-4 p-4 lg:grid-cols-[1fr_17rem] lg:items-end">
+                            <div className={`${classementOuvert ? 'grid' : 'hidden'} gap-4 p-4 lg:grid lg:grid-cols-[1fr_17rem] lg:items-end`}>
                                 <Podium
                                     marches={podium.map(({ eleve, rang, xp }) => ({
                                         id: eleve.id,

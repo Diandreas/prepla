@@ -1,19 +1,27 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
+/**
+ * Réglage rare (micro, audio) : replié sous une ligne, il ne prend pas la
+ * place des actions de l'accueil. Les liens de pratique orale et d'écoute
+ * sont dans la liste « À ton rythme ».
+ */
 export function LearningModePicker() {
     const preferences = usePage().props.learningPreferences as { speaking_enabled: boolean; audio_enabled: boolean } | undefined;
-    const available = usePage().props.practiceAvailability as { speaking: boolean; listening: boolean } | undefined;
     const [saving, setSaving] = useState(false);
-    return <div className="space-y-3">{(available?.speaking || available?.listening) && <div className="flex flex-wrap gap-2 text-xs font-semibold">
-        {available?.speaking && <Link className="flex-1 rounded-xl border border-border bg-card p-3 text-center" href={route('practice.skill', 'speaking')}>Pratiquer à l’oral →</Link>}
-        {available?.listening && <Link className="flex-1 rounded-xl border border-border bg-card p-3 text-center" href={route('practice.skill', 'listening')}>Comprendre un audio →</Link>}
-    </div>}<fieldset disabled={saving} className="flex flex-wrap gap-2 text-xs">
-        <legend className="mb-2 text-muted-foreground">Dans mon parcours, autoriser :</legend>
-        {([{ key: 'speaking_enabled', label: 'Parler au micro' }, { key: 'audio_enabled', label: 'Écouter de l’audio' }] as const).map(({ key, label }) => <button
-            key={key} type="button" aria-pressed={preferences?.[key] !== false}
-            className={`min-h-10 rounded-full border px-3 py-2 font-semibold ${preferences?.[key] !== false ? 'border-primary/30 bg-primary/10 text-primary' : 'border-border text-muted-foreground'}`}
-            onClick={() => router.patch(route('learning.preferences'), { [key]: preferences?.[key] === false }, { preserveScroll: true, onStart: () => setSaving(true), onFinish: () => setSaving(false) })}
-        >{preferences?.[key] !== false ? '✓ ' : ''}{label}</button>)}
-    </fieldset></div>;
+    const actifs = [preferences?.speaking_enabled !== false && 'micro', preferences?.audio_enabled !== false && 'audio'].filter(Boolean);
+    return <details className="group">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-semibold text-muted-foreground hover:bg-accent [&::-webkit-details-marker]:hidden">
+            <span>Micro et audio dans mon parcours</span>
+            <span className="text-[13px] font-medium text-muted-foreground">{actifs.length === 2 ? 'Activés' : actifs.length === 0 ? 'Coupés' : actifs.includes('micro') ? 'Micro seul' : 'Audio seul'} <span aria-hidden="true" className="inline-block transition group-open:rotate-90">›</span></span>
+        </summary>
+        <fieldset disabled={saving} className="flex flex-wrap gap-2 px-3 pb-3 text-sm">
+            <legend className="sr-only">Dans mon parcours, autoriser :</legend>
+            {([{ key: 'speaking_enabled', label: 'Parler au micro' }, { key: 'audio_enabled', label: 'Écouter de l’audio' }] as const).map(({ key, label }) => <button
+                key={key} type="button" aria-pressed={preferences?.[key] !== false}
+                className={`min-h-11 rounded-full border px-3.5 font-semibold ${preferences?.[key] !== false ? 'border-primary/30 bg-primary/10 text-primary-texte' : 'border-border text-muted-foreground'}`}
+                onClick={() => router.patch(route('learning.preferences'), { [key]: preferences?.[key] === false }, { preserveScroll: true, onStart: () => setSaving(true), onFinish: () => setSaving(false) })}
+            >{preferences?.[key] !== false ? '✓ ' : ''}{label}</button>)}
+        </fieldset>
+    </details>;
 }

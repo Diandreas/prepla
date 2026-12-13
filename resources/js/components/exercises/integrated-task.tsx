@@ -147,7 +147,7 @@ export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, l
                                     {isSpeaking ? 'Arrêter' : 'Écouter le passage'}
                                 </button>
                                 <p className="text-xs text-muted-foreground">
-                                    Écoutez attentivement, vous ne pourrez écouter qu'une seule fois lors de l'examen.
+                                    Écoute attentivement : à l'examen, tu ne pourras écouter qu'une seule fois.
                                 </p>
                             </>
                         ) : (
@@ -174,8 +174,8 @@ export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, l
                         <p className="text-sm font-medium">{question.writing_prompt ?? question.text}</p>
                     </div>
                     <textarea
-                        className="min-h-[200px] w-full rounded-lg border border-border bg-background p-4 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
-                        placeholder="Rédigez votre réponse..."
+                        className="min-h-[200px] w-full rounded-lg border border-border bg-background p-4 text-base focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
+                        placeholder="Rédige ta réponse..."
                         value={value}
                         onChange={(e) => handleChange(e.target.value)}
                         disabled={disabled}
@@ -204,7 +204,7 @@ export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, l
                 <SpeakingRecorder
                     question={{
                         id: question.id,
-                        text: question.speaking_prompt ?? question.text ?? 'Repondez a l oral.',
+                        text: question.speaking_prompt ?? question.text ?? 'Réponds à l’oral.',
                         prep_time: question.prep_time,
                         speak_time: question.speak_time,
                     }}

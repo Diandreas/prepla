@@ -19,7 +19,7 @@ export default function MesCours({ parcours }: { parcours: ParcoursEleve[] }) {
                     <div className="flex flex-col items-center px-4 py-8 text-center">
                         <Illustration src="/illustrations/etats/premiere-lecon.webp" alt="" size={140} className="mb-3" />
                         <p className="text-base font-semibold">{t('courses.none_title', 'Pas encore de cours')}</p>
-                        <p className="mt-1 max-w-sm text-sm text-muted-foreground">{t('courses.none', 'Votre centre n’a pas encore publié de cours pour votre classe.')}</p>
+                        <p className="mt-1 max-w-sm text-sm text-muted-foreground">{t('courses.none', 'Ton centre n’a pas encore publié de cours pour ta classe.')}</p>
                     </div>
                 )}
                 {parcours.map((p) => {

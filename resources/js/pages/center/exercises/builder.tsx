@@ -504,7 +504,7 @@ export default function ExerciseBuilder({ exerciseTypes, exams: tousLesExamens, 
                                                     {sesParties.length > 0 && (
                                                         <span className="mt-auto flex flex-wrap gap-1 pt-1">
                                                             {sesParties.slice(0, 3).map((p, i) => (
-                                                                <span key={i} className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                                                                <span key={i} className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
                                                                     {nomDeLaPartie(p)}{p.items ? ` · ${t('{n} items', { n: p.items })}` : ''}
                                                                 </span>
                                                             ))}
@@ -764,7 +764,7 @@ function Etapes({ etape, accessible, onAller }: { etape: number; accessible: (n:
                                 )}
                             >
                                 <span className="flex items-center gap-1">
-                                    <span className={cn('inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px]', actuelle || faite ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
+                                    <span className={cn('inline-flex h-5 w-5 items-center justify-center rounded-full text-xs', actuelle || faite ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
                                         {faite ? <Check className="h-3 w-3" aria-hidden="true" /> : n}
                                     </span>
                                     <span className="sr-only">{t('Étape {n} :', { n })}</span>

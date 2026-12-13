@@ -2,9 +2,11 @@
 
 namespace App\Console\Commands;
 
+use App\Models\FapshiPaiement;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Contrôle d'après-déploiement.
@@ -66,6 +68,10 @@ class CheckDeploymentCommand extends Command
             }
         }
 
+        foreach ($this->avertissementsFapshi() as $avertissement) {
+            $this->warn('Attention : ' . $avertissement);
+        }
+
         if ($problems === []) {
             $this->info('Déploiement vérifié : clés, base, assets et droits en place.');
 
@@ -78,5 +84,52 @@ class CheckDeploymentCommand extends Command
         }
 
         return self::FAILURE;
+    }
+
+    /**
+     * Fapshi est facultatif (le paiement WhatsApp reste) : on avertit sans
+     * faire echouer le controle.
+     */
+    private function avertissementsFapshi(): array
+    {
+        $avertissements = [];
+        $env = (string) config('services.fapshi.env');
+        $cle = (string) config('services.fapshi.api_key');
+        $actif = filled(config('services.fapshi.api_user')) && $cle !== '';
+
+        if (! in_array($env, ['sandbox', 'live'], true)) {
+            $avertissements[] = "FAPSHI_ENV vaut « {$env} » : seules les valeurs sandbox et live sont comprises.";
+        }
+        if (! $actif) {
+            return $avertissements;
+        }
+
+        if (blank(config('services.fapshi.webhook_secret'))) {
+            $avertissements[] = 'FAPSHI_WEBHOOK_SECRET est vide : le webhook Fapshi sera refusé en production (les paiements ne s\'ouvriront qu\'au passage de fapshi:verifier).';
+        }
+        // Convention des SDK Fapshi : FAK_TEST_... = sandbox, FAK_... = live.
+        if ($env === 'live' && str_starts_with($cle, 'FAK_TEST_')) {
+            $avertissements[] = 'FAPSHI_ENV=live mais FAPSHI_API_KEY ressemble à une clé de test (FAK_TEST_...).';
+        }
+        if ($env === 'sandbox' && str_starts_with($cle, 'FAK_') && ! str_starts_with($cle, 'FAK_TEST_')) {
+            $avertissements[] = 'FAPSHI_ENV=sandbox mais FAPSHI_API_KEY ressemble à une clé live : aucun vrai paiement ne passera.';
+        }
+        if (app()->environment('production') && ! str_starts_with((string) config('app.url'), 'https://')) {
+            $avertissements[] = 'APP_URL n\'est pas en https : le webhook et le retour Fapshi doivent passer en HTTPS.';
+        }
+
+        // Paiements recus mais non conformes : l'acces n'est pas ouvert, l'equipe tranche.
+        try {
+            if (Schema::hasTable('fapshi_paiements')) {
+                $aVerifier = FapshiPaiement::whereNull('activation_manuelle_id')->where('note', 'like', 'a_verifier%')->count();
+                if ($aVerifier > 0) {
+                    $avertissements[] = "{$aVerifier} paiement(s) Fapshi reçu(s) mais à vérifier à la main (colonne note de fapshi_paiements, voir docs/paiement-fapshi.md).";
+                }
+            }
+        } catch (\Throwable) {
+            // Base injoignable : deja signale plus haut.
+        }
+
+        return $avertissements;
     }
 }

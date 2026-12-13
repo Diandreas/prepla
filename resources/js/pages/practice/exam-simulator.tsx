@@ -286,7 +286,7 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
                 <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
                     <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
                         <div className="min-w-0">
-                            <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-indigo-600">
+                            <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.2em] text-indigo-600">
                                 <Icon name="file-edit" size={12} style={{ }} />
                                 Mode examen
                             </p>
@@ -364,7 +364,7 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
                     <div className="rounded-3xl bg-white p-8 text-center shadow-2xl max-w-sm mx-4">
                         <img src="/icons/clock.png" alt="" width={48} height={48} className="mx-auto mb-3" style={{ }} />
                         <h2 className="text-xl font-black" style={{ color: OXFORD }}>{t('practice.exam_expired_title', 'Temps écoulé !')}</h2>
-                        <p className="mt-2 text-sm text-muted-foreground">{t('practice.exam_expired_desc', 'Vous avez atteint la limite de temps.')}</p>
+                        <p className="mt-2 text-sm text-muted-foreground">{t('practice.exam_expired_desc', 'Tu as atteint la limite de temps.')}</p>
                         <button
                             className="mt-5 w-full rounded-xl py-3 text-sm font-black text-white"
                             style={{ background: OXFORD }}

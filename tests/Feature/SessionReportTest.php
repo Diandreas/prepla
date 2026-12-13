@@ -73,7 +73,8 @@ test('le bilan de seance dit ce qui etait demande, ce qui a ete repondu et ce qu
 
             expect($wrong['correct'])->toBeFalse()
                 ->and($wrong['question_text'])->toBe('Wie verabschiedet sich Anna?')
-                ->and($wrong['given_answer'])->toBe('A')
+                // La réponse donnée se lit comme la réponse attendue, pas en lettre seule.
+                ->and($wrong['given_answer'])->toBe('A) Hallo!')
                 // Une lettre seule n'apprend rien : on rend l'option en toutes lettres.
                 ->and($wrong['expected_answer'])->toBe('D) Tschüss!')
                 ->and($right['correct'])->toBeTrue()

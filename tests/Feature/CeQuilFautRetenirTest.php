@@ -4,6 +4,13 @@ use App\Services\AI\MistralEvaluationService;
 use App\Services\AI\MistralService;
 use Illuminate\Support\Facades\Http;
 
+// Ces tests simulent la reponse de Mistral avec Http::fake. Sans cle,
+// MistralService::chat() s'arrete avant tout appel HTTP : le test dependait
+// alors du .env de la machine (vide en CI). On pose une cle factice ici.
+beforeEach(function () {
+    config(['services.mistral.api_key' => 'test-key']);
+});
+
 /**
  * Ce que l'apprenant repart avec, à la fin d'un exercice.
  *

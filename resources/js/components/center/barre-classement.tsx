@@ -64,7 +64,7 @@ export interface FiltreBarre {
 }
 
 const champ =
-    'h-9 w-full min-w-0 rounded-lg border bg-background px-2.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary sm:w-auto';
+    'h-11 w-full min-w-0 rounded-lg border bg-background px-2.5 text-base text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary sm:h-9 sm:w-auto sm:text-sm';
 
 export function BarreClassement({
     recherche,
@@ -99,7 +99,7 @@ export function BarreClassement({
     const [ouverts, setOuverts] = useState(false);
 
     return (
-        <div className="space-y-2 rounded-xl border border-border bg-card p-3">
+        <div className="space-y-2 sm:rounded-xl sm:border sm:border-border sm:bg-card sm:p-3">
             <div className="flex flex-wrap items-center gap-2">
                 <label className="relative min-w-0 flex-1 basis-40 sm:basis-56">
                     <span className="sr-only">{t('Rechercher')}</span>
@@ -121,7 +121,7 @@ export function BarreClassement({
                     <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
                     {t('Filtres')}{nbFiltres ? ` (${nbFiltres})` : ''}
                 </button>
-                <label className={`min-w-0 items-center gap-2 text-sm ${ouverts ? 'flex' : 'hidden'} sm:flex`}>
+                <label className={`min-w-0 items-center gap-2 text-sm max-sm:w-full ${ouverts ? 'flex' : 'hidden'} sm:flex`}>
                     <span className="shrink-0 text-muted-foreground">{t('Regrouper par')}</span>
                     <select
                         value={regroupement}
@@ -136,7 +136,7 @@ export function BarreClassement({
                         ))}
                     </select>
                 </label>
-                {actions}
+                {actions && <div className={`min-w-0 max-sm:w-full ${ouverts ? 'flex' : 'hidden'} sm:flex`}>{actions}</div>}
             </div>
             <div className={`grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center ${ouverts ? 'grid' : 'hidden'}`}>
                 {filtres.map((f) => {
@@ -166,7 +166,7 @@ export function BarreClassement({
                     <button
                         type="button"
                         onClick={onReinitialiser}
-                        className="col-span-2 inline-flex h-9 items-center justify-center gap-1 rounded-lg px-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+                        className="col-span-2 inline-flex h-11 items-center sm:h-9 justify-center gap-1 rounded-lg px-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
                     >
                         <X className="h-4 w-4" /> {t('Tout effacer')}
                     </button>

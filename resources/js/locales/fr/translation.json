@@ -11,8 +11,8 @@
     "saved": "Enregistré !"
   },
   "onboarding": {
-    "choose_language": "Choisissez votre langue",
-    "select_target_language": "Sélectionnez la langue que vous souhaitez préparer"
+    "choose_language": "Choisis ta langue",
+    "select_target_language": "Sélectionne la langue que tu veux préparer"
   },
   "exercise": {
     "next": "Suivant",
@@ -30,14 +30,14 @@
     "xp_points": "Points XP",
     "streak": "Série",
     "premium_desc": "Accès illimité à tous les examens et correction IA avancée.",
-    "standard_desc": "Passez au Premium pour débloquer toutes les fonctionnalités.",
+    "standard_desc": "Passe au Premium pour débloquer toutes les fonctionnalités.",
     "manage_subscription": "Gérer mon abonnement",
     "manage": "Gérer",
     "go_premium": "Passe au Premium",
     "premium_active": "Premium actif",
     "study_settings": "Paramètres d'étude",
     "prepared_exam": "Examen préparé",
-    "select_goal": "Sélectionnez votre objectif",
+    "select_goal": "Sélectionne ton objectif",
     "choose_exam": "Choisir un examen",
     "current_level": "Niveau actuel",
     "target_score": "Score visé",
@@ -171,11 +171,11 @@
     "session_title": "Session de révision",
     "word_count": "Mot {{current}} sur {{total}}",
     "session_done": "Session Terminée !",
-    "xp_earned": "Vous avez gagné +{{xp}} XP",
-    "fill_blank": "Complétez la phrase",
+    "xp_earned": "Tu as gagné +{{xp}} XP",
+    "fill_blank": "Complète la phrase",
     "listen": "ÉCOUTER",
     "definition_label": "DÉFINITION : {{text}}",
-    "type_word": "Tapez le mot...",
+    "type_word": "Tape le mot...",
     "check": "VÉRIFIER",
     "next": "MOT SUIVANT →",
     "correct_answer": "Bonne réponse ! ✓",
@@ -183,7 +183,7 @@
   },
   "results": {
     "title": "Mes Résultats",
-    "subtitle": "Suivez votre progression par compétence",
+    "subtitle": "Suis ta progression par compétence",
     "accuracy": "Précision",
     "exercises_done": "Exercices réalisés",
     "xp_earned": "XP gagnés",
@@ -365,7 +365,10 @@
       "ecoute": "Écoute",
       "ecrit": "Écrit",
       "oral": "Oral"
-    }
+    },
+    "pretes": "{{count}}/4 prêtes",
+    "detail": "Voir le détail",
+    "voir_niveau": "Ce que veut dire {{niveau}}"
   },
   "correction_enseignant": {
     "titre": "Note de ton enseignant",
@@ -375,7 +378,7 @@
   },
   "courses": {
     "my_courses": "Mes cours",
-    "none": "Votre centre n’a pas encore publié de cours pour votre classe.",
+    "none": "Ton centre n’a pas encore publié de cours pour ta classe.",
     "path_done": "Parcours terminé, bravo !",
     "see_path": "Voir tout le parcours",
     "type": {
@@ -395,8 +398,8 @@
     },
     "minutes": "{{n}} min",
     "lock_date": "Disponible le {{date}}",
-    "lock_completion": "Terminez d’abord « {{titre}} »",
-    "lock_quiz": "Obtenez {{n}} % aux quiz de « {{titre}} »",
+    "lock_completion": "Termine d’abord « {{titre}} »",
+    "lock_quiz": "Obtiens {{n}} % aux quiz de « {{titre}} »",
     "next_lesson": "Prochain cours",
     "resume": "Reprendre",
     "start": "Commencer",
@@ -427,9 +430,9 @@
     "understood": "Compris",
     "live_at": "Rendez-vous le {{date}}",
     "join_live": "Rejoindre la séance live",
-    "live_link_soon": "Le lien sera communiqué par votre enseignant.",
+    "live_link_soon": "Le lien sera communiqué par ton enseignant.",
     "no_video": "Aucune vidéo.",
-    "watch_threshold": "Regardez au moins {{n}} % de la vidéo pour la valider.",
+    "watch_threshold": "Regarde au moins {{n}} % de la vidéo pour la valider.",
     "wait_seconds": "Encore {{n}} s",
     "watched": "J’ai regardé la vidéo",
     "no_audio": "Aucun audio.",
@@ -443,15 +446,15 @@
     "check": "Vérifier",
     "preview_quiz": "En aperçu, le quiz n’est pas corrigé.",
     "quiz_passed": "Réussi : {{n}} %",
-    "quiz_failed": "{{n}} % : pas encore le seuil, réessayez.",
-    "teacher_feedback": "Correction de votre enseignant",
-    "waiting_teacher": "Envoyé : votre enseignant va corriger.",
+    "quiz_failed": "{{n}} % : pas encore le seuil, réessaie.",
+    "teacher_feedback": "Correction de ton enseignant",
+    "waiting_teacher": "Envoyé : ton enseignant va corriger.",
     "ai_feedback": "Premier avis automatique",
-    "your_text": "Votre texte",
+    "your_text": "Ton texte",
     "word_count": "{{n}} mots",
     "resend": "Renvoyer",
     "send": "Envoyer",
-    "mic_error": "Micro indisponible : autorisez l’accès au micro.",
+    "mic_error": "Micro indisponible : autorise l’accès au micro.",
     "max_duration": "Durée maximale : {{n}} s",
     "stop": "Arrêter",
     "record_again": "Recommencer",
@@ -461,15 +464,15 @@
     "step_n": "Étape {{n}}",
     "finish": "Terminer",
     "listened": "J’ai écouté",
-    "watch_needed": "Regardez {{n}} % de la vidéo",
+    "watch_needed": "Regarde {{n}} % de la vidéo",
     "open_link": "Ouvrir le lien",
-    "finish_step_first": "Terminez cette étape pour continuer",
+    "finish_step_first": "Termine cette étape pour continuer",
     "skip_step": "Passer cette étape",
     "skip_to_path": "Passer et revenir au parcours",
     "skip_and_finish": "Passer et terminer la séance",
     "step_actions": "Actions de l’étape",
     "in_progress": "En cours",
-    "flip_hint": "Touchez une carte pour voir la traduction.",
+    "flip_hint": "Touche une carte pour voir la traduction.",
     "session_done_title": "Séance terminée !",
     "session_done_text": "Beau travail ! Continue comme ça.",
     "steps_done_label": "Étapes faites",
@@ -534,7 +537,8 @@
         "name": "Éclair",
         "description": "Termine un exercice en moins de 2 minutes avec au moins 80 %"
       }
-    }
+    },
+    "empty": "Aucun badge pour l’instant. Ton premier arrive avec ton premier exercice."
   },
   "live": {
     "rejoindre_lien": "Rejoindre la réunion",
@@ -543,5 +547,15 @@
     "video_entrer": "Entrer dans la salle vidéo",
     "video_chargement": "Connexion à la salle…",
     "video_onglet": "Ouvrir la vidéo dans un onglet"
+  },
+  "mes_stats": {
+    "title": "Mes statistiques",
+    "subtitle": "Ton apprentissage en un coup d’œil",
+    "xp": "XP au total",
+    "serie": "Jours de série",
+    "niveau": "Niveau actuel",
+    "reussite": "Réussite moyenne",
+    "exercices": "Exercices faits",
+    "temps": "Temps de pratique"
   }
 }

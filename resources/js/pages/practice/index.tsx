@@ -60,7 +60,7 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
                         <CustomIcon name="book" className="h-6 w-6" />
                         <div>
                             <p className="text-sm font-black text-indigo-900 dark:text-indigo-200">Dictionnaire</p>
-                            <p className="text-[11px] font-bold text-indigo-600/70">Réviser le vocabulaire</p>
+                            <p className="text-xs font-bold text-indigo-600/70">Réviser le vocabulaire</p>
                         </div>
                     </Link>
                     <Link
@@ -71,7 +71,7 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
                         <Icon name="sparkles" size={24} style={{ filter: 'brightness(0) invert(1)' }} />
                         <div>
                             <p className="text-sm font-black">Test de niveau</p>
-                            <p className="text-[11px] font-bold opacity-80">Évaluation IA</p>
+                            <p className="text-xs font-bold opacity-80">Évaluation IA</p>
                         </div>
                     </Link>
                 </div>
@@ -125,7 +125,7 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
                                                 </h3>
                                                 {isTarget && (
                                                     <span
-                                                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-white"
+                                                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-black uppercase tracking-wider text-white"
                                                         style={{ background: GOLD, boxShadow: '0 2px 0 0 #d48b10' }}
                                                     >
                                                         <img src="/icons/star.png" alt="" width={10} height={10} style={{ objectFit: 'contain', filter: 'brightness(0) invert(1)' }} />
@@ -138,7 +138,7 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
                                                     {exam.levels.slice(0, 3).map((level) => (
                                                         <span
                                                             key={level}
-                                                            className="rounded-md px-1.5 py-0.5 text-[11px] font-bold"
+                                                            className="rounded-md px-1.5 py-0.5 text-xs font-bold"
                                                             style={{
                                                                 background: 'rgba(26,43,72,0.06)',
                                                                 color: OXFORD,
@@ -149,7 +149,7 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
                                                     ))}
                                                     {exam.levels.length > 3 && (
                                                         <span
-                                                            className="rounded-md px-1.5 py-0.5 text-[11px] font-bold"
+                                                            className="rounded-md px-1.5 py-0.5 text-xs font-bold"
                                                             style={{
                                                                 background: 'rgba(26,43,72,0.06)',
                                                                 color: OXFORD,

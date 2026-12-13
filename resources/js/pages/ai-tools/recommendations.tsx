@@ -59,7 +59,7 @@ export default function Recommendations({ profile, recentAttempts }: Props) {
                     <CardContent>
                         {recentAttempts.length === 0 ? (
                             <p className="text-muted-foreground">
-                                Complétez d'abord quelques exercices pour obtenir des recommandations personnalisées.
+                                Fais d'abord quelques exercices pour obtenir des recommandations personnalisées.
                             </p>
                         ) : (
                             <div className="space-y-3">

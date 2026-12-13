@@ -35,8 +35,8 @@ export function PwaInstallPrompt() {
                         <div className="text-xs text-muted-foreground space-y-1">
                             <p>Pour installer sur iOS :</p>
                             <ol className="list-decimal list-inside space-y-1">
-                                <li>Appuyez sur <span className="font-semibold">Partager</span> <Share className="inline h-3.5 w-3.5" /> dans Safari</li>
-                                <li>Choisissez <span className="font-semibold">"Sur l'écran d'accueil"</span></li>
+                                <li>Appuie sur <span className="font-semibold">Partager</span> <Share className="inline h-3.5 w-3.5" /> dans Safari</li>
+                                <li>Choisis <span className="font-semibold">"Sur l'écran d'accueil"</span></li>
                             </ol>
                         </div>
                     ) : (

@@ -14,10 +14,10 @@ import { useT } from '@/lib/i18n/traduire';
 
 export function EnTetePage({ titre, sousTitre, actions }: { titre: string; sousTitre?: React.ReactNode; actions?: React.ReactNode }) {
     return (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
             <div className="min-w-0">
-                <h1 className="text-2xl font-bold tracking-tight">{titre}</h1>
-                {sousTitre && <p className="mt-1 text-sm text-muted-foreground">{sousTitre}</p>}
+                <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{titre}</h1>
+                {sousTitre && <p className="mt-0.5 text-sm text-muted-foreground sm:mt-1">{sousTitre}</p>}
             </div>
             {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
         </div>
@@ -54,19 +54,19 @@ export function CarteKpi({
 }) {
     const contenu = (
         <>
-            {/* Sur telephone, la carte se fait compacte : quatre chiffres tiennent
-                en deux rangees sans pousser la liste hors de l'ecran. */}
-            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-10 sm:w-10 sm:rounded-xl ${TON_ICONE[ton]}`}>
-                <Icone className="h-4 w-4 sm:h-5 sm:w-5" />
+            {/* Sur telephone, quatre chiffres tiennent sur une rangee : on garde le
+                chiffre et son libelle, l'icone et le detail reviennent des 640 px. */}
+            <span className={`hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:flex ${TON_ICONE[ton]}`}>
+                <Icone className="h-5 w-5" />
             </span>
-            <span className="min-w-0">
-                <span className="block text-xl font-bold leading-tight tabular-nums max-sm:leading-6 sm:text-2xl">{valeur}</span>
-                <span className="block text-xs text-muted-foreground max-sm:leading-4 sm:text-sm">{libelle}</span>
-                {detail && <span className="mt-0.5 block text-xs text-muted-foreground max-sm:leading-4">{detail}</span>}
+            <span className="min-w-0 max-sm:w-full">
+                <span className="block text-lg font-bold leading-6 tabular-nums sm:text-2xl sm:leading-tight">{valeur}</span>
+                <span className="block text-xs leading-4 text-muted-foreground max-sm:line-clamp-2 sm:text-sm sm:leading-normal">{libelle}</span>
+                {detail && <span className="mt-0.5 hidden text-xs text-muted-foreground sm:block">{detail}</span>}
             </span>
         </>
     );
-    const classe = `flex min-h-11 items-start gap-2.5 rounded-xl border bg-card px-3 py-2.5 text-left shadow-xs transition-colors sm:gap-3 sm:p-4 ${
+    const classe = `flex min-h-14 items-start gap-3 rounded-xl border bg-card px-2.5 py-2 text-left transition-colors sm:p-4 sm:shadow-xs ${
         actif ? 'border-primary ring-1 ring-primary' : 'border-border'
     }`;
 
@@ -99,7 +99,7 @@ export function initiales(nom: string): string {
 export function AvatarInitiales({ nom, taille = 'md', className = '' }: { nom: string; taille?: 'sm' | 'md'; className?: string }) {
     let h = 0;
     for (const c of nom) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    const dim = taille === 'sm' ? 'h-7 w-7 text-[11px]' : 'h-9 w-9 text-xs';
+    const dim = taille === 'sm' ? 'h-7 w-7 text-xs' : 'h-9 w-9 text-xs';
     return (
         <span aria-hidden className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold ${dim} ${COULEURS_AVATAR[h % COULEURS_AVATAR.length]} ${className}`}>
             {initiales(nom)}
@@ -119,7 +119,7 @@ export function PileAvatars({ noms, vide = '—', max = 3 }: { noms: string[]; v
                     <AvatarInitiales key={n} nom={n} taille="sm" className="ring-2 ring-card" />
                 ))}
                 {noms.length > max && (
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-muted text-[11px] font-semibold text-muted-foreground ring-2 ring-card">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground ring-2 ring-card">
                         +{noms.length - max}
                     </span>
                 )}
@@ -272,15 +272,14 @@ export function ListeAdaptative<T>({
             <div className="hidden bg-card md:block md:rounded-xl">
                 <DataTable columns={columns} rows={rows} rowKey={rowKey} onRowClick={(r) => router.visit(lien(r))} empty={empty} />
             </div>
-            <ul className="space-y-2 md:hidden">
+            {/* Telephone : des lignes denses (56-72 px) dans un seul cadre, separees
+                par un filet, au lieu d'une carte haute par element. */}
+            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card md:hidden">
                 {rows.map((r) => (
                     <li key={rowKey(r)}>
-                        <Link
-                            href={lien(r)}
-                            className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/40 active:bg-muted/60"
-                        >
+                        <Link href={lien(r)} className="flex min-h-14 items-center gap-3 px-3 py-2.5 transition-colors hover:bg-muted/40 active:bg-muted/60">
                             <div className="min-w-0 flex-1">{carte(r)}</div>
-                            <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                         </Link>
                     </li>
                 ))}

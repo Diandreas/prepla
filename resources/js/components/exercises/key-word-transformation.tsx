@@ -44,7 +44,7 @@ export function KeyWordTransformation({ question, onAnswer, selectedAnswer, disa
                     value={value}
                     onChange={(e) => onAnswer(question.id, e.target.value)}
                     aria-label="Fin de la phrase à écrire"
-                    className="border-border bg-background focus:border-primary focus:ring-primary flex-1 rounded-lg border px-4 py-3 text-sm focus:ring-1 focus:outline-none disabled:opacity-60"
+                    className="border-border bg-background focus:border-primary focus:ring-primary flex-1 rounded-lg border px-4 py-3 text-base focus:ring-1 focus:outline-none disabled:opacity-60"
                     placeholder="Écris les mots manquants…"
                     disabled={disabled}
                 />

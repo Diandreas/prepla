@@ -53,7 +53,7 @@ export function Tendance({ v, titre }: { v: Variation | null; titre?: string }) 
         <span
             title={titre}
             className={cn(
-                'inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums',
+                'inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums',
                 v.sens === 'hausse' && 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
                 v.sens === 'baisse' && 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
                 (v.sens === 'stable' || v.sens === 'nouveau') && 'bg-muted text-muted-foreground',
@@ -136,11 +136,22 @@ export function CourbeSemaines({ semaines, comparaison = null, barres = 'exercic
                 <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{t('Aucun exercice sur les huit dernières semaines.')}</p>
             ) : (
                 <>
+                    {/* Les reperes 0/50/100 % en HTML a 12 px : dans le SVG, ils retrecissaient avec lui (8 px). */}
+                    <div className="relative">
+                    {[0, 50, 100].map((g) => (
+                        <span
+                            key={g}
+                            aria-hidden
+                            className="absolute right-0 -translate-y-full bg-card/80 pl-1 text-xs leading-4 text-muted-foreground"
+                            style={{ top: `${((H - (g / 100) * H + 8) / (H + 16)) * 100}%` }}
+                        >
+                            {g} %
+                        </span>
+                    ))}
                     <svg viewBox={`0 -8 ${L} ${H + 16}`} className="h-auto w-full overflow-visible" role="img" aria-label={t('Activité et précision sur huit semaines')}>
                         {[0, 50, 100].map((g) => (
                             <g key={g}>
                                 <line x1={0} x2={L} y1={H - (g / 100) * H} y2={H - (g / 100) * H} className="stroke-border" strokeDasharray="3 3" />
-                                <text x={L} y={H - (g / 100) * H - 2} textAnchor="end" className="fill-muted-foreground text-[8px]">{g} %</text>
                             </g>
                         ))}
                         {barres && semaines.map((s, i) => {
@@ -167,9 +178,10 @@ export function CourbeSemaines({ semaines, comparaison = null, barres = 'exercic
                             </circle>
                         ))}
                     </svg>
+                    </div>
                     <div className="mt-1 flex">
                         {semaines.map((s, i) => (
-                            <span key={s.debut} className={cn('flex-1 truncate text-center text-[11px] sm:text-xs', i === n - 1 ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
+                            <span key={s.debut} className={cn('flex-1 truncate text-center text-xs', i === n - 1 ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
                                 {libelleSemaineLangue(s.debut, i === n - 1, langue, locale)}
                             </span>
                         ))}
@@ -191,7 +203,7 @@ export function BarresMinutes({ semaines }: { semaines: SemaineStat[] }) {
             <div className="flex h-28 items-end gap-1.5" role="img" aria-label={t('Minutes de travail par semaine')}>
                 {semaines.map((s, i) => (
                     <div key={s.debut} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                        <span className="text-[11px] tabular-nums text-muted-foreground">{s.minutes || ''}</span>
+                        <span className="text-xs tabular-nums text-muted-foreground">{s.minutes || ''}</span>
                         <div
                             className={cn('w-full max-w-8 rounded-t-md', i === n - 1 ? 'bg-primary' : 'bg-primary/40')}
                             style={{ height: `${s.minutes ? Math.max(6, (s.minutes / max) * 75) : 2}%` }}
@@ -202,7 +214,7 @@ export function BarresMinutes({ semaines }: { semaines: SemaineStat[] }) {
             </div>
             <div className="mt-1 flex gap-1.5">
                 {semaines.map((s, i) => (
-                    <span key={s.debut} className={cn('flex-1 truncate text-center text-[11px] sm:text-xs', i === n - 1 ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
+                    <span key={s.debut} className={cn('flex-1 truncate text-center text-xs', i === n - 1 ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
                         {libelleSemaineLangue(s.debut, i === n - 1, langue, locale)}
                     </span>
                 ))}
@@ -261,7 +273,7 @@ export function HistogrammeJours({ jours, pic }: { jours: { jour: string; exerci
             <div className="flex h-24 items-end gap-1.5" role="img" aria-label={t('Exercices par jour de la semaine')}>
                 {jours.map((j) => (
                     <div key={j.jour} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                        <span className="text-[11px] tabular-nums text-muted-foreground">{j.exercices || ''}</span>
+                        <span className="text-xs tabular-nums text-muted-foreground">{j.exercices || ''}</span>
                         <div
                             className={cn('w-full max-w-8 rounded-t-md', j === meilleur ? 'bg-primary' : 'bg-primary/35')}
                             style={{ height: `${j.exercices ? Math.max(6, (j.exercices / max) * 75) : 2}%` }}
@@ -271,7 +283,7 @@ export function HistogrammeJours({ jours, pic }: { jours: { jour: string; exerci
                 ))}
             </div>
             <div className="mt-1 flex gap-1.5">
-                {jours.map((j) => <span key={j.jour} className="flex-1 text-center text-[11px] text-muted-foreground sm:text-xs">{t(j.jour).slice(0, 3)}</span>)}
+                {jours.map((j) => <span key={j.jour} className="flex-1 text-center text-xs text-muted-foreground sm:text-xs">{t(j.jour).slice(0, 3)}</span>)}
             </div>
             <p className="mt-3 text-sm text-muted-foreground">
                 {t('Jour le plus travaillé :')} <span className="font-medium text-foreground">{langue === 'en' ? t(meilleur.jour) : meilleur.jour.toLowerCase()}</span>. {t('Créneau le plus fréquent :')}{' '}
@@ -303,7 +315,7 @@ export function CalendrierRegularite({ jours }: { jours: JourCalendrier[] }) {
     return (
         <div>
             <div className="flex gap-1.5">
-                <div className="grid grid-rows-7 gap-1 pr-0.5 text-[11px] leading-none text-muted-foreground" aria-hidden>
+                <div className="grid grid-rows-7 gap-1 pr-0.5 text-xs leading-none text-muted-foreground" aria-hidden>
                     {(langue === 'en' ? INITIALES_EN : INITIALES).map((l, i) => <span key={i} className="flex h-5 items-center sm:h-6">{l}</span>)}
                 </div>
                 <div className="grid flex-1 gap-1" style={{ gridTemplateColumns: `repeat(${semaines.length}, minmax(0, 1fr))` }} role="img" aria-label={t('{actifs} jours actifs sur {passes}', { actifs, passes })}>

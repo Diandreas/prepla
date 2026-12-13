@@ -34,7 +34,7 @@ export function InsertText({ question, onAnswer, selectedAnswer, disabled }: Ins
         <div className="space-y-4">
             {/* Sentence to insert */}
             <div className="rounded-xl border-2 border-primary/30 bg-primary/5 p-4">
-                <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-primary">Phrase à insérer</p>
+                <p className="mb-1 text-xs font-bold uppercase tracking-wider text-primary">Phrase à insérer</p>
                 <p className="text-sm font-medium italic">{question.sentence ?? question.sentence_to_insert}</p>
             </div>
 

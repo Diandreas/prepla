@@ -364,7 +364,10 @@
       "ecoute": "Hören",
       "ecrit": "Schreiben",
       "oral": "Sprechen"
-    }
+    },
+    "pretes": "{{count}}/4 bereit",
+    "detail": "Details ansehen",
+    "voir_niveau": "Was {{niveau}} bedeutet"
   },
   "correction_enseignant": {
     "titre": "Note deiner Lehrkraft",
@@ -533,7 +536,8 @@
         "name": "Blitzschnell",
         "description": "Schließen Sie eine Übung in unter 2 Minuten mit mindestens 80 % ab"
       }
-    }
+    },
+    "empty": "Noch keine Abzeichen. Das erste kommt mit deiner ersten Übung."
   },
   "live": {
     "rejoindre_lien": "Dem Meeting beitreten",
@@ -542,5 +546,15 @@
     "video_entrer": "Den Videoraum betreten",
     "video_chargement": "Verbindung zum Raum…",
     "video_onglet": "Video in einem Tab öffnen"
+  },
+  "mes_stats": {
+    "title": "Meine Statistik",
+    "subtitle": "Dein Lernen auf einen Blick",
+    "xp": "XP insgesamt",
+    "serie": "Tage in Folge",
+    "niveau": "Aktuelles Niveau",
+    "reussite": "Durchschnittliche Erfolgsquote",
+    "exercices": "Erledigte Übungen",
+    "temps": "Übungszeit"
   }
 }

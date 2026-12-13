@@ -1,5 +1,6 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { ChevronLeft, UserMinus } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -95,12 +96,16 @@ export default function ClassShow({
         <AppLayout>
             <Head title={classroom.name} />
             <div className="mx-auto w-full max-w-3xl space-y-5 p-4 md:p-6">
-                <div className="flex items-start justify-between gap-3">
-                    <div>
-                        <Link href={route('center.classes.index')} className="text-sm text-muted-foreground hover:text-foreground">
-                            ← {t('Classes')}
+                {/* Telephone : le titre a toute la largeur, les actions passent dessous. */}
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+                    <div className="min-w-0">
+                        <Link
+                            href={route('center.classes.index')}
+                            className="-ml-1 inline-flex min-h-11 items-center gap-0.5 pr-2 text-sm text-muted-foreground hover:text-foreground sm:min-h-0"
+                        >
+                            <ChevronLeft className="h-4 w-4" aria-hidden /> {t('Classes')}
                         </Link>
-                        <h1 className="mt-1 text-2xl font-bold tracking-tight">{classroom.name}</h1>
+                        <h1 className="text-xl font-bold tracking-tight sm:mt-1 sm:text-2xl">{classroom.name}</h1>
                         <p className="text-sm text-muted-foreground">
                             {classroom.level ?? t('Niveau libre')} · {classroom.exam ?? t('Examen par défaut')}
                         </p>
@@ -111,7 +116,7 @@ export default function ClassShow({
                             </p>
                         )}
                     </div>
-                    <div className="flex shrink-0 items-center gap-1">
+                    <div className="flex shrink-0 flex-wrap items-center gap-1">
                         {/* Live class : en premier, bien visible (Google Meet). */}
                         {page.menus?.live && (
                             <Button asChild className="bg-rose-600 text-white hover:bg-rose-700">
@@ -140,7 +145,7 @@ export default function ClassShow({
                                     <label htmlFor="class-edit-name" className="text-sm font-semibold">{t('Nom')}</label>
                                     <input
                                         id="class-edit-name"
-                                        className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                                        className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-base sm:text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                                         value={edit.data.name}
                                         onChange={(event) => edit.setData('name', event.target.value)}
                                     />
@@ -153,7 +158,7 @@ export default function ClassShow({
                                         <input
                                             id="class-edit-level"
                                             placeholder="A2"
-                                            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm uppercase focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                                            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-base sm:text-sm uppercase focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                                             value={edit.data.level}
                                             onChange={(event) => edit.setData('level', event.target.value.toUpperCase())}
                                             maxLength={10}
@@ -163,7 +168,7 @@ export default function ClassShow({
                                         <label htmlFor="class-edit-exam" className="text-sm font-semibold">{t('Examen')}</label>
                                         <select
                                             id="class-edit-exam"
-                                            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                                            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-base sm:text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                                             value={edit.data.exam_id}
                                             onChange={(event) => edit.setData('exam_id', event.target.value)}
                                         >
@@ -184,7 +189,7 @@ export default function ClassShow({
                                             id="class-edit-room"
                                             placeholder={t('Salle 2')}
                                             maxLength={60}
-                                            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                                            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-base sm:text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                                             value={edit.data.room}
                                             onChange={(event) => edit.setData('room', event.target.value)}
                                         />
@@ -196,7 +201,7 @@ export default function ClassShow({
                                             id="class-edit-schedule"
                                             placeholder={t('Lun et mer 17 h – 19 h')}
                                             maxLength={120}
-                                            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                                            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-base sm:text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                                             value={edit.data.schedule}
                                             onChange={(event) => edit.setData('schedule', event.target.value)}
                                         />
@@ -282,7 +287,7 @@ export default function ClassShow({
                         <CardContent className="space-y-2">
                             {stats.dropouts.map((d) => (
                                 <div key={d.user_id} className="flex items-center justify-between rounded-lg border border-border p-2.5 text-sm">
-                                    <Link href={route('center.students.show', d.user_id)} className="font-medium hover:underline">{d.name}</Link>
+                                    <Link href={route('center.students.show', d.user_id)} className="inline-flex min-h-9 items-center font-medium hover:underline">{d.name}</Link>
                                     <span className="text-xs text-muted-foreground">{d.attempts === 0 ? t('Aucune activité') : t('Inactif ≥ 7 j')}</span>
                                 </div>
                             ))}
@@ -303,32 +308,45 @@ export default function ClassShow({
                     <CardHeader>
                         <CardTitle className="text-base">{t('Élèves ({n})', { n: students.length })}</CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-2">
-                        {students.length === 0 && <p className="text-sm text-muted-foreground">{t("Aucun élève n'a encore rejoint cette classe.")}</p>}
-                        {students.map((s) => {
-                            // Le suivi de chaque eleve etait deja calcule et envoye ;
-                            // la liste n'en montrait que le nom.
-                            const suivi = stats.per_student?.find((p) => p.user_id === s.id);
-                            return (
-                                <div key={s.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg border border-border p-2.5 text-sm">
-                                    <Link href={route('center.students.show', s.id)} className="min-w-0 flex-1 hover:underline">
-                                        <p className="truncate font-medium">{s.name}</p>
-                                        <p className="truncate text-xs text-muted-foreground">{s.email}</p>
-                                    </Link>
-                                    {suivi && (
-                                        <div className="flex items-center gap-4 text-xs text-muted-foreground tabular-nums">
-                                            <span title={dateHeure(suivi.last_active)}>{suivi.last_active ? t('Actif {quand}', { quand: ilYA(suivi.last_active) }) : t('Jamais actif')}</span>
-                                            <span title={t('Exercices réalisés')}>{t('{n} ex.', { n: suivi.attempts })}</span>
-                                            <span title={t('Temps de travail total')}>{duree(suivi.temps_total_secondes)}</span>
-                                            {suivi.avg_accuracy !== null && <span title={t('Réussite moyenne')}>{Math.round(suivi.avg_accuracy)}%</span>}
-                                        </div>
-                                    )}
-                                    <button onClick={() => removeStudent(s.id)} className="shrink-0 text-xs text-rose-500 hover:underline">
-                                        {t('Retirer')}
-                                    </button>
-                                </div>
-                            );
-                        })}
+                    <CardContent className="max-sm:px-0 max-sm:pb-2">
+                        {students.length === 0 && <p className="text-sm text-muted-foreground max-sm:px-4">{t("Aucun élève n'a encore rejoint cette classe.")}</p>}
+                        {/* Une ligne dense par eleve : nom, puis son suivi sur une ligne ; « Retirer » en icone. */}
+                        <ul className="divide-y divide-border sm:rounded-lg sm:border sm:border-border">
+                            {students.map((s) => {
+                                // Le suivi de chaque eleve etait deja calcule et envoye ;
+                                // la liste n'en montrait que le nom.
+                                const suivi = stats.per_student?.find((p) => p.user_id === s.id);
+                                const resume = suivi
+                                    ? [
+                                          suivi.last_active ? t('Actif {quand}', { quand: ilYA(suivi.last_active) }) : t('Jamais actif'),
+                                          t('{n} ex.', { n: suivi.attempts }),
+                                          duree(suivi.temps_total_secondes),
+                                          suivi.avg_accuracy !== null ? `${Math.round(suivi.avg_accuracy)}%` : null,
+                                      ]
+                                          .filter(Boolean)
+                                          .join(' · ')
+                                    : s.email;
+                                return (
+                                    <li key={s.id} className="flex min-h-14 items-center gap-2 pl-4 pr-1 text-sm sm:pl-3">
+                                        <Link href={route('center.students.show', s.id)} className="min-w-0 flex-1 py-2 hover:underline">
+                                            <p className="truncate font-medium">{s.name}</p>
+                                            <p className="truncate text-xs text-muted-foreground tabular-nums" title={suivi ? dateHeure(suivi.last_active) : undefined}>
+                                                {resume}
+                                            </p>
+                                        </Link>
+                                        <button
+                                            type="button"
+                                            onClick={() => removeStudent(s.id)}
+                                            aria-label={t('Retirer')}
+                                            title={t('Retirer')}
+                                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                        >
+                                            <UserMinus className="h-4 w-4" aria-hidden />
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ul>
                     </CardContent>
                 </Card>
             </div>

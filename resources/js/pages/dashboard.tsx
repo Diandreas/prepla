@@ -1,32 +1,16 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import BandeauLive from '@/components/live/bandeau-live';
-import * as Flags from 'country-flag-icons/react/3x2';
 import { useEffect, useState, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
 import { LoadingAnimation } from '@/components/loading-animation';
 import { ArtIcon } from '@/components/art-icon';
-import { DailyMission, MissionExtras, type JourneyAction } from '@/components/daily-mission';
+import { DailyMission, LigneAccueil, MissionExtras, type JourneyAction } from '@/components/daily-mission';
+import { Check, ChevronLeft, ChevronRight, ClipboardList } from 'lucide-react';
 import type { SharedData, UserProfile } from '@/types';
 import { BilanNiveauCarte, type BilanNiveau } from '@/components/bilan-niveau';
 
 function Icon({ name, size = 20, style, className }: { name: string; size?: number; style?: React.CSSProperties; className?: string }) {
     return <img src={`/icons/${name}.png`} alt="" width={size} height={size} className={className} style={{ objectFit: 'contain', ...style }} />;
-}
-
-function flagEmojiToCode(flag: string): string {
-    const points = [...flag].map(c => c.codePointAt(0)! - 0x1F1E6);
-    if (points.length === 2 && points[0] >= 0 && points[0] <= 25) {
-        return String.fromCharCode(65 + points[0], 65 + points[1]);
-    }
-    return '';
-}
-
-function FlagImg({ flag, size = 20 }: { flag: string; size?: number }) {
-    const code = flagEmojiToCode(flag);
-    const FlagComponent = code ? (Flags as Record<string, React.ComponentType<{ style?: React.CSSProperties }>>)[code] : null;
-    if (FlagComponent) return <FlagComponent style={{ width: size, borderRadius: 2, display: 'inline-block', verticalAlign: 'middle' }} />;
-    return <span>{flag}</span>;
 }
 
 /* ─── Types ─── */
@@ -89,8 +73,6 @@ interface PageProps {
 }
 
 /* ─── Brand colors ─── */
-const OXFORD = '#1A2B48';
-const SKY = '#4A90E2';
 const GOLD = '#F5A623';
 
 /* ─── Step icon per node type ─── */
@@ -117,7 +99,7 @@ function StepCircleIcon({ icon, status, size = 48 }: { icon: string; status: Roa
             }}
         >
             {isLocked
-                ? <svg width={size * 0.38} height={size * 0.38} viewBox="0 0 24 24" fill="none"><rect x="6" y="11" width="12" height="9" rx="2" fill="#9ca3af" /><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#9ca3af" strokeWidth="2" /></svg>
+                ? <svg width={size * 0.38} height={size * 0.38} viewBox="0 0 24 24" fill="none"><rect x="6" y="11" width="12" height="9" rx="2" fill="#6b7280" /><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#6b7280" strokeWidth="2" /></svg>
                 : <img src={`/icons/${iconName}.png`} alt="" width={size * 0.56} height={size * 0.56} style={{ objectFit: 'contain' }} />
             }
             {isCompleted && (
@@ -151,17 +133,21 @@ function stepDescription(node: RoadmapNode, idx: number): string {
 }
 
 /* ─── Status badge ─── */
+/* Pastilles lisibles (au moins 4,5:1) en clair comme en sombre : texte fonce
+   sur fond pale, texte pale sur fond translucide en sombre. */
+const PASTILLE = {
+    vert: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200',
+    ambre: 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-200',
+    bleu: 'bg-primary/10 text-primary-texte',
+    gris: 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300',
+} as const;
+
 function StatusBadge({ status }: { status: RoadmapNode['status'] }) {
-    if (status === 'completed') {
-        return <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold" style={{ background: '#dcfce7', color: '#16a34a' }}>Terminé</span>;
-    }
-    if (status === 'attempted') {
-        return <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold" style={{ background: '#fef9c3', color: '#ca8a04' }}>À améliorer</span>;
-    }
-    if (status === 'available' || status === 'in_progress') {
-        return <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold" style={{ background: '#dcfce7', color: '#16a34a' }}>À faire</span>;
-    }
-    return <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold" style={{ background: '#f3f4f6', color: '#9ca3af' }}>À venir</span>;
+    const [ton, texte] = status === 'completed' ? ['vert', 'Terminé'] as const
+        : status === 'attempted' ? ['ambre', 'À améliorer'] as const
+        : status === 'available' || status === 'in_progress' ? ['bleu', 'À faire'] as const
+        : ['gris', 'À venir'] as const;
+    return <span className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-bold ${PASTILLE[ton]}`}>{texte}</span>;
 }
 
 interface CenterAssignment {
@@ -177,58 +163,46 @@ interface CenterAssignment {
     echeance?: string | null;
 }
 
-function CenterAssignmentsBanner({ assignments }: { assignments: CenterAssignment[] }) {
+/** Les autres devoirs, en lignes denses. Les devoirs finis tiennent en une ligne. */
+function CenterAssignmentsList({ assignments }: { assignments: CenterAssignment[] }) {
+    const finis = assignments.filter(a => a.total > 0 && a.done >= a.total);
+    const enCours = assignments.filter(a => !(a.total > 0 && a.done >= a.total));
     return (
-        <div className="mx-auto w-full max-w-3xl px-4 pt-4">
-            <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
-                <div className="mb-3 flex items-center justify-between gap-3">
-                    <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-primary-texte">
-                        <Icon name="tasks" size={16} /> Mes devoirs
-                    </h2>
-                    <Link href={route('devoirs.index')} className="-my-3 -mr-2 inline-flex min-h-11 items-center px-2 text-xs font-bold text-primary-texte hover:underline">Tout voir</Link>
-                </div>
-                {assignments.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">Aucun devoir en cours. 🎉</p>
-                ) : (
-                    <div className="space-y-2">
-                        {assignments.map((a) => {
-                            const complete = a.total > 0 && a.done >= a.total;
-                            return (
-                                <div key={a.id} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3">
-                                    <div className="min-w-0">
-                                        <p className="truncate text-sm font-bold">{a.title}</p>
-                                        <p className="text-xs text-muted-foreground">
-                                            {a.done}/{a.total} exercice(s)
-                                            {a.due_at && (
-                                                <span className={a.overdue && !complete ? 'text-rose-500' : ''}>
-                                                    {' · '}{a.echeance ?? `échéance ${new Date(a.due_at).toLocaleDateString()}`}
-                                                </span>
-                                            )}
-                                        </p>
-                                    </div>
-                                    {complete ? (
-                                        <span className="shrink-0 text-xs font-bold text-emerald-600">✓ Terminé</span>
-                                    ) : a.next_exercise_id ? (
-                                        <button
-                                            onClick={() => router.visit(route('exercise.show', a.next_exercise_id!))}
-                                            className="inline-flex min-h-11 shrink-0 items-center rounded-lg bg-primary px-4 text-xs font-bold text-primary-foreground"
-                                        >
-                                            Continuer
-                                        </button>
-                                    ) : null}
-                                </div>
-                            );
-                        })}
-                    </div>
-                )}
+        <section aria-labelledby="mes-devoirs" className="space-y-2">
+            <div className="flex items-center justify-between px-1">
+                <h2 id="mes-devoirs" className="text-sm font-bold">Mes autres devoirs</h2>
+                <Link href={route('devoirs.index')} className="-my-2 -mr-2 inline-flex min-h-11 items-center px-2 text-[13px] font-bold text-primary-texte hover:underline">Tout voir</Link>
             </div>
-        </div>
+            <ul className="divide-y divide-border/70 overflow-hidden rounded-2xl border border-border/70 bg-card">
+                {enCours.map(a => (
+                    <LigneAccueil
+                        key={a.id}
+                        href={a.next_exercise_id ? route('exercise.show', a.next_exercise_id) : route('devoirs.show', a.id)}
+                        teinte={a.overdue ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300' : 'bg-primary/10 text-primary-texte'}
+                        icone={<ClipboardList size={18} />}
+                        titre={a.title}
+                        detail={<>
+                            {a.done}/{a.total} exercice{a.total > 1 ? 's' : ''}
+                            {a.due_at && <span className={a.overdue ? 'text-rose-700 dark:text-rose-300' : ''}>{' · '}{a.echeance ?? `échéance ${new Date(a.due_at).toLocaleDateString()}`}</span>}
+                        </>}
+                    />
+                ))}
+                {finis.length > 0 && (
+                    <LigneAccueil
+                        href={route('devoirs.index')}
+                        teinte="bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                        icone={<Check size={18} />}
+                        titre={finis.length === 1 ? '1 devoir terminé' : `${finis.length} devoirs terminés`}
+                        detail={finis.map(a => a.title).join(' · ')}
+                    />
+                )}
+            </ul>
+        </section>
     );
 }
 
 export default function Dashboard() {
-    const { t } = useTranslation();
-    const { auth, profile, chapters, stats, curriculum, nextLesson, errorDiagnostic, dueErrorsCount, centerMode, centerAssignments, contenuCentre, nextAction, wordReviewCount, aujourdhui, bilanNiveau } = usePage<SharedData & PageProps>().props;
+    const { auth, profile, chapters, stats, curriculum, dueErrorsCount, centerMode, centerAssignments, contenuCentre, nextAction, wordReviewCount, aujourdhui, bilanNiveau } = usePage<SharedData & PageProps>().props;
 
     const [loadingNode, setLoadingNode] = useState<{ id: string | number; title: string } | null>(null);
 
@@ -260,16 +234,18 @@ export default function Dashboard() {
     const [viewedChapterIdx, setViewedChapterIdx] = useState(activeChapterIdx);
     useEffect(() => { setViewedChapterIdx(activeChapterIdx); }, [activeChapterIdx]);
 
+    // Les etapes sont repliees sur telephone (la prochaine est deja la grande
+    // carte du haut) et ouvertes sur ordinateur, ou la place ne manque pas.
+    const [etapesOuvertes, setEtapesOuvertes] = useState(false);
+    useEffect(() => { if (window.matchMedia('(min-width: 1024px)').matches) setEtapesOuvertes(true); }, []);
+
     const viewedChapter = chapters[viewedChapterIdx];
     const isViewingActive = viewedChapterIdx === activeChapterIdx;
     const completedInChapter = viewedChapter ? viewedChapter.nodes.filter(n => n.status === 'completed').length : 0;
     const totalInChapter = viewedChapter ? viewedChapter.nodes.length : 0;
     const chapterPct = totalInChapter > 0 ? Math.round((completedInChapter / totalInChapter) * 100) : 0;
+    const journeyComplete = Boolean((curriculum as any)?.journey_complete);
 
-    const examName = profile?.target_exam?.name;
-    const examFlag = profile?.target_exam?.language?.flag;
-
-    /* First active (or first available) node in viewed chapter */
     /* Le devoir déjà mis en avant par la mission du haut : on ne le répète pas
        dans la liste « Mes devoirs » juste dessous. Son identifiant se lit dans
        l'adresse de la mission (/devoirs/{id}). */
@@ -280,9 +256,11 @@ export default function Dashboard() {
     }, [nextAction]);
     const autresDevoirs = (centerAssignments ?? []).filter(a => a.id !== devoirEnAvant);
 
-    const firstActiveInChapter = viewedChapter?.nodes.find(
-        n => n.status === 'in_progress' || n.status === 'attempted' || n.status === 'available'
-    ) ?? viewedChapter?.nodes[0];
+    // Only ONE step should read as "the next thing to do". Steps unlocked
+    // *after* it are shown as waiting until the current one is done.
+    const firstActionableIdx = viewedChapter
+        ? viewedChapter.nodes.findIndex(n => n.status === 'available' || n.status === 'in_progress' || n.status === 'attempted')
+        : -1;
 
     return (
         <AppLayout>
@@ -291,28 +269,8 @@ export default function Dashboard() {
             {/* Live class : « Live en cours — Rejoindre », ou le prochain live de ses classes. */}
             {centerMode && <BandeauLive className="mx-auto w-full max-w-3xl px-4 pt-4" />}
 
-            {/* Élève d'un centre : sa mission est son prochain devoir (nextAction),
-                la liste de ses devoirs suit juste dessous. */}
+            {/* Le salut, le niveau et LA prochaine action (devoir, étape ou leçon). */}
             {nextAction && <DailyMission action={nextAction} reviewCount={wordReviewCount ?? 0} name={auth.user?.name} level={profile?.current_level ?? undefined} serie={profile?.serie_effective ?? 0} seriePerdue={Boolean(profile?.serie_perdue)} />}
-            {centerMode && autresDevoirs.length > 0 && (
-                <CenterAssignmentsBanner assignments={autresDevoirs} />
-            )}
-
-            {/* La place de cette ligne ne change jamais, meme a zero : c'est ce
-                qui permet d'y jeter un oeil sans la chercher. */}
-            {aujourdhui && (
-                <p className="text-muted-foreground mt-3 mb-2 px-4 text-center text-xs font-semibold sm:mb-4" aria-live="polite">
-                    {aujourdhui.exercices === 0 ? (
-                        'Aujourd’hui : rien encore. Un exercice suffit pour commencer.'
-                    ) : (
-                        <>
-                            Aujourd’hui : <span className="text-foreground">{aujourdhui.exercices} exercice{aujourdhui.exercices > 1 ? 's' : ''}</span>
-                            {aujourdhui.minutes > 0 && <> · {aujourdhui.minutes} min</>}
-                            {aujourdhui.reussite !== null && <> · {aujourdhui.reussite} % de réussite</>}
-                        </>
-                    )}
-                </p>
-            )}
 
             {/* Loading overlay — marked data-page-loader so the global NavigationOverlay
                 stays hidden and we never stack two hourglasses. */}
@@ -326,264 +284,139 @@ export default function Dashboard() {
                 </div>
             )}
 
-            <style>{`
-                @keyframes floatUp { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }
-                .chapter-hero-img { animation: floatUp 3.5s ease-in-out infinite; }
-                .step-card-active { box-shadow: 0 2px 16px rgba(74,144,226,0.12); }
-                @media (prefers-reduced-motion: reduce) { .chapter-hero-img { animation: none; } }
-            `}</style>
+            <div className="mx-auto max-w-lg px-4 pt-2 pb-4 lg:grid lg:max-w-5xl lg:grid-cols-3 lg:items-start lg:gap-6 lg:pt-4">
+                <div className="space-y-3 lg:col-span-2">
+                    {/* La place de cette ligne ne change jamais, meme a zero : c'est ce
+                        qui permet d'y jeter un oeil sans la chercher. */}
+                    {aujourdhui && (
+                        <p className="text-muted-foreground px-1 text-[13px] font-semibold" aria-live="polite">
+                            {aujourdhui.exercices === 0 ? (
+                                'Aujourd’hui : rien encore. Un exercice suffit pour commencer.'
+                            ) : (
+                                <>
+                                    Aujourd’hui : <span className="text-foreground">{aujourdhui.exercices} exercice{aujourdhui.exercices > 1 ? 's' : ''}</span>
+                                    {aujourdhui.minutes > 0 && <> · {aujourdhui.minutes} min</>}
+                                    {aujourdhui.reussite !== null && <> · {aujourdhui.reussite} % de réussite</>}
+                                </>
+                            )}
+                        </p>
+                    )}
 
-            {bilanNiveau && <div className="px-4"><BilanNiveauCarte bilan={bilanNiveau} /></div>}
+                    {/* Élève d'un centre : ses autres devoirs, en lignes denses. */}
+                    {centerMode && autresDevoirs.length > 0 && <CenterAssignmentsList assignments={autresDevoirs} />}
 
-            <div className={`mx-auto max-w-lg lg:max-w-5xl px-4 pb-3 sm:py-4 lg:grid lg:grid-cols-3 lg:gap-6 lg:items-start ${bilanNiveau ? 'pt-0' : 'pt-3'}`}>
-
-                {/* ─── Left column: chapter + steps ─── */}
-                <div className="lg:col-span-2">
-                {/* Tout ce que cette section contient est conditionne au chapitre
-                    courant. Sans parcours — un apprenant qui vient de declarer son
-                    niveau — elle s'affichait quand meme : une carte bordee, haute de
-                    42 pixels, parfaitement vide sous la banniere d'accueil. */}
-                {(viewedChapter || (curriculum as any)?.journey_complete) && (
-                <section aria-label="Mon parcours" className="rounded-2xl border border-border/70 bg-card p-4 sm:p-5">
-                    <div>
-
-                {/* ── Chapter card (compact): navigation + progress + Commencer ── */}
-                {viewedChapter && (
-                    <div className="mb-2 border-b border-border/60 pb-2">
-                        <div className="flex items-center gap-2">
-                            {/* Prev */}
-                            <button
-                                onClick={() => setViewedChapterIdx(i => Math.max(0, i - 1))}
-                                disabled={viewedChapterIdx === 0}
-                                className="-m-1.5 w-11 h-11 flex items-center justify-center rounded-full hover:bg-muted disabled:opacity-20 transition flex-shrink-0"
-                                aria-label="Chapitre précédent"
-                            >
-                                <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                            </button>
-
-                            <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2">
-                                    <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground truncate">
-                                        Ch. {viewedChapterIdx + 1}/{chapters.length}
-                                    </span>
-                                    {isViewingActive && (
-                                        <span className="rounded-full px-1.5 py-0.5 text-xs font-bold" style={{ background: '#dcfce7', color: '#166534' }}>EN COURS</span>
-                                    )}
-                                    {!isViewingActive && viewedChapterIdx < activeChapterIdx && (
-                                        <span className="rounded-full px-1.5 py-0.5 text-xs font-bold" style={{ background: '#fef3c7', color: '#d97706' }}>TERMINÉ</span>
-                                    )}
-                                    {!isViewingActive && viewedChapterIdx > activeChapterIdx && (
-                                        <span className="rounded-full px-1.5 py-0.5 text-xs font-bold" style={{ background: '#f3f4f6', color: '#9ca3af' }}>VERROUILLÉ</span>
-                                    )}
+                    {/* Le parcours : une carte compacte (chapitre, barre, avancée) ;
+                        la liste des étapes se déplie. Sans parcours (niveau qui vient
+                        d'être déclaré), rien ne s'affiche. */}
+                    {viewedChapter && (
+                        <section aria-labelledby="mon-parcours" className="rounded-2xl border border-border/70 bg-card">
+                            <div className="flex items-center gap-1 p-2">
+                                <button
+                                    onClick={() => setViewedChapterIdx(i => Math.max(0, i - 1))}
+                                    disabled={viewedChapterIdx === 0}
+                                    className="flex size-11 shrink-0 items-center justify-center rounded-full transition hover:bg-muted disabled:opacity-25"
+                                    aria-label="Chapitre précédent"
+                                >
+                                    <ChevronLeft size={18} aria-hidden="true" />
+                                </button>
+                                <div className="min-w-0 flex-1 py-1">
+                                    <div className="flex items-center gap-2">
+                                        <span className="truncate text-xs font-bold uppercase tracking-wide text-muted-foreground">Ch. {viewedChapterIdx + 1}/{chapters.length}</span>
+                                        {isViewingActive && <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.vert}`}>En cours</span>}
+                                        {!isViewingActive && viewedChapterIdx < activeChapterIdx && <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.vert}`}>Terminé</span>}
+                                        {!isViewingActive && viewedChapterIdx > activeChapterIdx && <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.gris}`}>Verrouillé</span>}
+                                    </div>
+                                    <h2 id="mon-parcours" className="truncate text-[15px] font-bold text-foreground">{viewedChapter.name}</h2>
+                                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                                        <div className="h-full rounded-full bg-primary transition-all duration-700" style={{ width: `${chapterPct}%` }} />
+                                    </div>
+                                    {/* La progression globale tient sur la même ligne : plus de carte à part. */}
+                                    <p className="mt-1 text-xs font-semibold text-muted-foreground">
+                                        {completedInChapter}/{totalInChapter} étapes
+                                        {!contenuCentre && stats.total_nodes > 0 && <> · {stats.progress_percent} % du parcours</>}
+                                    </p>
                                 </div>
-                                <h2 className="text-base font-bold truncate text-foreground">{viewedChapter.name}</h2>
+                                <button
+                                    onClick={() => setViewedChapterIdx(i => Math.min(chapters.length - 1, i + 1))}
+                                    disabled={viewedChapterIdx >= chapters.length - 1 || viewedChapterIdx >= activeChapterIdx}
+                                    className="flex size-11 shrink-0 items-center justify-center rounded-full transition hover:bg-muted disabled:opacity-25"
+                                    aria-label="Chapitre suivant"
+                                >
+                                    <ChevronRight size={18} aria-hidden="true" />
+                                </button>
                             </div>
 
-                            {/* Next */}
-                            <button
-                                onClick={() => setViewedChapterIdx(i => Math.min(chapters.length - 1, i + 1))}
-                                disabled={viewedChapterIdx >= chapters.length - 1 || viewedChapterIdx >= activeChapterIdx}
-                                className="-m-1.5 w-11 h-11 flex items-center justify-center rounded-full hover:bg-muted disabled:opacity-20 transition flex-shrink-0"
-                                aria-label="Chapitre suivant"
-                            >
-                                <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                            </button>
-                        </div>
-
-                        {/* Progress + Commencer on one compact row */}
-                        <div className="mt-3 flex items-center gap-3">
-                            <div className="flex-1 min-w-0">
-                                <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                                    <div className="h-full rounded-full transition-all duration-700" style={{ width: `${chapterPct}%`, background: SKY }} />
-                                </div>
-                                <p className="mt-1 text-xs font-bold text-muted-foreground">{completedInChapter} / {totalInChapter} étapes</p>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {/* ── Quick actions (compact, MOBILE) — right under the chapter card
-                    so the learner sees what to do without scrolling. On desktop they
-                    move to the right column. ── */}
-                {/* ── Steps List ── */}
-                {viewedChapter && (
-                    <div>
-                        <div className="flex items-center justify-between gap-2 mb-2">
-                            <div>
-                                <h3 className="text-sm font-bold text-foreground">Ton parcours</h3>
-                            </div>
-                            <Link
-                                href="/lessons"
-                                className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold border border-border text-muted-foreground hover:bg-accent transition"
-                            >
-                                Mes leçons
-                                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="2" width="10" height="1.5" rx="0.75" fill="currentColor" /><rect x="1" y="5.25" width="10" height="1.5" rx="0.75" fill="currentColor" /><rect x="1" y="8.5" width="10" height="1.5" rx="0.75" fill="currentColor" /></svg>
-                            </Link>
-                        </div>
-
-                        {/* Roadmap — cercles décalés + ligne pointillée DERRIÈRE les cards (z-index) */}
-                        <div className="relative py-2">
-                            {(() => {
-                                const offsets = [0];
-                                const CIRCLE_SIZE = 36;
-                                const ROW_HEIGHT = 72;
-                                const GAP = 8;
-
-                                // Only ONE step should read as "the next thing to do".
-                                // Steps unlocked *after* it are shown as waiting (locked-looking)
-                                // until the current one is done, so the UI isn't confusing.
-                                const firstActionableIdx = viewedChapter.nodes.findIndex(
-                                    n => n.status === 'available' || n.status === 'in_progress' || n.status === 'attempted'
-                                );
-
-                                return viewedChapter.nodes.map((node, idx) => {
-                                    const rawActive = node.status === 'available' || node.status === 'in_progress' || node.status === 'attempted';
-                                    // Active only if it's the first actionable step; later unlocked steps wait.
-                                    const isActive = rawActive && idx === firstActionableIdx;
-                                    const isWaiting = rawActive && idx !== firstActionableIdx;
-                                    const isCompleted = node.status === 'completed';
-                                    const isLocked = node.status === 'locked' || isWaiting;
-                                    const canClick = isActive || isCompleted;
-                                    const hasNext = idx < viewedChapter.nodes.length - 1;
-                                    const circleOffsetX = offsets[idx % offsets.length];
-                                    const nextOffsetX = offsets[(idx + 1) % offsets.length];
-
-                                    return (
-                                        <div key={node.id} style={{ marginBottom: hasNext ? GAP : 0, position: 'relative' }}>
-
-                                            {/* Ligne pointillée en absolute, z=0, derrière tout */}
-                                            {hasNext && (
-                                                <div
-                                                    className="pointer-events-none"
-                                                    style={{
-                                                        position: 'absolute',
-                                                        left: 0, right: 0,
-                                                        top: CIRCLE_SIZE,
-                                                        height: ROW_HEIGHT + GAP,
-                                                        zIndex: 0,
-                                                    }}
-                                                >
-                                                    <svg width="100%" height="100%" preserveAspectRatio="none" viewBox={`0 0 300 ${ROW_HEIGHT + GAP}`}>
-                                                        <path
-                                                            d={`M ${circleOffsetX + CIRCLE_SIZE / 2} 0 C ${circleOffsetX + CIRCLE_SIZE / 2} ${(ROW_HEIGHT + GAP) * 0.6}, ${nextOffsetX + CIRCLE_SIZE / 2} ${(ROW_HEIGHT + GAP) * 0.4}, ${nextOffsetX + CIRCLE_SIZE / 2} ${ROW_HEIGHT + GAP}`}
-                                                            fill="none"
-                                                            stroke="#cbd5e1"
-                                                            strokeWidth="2.5"
-                                                            strokeDasharray="7 6"
-                                                            strokeLinecap="round"
-                                                        />
-                                                    </svg>
-                                                </div>
-                                            )}
-
-                                            {/* Row : cercle + card — au dessus de la ligne (z=1) */}
-                                            <div className="flex items-center gap-3" style={{ position: 'relative', zIndex: 1 }}>
-                                                <div className="flex-shrink-0" style={{ marginLeft: circleOffsetX }}>
-                                                    <StepCircleIcon icon={node.icon} status={isWaiting ? 'locked' : node.status} size={CIRCLE_SIZE} />
-                                                </div>
-
+                            <details open={etapesOuvertes} onToggle={e => setEtapesOuvertes((e.currentTarget as HTMLDetailsElement).open)} className="group border-t border-border/70">
+                                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-[13px] font-semibold text-primary-texte [&::-webkit-details-marker]:hidden">
+                                    <span>{etapesOuvertes ? 'Masquer les étapes' : `Voir les ${totalInChapter} étapes`}</span>
+                                    <ChevronRight size={16} aria-hidden="true" className="transition group-open:rotate-90" />
+                                </summary>
+                                <ol className="divide-y divide-border/60 border-t border-border/60">
+                                    {viewedChapter.nodes.map((node, idx) => {
+                                        const rawActive = node.status === 'available' || node.status === 'in_progress' || node.status === 'attempted';
+                                        const isActive = rawActive && idx === firstActionableIdx;
+                                        const isWaiting = rawActive && idx !== firstActionableIdx;
+                                        const isCompleted = node.status === 'completed';
+                                        const isLocked = node.status === 'locked' || isWaiting;
+                                        const canClick = isActive || isCompleted;
+                                        return (
+                                            <li key={node.id}>
                                                 <button
                                                     disabled={isLocked}
                                                     onClick={() => canClick && handleStartNode(node)}
-                                                    className={`min-w-0 flex-1 flex items-center justify-between rounded-xl px-3 py-2.5 sm:p-3 text-left border transition ${
-                                                        isActive
-                                                            ? 'bg-card border-blue-200 dark:border-blue-900'
-                                                            : isCompleted
-                                                            ? 'bg-card border-border'
-                                                            : 'bg-muted/50 border-border cursor-not-allowed'
-                                                    }`}
+                                                    className={`flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left transition ${isLocked ? 'cursor-not-allowed' : 'hover:bg-accent'} ${isActive ? 'bg-primary/5' : ''}`}
                                                     aria-current={isActive ? 'step' : undefined}
                                                 >
-                                                    <div className="min-w-0 flex-1">
-                                                        <p className="text-xs font-bold uppercase tracking-widest mb-0.5" style={{ color: isActive ? 'var(--primary-texte)' : undefined }}>
-                                                            <span className={isActive ? '' : 'text-muted-foreground'}>Étape {idx + 1}</span>
-                                                        </p>
-                                                        <p className={`text-sm font-bold ${isLocked ? 'text-muted-foreground' : 'text-foreground'}`}>
-                                                            {stepLabel(node, idx)}
-                                                        </p>
-                                                        <p className="text-xs mt-0.5 text-muted-foreground">
-                                                            {stepDescription(node, idx)}
-                                                        </p>
-                                                    </div>
-                                                    <div className="hidden sm:flex items-center gap-2 flex-shrink-0 ml-2">
-                                                        <StatusBadge status={isWaiting ? 'locked' : node.status} />
-                                                        {isLocked
-                                                            ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="4" y="7" width="8" height="6" rx="1.5" fill="#d1d5db" /><path d="M6 7V5a2 2 0 0 1 4 0v2" stroke="#d1d5db" strokeWidth="1.5" /></svg>
-                                                            : <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke={isActive ? SKY : '#d1d5db'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                                                        }
-                                                    </div>
+                                                    <StepCircleIcon icon={node.icon} status={isWaiting ? 'locked' : node.status} size={32} />
+                                                    <span className="min-w-0 flex-1">
+                                                        <span className={`block truncate text-[15px] font-semibold ${isLocked ? 'text-muted-foreground' : 'text-foreground'}`}>
+                                                            <span className={isActive ? 'text-primary-texte' : 'text-muted-foreground'}>{idx + 1}.</span> {stepLabel(node, idx)}
+                                                        </span>
+                                                        <span className="block truncate text-[13px] text-muted-foreground">{stepDescription(node, idx)}</span>
+                                                    </span>
+                                                    <StatusBadge status={isWaiting ? 'locked' : node.status} />
                                                 </button>
-                                            </div>
+                                            </li>
+                                        );
+                                    })}
+                                </ol>
+                                <Link href="/lessons" className="flex min-h-11 items-center justify-center border-t border-border/60 text-[13px] font-semibold text-muted-foreground hover:bg-accent">Toutes mes leçons</Link>
+                            </details>
 
-                                        </div>
-                                    );
-                                });
-                            })()}
-                        </div>
-
-                        {/* Chapter boss */}
-                        {completedInChapter === totalInChapter && totalInChapter > 0 && (
-                            <Link
-                                href={route('chapter.synthesis', { chapterOrder: viewedChapter.order })}
-                                className="mt-4 sm:mt-6 flex items-center gap-4 rounded-2xl p-4 border-2 border-amber-200 transition hover:border-amber-300 hover:scale-[1.01]"
-                                style={{ background: 'linear-gradient(135deg, #fffbeb, #fef3c7)', boxShadow: '0 4px 0 0 #e08c10' }}
-                            >
-                                <div className="h-12 w-12 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(245,166,35,0.15)' }}>
-                                    <Icon name="trophy" size={26} style={{ }} />
-                                </div>
-                                <div className="flex-1">
-                                    <p className="text-xs font-bold uppercase tracking-widest text-amber-600">Boss du chapitre</p>
-                                    <p className="text-sm font-bold text-amber-900">Synthèse — Tous les concepts</p>
-                                    <p className="text-xs text-amber-700/70 mt-0.5">≥60% pour valider définitivement</p>
-                                </div>
-                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M7 5l5 5-5 5" stroke="#d97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                            </Link>
-                        )}
-                    </div>
-                )}
-
-                {/* ── Journey complete banner (replaces actions when finished) ── */}
-                {curriculum && (curriculum as any).journey_complete && (
-                    <Link
-                        href="/dictionary/review"
-                        className="duo-press mt-4 sm:mt-6 block rounded-2xl p-5 text-white relative overflow-hidden"
-                        style={{ background: 'linear-gradient(135deg, #48b77b, #2d7d52)', boxShadow: '0 5px 0 0 #1f6e42' }}
-                    >
-                        <div className="flex items-center gap-3">
-                            <div className="flex-1 min-w-0">
-                                <p className="text-xs font-bold uppercase tracking-widest opacity-80">Objectif atteint</p>
-                                <p className="text-sm font-bold">Bravo, ton parcours est terminé !</p>
-                                <p className="text-xs opacity-80">Continue en mode entretien : révise ton vocabulaire et tes erreurs.</p>
-                            </div>
-                        </div>
-                    </Link>
-                )}
-
-                    </div>
-                </section>
-                )}
-                </div>{/* /left column */}
-
-                {/* ─── Right column (desktop): actions + progress, sticky ─── */}
-                <aside className="mt-3 lg:mt-0 lg:col-span-1 lg:sticky lg:top-20 space-y-3 sm:space-y-4">
-                    {/* Desktop quick actions */}
-                    {/* Overall progress — celle du parcours PrePla, absent quand le centre ne propose que ses devoirs */}
-                    {!contenuCentre && stats.total_nodes > 0 && (
-                    <div className="lg:mt-0 rounded-2xl bg-card border border-border p-4">
-                        <div className="flex items-center justify-between mb-2 text-xs font-bold uppercase tracking-wider">
-                            <span className="text-muted-foreground">Progression globale</span>
-                            <span style={{ color: SKY }}>{stats.progress_percent}%</span>
-                        </div>
-                        <div className="h-3 w-full bg-muted rounded-full overflow-hidden">
-                            {/* Pas de pulsation infinie : la barre reste calme (aucune animation en boucle sur l'accueil). */}
-                            <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${stats.progress_percent}%`, background: `linear-gradient(to right, ${SKY}, #3478c8)` }} />
-                        </div>
-                        <p className="mt-1.5 text-xs font-bold text-muted-foreground">{stats.completed_nodes} / {stats.total_nodes} étapes complétées</p>
-                    </div>
+                            {/* Chapter boss */}
+                            {completedInChapter === totalInChapter && totalInChapter > 0 && (
+                                <Link
+                                    href={route('chapter.synthesis', { chapterOrder: viewedChapter.order })}
+                                    className="flex min-h-14 items-center gap-3 border-t border-border/70 bg-amber-50 px-3 py-2 transition hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/15"
+                                >
+                                    <Icon name="trophy" size={28} className="shrink-0" />
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block text-[15px] font-bold text-amber-900 dark:text-amber-100">Boss du chapitre : la synthèse</span>
+                                        <span className="block text-[13px] text-amber-800 dark:text-amber-200">Au moins 60 % pour valider le chapitre</span>
+                                    </span>
+                                    <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-amber-800 dark:text-amber-200" />
+                                </Link>
+                            )}
+                        </section>
                     )}
+
+                    {/* Parcours terminé */}
+                    {journeyComplete && (
+                        <Link href="/dictionary/review" className="flex min-h-14 items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-2 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+                            <span className="min-w-0 flex-1">
+                                <span className="block text-[15px] font-bold text-emerald-900 dark:text-emerald-100">Bravo, ton parcours est terminé !</span>
+                                <span className="block text-[13px] text-emerald-800 dark:text-emerald-200">Continue en mode entretien : révise ton vocabulaire et tes erreurs.</span>
+                            </span>
+                            <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-emerald-800 dark:text-emerald-200" />
+                        </Link>
+                    )}
+                </div>
+
+                {/* ─── Colonne de droite sur ordinateur ; à la suite sur téléphone ─── */}
+                <aside className="mt-3 space-y-3 lg:sticky lg:top-20 lg:col-span-1 lg:mt-0">
+                    {bilanNiveau && <BilanNiveauCarte bilan={bilanNiveau} />}
                     {nextAction && <MissionExtras reviewCount={wordReviewCount ?? 0} dueErrorsCount={dueErrorsCount ?? 0} centreSeul={!!contenuCentre} />}
                 </aside>
-
             </div>
         </AppLayout>
     );

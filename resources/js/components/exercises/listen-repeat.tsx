@@ -145,7 +145,7 @@ export function ListenRepeat({ question, onAnswer, selectedAnswer, disabled, lan
             {result && (
                 <div className="space-y-2 rounded-xl border border-border bg-background p-3">
                     <div className="flex items-center gap-2">
-                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-black ${result.score >= 60 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>{result.score}% fidélité</span>
+                        <span className={`rounded-full px-2 py-0.5 text-xs font-black ${result.score >= 60 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>{result.score}% fidélité</span>
                     </div>
                     {result.heard && <p className="text-xs italic text-slate-600">Entendu : « {result.heard} »</p>}
                     <p className="text-xs text-slate-500">Cible : {target}</p>

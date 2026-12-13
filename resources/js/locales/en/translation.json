@@ -365,7 +365,10 @@
       "ecoute": "Listening",
       "ecrit": "Writing",
       "oral": "Speaking"
-    }
+    },
+    "pretes": "{{count}}/4 ready",
+    "detail": "See details",
+    "voir_niveau": "What {{niveau}} means"
   },
   "correction_enseignant": {
     "titre": "Your teacher's mark",
@@ -599,6 +602,17 @@
         "name": "Speed Demon",
         "description": "Complete an exercise in under 2 minutes with 80%+ accuracy"
       }
-    }
+    },
+    "empty": "No badges yet. Your first one comes with your first exercise."
+  },
+  "mes_stats": {
+    "title": "My stats",
+    "subtitle": "Your learning at a glance",
+    "xp": "Total XP",
+    "serie": "Day streak",
+    "niveau": "Current level",
+    "reussite": "Average accuracy",
+    "exercices": "Exercises done",
+    "temps": "Time practised"
   }
 }

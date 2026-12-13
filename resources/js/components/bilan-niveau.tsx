@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from '@inertiajs/react';
+import { ChevronRight, CircleCheck, CircleDashed } from 'lucide-react';
 import { instanceCourante } from '@/lib/instance';
 
 interface Competence { seances: number; moyenne: number | null; exige: boolean }
@@ -52,36 +54,64 @@ export function BilanNiveauCarte({ bilan }: { bilan: BilanNiveau }) {
         return { texte: t('bilan.sous_seuil', { moyenne, seuil: partie.seuil }), ok: false };
     };
 
+    const lignes = ORDRE.map((cle) => ({ cle, ...phrase(cle) }));
+    const pretes = lignes.filter((l) => l.ok).length;
+
+    // Condense : une ligne (titre, compte, barre, lien vers la fiche du niveau),
+    // les quatre competences en 2x2 sur une ligne chacune, et le detail replie.
     return (
-        <section aria-label={t('bilan.titre', { niveau: bilan.niveau_suivant })} className="mx-auto mb-4 max-w-lg rounded-2xl border border-border/70 bg-card p-4 lg:max-w-5xl">
-            <h2 className="text-base font-bold text-foreground">{t('bilan.titre', { niveau: bilan.niveau_suivant })}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-                {grandDebutant
-                    ? bilan.pret
-                        ? t('bilan.pret_a0')
-                        : t('bilan.intro_a0', { minimum: bilan.reception.minimum, seuil: bilan.reception.seuil })
-                    : t(bilan.pret ? 'bilan.pret' : 'bilan.intro', { niveau: bilan.niveau, suivant: bilan.niveau_suivant, seuil: bilan.examen_seuil })}
-            </p>
-            <ul className="mt-3 grid grid-cols-2 gap-2">
-                {ORDRE.map((cle) => {
-                    const { texte, ok } = phrase(cle);
-                    return (
-                        <li key={cle} className="flex items-start gap-2 rounded-xl border border-border/60 p-2 sm:items-center sm:gap-3">
-                            {instanceCourante().mascotte && (
-                                <img src={`/illustrations/competences/${cle}.webp`} alt="" width={44} height={44} className="hidden h-11 w-11 shrink-0 rounded-lg object-cover sm:block" />
-                            )}
-                            <div className="min-w-0">
-                                <p className="text-sm font-semibold text-foreground">
-                                    {t(`bilan.competence.${cle}`)}{' '}
-                                    <span className={ok ? 'text-green-600' : 'text-amber-600'}>{ok ? t('bilan.ok') : t('bilan.a_faire')}</span>
-                                </p>
-                                <p className="text-[11px] leading-snug text-muted-foreground sm:text-xs">{texte}</p>
-                            </div>
-                        </li>
-                    );
-                })}
+        <section aria-label={t('bilan.titre', { niveau: bilan.niveau_suivant })} className="rounded-2xl border border-border/70 bg-card">
+            <details className="group">
+                {/* La ligne de titre ouvre le detail : pas de rangee « voir plus » en plus. */}
+                <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-3 pt-2.5 pb-2 [&::-webkit-details-marker]:hidden" aria-label={`${t('bilan.titre', { niveau: bilan.niveau_suivant })} : ${t('bilan.pretes', { count: pretes })}. ${t('bilan.detail')}`}>
+                    <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline justify-between gap-2">
+                            <span className="truncate text-[15px] font-bold text-foreground">{t('bilan.titre', { niveau: bilan.niveau_suivant })}</span>
+                            <span className="shrink-0 text-[13px] font-semibold text-muted-foreground">{t('bilan.pretes', { count: pretes })}</span>
+                        </span>
+                        <span className="mt-1.5 block h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                            <span className="block h-full rounded-full bg-primary" style={{ width: `${(pretes / 4) * 100}%` }} />
+                        </span>
+                    </span>
+                    <span className="flex size-8 shrink-0 items-center justify-center text-muted-foreground" aria-hidden="true">
+                        <ChevronRight size={20} className="transition group-open:rotate-90" />
+                    </span>
+                </summary>
+                <div className="px-3 pb-3">
+                    <p className="text-sm text-muted-foreground">
+                        {grandDebutant
+                            ? bilan.pret
+                                ? t('bilan.pret_a0')
+                                : t('bilan.intro_a0', { minimum: bilan.reception.minimum, seuil: bilan.reception.seuil })
+                            : t(bilan.pret ? 'bilan.pret' : 'bilan.intro', { niveau: bilan.niveau, suivant: bilan.niveau_suivant, seuil: bilan.examen_seuil })}
+                    </p>
+                    <ul className="mt-2 space-y-1.5">
+                        {lignes.map(({ cle, texte }) => (
+                            <li key={cle} className="flex items-start gap-2 text-sm">
+                                {instanceCourante().mascotte && (
+                                    <img src={`/illustrations/competences/${cle}.webp`} alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-md object-cover" />
+                                )}
+                                <p className="min-w-0"><span className="font-semibold text-foreground">{t(`bilan.competence.${cle}`)}</span> <span className="text-muted-foreground">: {texte}</span></p>
+                            </li>
+                        ))}
+                    </ul>
+                    {!grandDebutant && <p className="mt-2 text-xs text-muted-foreground">{t('bilan.repere')}</p>}
+                    <Link href={`${route('niveaux')}#${bilan.niveau_suivant}`} className="mt-1 -mb-2 inline-flex min-h-11 items-center gap-1 text-[13px] font-semibold text-primary-texte hover:underline">
+                        {t('bilan.voir_niveau', { niveau: bilan.niveau_suivant })} <ChevronRight size={14} aria-hidden="true" />
+                    </Link>
+                </div>
+            </details>
+            <ul className="grid grid-cols-2 gap-1.5 px-3 pb-3 lg:grid-cols-1">
+                {lignes.map(({ cle, ok }) => (
+                    <li key={cle} className="flex min-h-10 items-center gap-2 rounded-lg bg-muted/60 px-2.5 text-sm">
+                        {ok
+                            ? <CircleCheck size={16} aria-hidden="true" className="shrink-0 text-emerald-700 dark:text-emerald-300" />
+                            : <CircleDashed size={16} aria-hidden="true" className="shrink-0 text-amber-700 dark:text-amber-300" />}
+                        <span className="min-w-0 truncate font-semibold text-foreground">{t(`bilan.competence.${cle}`)}</span>
+                        <span className={`ml-auto shrink-0 text-xs font-semibold ${ok ? 'text-emerald-800 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300'}`}>{ok ? t('bilan.ok') : t('bilan.a_faire')}</span>
+                    </li>
+                ))}
             </ul>
-            {!grandDebutant && <p className="mt-2 text-xs text-muted-foreground">{t('bilan.repere')}</p>}
         </section>
     );
 }

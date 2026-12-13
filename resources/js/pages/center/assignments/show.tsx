@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { ChevronLeft, Plus } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
@@ -82,15 +82,20 @@ export default function AssignmentShow({ assignment, rows, exercises = [], cente
             <Head title={assignment.title} />
             <div className="mx-auto w-full max-w-3xl space-y-5 p-4 md:p-6">
                 <div className="flex items-start justify-between gap-3">
-                    <div>
-                        <Link href={route('center.assignments.index')} className="text-sm text-muted-foreground hover:text-foreground">{t('← Devoirs')}</Link>
-                        <h1 className="mt-1 text-2xl font-bold tracking-tight">{assignment.title}</h1>
+                    <div className="min-w-0">
+                        <Link
+                            href={route('center.assignments.index')}
+                            className="-ml-1 inline-flex min-h-11 items-center gap-0.5 pr-2 text-sm text-muted-foreground hover:text-foreground sm:min-h-0"
+                        >
+                            <ChevronLeft className="h-4 w-4" aria-hidden /> {t('Devoirs')}
+                        </Link>
+                        <h1 className="text-xl font-bold tracking-tight sm:mt-1 sm:text-2xl">{assignment.title}</h1>
                         <p className="text-sm text-muted-foreground">
                             {assignment.classroom} · {assignment.items_count > 1 ? t('{n} exercices', { n: assignment.items_count }) : t('{n} exercice', { n: assignment.items_count })}
                             {assignment.due_at && <> · {t('échéance {date}', { date: new Date(assignment.due_at).toLocaleDateString(locale) })}</>}
                         </p>
                     </div>
-                    <Button variant="ghost" className="text-rose-500 hover:text-rose-600" onClick={destroyAssignment}>
+                    <Button variant="ghost" className="shrink-0 text-rose-600 hover:text-rose-700 max-sm:h-11 dark:text-rose-400" onClick={destroyAssignment}>
                         {t('Supprimer')}
                     </Button>
                 </div>
@@ -154,9 +159,32 @@ export default function AssignmentShow({ assignment, rows, exercises = [], cente
                 </Card>
 
                 <Card>
-                    <CardHeader><CardTitle className="text-base">{t('Suivi par élève')}</CardTitle></CardHeader>
-                    <CardContent>
-                        <DataTable columns={columns} rows={rows} rowKey={(r) => r.user_id} empty={t('Aucun élève dans cette classe.')} />
+                    <CardHeader className="max-sm:p-4"><CardTitle className="text-base">{t('Suivi par élève')}</CardTitle></CardHeader>
+                    <CardContent className="max-sm:px-0 max-sm:pb-2">
+                        <div className="hidden sm:block">
+                            <DataTable columns={columns} rows={rows} rowKey={(r) => r.user_id} empty={t('Aucun élève dans cette classe.')} />
+                        </div>
+                        {/* Telephone : une ligne dense par eleve, sans tableau qui deborde. */}
+                        {rows.length === 0 ? (
+                            <p className="px-4 text-sm text-muted-foreground sm:hidden">{t('Aucun élève dans cette classe.')}</p>
+                        ) : (
+                            <ul className="divide-y divide-border sm:hidden">
+                                {rows.map((r) => (
+                                    <li key={r.user_id}>
+                                        <Link href={route('center.students.show', r.user_id)} className="flex min-h-14 items-center gap-3 px-4 py-2">
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block truncate font-semibold">{r.name}</span>
+                                                <span className="block text-xs text-muted-foreground tabular-nums">
+                                                    {r.done} / {r.total}
+                                                    {r.avg_accuracy != null ? ` · ${r.avg_accuracy}%` : ''}
+                                                </span>
+                                            </span>
+                                            <Badge variant={STATUS[r.status].variant} className="shrink-0">{t(STATUS[r.status].label)}</Badge>
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
                     </CardContent>
                 </Card>
             </div>

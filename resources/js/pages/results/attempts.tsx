@@ -2,7 +2,8 @@ import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { Illustration } from '@/components/illustration';
 import { instanceCourante } from '@/lib/instance';
-import { Badge } from '@/components/ui/badge';
+import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
+import { AttemptRow } from './index';
 import * as Flags from 'country-flag-icons/react/3x2';
 import type { ExerciseAttempt } from '@/types';
 
@@ -35,81 +36,74 @@ export default function Attempts({ attempts }: Props) {
     return (
         <AppLayout>
             <Head title="Mes tentatives" />
-            <div className="space-y-6 p-4 md:p-6">
-                <div>
-                    <h1 className="text-2xl font-bold">Mes tentatives</h1>
-                    <p className="text-muted-foreground">Historique complet de vos exercices</p>
+            <div className="mx-auto max-w-3xl space-y-3 px-4 pt-3 pb-6 md:py-6">
+                <div className="flex items-center gap-1">
+                    <Link
+                        href={route('results.index')}
+                        aria-label="Retour aux résultats"
+                        className="hover:bg-muted focus-visible:ring-ring -ml-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
+                    >
+                        <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+                    </Link>
+                    <h1 className="text-foreground min-w-0 flex-1 text-lg font-extrabold">Mes tentatives</h1>
+                    {attempts.last_page > 1 && (
+                        <span className="text-muted-foreground text-xs font-semibold">
+                            Page {attempts.current_page} / {attempts.last_page}
+                        </span>
+                    )}
                 </div>
 
                 {attempts.data.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border py-16 text-center">
+                    <div className="border-border flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-10 text-center">
                         {instanceCourante().mascotte ? (
-                            <Illustration src="/illustrations/etats/carnet-vide.webp" alt="" size={128} className="mb-3" />
+                            <Illustration src="/illustrations/etats/carnet-vide.webp" alt="" size={112} className="mb-3" />
                         ) : (
                             <img src="/icons/tasks.png" alt="" width={48} height={48} className="mb-4 opacity-40" style={{ objectFit: 'contain' }} />
                         )}
-                        <p className="text-lg font-semibold text-muted-foreground">Aucune tentative pour le moment</p>
-                        <p className="mt-1 text-sm text-muted-foreground/70">Complétez des exercices pour voir vos résultats ici</p>
+                        <p className="text-foreground text-base font-bold">Aucune tentative pour le moment</p>
+                        <p className="text-muted-foreground mt-1 text-sm">Complète des exercices pour voir tes résultats ici.</p>
                         <Link
                             href={route('practice.index')}
-                            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition-all hover:opacity-90"
+                            className="bg-primary text-primary-foreground mt-5 inline-flex h-12 items-center gap-2 rounded-xl px-5 text-base font-bold transition-opacity hover:opacity-90"
                         >
-                            <img src="/icons/rocket.png" alt="" width={14} height={14} style={{ filter: 'brightness(0) invert(1)', objectFit: 'contain' }} />
                             Commencer à pratiquer
                         </Link>
                     </div>
                 ) : (
-                <div className="space-y-2">
-                    {attempts.data.map((attempt) => (
-                        <Link
-                            key={attempt.id}
-                            href={route('results.attempt', attempt.id)}
-                            className="flex items-center justify-between rounded-lg border border-border p-4 transition-all hover:border-primary/50"
-                        >
-                            <div>
-                                <p className="font-medium">
-                                    {attempt.exercise?.exercise_type?.name ?? 'Exercise'}
-                                </p>
-                                <p className="text-sm text-muted-foreground">
-                                    {attempt.exercise?.exam?.language?.flag && <FlagImg flag={attempt.exercise.exam.language.flag} size={16} />}{' '}{attempt.exercise?.exam?.name} · {new Date(attempt.created_at).toLocaleDateString()}
-                                </p>
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <Badge
-                                    variant={Number(attempt.accuracy_percent ?? 0) >= 80 ? 'default' : 'secondary'}
-                                >
-                                    {Number(attempt.accuracy_percent ?? 0).toFixed(0)}%
-                                </Badge>
-                                <span className="text-sm font-medium">+{attempt.xp_earned} XP</span>
-                            </div>
-                        </Link>
-                    ))}
-                </div>
+                    <ul className="border-border divide-border divide-y overflow-hidden rounded-2xl border">
+                        {attempts.data.map((attempt) => (
+                            <li key={attempt.id}>
+                                <AttemptRow
+                                    attempt={attempt}
+                                    flag={
+                                        attempt.exercise?.exam?.language?.flag ? (
+                                            <span className="mr-1">
+                                                <FlagImg flag={attempt.exercise.exam.language.flag} size={14} />
+                                            </span>
+                                        ) : null
+                                    }
+                                />
+                            </li>
+                        ))}
+                    </ul>
                 )}
 
                 {/* Pagination */}
                 {attempts.last_page > 1 && (
-                    <div className="flex justify-center gap-2">
-                        {attempts.prev_page_url && (
-                            <Link
-                                href={attempts.prev_page_url}
-                                className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-muted"
-                            >
-                                Précédent
+                    <nav aria-label="Pages" className="grid grid-cols-2 gap-2">
+                        {attempts.prev_page_url ? (
+                            <Link href={attempts.prev_page_url} className="border-border hover:bg-muted inline-flex h-11 items-center justify-center gap-1 rounded-xl border text-sm font-bold">
+                                <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Précédent
                             </Link>
+                        ) : (
+                            <span />
                         )}
-                        <span className="flex items-center px-4 text-sm text-muted-foreground">
-                            Page {attempts.current_page} sur {attempts.last_page}
-                        </span>
                         {attempts.next_page_url && (
-                            <Link
-                                href={attempts.next_page_url}
-                                className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-muted"
-                            >
-                                Suivant
+                            <Link href={attempts.next_page_url} className="border-border hover:bg-muted inline-flex h-11 items-center justify-center gap-1 rounded-xl border text-sm font-bold">
+                                Suivant <ChevronRight className="h-4 w-4" aria-hidden="true" />
                             </Link>
                         )}
-                    </div>
+                    </nav>
                 )}
             </div>
         </AppLayout>

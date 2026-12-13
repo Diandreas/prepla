@@ -37,7 +37,7 @@ export function GuidedWriting({ question, onAnswer, selectedAnswer, disabled }: 
         <div className="space-y-3">
             {question.source_text && (
                 <div className="rounded-xl border bg-muted/30 p-4 text-sm leading-relaxed">
-                    <p className="mb-1 text-[11px] font-black uppercase tracking-widest text-indigo-400">Texte source</p>
+                    <p className="mb-1 text-xs font-black uppercase tracking-widest text-indigo-400">Texte source</p>
                     {question.source_text}
                 </div>
             )}
@@ -64,9 +64,9 @@ export function GuidedWriting({ question, onAnswer, selectedAnswer, disabled }: 
                 disabled={disabled}
                 rows={8}
                 placeholder="Rédige ta réponse ici…"
-                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm leading-relaxed focus:border-primary focus:outline-none disabled:opacity-60"
+                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-base leading-relaxed focus:border-primary focus:outline-none disabled:opacity-60"
             />
-            <div className="flex items-center justify-between text-[11px] font-bold text-muted-foreground">
+            <div className="flex items-center justify-between text-xs font-bold text-muted-foreground">
                 <span>{wordCount} mot{wordCount > 1 ? 's' : ''}{min ? ` / ${min} min` : ''}</span>
                 {min > 0 && wordCount >= min && <span className="text-emerald-600">✓ longueur atteinte</span>}
             </div>

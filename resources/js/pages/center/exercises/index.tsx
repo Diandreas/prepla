@@ -283,13 +283,13 @@ export default function ExercisesIndex({ exercises, exams }: { exercises: Exerci
                                                 </span>
                                                 <span className="ml-auto flex shrink-0 gap-1">
                                                 <span className={cn(
-                                                    'rounded-full px-2 py-0.5 text-[11px] font-semibold',
+                                                    'rounded-full px-2 py-0.5 text-xs font-semibold',
                                                     (e.statut ?? 'valide') === 'brouillon' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200',
                                                 )}>
                                                     {(e.statut ?? 'valide') === 'brouillon' ? t('Brouillon') : t('Validé')}
                                                 </span>
                                                 <span className={cn(
-                                                    'shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold',
+                                                    'shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold',
                                                     e.is_ai_generated ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground',
                                                 )}>
                                                     {e.is_ai_generated ? t('IA') : t('Manuel')}

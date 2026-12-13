@@ -89,7 +89,7 @@ export function Dictation({ question, onAnswer, selectedAnswer, disabled }: Dict
                 <textarea
                     value={value}
                     onChange={(e) => onAnswer(question.id, e.target.value)}
-                    className="border-border bg-background focus:border-primary focus:ring-primary w-full rounded-lg border px-4 py-3 text-sm focus:ring-1 focus:outline-none disabled:opacity-60"
+                    className="border-border bg-background focus:border-primary focus:ring-primary w-full rounded-lg border px-4 py-3 text-base focus:ring-1 focus:outline-none disabled:opacity-60"
                     rows={4}
                     aria-label="Ce que tu entends"
                     placeholder="Écris ce que tu entends…"

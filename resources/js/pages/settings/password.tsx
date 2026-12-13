@@ -69,7 +69,7 @@ export default function Password() {
                     </div>
                     <div>
                         <h2 className="text-xl font-black">Sécurité & Mot de passe</h2>
-                        <p className="text-sm text-muted-foreground">Sécurisez votre compte avec un mot de passe fort</p>
+                        <p className="text-sm text-muted-foreground">Sécurise ton compte avec un mot de passe fort</p>
                     </div>
                 </div>
 
@@ -85,7 +85,7 @@ export default function Password() {
                                 type="password"
                                 className="mt-1 block w-full bg-muted/30 border-none h-11"
                                 autoComplete="current-password"
-                                placeholder="Entrez votre mot de passe actuel"
+                                placeholder="Ton mot de passe actuel"
                             />
                             <InputError message={errors.current_password} />
                         </div>
@@ -114,7 +114,7 @@ export default function Password() {
                                 type="password"
                                 className="mt-1 block w-full bg-muted/30 border-none h-11"
                                 autoComplete="new-password"
-                                placeholder="Répétez le nouveau mot de passe"
+                                placeholder="Répète le nouveau mot de passe"
                             />
                             <InputError message={errors.password_confirmation} />
                         </div>
@@ -135,7 +135,7 @@ export default function Password() {
                             leaveTo="opacity-0"
                         >
                             <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-center text-sm font-medium text-emerald-600 dark:bg-emerald-950/30">
-                                Votre mot de passe a été mis à jour avec succès.
+                                Ton mot de passe a été mis à jour.
                             </div>
                         </Transition>
                     </form>

@@ -75,7 +75,7 @@ export function ChoiceOption({ letter, children, selected, verdict = null, disab
             aria-pressed={selected}
             data-choix={index}
             className={cn(
-                'duo-press group flex min-h-14 w-full items-center gap-3 rounded-2xl border-[1.5px] px-4 py-3 text-base font-medium leading-snug',
+                'duo-press group flex min-h-[52px] w-full items-center gap-3 rounded-2xl border-[1.5px] px-4 py-2.5 text-base font-medium leading-snug',
                 'shadow-[0_3px_0_0_var(--ombre-choix,var(--duo-shadow))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
                 align === 'centre' ? 'justify-center text-center' : 'text-left',
                 juste
