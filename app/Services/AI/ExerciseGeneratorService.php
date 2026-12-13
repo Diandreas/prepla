@@ -656,7 +656,9 @@ class ExerciseGeneratorService
             $mots = $this->compterMots($passage);
             // Le HSK 1 et 2 lisent des phrases courtes, pas des textes : on
             // tolere un texte chinois debutant plus court (la moitie du minimum).
-            $plancher = ($exerciseType->section?->exam?->language?->slug === 'chinese' && in_array($difficulty, ['A0', 'A1', 'A2'], true)) ? 0.5 : 0.8;
+            // Reconnu a ses caracteres : le type arrive parfois avec une section
+            // chargee sans son examen (garnir-vivier : section:id,slug).
+            $plancher = (preg_match('/\p{Han}/u', $passage) && in_array($difficulty, ['A0', 'A1', 'A2'], true)) ? 0.5 : 0.8;
             if ($mots < (int) floor($min * $plancher) || $mots > (int) ceil($max * 1.5)) {
                 $defauts[] = "texte de {$mots} mots, attendu {$min}-{$max} au {$difficulty}";
             }
@@ -892,11 +894,13 @@ class ExerciseGeneratorService
             if (is_array($q['explanations'] ?? null)) {
                 foreach ($q['explanations'] as $cle => $e) {
                     if (is_string($e) && trim($e) !== '') {
-                        $aReecrire["{$i}|{$cle}"] = $e;
+                        $aReecrire["e{$i}|{$cle}"] = $e;
                     }
                 }
             } elseif (is_string($q['explanation'] ?? null) && trim($q['explanation']) !== '') {
-                $aReecrire[(string) $i] = $q['explanation'];
+                // Des cles « e0 », « e1 » : « 0 », « 1 » partaient en liste JSON,
+                // et le modele prenait alors le texte lui-meme pour cle.
+                $aReecrire["e{$i}"] = $q['explanation'];
             }
         }
         if ($aReecrire === []) {
@@ -916,11 +920,17 @@ class ExerciseGeneratorService
             return $questions;
         }
 
+        $rendues = $lu['explanations'];
+        // Cles perdues mais autant de reponses, dans l'ordre : on les reprend dans l'ordre.
+        if (array_intersect_key($rendues, $aReecrire) === [] && count($rendues) === count($aReecrire)) {
+            $rendues = array_combine(array_keys($aReecrire), array_values($rendues));
+        }
         foreach ($aReecrire as $cle => $_) {
-            $nouvelle = $lu['explanations'][$cle] ?? null;
+            $nouvelle = $rendues[$cle] ?? null;
             if (! is_string($nouvelle) || trim($nouvelle) === '') {
                 continue;
             }
+            $cle = substr($cle, 1);
             if (str_contains($cle, '|')) {
                 [$i, $trou] = explode('|', $cle, 2);
                 $questions[(int) $i]['explanations'][$trou] = trim($nouvelle);

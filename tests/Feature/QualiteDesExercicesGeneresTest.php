@@ -541,7 +541,7 @@ test('des explications ecrites dans la langue de l examen sont reecrites dans ce
         ['passage' => qegTexte(100)]
     );
     $prompts = [];
-    qegFournisseur($this, [$serie, json_encode(['explanations' => ['0' => $enFrancais, '1' => $enFrancais, '2' => $enFrancais]])], $prompts);
+    qegFournisseur($this, [$serie, json_encode(['explanations' => ['e0' => $enFrancais, 'e1' => $enFrancais, 'e2' => $enFrancais]])], $prompts);
 
     $exercice = app(ExerciseGeneratorService::class)->generate($type, $exam, 'A1');
 
@@ -549,6 +549,28 @@ test('des explications ecrites dans la langue de l examen sont reecrites dans ce
     expect($prompts[1])->toContain('Rewrite each explanation')->toContain('Bonn wohnt')->not->toContain('Wo wohnt Anna')
         ->and(array_column($exercice->questions, 'explanation'))->toBe([$enFrancais, $enFrancais, $enFrancais])
         ->and($exercice->content['explanation_language'])->toBe('Français');
+});
+
+test('une reecriture qui rend le texte pour cle est reprise dans l ordre', function () {
+    [$exam, $type] = qegType();
+    $allemand = fn (int $n) => "Der Text sagt, dass Anna in Bonn wohnt und nicht in Berlin, weil sie dort arbeitet ({$n}).";
+    $serie = qegReponse(
+        [qegQcm('q1', explication: $allemand(1)), qegQcm('q2', explication: $allemand(2)), qegQcm('q3', explication: $allemand(3))],
+        ['passage' => qegTexte(100)]
+    );
+    // Ce que Mistral a vraiment rendu le 13/12 : le texte d'origine en guise de cle.
+    $rendu = ['explanations' => [
+        $allemand(1) => 'Le texte dit que Anna habite à Bonn (1).',
+        $allemand(2) => 'Le texte dit que Anna habite à Bonn (2).',
+        $allemand(3) => 'Le texte dit que Anna habite à Bonn (3).',
+    ]];
+    qegFournisseur($this, [$serie, json_encode($rendu, JSON_UNESCAPED_UNICODE)]);
+
+    $exercice = app(ExerciseGeneratorService::class)->generate($type, $exam, 'A1');
+
+    expect(array_column($exercice->questions, 'explanation'))->toBe([
+        'Le texte dit que Anna habite à Bonn (1).', 'Le texte dit que Anna habite à Bonn (2).', 'Le texte dit que Anna habite à Bonn (3).',
+    ]);
 });
 
 test('une reecriture des explications qui echoue laisse le controle refuser l exercice', function () {

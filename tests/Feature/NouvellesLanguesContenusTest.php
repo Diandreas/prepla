@@ -352,11 +352,16 @@ test('un court texte chinois de HSK 1 est accepte au A1, pas au B1', function ()
         'id' => 'q1', 'type' => 'mcq', 'text' => '他几点起床？', 'options' => ['七点', '八点', '九点', '十点'],
         'correct_answer' => 'A', 'explanation' => 'Le texte dit « 七点起床 » : il se lève à sept heures.',
     ]]];
-    $trop = fn (string $niveau) => collect(nlcPrive($generateur, 'defautsDeQualite', $candidat, $type, $niveau, 'reading', null, null, 'Français'))
+    $trop = fn (string $niveau, ?ExerciseType $t = null) => collect(nlcPrive($generateur, 'defautsDeQualite', $candidat, $t ?? $type, $niveau, 'reading', null, null, 'Français'))
         ->contains(fn ($d) => str_starts_with($d, 'texte de'));
 
     expect($trop('A1'))->toBeFalse()
         ->and($trop('B1'))->toBeTrue();
+
+    // Comme garnir-vivier le charge : la section sans son examen.
+    $partiel = ExerciseType::with('section:id,slug')->find($type->id);
+    expect($trop('A1', $partiel))->toBeFalse()
+        ->and($trop('B1', $partiel))->toBeTrue();
 });
 
 test('les explications attendues en chinois ou en francais sont reconnues', function () {
