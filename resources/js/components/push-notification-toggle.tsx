@@ -5,13 +5,39 @@ import { Bell, BellOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { SharedData } from '@/types';
 
-export default function PushNotificationToggle({ compact = false }: { compact?: boolean }) {
+export default function PushNotificationToggle({ compact = false, ligne = false }: { compact?: boolean; ligne?: boolean }) {
     const { t } = useTranslation();
     const { vapidPublicKey } = usePage<SharedData & { vapidPublicKey?: string }>().props;
 
     const { permission, isSubscribed, isLoading, isSupported, error, subscribe, unsubscribe } = usePushNotifications(vapidPublicKey);
 
     if (!isSupported || permission === 'denied') return null;
+
+    // Une ligne de liste de 56 px (page Profil) : toute la ligne est l'interrupteur.
+    if (ligne) {
+        return (
+            <div>
+                <button
+                    type="button"
+                    role="switch"
+                    aria-checked={isSubscribed}
+                    onClick={isSubscribed ? unsubscribe : subscribe}
+                    disabled={isLoading}
+                    className="hover:bg-muted/50 focus-visible:ring-ring flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset disabled:opacity-60"
+                >
+                    <Bell className="text-foreground size-5 shrink-0" aria-hidden="true" />
+                    <span className="min-w-0 flex-1">
+                        <span className="text-foreground block text-[15px] font-medium">{t('profile.reminders_title', 'Rappels de pratique')}</span>
+                        <span className="text-muted-foreground block text-[13px]">{t('profile.reminders_desc', 'Reçois une notification quotidienne pour maintenir ton rythme')}</span>
+                    </span>
+                    <span aria-hidden="true" className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${isSubscribed ? 'bg-primary' : 'bg-muted-foreground/30'}`}>
+                        <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${isSubscribed ? 'translate-x-6' : 'translate-x-1'}`} />
+                    </span>
+                </button>
+                {error && <p role="alert" className="px-4 pb-2 text-sm font-medium text-red-600 dark:text-red-400">{error}</p>}
+            </div>
+        );
+    }
 
     if (compact) {
         return (

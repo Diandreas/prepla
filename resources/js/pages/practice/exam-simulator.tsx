@@ -1,6 +1,8 @@
 import type { FormDataConvertible } from '@inertiajs/core';
 import { coerceOption } from '@/components/exercises/normalize-options';
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Renard } from '@/components/renard';
+import { X } from 'lucide-react';
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ExamRecord, ExamSection } from '@/types';
@@ -307,55 +309,90 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
                 </header>
             )}
 
-            {/* ── Modal de pré-démarrage : explique les règles, le chrono ne démarre qu'au clic ── */}
+            {/* ── Écran d'accueil plein écran (pas de modale sur fond flouté) : les règles,
+                puis le chrono ne démarre qu'au clic sur le bouton collé en bas. ── */}
             {!examStarted && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-                    <div className="rounded-3xl bg-white p-8 text-center shadow-2xl max-w-md mx-4 animate-in fade-in zoom-in duration-300">
-                        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full" style={{ background: 'rgba(99,102,241,0.1)' }}>
-                            <img src="/icons/clock.png" alt="" width={32} height={32} style={{ }} />
+                <div className="bg-background text-foreground fixed inset-0 z-[60] flex flex-col">
+                    <header className="border-border/70 shrink-0 border-b pt-[env(safe-area-inset-top)]">
+                        <div className="mx-auto flex h-12 max-w-2xl items-center gap-1 px-1">
+                            <Link
+                                href={submitUrl ? route('devoirs.index') : route('practice.exam', exam.id)}
+                                aria-label={t('practice.exam_quit', 'Quitter sans commencer')}
+                                className="text-foreground hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                            >
+                                <X className="size-5" aria-hidden="true" />
+                            </Link>
+                            <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">{exam.name}</p>
+                            <span className="size-11 shrink-0" aria-hidden="true" />
                         </div>
+                    </header>
+
+                    <main className="mx-auto w-full max-w-2xl flex-1 space-y-4 overflow-y-auto px-4 pt-4 pb-4">
                         {flashError && (
-                            <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-left text-sm font-medium text-red-800">
+                            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[15px] font-medium text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
                                 {flashError}
                             </p>
                         )}
-                        <h2 className="text-2xl font-black mb-2" style={{ color: OXFORD }}>
-                            {t('practice.exam_ready_title', 'Prêt à commencer ?')}
-                        </h2>
-                        <p className="text-sm text-muted-foreground mb-1">
-                            {t('practice.exam_ready_exam', 'Examen')} : <strong>{exam.name}</strong>
-                        </p>
-                        <p className="text-sm text-muted-foreground mb-4">
-                            {t('practice.exam_ready_duration', 'Durée')} : <strong>{totalExamsTime} {t('practice.minutes', 'minutes')}</strong>
-                            {' · '}
-                            <strong>{totalQuestionsInSession} {t('practice.questions', 'questions')}</strong>
-                        </p>
-                        <div className="text-left bg-slate-50 rounded-2xl p-4 mb-6 text-sm space-y-2">
-                            <div className="flex items-start gap-2">
-                                <span className="text-emerald-600 font-bold">•</span>
-                                <span>{t('practice.exam_rule_timer', 'Le chrono démarre dès que tu cliques sur Commencer.')}</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                                <span className="text-emerald-600 font-bold">•</span>
-                                <span>{t('practice.exam_rule_validate', 'Utilise le bouton Suivant en bas pour valider chaque question.')}</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                                <span className="text-emerald-600 font-bold">•</span>
-                                <span>{t('practice.exam_rule_submit', 'À la dernière question, le bouton devient Soumettre.')}</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                                <span className="text-amber-600 font-bold">•</span>
-                                <span>{t('practice.exam_rule_noback', 'Tu ne pourras pas revenir en arrière une fois lancé.')}</span>
+                        <div className="flex items-center gap-3">
+                            <Renard pose="encourage" size={96} decoratif className="mx-0 h-20 w-20 shrink-0" />
+                            <div className="min-w-0">
+                                <h1 className="text-foreground text-2xl leading-tight font-black tracking-tight">{t('practice.exam_ready_title', 'Prêt à commencer ?')}</h1>
+                                <p className="text-muted-foreground mt-0.5 text-[15px]">
+                                    {t('practice.exam_ready_exam', 'Examen')} : {exam.name}
+                                </p>
                             </div>
                         </div>
-                        <button
-                            className="w-full rounded-2xl py-4 text-base font-black text-white shadow-lg"
-                            style={{ background: OXFORD, boxShadow: '0 4px 0 0 #0e1a2e' }}
-                            onClick={() => setExamStarted(true)}
-                        >
-                            {t('practice.exam_start_cta', 'Commencer l\'examen')}
-                        </button>
-                    </div>
+
+                        {/* Les chiffres en une bande */}
+                        <div className="border-border divide-border grid grid-cols-2 divide-x rounded-2xl border">
+                            <div className="px-2 py-2.5 text-center">
+                                <p className="text-xl font-black tabular-nums">{totalExamsTime}</p>
+                                <p className="text-muted-foreground text-xs font-semibold">{t('practice.minutes', 'minutes')}</p>
+                            </div>
+                            <div className="px-2 py-2.5 text-center">
+                                <p className="text-xl font-black tabular-nums">{totalQuestionsInSession}</p>
+                                <p className="text-muted-foreground text-xs font-semibold">{t('practice.questions', 'questions')}</p>
+                            </div>
+                        </div>
+
+                        <section aria-labelledby="consignes-examen" className="space-y-2">
+                            <h2 id="consignes-examen" className="text-muted-foreground px-1 text-xs font-bold tracking-wider uppercase">
+                                {t('practice.exam_rules_title', 'Avant de commencer')}
+                            </h2>
+                            <ul className="space-y-2.5 px-1 text-[15px] leading-snug">
+                                <li className="flex items-start gap-2.5">
+                                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
+                                    <span>{t('practice.exam_rule_timer', 'Le chrono démarre dès que tu cliques sur Commencer.')}</span>
+                                </li>
+                                <li className="flex items-start gap-2.5">
+                                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
+                                    <span>{t('practice.exam_rule_validate', 'Utilise le bouton Suivant en bas pour valider chaque question.')}</span>
+                                </li>
+                                <li className="flex items-start gap-2.5">
+                                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
+                                    <span>{t('practice.exam_rule_submit', 'À la dernière question, le bouton devient Soumettre.')}</span>
+                                </li>
+                                <li className="flex items-start gap-2.5">
+                                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true" />
+                                    <span>{t('practice.exam_rule_noback', 'Tu ne pourras pas revenir en arrière une fois lancé.')}</span>
+                                </li>
+                            </ul>
+                        </section>
+                    </main>
+
+                    <nav className="border-border/70 bg-background shrink-0 border-t" aria-label={t('practice.exam_start_cta', "Commencer l'examen")}>
+                        <div className="mx-auto max-w-2xl px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+                            <button
+                                type="button"
+                                data-action-principale
+
+                                className="bg-primary text-primary-foreground focus-visible:ring-ring flex h-12 w-full items-center justify-center rounded-xl px-4 text-base font-bold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none"
+                                onClick={() => setExamStarted(true)}
+                            >
+                                {t('practice.exam_start_cta', "Commencer l'examen")}
+                            </button>
+                        </div>
+                    </nav>
                 </div>
             )}
 

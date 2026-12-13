@@ -1,8 +1,21 @@
 import axios from 'axios';
+import { ImagePlus, Mic, Square } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Mic, ImagePlus, Square } from 'lucide-react';
 
-export function TutorInputTools({ disabled, onText, onBusy }: { disabled: boolean; onText: (text: string) => void; onBusy: (busy: boolean) => void }) {
+/**
+ * Dicter ou lire une photo, pour le coach. Le hook rend deux morceaux : les
+ * boutons-icônes (44 px) à poser dans la barre de saisie, et la ligne d'état
+ * (enregistrement, erreur) à poser au-dessus, seulement quand il y a à dire.
+ */
+export function useTutorInputTools({
+    disabled,
+    onText,
+    onBusy,
+}: {
+    disabled: boolean;
+    onText: (text: string) => void;
+    onBusy: (busy: boolean) => void;
+}) {
     const [phase, setPhase] = useState<'idle' | 'permission' | 'recording' | 'transcribing' | 'image'>('idle');
     const [error, setError] = useState('');
     const recorder = useRef<MediaRecorder | null>(null);
@@ -12,7 +25,9 @@ export function TutorInputTools({ disabled, onText, onBusy }: { disabled: boolea
     const discard = useRef(false);
     const fileInput = useRef<HTMLInputElement>(null);
     const abort = useRef<AbortController | null>(null);
-    useEffect(() => { onBusy(phase !== 'idle'); }, [phase, onBusy]);
+    useEffect(() => {
+        onBusy(phase !== 'idle');
+    }, [phase, onBusy]);
     useEffect(() => {
         alive.current = true;
         return () => {
@@ -20,7 +35,7 @@ export function TutorInputTools({ disabled, onText, onBusy }: { disabled: boolea
             discard.current = true;
             if (timer.current) clearTimeout(timer.current);
             if (recorder.current?.state === 'recording') recorder.current.stop();
-            stream.current?.getTracks().forEach(track => track.stop());
+            stream.current?.getTracks().forEach((track) => track.stop());
             abort.current?.abort();
         };
     }, []);
@@ -33,12 +48,21 @@ export function TutorInputTools({ disabled, onText, onBusy }: { disabled: boolea
         data.append(kind, file, filename);
         abort.current = new AbortController();
         try {
-            const response = await axios.post(route(kind === 'audio' ? 'ai-tools.explainer.transcribe' : 'ai-tools.explainer.image'), data, { signal: abort.current.signal });
+            const response = await axios.post(route(kind === 'audio' ? 'ai-tools.explainer.transcribe' : 'ai-tools.explainer.image'), data, {
+                signal: abort.current.signal,
+            });
             const text = typeof response.data.text === 'string' ? response.data.text.trim() : '';
             if (!text) throw new Error('Aucun texte reconnu. Réessaie avec un enregistrement audible ou une photo plus nette.');
             if (alive.current) onText(kind === 'image' ? `Texte extrait de mon image :\n${text}` : text);
         } catch (e) {
-            if (alive.current) setError(axios.isAxiosError(e) ? e.response?.data?.error ?? 'Lecture impossible. Vérifie le fichier et ta connexion, puis réessaie.' : e instanceof Error ? e.message : 'Lecture impossible.');
+            if (alive.current)
+                setError(
+                    axios.isAxiosError(e)
+                        ? (e.response?.data?.error ?? 'Lecture impossible. Vérifie le fichier et ta connexion, puis réessaie.')
+                        : e instanceof Error
+                          ? e.message
+                          : 'Lecture impossible.',
+                );
         } finally {
             if (alive.current) setPhase('idle');
         }
@@ -48,7 +72,7 @@ export function TutorInputTools({ disabled, onText, onBusy }: { disabled: boolea
         discard.current = cancel;
         if (timer.current) clearTimeout(timer.current);
         if (recorder.current?.state === 'recording') recorder.current.stop();
-        stream.current?.getTracks().forEach(track => track.stop());
+        stream.current?.getTracks().forEach((track) => track.stop());
         if (cancel) setPhase('idle');
     }
 
@@ -62,47 +86,129 @@ export function TutorInputTools({ disabled, onText, onBusy }: { disabled: boolea
         setPhase('permission');
         try {
             const audio = await navigator.mediaDevices.getUserMedia({ audio: true });
-            if (!alive.current) { audio.getTracks().forEach(track => track.stop()); return; }
+            if (!alive.current) {
+                audio.getTracks().forEach((track) => track.stop());
+                return;
+            }
             stream.current = audio;
             discard.current = false;
-            const mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(type => MediaRecorder.isTypeSupported(type));
+            const mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find((type) => MediaRecorder.isTypeSupported(type));
             const recording = new MediaRecorder(audio, mime ? { mimeType: mime } : undefined);
             recorder.current = recording;
             const chunks: Blob[] = [];
-            recording.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+            recording.ondataavailable = (event) => {
+                if (event.data.size) chunks.push(event.data);
+            };
             recording.onstop = () => {
-                audio.getTracks().forEach(track => track.stop());
+                audio.getTracks().forEach((track) => track.stop());
                 if (!alive.current || discard.current) return;
                 const type = recording.mimeType || 'audio/webm';
                 const blob = new Blob(chunks, { type });
-                if (blob.size > 10 * 1024 * 1024) { setError('Enregistrement trop volumineux. Fais une prise plus courte.'); setPhase('idle'); return; }
+                if (blob.size > 10 * 1024 * 1024) {
+                    setError('Enregistrement trop volumineux. Fais une prise plus courte.');
+                    setPhase('idle');
+                    return;
+                }
                 void convert(blob, 'audio', `question.${type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm'}`);
             };
-            recording.onerror = () => { stop(true); setError('Enregistrement interrompu. Réessaie.'); };
+            recording.onerror = () => {
+                stop(true);
+                setError('Enregistrement interrompu. Réessaie.');
+            };
             recording.start(250);
             setPhase('recording');
             timer.current = setTimeout(() => stop(), 90000);
         } catch {
-            stream.current?.getTracks().forEach(track => track.stop());
-            if (alive.current) { setPhase('idle'); setError('Accès au micro refusé ou indisponible. Vérifie les autorisations du navigateur.'); }
+            stream.current?.getTracks().forEach((track) => track.stop());
+            if (alive.current) {
+                setPhase('idle');
+                setError('Accès au micro refusé ou indisponible. Vérifie les autorisations du navigateur.');
+            }
         }
     }
 
-    return <div className="mb-3 space-y-2">
-        <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={disabled || (phase !== 'idle' && phase !== 'recording')} onClick={() => phase === 'recording' ? stop() : void start()} className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-xs font-semibold disabled:opacity-50">
-                {phase === 'recording' ? <Square size={16} /> : <Mic size={16} />}{phase === 'recording' ? 'Arrêter et transcrire' : 'Dicter ma question'}
+    const enregistre = phase === 'recording';
+    const message = enregistre
+        ? 'Le micro enregistre… 90 secondes maximum.'
+        : phase === 'permission'
+          ? 'Autorise le micro dans ton navigateur.'
+          : phase === 'transcribing'
+            ? 'Transcription en cours…'
+            : phase === 'image'
+              ? 'Lecture du texte de la photo…'
+              : '';
+    const icone =
+        'grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40';
+
+    const boutons = (
+        <>
+            <button
+                type="button"
+                disabled={disabled || (phase !== 'idle' && !enregistre)}
+                onClick={() => (enregistre ? stop() : void start())}
+                aria-label={enregistre ? 'Arrêter et transcrire' : 'Dicter ma question'}
+                aria-pressed={enregistre}
+                title={enregistre ? 'Arrêter et transcrire' : 'Dicter ma question'}
+                className={`${icone} ${enregistre ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300' : ''}`}
+            >
+                {enregistre ? <Square className="size-5" aria-hidden="true" /> : <Mic className="size-5" aria-hidden="true" />}
             </button>
-            {phase === 'recording' && <button type="button" onClick={() => stop(true)} className="text-xs underline">Annuler</button>}
-            <button type="button" disabled={disabled || phase !== 'idle'} onClick={() => fileInput.current?.click()} className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-xs font-semibold disabled:opacity-50"><ImagePlus size={16} />Lire une photo</button>
-            <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" aria-label="Photo du texte ou de l’exercice" onChange={event => {
-                const file = event.target.files?.[0]; event.target.value = '';
-                if (!file) return;
-                if (file.size > 8 * 1024 * 1024) { setError('Choisis une image de moins de 8 Mo.'); return; }
-                void convert(file, 'image', file.name);
-            }} />
-        </div>
-        <p role="status" className="text-xs text-muted-foreground">{phase === 'recording' ? 'Le micro enregistre… 90 secondes maximum.' : phase === 'permission' ? 'Autorise le micro dans ton navigateur.' : phase === 'transcribing' ? 'Transcription en cours…' : phase === 'image' ? 'Lecture du texte de la photo…' : 'Audio et photos sont transmis au service IA pour en extraire le texte. Relis-le avant d’envoyer ; les schémas ne sont pas analysés.'}</p>
-        {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400">{error}</p>}
-    </div>;
+            <button
+                type="button"
+                disabled={disabled || phase !== 'idle'}
+                onClick={() => fileInput.current?.click()}
+                aria-label="Lire une photo"
+                title="Lire une photo"
+                className={icone}
+            >
+                <ImagePlus className="size-5" aria-hidden="true" />
+            </button>
+            <input
+                ref={fileInput}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                aria-label="Photo du texte ou de l’exercice"
+                onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = '';
+                    if (!file) return;
+                    if (file.size > 8 * 1024 * 1024) {
+                        setError('Choisis une image de moins de 8 Mo.');
+                        return;
+                    }
+                    void convert(file, 'image', file.name);
+                }}
+            />
+        </>
+    );
+
+    const statut =
+        message || error ? (
+            <div className="mb-2 space-y-1 px-1">
+                {message && (
+                    <div className="flex items-center justify-between gap-2">
+                        <p role="status" className="text-muted-foreground text-[13px]">
+                            {message}
+                        </p>
+                        {enregistre && (
+                            <button
+                                type="button"
+                                onClick={() => stop(true)}
+                                className="text-foreground min-h-11 shrink-0 px-2 text-[13px] font-semibold underline"
+                            >
+                                Annuler
+                            </button>
+                        )}
+                    </div>
+                )}
+                {error && (
+                    <p role="alert" className="text-[13px] text-red-700 dark:text-red-400">
+                        {error}
+                    </p>
+                )}
+            </div>
+        ) : null;
+
+    return { boutons, statut };
 }

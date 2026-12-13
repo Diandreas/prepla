@@ -88,7 +88,7 @@ class ErreursDeRedaction
             $erreur = UserError::updateOrCreate(
                 ['user_id' => $user->id, 'exercise_id' => null, 'question_id' => $cle],
                 [
-                    'question_text' => $this->enonce($faute, $texteSoumis, $oral),
+                    'question_text' => self::enonce($faute, $texteSoumis, $oral),
                     'user_answer' => $faute,
                     'correct_answer' => $juste,
                     'explanation' => $correction['explanation'] ?: null,
@@ -135,9 +135,12 @@ class ErreursDeRedaction
      * De quoi reconnaître la faute au moment de la revoir.
      *
      * Sans un bout de phrase autour, le centre de révision afficherait « leur »
-     * tout seul, et l'apprenant ne saurait pas de quoi on parle.
+     * tout seul, et l'apprenant ne saurait pas de quoi on parle. On garde la
+     * PHRASE entière qui contient la faute : un extrait coupé à 40 caractères
+     * tombait au milieu des mots, et la révision demande maintenant de corriger
+     * la phrase, pas un fragment.
      */
-    private function enonce(string $faute, ?string $texte, bool $oral = false): string
+    public static function enonce(string $faute, ?string $texte, bool $oral = false): string
     {
         $ou = $oral ? 'Dans ta réponse orale' : 'Dans ta rédaction';
 
@@ -145,14 +148,92 @@ class ErreursDeRedaction
             return $ou.' : « '.$faute.' »';
         }
 
-        $position = mb_stripos($texte, $faute);
-        if ($position === false) {
+        // La faute est cherchée comme un mot entier : « a » ne doit pas être pris
+        // dans « have ».
+        $positions = self::positionsDuMot($texte, $faute);
+        if ($positions === []) {
             return $ou.' : « '.$faute.' »';
         }
+        // Elle revient plusieurs fois : on ne sait pas laquelle l'IA a corrigée.
+        // On garde un extrait qui montre au moins deux de ces endroits — la
+        // révision n'y devine alors aucune phrase attendue (« Ich wohne im
+        // Berlin ») et passe à l'auto-évaluation, mais l'apprenant a le contexte.
+        if (count($positions) > 1) {
+            return $ou.' : « '.self::extraitAmbigu($texte, $faute, $positions[0], $positions[1]).' »';
+        }
+        $position = $positions[0];
 
-        $debut = max(0, $position - 40);
-        $extrait = trim(mb_substr($texte, $debut, mb_strlen($faute) + 80));
+        $avant = mb_substr($texte, 0, $position);
+        $apres = mb_substr($texte, $position + mb_strlen($faute));
+        // Debut de phrase : apres le dernier point, ou un saut de ligne.
+        $debutPhrase = preg_match('/^(.*[.!?\n])\s*/us', $avant, $d) ? mb_strlen($d[0]) : 0;
+        // Fin de phrase : le premier point qui suit, inclus.
+        $finPhrase = preg_match('/^[^.!?\n]*[.!?]?/u', $apres, $f) ? mb_strlen($f[0]) : mb_strlen($apres);
 
-        return $ou.' : « …'.$extrait.'… »';
+        $phrase = trim(mb_substr($avant, $debutPhrase).mb_substr($texte, $position, mb_strlen($faute)).mb_substr($apres, 0, $finPhrase));
+
+        // Une « phrase » sans ponctuation peut faire tout le texte : on revient alors à un extrait.
+        if (mb_strlen($phrase) > 240) {
+            $debut = max(0, $position - 60);
+            $extrait = trim(mb_substr($texte, $debut, mb_strlen($faute) + 120));
+
+            return $ou.' : « '.($debut > 0 ? '…' : '').$extrait.'… »';
+        }
+
+        return $ou.' : « '.$phrase.' »';
+    }
+
+    /**
+     * Le passage qui va de la phrase de la première occurrence de la faute à
+     * celle de la deuxième. Trop long, il est resserré autour de chacune, sans
+     * jamais en perdre une : l'extrait doit rester ambigu pour la révision.
+     */
+    private static function extraitAmbigu(string $texte, string $faute, int $premiere, int $deuxieme): string
+    {
+        $longueur = mb_strlen($faute);
+        $avant = mb_substr($texte, 0, $premiere);
+        $debut = preg_match('/^(.*[.!?\n])\s*/us', $avant, $d) ? mb_strlen($d[0]) : 0;
+        $apres = mb_substr($texte, $deuxieme + $longueur);
+        $fin = $deuxieme + $longueur + (preg_match('/^[^.!?\n]*[.!?]?/u', $apres, $f) ? mb_strlen($f[0]) : mb_strlen($apres));
+
+        $passage = trim(mb_substr($texte, $debut, $fin - $debut));
+        if (mb_strlen($passage) <= 240) {
+            return $passage;
+        }
+
+        // Un bout autour de chaque occurrence, relié par « … ».
+        $autour = function (int $position) use ($texte, $longueur): array {
+            return [max(0, $position - 50), min(mb_strlen($texte), $position + $longueur + 50)];
+        };
+        [$d1, $f1] = $autour($premiere);
+        [$d2, $f2] = $autour($deuxieme);
+        if ($d2 <= $f1) {
+            return ($d1 > 0 ? '…' : '').trim(mb_substr($texte, $d1, $f2 - $d1)).($f2 < mb_strlen($texte) ? '…' : '');
+        }
+
+        return ($d1 > 0 ? '…' : '').trim(mb_substr($texte, $d1, $f1 - $d1)).' … '.trim(mb_substr($texte, $d2, $f2 - $d2)).($f2 < mb_strlen($texte) ? '…' : '');
+    }
+
+    /**
+     * Les positions (en caractères) où `$faute` apparaît comme un mot ou un
+     * groupe de mots entier, sans tenir compte des majuscules. Une faute qui
+     * commence ou finit par une ponctuation n'exige pas de limite de mot de ce
+     * côté-là.
+     *
+     * @return list<int>
+     */
+    public static function positionsDuMot(string $texte, string $faute): array
+    {
+        $faute = trim($faute);
+        if ($faute === '' || $texte === '') {
+            return [];
+        }
+        $avant = preg_match('/^[\p{L}\p{N}]/u', $faute) ? '(?<![\p{L}\p{N}])' : '';
+        $apres = preg_match('/[\p{L}\p{N}]$/u', $faute) ? '(?![\p{L}\p{N}])' : '';
+        if (! preg_match_all('/'.$avant.preg_quote($faute, '/').$apres.'/iu', $texte, $m, PREG_OFFSET_CAPTURE)) {
+            return [];
+        }
+
+        return array_map(fn (array $trouve) => mb_strlen(substr($texte, 0, $trouve[1])), $m[0]);
     }
 }

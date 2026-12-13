@@ -142,8 +142,14 @@ export default function Result({ profile, exam, program: initialProgram }: Props
 
     // Determine target level: use highest CEFR level from the exam if available,
     // otherwise fall back to next level after current
+    // Un seul objectif affiche : le niveau vise par l'apprenant s'il en a donne un
+    // (« B1 »), sinon le plus haut niveau de l'examen, sinon le niveau suivant.
     const examCefrLevels = (exam?.levels ?? []).filter(l => CEFR.includes(l));
-    const targetLevel = examCefrLevels.length > 0
+    const scoreVise = profile.target_score != null ? String(profile.target_score).toUpperCase() : '';
+    const viseUnNiveau = CEFR.includes(scoreVise);
+    const targetLevel = viseUnNiveau
+        ? scoreVise
+        : examCefrLevels.length > 0
         ? examCefrLevels[examCefrLevels.length - 1]
         : (program?.next_level ?? CEFR[Math.min(levelIndex + 1, 5)]);
 
@@ -208,7 +214,7 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                     <p className="mt-1 inline-flex flex-wrap items-center justify-center gap-1.5 text-[14px] text-muted-foreground">
                         <FlagImg flag={profile.target_exam.language.flag} size={18} />
                         {profile.target_exam.name}
-                        {profile.target_score ? ` · score visé ${profile.target_score}` : ''}
+                        {profile.target_score && !viseUnNiveau ? ` · score visé ${profile.target_score}` : ''}
                     </p>
                 )}
             </div>
@@ -231,19 +237,19 @@ export default function Result({ profile, exam, program: initialProgram }: Props
             )}
 
             {profile.level_source !== 'tested' && level !== 'A0' && (
-                <div className="mt-4 flex items-center gap-3 rounded-xl bg-amber-50 px-3.5 py-2.5 dark:bg-amber-950/30">
-                    <p className="min-w-0 flex-1 text-[14px] leading-snug text-amber-900 dark:text-amber-200">Niveau déclaré par toi. Pour une vraie évaluation :</p>
+                <div className="mt-4 flex min-h-12 items-center justify-between gap-3">
+                    <p className="text-muted-foreground min-w-0 text-[15px] leading-snug">Niveau déclaré par toi.</p>
                     <button
                         type="button"
                         onClick={() => router.get(route('onboarding.placement'))}
-                        className="h-11 shrink-0 rounded-lg border border-amber-300 bg-white px-3 text-[14px] font-semibold text-amber-900 dark:border-amber-800 dark:bg-transparent dark:text-amber-200"
+                        className="text-primary-texte hover:bg-muted focus-visible:ring-ring -mr-2 inline-flex h-12 shrink-0 items-center rounded-xl px-2 text-[15px] font-semibold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
                     >
-                        Passer le test
+                        Faire le test (10 min)
                     </button>
                 </div>
             )}
 
-            <div className="mt-4 flex items-center gap-2 rounded-xl bg-muted px-3.5 py-3">
+            <div className="mt-2 flex items-center gap-2 rounded-xl bg-muted px-3.5 py-3">
                 <CustomIcon name="flame" className="h-5 w-5 shrink-0" />
                 <p className="text-[15px] font-semibold">
                     {level === 'A0' ? 'Objectif : premiers pas vers A1' : `Objectif : niveau ${targetLevel}`}

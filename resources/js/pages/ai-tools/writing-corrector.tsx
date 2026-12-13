@@ -1,7 +1,7 @@
 import { ArtIcon } from '@/components/art-icon';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
+import { instanceCourante } from '@/lib/instance';
 import { nomDuSiteCourant } from '@/lib/marque-courante';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import axios from 'axios';
@@ -9,12 +9,14 @@ import {
     AlertCircle,
     ArrowLeft,
     ArrowRight,
+    Camera,
     CheckCircle2,
     FilePenLine,
     Lightbulb,
     LoaderCircle,
     Sparkles,
     Upload,
+    X,
     type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -48,6 +50,34 @@ interface CorrectionResult {
     feedback: string;
     word_count?: number;
     submitted_text?: string;
+}
+
+/** Les critères, en mots simples (le correcteur renvoie des clés techniques). */
+const CRITERES: Record<string, string> = {
+    task_achievement: 'Réponse à la consigne',
+    task_response: 'Réponse à la consigne',
+    task_fulfilment: 'Réponse à la consigne',
+    coherence_cohesion: 'Organisation des idées',
+    coherence: 'Organisation des idées',
+    lexical_resource: 'Vocabulaire',
+    grammar_accuracy: 'Grammaire',
+    grammatical_range_accuracy: 'Grammaire',
+};
+
+function nomCritere(cle: string): string {
+    if (CRITERES[cle]) return CRITERES[cle];
+    const lisible = cle.replace(/_/g, ' ');
+    return lisible.charAt(0).toUpperCase() + lisible.slice(1);
+}
+
+function note(value: number): string {
+    return String(Math.round(Number(value) * 10) / 10).replace('.', ',');
+}
+
+function barColor(value: number): string {
+    if (value >= 7) return 'bg-emerald-500';
+    if (value >= 5.5) return 'bg-amber-500';
+    return 'bg-rose-500';
 }
 
 function scoreColor(value: number): string {
@@ -107,7 +137,7 @@ function HighlightedText({ text, corrections }: { text: string; corrections: Cor
     });
     if (cursor < text.length) nodes.push(<span key="tail">{text.slice(cursor)}</span>);
 
-    return <p className="text-sm leading-loose whitespace-pre-wrap">{nodes}</p>;
+    return <p className="text-[15px] leading-loose break-words whitespace-pre-wrap">{nodes}</p>;
 }
 
 export default function WritingCorrector() {
@@ -118,6 +148,9 @@ export default function WritingCorrector() {
     const [task, setTask] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState<string | null>(null);
+    // La correction reçue s'affiche sur son propre écran ; « Modifier » revient au formulaire.
+    const [correctionFermee, setCorrectionFermee] = useState<CorrectionResult | null>(null);
+    const voirResultat = Boolean(correction) && correction !== correctionFermee;
 
     // Image → OCR state
     const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -135,6 +168,10 @@ export default function WritingCorrector() {
         [imagePreview],
     );
 
+    useEffect(() => {
+        if (voirResultat) window.scrollTo({ top: 0 });
+    }, [voirResultat]);
+
     function handleSubmit() {
         if (!text.trim() || submitting || extracting) return;
         if (text.trim().length < 10) {
@@ -148,6 +185,8 @@ export default function WritingCorrector() {
             { text, task_description: task },
             {
                 preserveScroll: true,
+                // Le texte reste dans le champ : « Modifier » le retrouve après la correction.
+                preserveState: true,
                 onError: (errors) =>
                     setSubmitError(
                         errors.text ||
@@ -202,289 +241,313 @@ export default function WritingCorrector() {
         e.target.value = ''; // allow re-selecting the same file
     }
 
-    return (
-        <AppLayout>
-            <Head title="Correcteur de rédaction" />
-            <div className="studio-page mx-auto w-full max-w-4xl space-y-6 p-4 md:p-6">
-                {/* Header */}
-                <Link
-                    href="/ai-tools"
-                    className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex items-center gap-2 rounded-lg text-xs font-semibold focus-visible:ring-2"
-                >
-                    <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Tous les outils
-                </Link>
-                <header className="studio-hero border-border rounded-[1.75rem] border p-5 sm:p-7">
-                    <div className="flex items-start gap-4">
-                        <ArtIcon name="writing" size={64} tone="blue" className="shrink-0" />
+    const barreHaute = (titre: string, fermer: React.ReactNode) => (
+        <header className="border-border/70 bg-background/90 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+            <div className="mx-auto flex h-12 max-w-2xl items-center gap-1 px-1">
+                {fermer}
+                <h1 className="min-w-0 flex-1 truncate text-[17px] font-semibold">{titre}</h1>
+                <span className="size-11 shrink-0" aria-hidden="true" />
+            </div>
+        </header>
+    );
+    const rond =
+        'text-foreground hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none';
+    const secondaire =
+        'border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring inline-flex h-11 items-center justify-center gap-2 rounded-xl border px-3 text-[15px] font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50';
+    const principal =
+        'bg-primary text-primary-foreground focus-visible:ring-ring inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-base font-bold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
+
+    // ── Écran de résultat ──
+    if (voirResultat && correction) {
+        const criteres = Object.entries(correction.band_scores ?? {}).filter(([, v]) => typeof v === 'number');
+        const corrections = (correction.corrections ?? []).filter((c) => c.original || c.corrected);
+        const score = typeof correction.score === 'number' ? correction.score : null;
+        const titreSection = 'text-muted-foreground mb-2 px-1 text-[13px] font-bold tracking-wider uppercase';
+        return (
+            <AppLayout focusMode>
+                <Head title="Ta correction" />
+                {barreHaute(
+                    'Ta correction',
+                    <button type="button" onClick={() => setCorrectionFermee(correction)} aria-label="Fermer la correction" className={rond}>
+                        <X className="size-5" aria-hidden="true" />
+                    </button>,
+                )}
+
+                <main className="text-foreground mx-auto max-w-2xl space-y-5 px-4 pt-[calc(3.75rem+env(safe-area-inset-top))] pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
+                    {/* La note et le renard */}
+                    <section className="flex items-center gap-4">
+                        {instanceCourante().mascotte ? (
+                            <Renard
+                                pose={score !== null && score >= 6 ? 'bravo' : 'encourage'}
+                                size={88}
+                                decoratif
+                                className="mx-0 h-[88px] w-[88px] shrink-0"
+                            />
+                        ) : (
+                            <ArtIcon name="writing" size={56} tone="blue" className="shrink-0" />
+                        )}
                         <div className="min-w-0">
-                            <p className="studio-kicker text-primary mb-2 text-xs font-bold tracking-[0.14em] uppercase">Ton atelier d’écriture</p>
-                            <h1 className="text-foreground text-2xl font-extrabold tracking-tight sm:text-3xl">Fais progresser ta plume.</h1>
-                            <p className="hero-detail text-muted-foreground mt-2 text-sm leading-relaxed">
-                                Écris, importe une photo, puis découvre ce que tu peux améliorer — et pourquoi.
+                            {score !== null ? (
+                                <p className="text-3xl leading-none font-black tabular-nums">
+                                    <span className={scoreColor(score)}>{note(score)}</span>
+                                    <span className="text-muted-foreground text-lg font-bold"> / 9</span>
+                                </p>
+                            ) : (
+                                <p className="text-xl font-bold">Ton texte est corrigé</p>
+                            )}
+                            <p className="text-muted-foreground mt-1.5 text-sm leading-snug">
+                                Note indicative {nomDuSiteCourant()}, pas une note officielle
+                                {typeof correction.word_count === 'number' ? ` · ${correction.word_count} mots` : ''}
                             </p>
                         </div>
+                    </section>
+
+                    {criteres.length > 0 && (
+                        <section aria-labelledby="wc-criteres">
+                            <h2 id="wc-criteres" className={titreSection}>
+                                Critères
+                            </h2>
+                            <ul className="border-border divide-border divide-y rounded-2xl border">
+                                {criteres.map(([cle, valeur]) => (
+                                    <li key={cle} className="px-3 py-2.5">
+                                        <div className="flex items-baseline justify-between gap-2">
+                                            <span className="text-[15px] font-semibold">{nomCritere(cle)}</span>
+                                            <span className={`shrink-0 text-[15px] font-bold tabular-nums ${scoreColor(valeur)}`}>
+                                                {note(valeur)} / 9
+                                            </span>
+                                        </div>
+                                        <div className="bg-muted mt-1.5 h-1.5 overflow-hidden rounded-full" aria-hidden="true">
+                                            <div
+                                                className={`h-full rounded-full ${barColor(valeur)}`}
+                                                style={{ width: `${Math.max(0, Math.min(100, (valeur / 9) * 100))}%` }}
+                                            />
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+
+                    {correction.feedback && (
+                        <section aria-labelledby="wc-commentaire">
+                            <h2 id="wc-commentaire" className={titreSection}>
+                                Commentaire
+                            </h2>
+                            <p className="px-1 text-[15px] leading-relaxed">{correction.feedback}</p>
+                        </section>
+                    )}
+
+                    {correction.submitted_text && corrections.length > 0 && (
+                        <section aria-labelledby="wc-annote">
+                            <h2 id="wc-annote" className={titreSection}>
+                                Ton texte annoté
+                            </h2>
+                            <div className="border-border rounded-2xl border px-3 py-2.5">
+                                <HighlightedText text={correction.submitted_text} corrections={corrections} />
+                            </div>
+                        </section>
+                    )}
+
+                    {corrections.length > 0 && (
+                        <section aria-labelledby="wc-corrections">
+                            <h2 id="wc-corrections" className={titreSection}>
+                                {corrections.length} correction{corrections.length > 1 ? 's' : ''}
+                            </h2>
+                            <ul className="border-border divide-border divide-y rounded-2xl border">
+                                {corrections.map((c, i) => (
+                                    <li key={i} className="px-3 py-2.5">
+                                        <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[15px] leading-snug">
+                                            <span className="break-words text-rose-700 line-through decoration-rose-400/70 dark:text-rose-300">
+                                                {c.original}
+                                            </span>
+                                            <Icon name="arrow-right" size={16} className="text-muted-foreground shrink-0" />
+                                            <span className="font-semibold break-words text-emerald-700 dark:text-emerald-300">{c.corrected}</span>
+                                        </p>
+                                        {c.explanation && (
+                                            <p className="text-muted-foreground mt-1 text-sm leading-snug break-words">{c.explanation}</p>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+
+                    <p className="text-muted-foreground px-1 text-[13px] leading-relaxed">
+                        L’IA peut se tromper : relis chaque correction avant de la garder.
+                    </p>
+                </main>
+
+                <nav
+                    className="border-border/70 bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl"
+                    aria-label="Et maintenant ?"
+                >
+                    <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+                        <button type="button" onClick={() => setCorrectionFermee(correction)} className={`${secondaire} h-12 shrink-0 px-4`}>
+                            Modifier
+                        </button>
+                        <button
+                            type="button"
+                            data-action-principale
+                            onClick={() => {
+                                setText('');
+                                setTask('');
+                                setImagePreview(null);
+                                setOcrError(null);
+                                setCorrectionFermee(correction);
+                            }}
+                            className={principal}
+                        >
+                            Corriger un autre texte
+                        </button>
                     </div>
-                    <ol className="border-border text-muted-foreground mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t pt-4 text-xs font-medium">
-                        {['Ajoute ton texte', 'Lance l’analyse', 'Comprends tes corrections'].map((step, index) => (
-                            <li key={step} className="flex items-center gap-2">
-                                <span className="bg-primary/10 text-primary flex h-6 w-6 items-center justify-center rounded-full font-bold">
-                                    {index + 1}
-                                </span>
-                                {step}
-                            </li>
-                        ))}
-                    </ol>
-                </header>
+                </nav>
+            </AppLayout>
+        );
+    }
 
-                {/* Capture from photo */}
-                <Card className="studio-card overflow-hidden rounded-2xl border-dashed">
-                    <CardContent className="p-4 md:p-6">
-                        <div className="flex flex-col gap-4 md:flex-row md:items-center">
-                            <div className="flex-1">
-                                <div className="flex items-center gap-2">
-                                    <CameraGlyph className="text-primary h-5 w-5" />
-                                    <h2 className="text-sm font-semibold">Photographie ton cahier</h2>
-                                </div>
-                                <p className="text-muted-foreground mt-1 text-sm">
-                                    Prends une photo nette et bien cadrée. Le texte sera ajouté ci-dessous ; relis-le avant de lancer l’analyse.
-                                </p>
-                                <p className="text-muted-foreground mt-2 text-xs">JPG, PNG ou WebP · 8 Mo maximum</p>
-                            </div>
-                            <div className="flex shrink-0 flex-wrap gap-2">
-                                <Button
-                                    type="button"
-                                    onClick={() => cameraInputRef.current?.click()}
-                                    disabled={extracting || submitting}
-                                    className="gap-2 rounded-xl bg-[#1a2b48] text-white hover:bg-[#2a4165] dark:bg-blue-800 dark:hover:bg-blue-700"
-                                >
-                                    <CameraGlyph className="h-4 w-4" />
-                                    Prendre en photo
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={() => fileInputRef.current?.click()}
-                                    disabled={extracting || submitting}
-                                    className="gap-2 rounded-xl"
-                                >
-                                    <Icon name="download" size={16} />
-                                    Importer
-                                </Button>
-                            </div>
-                        </div>
+    // ── Écran de saisie : tout tient sur un écran, le bouton reste en bas ──
+    return (
+        <AppLayout focusMode>
+            <Head title="Corriger ma rédaction" />
+            {barreHaute(
+                'Corriger ma rédaction',
+                <Link href="/ai-tools" aria-label="Retour aux outils IA" className={rond}>
+                    <ArrowLeft className="size-5" aria-hidden="true" />
+                </Link>,
+            )}
 
-                        {/* Hidden inputs: one opens the camera, the other the gallery/files */}
-                        <input
-                            ref={cameraInputRef}
-                            type="file"
-                            accept="image/png,image/jpeg,image/webp"
-                            capture="environment"
-                            className="hidden"
-                            onChange={onInputChange}
-                        />
-                        <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={onInputChange} />
+            <main className="text-foreground mx-auto flex min-h-[100dvh] max-w-2xl flex-col gap-3 px-4 pt-[calc(3.75rem+env(safe-area-inset-top))] pb-[calc(5.25rem+env(safe-area-inset-bottom))]">
+                <div>
+                    <label htmlFor="writing-task" className="sr-only">
+                        Sujet (facultatif)
+                    </label>
+                    <input
+                        id="writing-task"
+                        disabled={submitting}
+                        className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 h-12 w-full rounded-xl border px-4 text-base focus:ring-2 focus:outline-none"
+                        placeholder="Sujet (facultatif)"
+                        value={task}
+                        onChange={(e) => setTask(e.target.value)}
+                    />
+                </div>
 
-                        {(imagePreview || extracting || ocrError) && (
-                            <div className="border-border bg-muted/30 mt-4 flex items-center gap-4 rounded-lg border p-3">
-                                {imagePreview && (
-                                    <img
-                                        src={imagePreview}
-                                        alt="Aperçu de la rédaction photographiée"
-                                        className="h-20 w-20 rounded-md object-cover"
-                                    />
-                                )}
-                                <div className="min-w-0 flex-1 text-sm">
-                                    {extracting && (
-                                        <p className="text-muted-foreground flex items-center gap-2">
-                                            <Icon name="loader" size={16} className="animate-spin" />
-                                            Lecture du texte en cours…
-                                        </p>
-                                    )}
-                                    {!extracting && ocrError && (
-                                        <p role="alert" className="flex items-start gap-2 text-rose-700 dark:text-rose-300">
-                                            <Icon name="alert-circle" size={16} className="mt-0.5 shrink-0" />
-                                            <span>{ocrError}</span>
-                                        </p>
-                                    )}
-                                    {!extracting && !ocrError && imagePreview && (
-                                        <p role="status" className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300">
-                                            <Icon name="check-circle" size={16} />
-                                            Texte ajouté à ta rédaction ci-dessous.
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
+                <div className="flex min-h-0 flex-1 flex-col">
+                    <label htmlFor="writing-text" className="sr-only">
+                        Ton texte
+                    </label>
+                    <textarea
+                        id="writing-text"
+                        disabled={submitting}
+                        aria-describedby="writing-word-count"
+                        className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 min-h-[180px] w-full flex-1 resize-none rounded-xl border p-4 text-base leading-relaxed focus:ring-2 focus:outline-none"
+                        placeholder="Écris ou colle ton texte ici…"
+                        value={text}
+                        onChange={(e) => setText(e.target.value)}
+                    />
+                    <div className="mt-1 flex min-h-11 items-center justify-between gap-2 px-1">
+                        <p id="writing-word-count" className="text-muted-foreground text-[13px] tabular-nums">
+                            {wordCount} {wordCount > 1 ? 'mots' : 'mot'}
+                        </p>
+                        {text.trim() && (
+                            <button
+                                type="button"
+                                disabled={submitting || extracting}
+                                onClick={() => setText('')}
+                                className="text-muted-foreground hover:text-foreground min-h-11 px-2 text-[13px] font-semibold"
+                            >
+                                Effacer
+                            </button>
                         )}
-                    </CardContent>
-                </Card>
+                    </div>
+                </div>
 
-                {/* Editor */}
-                <Card className="studio-card rounded-2xl">
-                    <CardHeader>
-                        <CardTitle className="text-base">Ta rédaction</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div>
-                            <label htmlFor="writing-task" className="text-sm font-medium">
-                                Consigne / sujet (facultatif)
-                            </label>
-                            <input
-                                id="writing-task"
-                                disabled={submitting}
-                                className="border-border bg-background text-foreground focus:border-primary focus:ring-primary/20 mt-2 w-full rounded-xl border px-4 py-3 text-base focus:ring-2 focus:outline-none sm:text-sm"
-                                placeholder="ex. : IELTS Tâche 2 — Discutez des avantages et inconvénients…"
-                                value={task}
-                                onChange={(e) => setTask(e.target.value)}
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="writing-text" className="mb-2 block text-sm font-medium">
-                                Ton texte
-                            </label>
-                            <textarea
-                                id="writing-text"
-                                disabled={submitting}
-                                aria-describedby="writing-word-count"
-                                className="border-border bg-background text-foreground focus:border-primary focus:ring-primary/20 min-h-[280px] w-full rounded-xl border p-4 text-base leading-relaxed focus:ring-2 focus:outline-none sm:text-sm"
-                                placeholder="Colle, rédige ton texte ici — ou prends-le en photo ci-dessus…"
-                                value={text}
-                                onChange={(e) => setText(e.target.value)}
-                            />
-                            <div className="mt-1 flex items-center justify-between">
-                                <p id="writing-word-count" className="text-muted-foreground text-xs">
-                                    {wordCount} {wordCount > 1 ? 'mots' : 'mot'}
-                                </p>
-                                {text.trim() && (
-                                    <button
-                                        type="button"
-                                        disabled={submitting || extracting}
-                                        onClick={() => setText('')}
-                                        className="text-muted-foreground hover:text-foreground text-xs"
-                                    >
-                                        Effacer
-                                    </button>
-                                )}
-                            </div>
-                        </div>
-                        {submitError && (
-                            <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
-                                {submitError}
+                {/* La photo du cahier : deux boutons secondaires, sans encadré. */}
+                <div className="grid grid-cols-2 gap-2">
+                    <button type="button" onClick={() => cameraInputRef.current?.click()} disabled={extracting || submitting} className={secondaire}>
+                        <Camera className="size-5 shrink-0" aria-hidden="true" />
+                        <span className="truncate min-[400px]:hidden">Photo</span>
+                        <span className="hidden truncate min-[400px]:inline">Prendre en photo</span>
+                    </button>
+                    <button type="button" onClick={() => fileInputRef.current?.click()} disabled={extracting || submitting} className={secondaire}>
+                        <Icon name="download" size={20} className="shrink-0" />
+                        <span className="truncate">Importer</span>
+                    </button>
+                </div>
+                {/* Hidden inputs: one opens the camera, the other the gallery/files */}
+                <input
+                    ref={cameraInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    capture="environment"
+                    className="hidden"
+                    onChange={onInputChange}
+                />
+                <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={onInputChange} />
+
+                {(imagePreview || extracting || ocrError) && (
+                    <div className="flex items-center gap-3 px-1 text-sm">
+                        {imagePreview && (
+                            <img src={imagePreview} alt="Aperçu de la rédaction photographiée" className="size-11 shrink-0 rounded-lg object-cover" />
+                        )}
+                        {extracting && (
+                            <p className="text-muted-foreground flex items-center gap-2">
+                                <Icon name="loader" size={16} className="animate-spin" />
+                                Lecture du texte en cours…
                             </p>
                         )}
-                        <Button
+                        {!extracting && ocrError && (
+                            <p role="alert" className="flex items-start gap-2 text-rose-700 dark:text-rose-300">
+                                <Icon name="alert-circle" size={16} className="mt-0.5 shrink-0" />
+                                <span>{ocrError}</span>
+                            </p>
+                        )}
+                        {!extracting && !ocrError && imagePreview && (
+                            <p role="status" className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300">
+                                <Icon name="check-circle" size={16} />
+                                Texte ajouté : relis-le avant l’analyse.
+                            </p>
+                        )}
+                    </div>
+                )}
+
+                <p className="text-muted-foreground px-1 text-[13px] leading-snug">
+                    Note indicative sur 9, adaptée à ton examen ; ce n’est pas une note officielle. L’IA peut se tromper.
+                </p>
+            </main>
+
+            <nav className="border-border/70 bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl" aria-label="Analyser">
+                <div className="mx-auto max-w-2xl px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+                    {submitError && (
+                        <p
+                            role="alert"
+                            className="mb-2 rounded-xl bg-rose-50 px-3 py-2 text-[13px] leading-snug text-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
+                        >
+                            {submitError}
+                        </p>
+                    )}
+                    <div className="flex">
+                        <button
+                            type="button"
+                            data-action-principale
                             onClick={handleSubmit}
                             disabled={!text.trim() || submitting || extracting}
-                            size="lg"
-                            className="w-full gap-2 rounded-xl bg-[#1a2b48] text-white hover:bg-[#2a4165] sm:w-auto dark:bg-blue-800 dark:hover:bg-blue-700"
+                            className={principal}
                         >
                             {submitting ? (
                                 <>
-                                    <Icon name="loader" size={16} className="animate-spin" />
+                                    <Icon name="loader" size={20} className="animate-spin" />
                                     Analyse en cours…
                                 </>
                             ) : (
                                 <>
-                                    <Icon name="sparkles" size={16} />
-                                    Analyser la rédaction
+                                    <Icon name="sparkles" size={20} />
+                                    Analyser
                                 </>
                             )}
-                        </Button>
-                        <p className="text-muted-foreground text-xs leading-relaxed">
-                            L’IA peut se tromper. La note est un indicateur pédagogique {nomDuSiteCourant()} sur 9, adapté à ton examen et à ton
-                            niveau ; ce n’est pas une note officielle.
-                        </p>
-                    </CardContent>
-                </Card>
-
-                {/* Results */}
-                {correction && (
-                    <Card className="studio-card rounded-2xl">
-                        <CardHeader>
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                <CardTitle className="text-base">Retours de l'IA</CardTitle>
-                                {typeof correction.score === 'number' && (
-                                    <span className="bg-primary/10 flex items-baseline gap-1 rounded-full px-3 py-1">
-                                        <span className={`text-lg font-bold ${scoreColor(correction.score)}`}>{correction.score}</span>
-                                        <span className="text-muted-foreground text-xs">/ 9 · indicatif</span>
-                                    </span>
-                                )}
-                            </div>
-                        </CardHeader>
-                        <CardContent className="space-y-6">
-                            {/* Band scores */}
-                            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                                {Object.entries(correction.band_scores ?? {}).map(([key, value]) => (
-                                    <div key={key} className="border-border rounded-lg border p-3 text-center">
-                                        <p className={`text-2xl font-bold ${scoreColor(value)}`}>{value}</p>
-                                        <p className="text-muted-foreground mt-1 text-xs capitalize">{key.replace(/_/g, ' ')}</p>
-                                    </div>
-                                ))}
-                            </div>
-
-                            {/* Your text with the problem parts highlighted in place */}
-                            {correction.submitted_text && correction.corrections && correction.corrections.length > 0 && (
-                                <div className="border-border rounded-lg border p-4">
-                                    <div className="mb-2 flex flex-wrap items-center gap-2">
-                                        <Icon name="file-edit" size={16} className="text-primary" />
-                                        <h3 className="text-sm font-semibold">Ton texte annoté</h3>
-                                        <span className="text-muted-foreground text-xs">
-                                            (retrouve les explications dans les corrections détaillées)
-                                        </span>
-                                    </div>
-                                    <HighlightedText text={correction.submitted_text} corrections={correction.corrections} />
-                                </div>
-                            )}
-
-                            {/* Overall feedback */}
-                            <div className="border-border bg-muted/30 rounded-lg border p-4">
-                                <div className="mb-2 flex items-center gap-2">
-                                    <Icon name="lightbulb" size={16} className="text-primary" />
-                                    <h3 className="text-sm font-semibold">Commentaire général</h3>
-                                </div>
-                                <p className="text-foreground/90 text-sm leading-relaxed">{correction.feedback}</p>
-                            </div>
-
-                            {/* Line-by-line corrections */}
-                            {correction.corrections && correction.corrections.length > 0 && (
-                                <div className="space-y-3">
-                                    <h3 className="text-sm font-semibold">Corrections détaillées ({correction.corrections.length})</h3>
-                                    {correction.corrections.map((c, i) => (
-                                        <div key={i} className="border-border rounded-lg border p-3">
-                                            <div className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:gap-3">
-                                                <span className="text-rose-700 line-through decoration-rose-400/60 dark:text-rose-300">
-                                                    {c.original}
-                                                </span>
-                                                <Icon name="arrow-right" size={14} className="hidden shrink-0 opacity-50 sm:block" />
-                                                <span className="font-medium text-emerald-700 dark:text-emerald-300">{c.corrected}</span>
-                                            </div>
-                                            {c.explanation && <p className="text-muted-foreground mt-2 text-xs">{c.explanation}</p>}
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </CardContent>
-                    </Card>
-                )}
-            </div>
+                        </button>
+                    </div>
+                </div>
+            </nav>
         </AppLayout>
-    );
-}
-
-/** Inline camera glyph — no PNG icon exists for "camera" in /public/icons. */
-function CameraGlyph({ className }: { className?: string }) {
-    return (
-        <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className={className}
-            aria-hidden="true"
-        >
-            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
-            <circle cx="12" cy="13" r="3" />
-        </svg>
     );
 }

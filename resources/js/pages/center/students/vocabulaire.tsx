@@ -1,7 +1,8 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
+import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { champ, LienRetour, Liste, Ligne, LigneVide, Section, Tuile, Tuiles } from '@/components/center/mobile-ui';
 import { Badge } from '@/components/ui/badge';
 import { useT } from '@/lib/i18n/traduire';
 import { dateHeure, ilYA } from '@/lib/suivi';
@@ -73,91 +74,60 @@ export default function VocabulaireEleve({
     return (
         <AppLayout>
             <Head title={t('Vocabulaire — {nom}', { nom: student.name })} />
-            <div className="mx-auto w-full max-w-4xl space-y-5 p-4 md:p-6">
+            <div className="mx-auto w-full max-w-3xl space-y-4 p-4 md:p-6">
                 <div>
-                    <Link href={route('center.students.show', student.id)} className="text-sm text-muted-foreground hover:text-foreground">
-                        ← {student.name}
-                    </Link>
-                    <h1 className="mt-1 text-2xl font-bold tracking-tight">{t('Vocabulaire')}</h1>
-                    <p className="text-sm text-muted-foreground">
+                    <LienRetour href={route('center.students.show', student.id)}>{student.name}</LienRetour>
+                    <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t('Vocabulaire')}</h1>
+                    <p className="mt-0.5 text-sm text-muted-foreground">
                         {student.name} · {t('Niveau {niveau}', { niveau: student.level ?? '—' })}
                     </p>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <Card>
-                        <CardContent className="p-4">
-                            <p className="text-2xl font-bold">{bilan.total}</p>
-                            <p className="text-sm text-muted-foreground">
-                                {t('Mots dans son lexique')}
-                                {bilan.ajoutes_7_jours > 0 && <> · {t('+{n} cette semaine', { n: bilan.ajoutes_7_jours })}</>}
-                            </p>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardContent className="p-4">
-                            <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{bilan.par_etape.mastered ?? 0}</p>
-                            <p className="text-sm text-muted-foreground">{t('Mots maîtrisés')}</p>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardContent className="p-4">
-                            <p className={`text-2xl font-bold ${bilan.laisses_de_cote > 0 ? 'text-rose-600 dark:text-rose-400' : ''}`}>{bilan.a_reviser}</p>
-                            <p className="text-sm text-muted-foreground">
-                                {t('À réviser maintenant')}
-                                {bilan.laisses_de_cote > 0 && <> · {t("dont {n} en retard de plus d'une semaine", { n: bilan.laisses_de_cote })}</>}
-                            </p>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardContent className="p-4">
-                            <p className="text-lg font-bold leading-tight">{ilYA(bilan.derniere_revision)}</p>
-                            <p className="mt-0.5 text-xs text-muted-foreground">{dateHeure(bilan.derniere_revision)}</p>
-                            <p className="mt-1 text-sm text-muted-foreground">
-                                {t('Dernière révision')} ·{' '}
-                                {bilan.revises_7_jours > 1
-                                    ? t('{n} mots révisés en 7 jours', { n: bilan.revises_7_jours })
-                                    : t('{n} mot révisé en 7 jours', { n: bilan.revises_7_jours })}
-                            </p>
-                        </CardContent>
-                    </Card>
-                </div>
+                <Tuiles colonnes={4}>
+                    <Tuile valeur={bilan.total} libelle={t('Mots')} />
+                    <Tuile valeur={bilan.par_etape.mastered ?? 0} libelle={t('Maîtrisés')} ton="succes" />
+                    <Tuile valeur={bilan.a_reviser} libelle={t('À réviser')} ton={bilan.laisses_de_cote > 0 ? 'danger' : undefined} />
+                    <Tuile valeur={<span className="text-base">{ilYA(bilan.derniere_revision)}</span>} libelle={t('Révision')} />
+                </Tuiles>
+                <p className="text-[13px] text-muted-foreground" title={dateHeure(bilan.derniere_revision)}>
+                    {[
+                        bilan.ajoutes_7_jours > 0 ? t('+{n} cette semaine', { n: bilan.ajoutes_7_jours }) : null,
+                        bilan.revises_7_jours > 1
+                            ? t('{n} mots révisés en 7 jours', { n: bilan.revises_7_jours })
+                            : t('{n} mot révisé en 7 jours', { n: bilan.revises_7_jours }),
+                        bilan.laisses_de_cote > 0 ? t("dont {n} en retard de plus d'une semaine", { n: bilan.laisses_de_cote }) : null,
+                    ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                </p>
 
                 {bilan.total > 0 && (
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-base">{t('Où en sont ses mots')}</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3">
-                            <RepartitionEtapes etapes={etapes} parEtape={bilan.par_etape} total={bilan.total} />
-                            {Object.keys(bilan.par_niveau).length > 0 && (
-                                <p className="text-xs text-muted-foreground">
-                                    {t('Par niveau :')}{' '}
-                                    {Object.entries(bilan.par_niveau)
-                                        .map(([niveau, n]) => `${niveau} ${n}`)
-                                        .join(' · ')}
-                                </p>
-                            )}
-                        </CardContent>
-                    </Card>
+                    <Section titre={t('Où en sont ses mots')}>
+                        <RepartitionEtapes etapes={etapes} parEtape={bilan.par_etape} total={bilan.total} />
+                        {Object.keys(bilan.par_niveau).length > 0 && (
+                            <p className="text-[13px] text-muted-foreground">
+                                {t('Par niveau :')}{' '}
+                                {Object.entries(bilan.par_niveau)
+                                    .map(([niveau, n]) => `${niveau} ${n}`)
+                                    .join(' · ')}
+                            </p>
+                        )}
+                    </Section>
                 )}
 
                 {fautes.length > 0 && (
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-base">{t('Fautes de vocabulaire dans les exercices')}</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3">
+                    <Section titre={t('Fautes de vocabulaire dans les exercices')}>
+                        <div className="divide-y divide-border">
                             {fautes.map((f) => (
-                                <div key={f.libelle} className="rounded-lg border border-border p-3 text-sm">
+                                <div key={f.libelle} className="py-2.5 text-sm">
                                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                        <p className="font-medium">{libelleFaute(f.libelle)}</p>
-                                        <span className="text-xs text-muted-foreground">
+                                        <p className="text-[15px] font-medium">{libelleFaute(f.libelle)}</p>
+                                        <span className="text-[13px] text-muted-foreground">
                                             {f.nombre > 1 ? t('{n} fautes', { n: f.nombre }) : t('{n} faute', { n: f.nombre })} · {ilYA(f.derniere)}
                                         </span>
                                     </div>
                                     {f.exemples.map((ex, i) => (
-                                        <div key={i} className="mt-2 border-l-2 border-muted pl-3 text-xs">
+                                        <div key={i} className="mt-2 border-l-2 border-muted pl-3 text-[13px]">
                                             {ex.contexte && <p className="text-muted-foreground">{ex.contexte}</p>}
                                             <p>
                                                 {ex.reponse && <span className="text-rose-600 line-through dark:text-rose-400">{ex.reponse}</span>}
@@ -169,73 +139,72 @@ export default function VocabulaireEleve({
                                     ))}
                                 </div>
                             ))}
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </Section>
                 )}
 
-                <Card>
-                    <CardHeader className="space-y-3 pb-2">
-                        <CardTitle className="text-base">{t('Ses mots')}</CardTitle>
-                        <div className="flex flex-wrap gap-2">
-                            {filtres.map((f) => (
-                                <button
-                                    key={f.cle}
-                                    type="button"
-                                    onClick={() => setFiltre(f.cle)}
-                                    className={`rounded-full border px-3 py-1 text-xs transition ${
-                                        filtre === f.cle ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:bg-muted'
-                                    }`}
-                                >
-                                    {f.libelle} <span className="opacity-70">{f.nombre}</span>
-                                </button>
-                            ))}
-                            <input
-                                type="search"
-                                value={recherche}
-                                onChange={(e) => setRecherche(e.target.value)}
-                                placeholder={t('Chercher un mot')}
-                                className="ml-auto h-7 w-40 rounded-md border border-border bg-background px-2 text-xs"
-                            />
-                        </div>
-                    </CardHeader>
-                    <CardContent className="space-y-2">
-                        {mots.length === 0 && (
-                            <p className="text-sm text-muted-foreground">
-                                {t("Aucun mot pour le moment : l'élève n'a encore rien ajouté à « Mes mots ».")}
-                            </p>
-                        )}
-                        {mots.length > 0 && visibles.length === 0 && <p className="text-sm text-muted-foreground">{t('Aucun mot dans ce filtre.')}</p>}
-                        {visibles.map((m) => (
-                            <div key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-border p-3 text-sm">
-                                <div className="min-w-0 flex-1">
-                                    <p className="font-medium">
-                                        {m.mot}
-                                        {m.niveau && <span className="ml-2 text-xs font-normal text-muted-foreground">{m.niveau}</span>}
-                                    </p>
-                                    {(m.traduction || m.definition) && (
-                                        <p className="truncate text-xs text-muted-foreground">{m.traduction || m.definition}</p>
-                                    )}
-                                </div>
-                                <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground tabular-nums">
-                                    <span title={t('Reconnaissances réussies · rappels réussis (le mot est maîtrisé après 1 reconnaissance et 2 rappels)')}>
-                                        {t('{n} reconn.', { n: m.reconnaissances })} · {m.rappels > 1 ? t('{n} rappels', { n: m.rappels }) : t('{n} rappel', { n: m.rappels })}
-                                    </span>
-                                    <span title={t('Dernière révision : {date}', { date: dateHeure(m.derniere_revision) })}>
-                                        {m.derniere_revision ? t('révisé {quand}', { quand: ilYA(m.derniere_revision) }) : t('jamais révisé')}
-                                    </span>
-                                    {m.a_reviser && (
-                                        <Badge variant="outline" className={m.laisse_de_cote ? 'border-rose-300 text-rose-700 dark:text-rose-400' : 'border-amber-300 text-amber-700 dark:text-amber-400'}>
-                                            {m.laisse_de_cote ? t('En retard') : t('À réviser')}
-                                        </Badge>
-                                    )}
-                                    <Badge variant="outline" className={ETAPE_COULEUR[m.etape]}>
-                                        {t(etapes[m.etape])}
-                                    </Badge>
-                                </div>
-                            </div>
+                <Section titre={t('Ses mots')}>
+                    <label className="relative block">
+                        <span className="sr-only">{t('Chercher un mot')}</span>
+                        <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                        <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder={t('Chercher un mot')} className={`${champ} pl-9`} />
+                    </label>
+                    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+                        {filtres.map((f) => (
+                            <button
+                                key={f.cle}
+                                type="button"
+                                onClick={() => setFiltre(f.cle)}
+                                aria-pressed={filtre === f.cle}
+                                className={`inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap transition ${
+                                    filtre === f.cle ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:bg-muted'
+                                }`}
+                            >
+                                {f.libelle} <span className="opacity-70 tabular-nums">{f.nombre}</span>
+                            </button>
                         ))}
-                    </CardContent>
-                </Card>
+                    </div>
+                    {mots.length === 0 && <LigneVide>{t("Aucun mot pour le moment : l'élève n'a encore rien ajouté à « Mes mots ».")}</LigneVide>}
+                    {mots.length > 0 && visibles.length === 0 && <LigneVide>{t('Aucun mot dans ce filtre.')}</LigneVide>}
+                    {visibles.length > 0 && (
+                        <Liste>
+                            {visibles.map((m) => (
+                                <Ligne
+                                    key={m.id}
+                                    titre={
+                                        <>
+                                            {m.mot}
+                                            {m.niveau && <span className="ml-2 text-[13px] font-normal text-muted-foreground">{m.niveau}</span>}
+                                        </>
+                                    }
+                                    meta={
+                                        <span title={t('Reconnaissances réussies · rappels réussis (le mot est maîtrisé après 1 reconnaissance et 2 rappels)')}>
+                                            {[
+                                                m.traduction || m.definition,
+                                                m.derniere_revision ? t('révisé {quand}', { quand: ilYA(m.derniere_revision) }) : t('jamais révisé'),
+                                                `${t('{n} reconn.', { n: m.reconnaissances })} · ${m.rappels > 1 ? t('{n} rappels', { n: m.rappels }) : t('{n} rappel', { n: m.rappels })}`,
+                                            ]
+                                                .filter(Boolean)
+                                                .join(' · ')}
+                                        </span>
+                                    }
+                                    fin={
+                                        <span className="flex flex-col items-end gap-1">
+                                            <Badge variant="outline" className={ETAPE_COULEUR[m.etape]}>
+                                                {t(etapes[m.etape])}
+                                            </Badge>
+                                            {m.a_reviser && (
+                                                <span className={`text-xs font-semibold ${m.laisse_de_cote ? 'text-rose-700 dark:text-rose-400' : 'text-amber-700 dark:text-amber-400'}`}>
+                                                    {m.laisse_de_cote ? t('En retard') : t('À réviser')}
+                                                </span>
+                                            )}
+                                        </span>
+                                    }
+                                />
+                            ))}
+                        </Liste>
+                    )}
+                </Section>
             </div>
         </AppLayout>
     );

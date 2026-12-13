@@ -92,6 +92,8 @@ class EssaiController extends Controller
                 'total' => $parQuestion->reject(fn ($q) => ! empty($q['technical_failure']))->count(),
                 'pourcentage' => (float) ($resultat['accuracy'] ?? 0),
             ],
+            // Le temps passe, envoye par le lecteur : rien n'est enregistre.
+            'temps' => (int) ($valide['time_spent'] ?? 0),
             'questions' => collect($exercise->answerableQuestions())
                 ->map(function (array $question) use ($parQuestion, $valide) {
                     $retour = $parQuestion->get($question['id'] ?? '') ?? [];

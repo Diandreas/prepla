@@ -1,6 +1,7 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import axios from 'axios';
-import { ArrowLeft, Check, Music, Pencil, Trash2, Upload, X } from 'lucide-react';
+import { Check, Upload, X } from 'lucide-react';
+import { LienRetour, LigneVide, MenuActions, TitreSection } from '@/components/center/mobile-ui';
 import { useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
@@ -122,13 +123,11 @@ export default function Mediatheque({ media, limites, drive = null }: { media: F
     return (
         <AppLayout>
             <Head title={t('Médiathèque')} />
-            <div className="mx-auto w-full max-w-4xl space-y-5 p-4 md:p-6">
+            <div className="mx-auto w-full max-w-3xl space-y-4 p-4 md:p-6">
                 <div>
-                    <Link href={route('center.exercises.index')} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-                        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t('Contenu')}
-                    </Link>
-                    <h1 className="mt-1 text-2xl font-bold tracking-tight">{t('Médiathèque')}</h1>
-                    <p className="text-sm text-muted-foreground">{t('Les audios d’examen de votre centre, à utiliser dans vos exercices d’écoute.')}</p>
+                    <LienRetour href={route('center.exercises.index')}>{t('Contenu')}</LienRetour>
+                    <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t('Médiathèque')}</h1>
+                    <p className="mt-0.5 text-sm text-muted-foreground">{t('Les audios d’examen de votre centre, à utiliser dans vos exercices d’écoute.')}</p>
                 </div>
 
                 {drive && !drive.connecte && <EncartConnecterDrive drive={drive} />}
@@ -141,8 +140,8 @@ export default function Mediatheque({ media, limites, drive = null }: { media: F
                     />
                 )}
 
-                <section aria-labelledby={`${id}-envoi`} className="space-y-4 rounded-2xl border border-border bg-card p-4">
-                    <h2 id={`${id}-envoi`} className="font-semibold">{t('Ajouter des audios')}</h2>
+                <section aria-labelledby={`${id}-envoi`} className="space-y-3">
+                    <TitreSection id={`${id}-envoi`}>{t('Ajouter des audios')}</TitreSection>
                     <button
                         type="button"
                         onClick={() => entree.current?.click()}
@@ -150,11 +149,12 @@ export default function Mediatheque({ media, limites, drive = null }: { media: F
                         onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files?.length) ajouter(e.dataTransfer.files); }}
                         className="flex w-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-border px-4 py-6 text-center hover:border-primary/60 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                        <Music className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
-                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
-                            <Upload className="h-4 w-4" aria-hidden="true" /> {t('Glissez vos fichiers ici ou cliquez pour en choisir plusieurs')}
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
+                            <Upload className="h-5 w-5" aria-hidden="true" />
                         </span>
-                        <span className="text-xs text-muted-foreground">{t('MP3, M4A, MP4, AAC, WAV, OGG ou WebM, {mo} Mo au plus par fichier', { mo: limites.audio_mo })}</span>
+                        <span className="max-w-xs text-[15px] font-semibold">{t('Choisir des fichiers audio')}</span>
+                        <span className="max-w-xs text-[13px] text-muted-foreground">{t('ou glissez-les ici')}</span>
+                        <span className="max-w-xs text-[13px] text-muted-foreground">{t('MP3, M4A, MP4, AAC, WAV, OGG ou WebM, {mo} Mo au plus par fichier', { mo: limites.audio_mo })}</span>
                     </button>
                     <input
                         ref={entree}
@@ -170,8 +170,8 @@ export default function Mediatheque({ media, limites, drive = null }: { media: F
                     {attente.length > 0 && (
                         <ul className="space-y-2">
                             {attente.map((p) => (
-                                <li key={p.cle} className="rounded-xl border border-border p-3">
-                                    <label className="block text-xs font-medium text-muted-foreground" htmlFor={`${id}-${p.cle}`}>
+                                <li key={p.cle} className="border-b border-border pb-3 last:border-b-0">
+                                    <label className="block text-[13px] font-medium text-muted-foreground" htmlFor={`${id}-${p.cle}`}>
                                         {t('Nom de la piste')} <span className="font-normal">({p.fichier.name} · {taille(p.fichier.size)})</span>
                                     </label>
                                     <div className="mt-1 flex gap-2">
@@ -221,23 +221,36 @@ export default function Mediatheque({ media, limites, drive = null }: { media: F
                             {SOURCES_PROPOSEES.map((s) => <option key={s} value={t(s)} />)}
                         </datalist>
                     </div>
-                    <label className="flex items-start gap-2 text-sm">
-                        <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0" checked={certifie} onChange={(e) => setCertifie(e.target.checked)} />
+                    <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg py-1 text-[15px]">
+                        <input type="checkbox" className="h-6 w-6 shrink-0 accent-primary" checked={certifie} onChange={(e) => setCertifie(e.target.checked)} />
                         <span>{t('Je certifie avoir les droits de diffuser ce fichier à mes élèves.')}</span>
                     </label>
                     {erreur && <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">{erreur}</p>}
-                    <Button type="button" onClick={envoyerTout} disabled={envoiEnCours || aEnvoyer === 0}>
+                    <Button
+                        type="button"
+                        size="xl"
+                        variant={aEnvoyer === 0 ? 'secondary' : 'default'}
+                        className="w-full disabled:opacity-100 disabled:text-muted-foreground sm:w-auto"
+                        onClick={envoyerTout}
+                        disabled={envoiEnCours || aEnvoyer === 0}
+                    >
                         <Upload className="h-4 w-4" aria-hidden="true" />
-                        {envoiEnCours ? t('Envoi en cours…') : aEnvoyer > 1 ? t('Envoyer les {n} fichiers', { n: aEnvoyer }) : t('Envoyer le fichier')}
+                        {envoiEnCours
+                            ? t('Envoi en cours…')
+                            : aEnvoyer === 0
+                              ? t('Choisissez d’abord un fichier')
+                              : aEnvoyer > 1
+                                ? t('Envoyer les {n} fichiers', { n: aEnvoyer })
+                                : t('Envoyer le fichier')}
                     </Button>
                 </section>
 
-                <section aria-labelledby={`${id}-liste`} className="space-y-2">
-                    <h2 id={`${id}-liste`} className="font-semibold">{liste.length > 1 ? t('{n} audios', { n: liste.length }) : t('{n} audio', { n: liste.length })}</h2>
+                <section aria-labelledby={`${id}-liste`} className="space-y-2 border-t border-border pt-4">
+                    <TitreSection id={`${id}-liste`}>{liste.length > 1 ? t('{n} audios', { n: liste.length }) : t('{n} audio', { n: liste.length })}</TitreSection>
                     {liste.length === 0 ? (
-                        <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{t('Aucun audio pour l’instant.')}</p>
+                        <LigneVide>{t('Aucun audio pour l’instant.')}</LigneVide>
                     ) : (
-                        <ul className="space-y-2">
+                        <ul className="-mx-4 divide-y divide-border border-y border-border sm:mx-0 sm:rounded-xl sm:border">
                             {liste.map((m) => (
                                 <LigneAudio key={m.id} media={m} onChange={(f) => setListe((l) => l.map((x) => (x.id === f.id ? f : x)))} onDelete={() => supprimer(m)} />
                             ))}
@@ -269,34 +282,35 @@ function LigneAudio({ media, onChange, onDelete }: { media: FicheMedia; onChange
     }
 
     return (
-        <li className="rounded-xl border border-border bg-card p-3">
+        <li className="bg-card px-4 py-3 sm:px-3">
             {edition ? (
                 <div className="space-y-2">
-                    <label className="block text-xs font-medium" htmlFor={`${id}-t`}>{t('Nom de la piste')}</label>
+                    <label className="block text-sm font-medium" htmlFor={`${id}-t`}>{t('Nom de la piste')}</label>
                     <input id={`${id}-t`} className={champ} value={titre} maxLength={160} onChange={(e) => setTitre(e.target.value)} />
-                    <label className="block text-xs font-medium" htmlFor={`${id}-s`}>{t('Source et droits')}</label>
+                    <label className="block text-sm font-medium" htmlFor={`${id}-s`}>{t('Source et droits')}</label>
                     <input id={`${id}-s`} className={champ} value={source} maxLength={255} onChange={(e) => setSource(e.target.value)} />
                     {erreur && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{erreur}</p>}
                     <div className="flex gap-2">
-                        <Button type="button" size="sm" onClick={enregistrer}><Check className="h-4 w-4" aria-hidden="true" /> {t('Enregistrer')}</Button>
-                        <Button type="button" size="sm" variant="ghost" onClick={() => setEdition(false)}>{t('Annuler')}</Button>
+                        <Button type="button" size="touch" onClick={enregistrer}><Check className="h-4 w-4" aria-hidden="true" /> {t('Enregistrer')}</Button>
+                        <Button type="button" size="touch" variant="ghost" onClick={() => setEdition(false)}>{t('Annuler')}</Button>
                     </div>
                 </div>
             ) : (
-                <div className="flex flex-wrap items-start gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     <div className="min-w-0 flex-1">
-                        <p className="truncate font-semibold">{media.title}</p>
-                        <p className="truncate text-xs text-muted-foreground">
+                        <p className="truncate text-[15px] font-semibold">{media.title}</p>
+                        <p className="truncate text-[13px] text-muted-foreground">
                             {media.source_rights ? media.source_rights : t('Source non renseignée')}
                             {media.size ? ` · ${taille(media.size)}` : ''}
                         </p>
                     </div>
-                    <button type="button" onClick={() => setEdition(true)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={t('Modifier « {nom} »', { nom: media.title })}>
-                        <Pencil className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                    <button type="button" onClick={onDelete} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-rose-950/40" aria-label={t('Supprimer « {nom} »', { nom: media.title })}>
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    </button>
+                    <MenuActions
+                        libelle={t('Actions pour « {nom} »', { nom: media.title })}
+                        actions={[
+                            { libelle: t('Modifier'), onSelect: () => setEdition(true) },
+                            { libelle: t('Supprimer'), onSelect: onDelete, danger: true },
+                        ]}
+                    />
                     <audio src={media.url} controls preload="none" className="mt-1 w-full" />
                 </div>
             )}

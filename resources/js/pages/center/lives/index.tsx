@@ -1,9 +1,9 @@
-import { Badge } from '@/components/ui/badge';
+import { champ, Liste, Ligne, LigneVide, MenuActions, Section, TitrePage } from '@/components/center/mobile-ui';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
-import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { X } from 'lucide-react';
 import { useState } from 'react';
 
 interface Classe {
@@ -94,23 +94,16 @@ export default function LivesIndex({
     return (
         <AppLayout>
             <Head title={t('Live class')} />
-            <div className="mx-auto w-full max-w-4xl space-y-5 p-4 md:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight">{t('Live class')}</h1>
-                        <p className="text-muted-foreground text-sm">
-                            {t('Cours en direct en vidéo, avec main levée, questions, sondages et ressources dans PrePla.')}
-                        </p>
-                    </div>
-                    <Button
-                        className="bg-rose-600 text-white hover:bg-rose-700"
-                        onClick={() => setFormulaire((o) => !o)}
-                        disabled={classes.length === 0}
-                    >
-                        ● {formulaire ? t('Fermer') : t('Nouveau live')}
-                    </Button>
-                </div>
-
+            <div className="mx-auto w-full max-w-3xl space-y-4 p-4 md:p-6">
+                <TitrePage titre={t('Live class')} sousTitre={t('Cours en direct : vidéo, main levée, questions, sondages.')} />
+                <Button size="touch" className="w-full sm:w-auto" onClick={() => setFormulaire((o) => !o)} disabled={classes.length === 0} aria-expanded={formulaire}>
+                    {formulaire ? (
+                        <X className="size-4" />
+                    ) : (
+                        <span aria-hidden className="relative flex h-2.5 w-2.5 items-center justify-center rounded-full bg-rose-500 ring-2 ring-primary-foreground/70" />
+                    )}
+                    {formulaire ? t('Fermer') : t('Nouveau live')}
+                </Button>
                 {flash?.success && (
                     <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
                         {t(flash.success)}
@@ -123,25 +116,25 @@ export default function LivesIndex({
                 )}
 
                 {google.disponible && (
-                    <Card>
-                        <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4 text-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-y border-border py-2 text-sm">
                             {google.connecte ? (
                                 <>
                                     <span>
-                                        {t('Compte Google connecté')} {google.email && <span className="font-medium">({google.email})</span>}
+                                        {t('Compte Google connecté')} {google.email && <span className="text-sm font-medium">({google.email})</span>}
                                         {!google.lectureAutorisee && (
-                                            <span className="text-muted-foreground block text-xs">
+                                            <span className="text-muted-foreground block text-[13px]">
                                                 {t('La présence Google ne pourra pas être relue : reconnectez le compte pour l’autoriser.')}
                                             </span>
                                         )}
                                     </span>
                                     <div className="flex gap-2">
-                                        <Button variant="outline" size="sm" asChild>
-                                            <a href={route('center.google.connecter')}>{t('Reconnecter')}</a>
-                                        </Button>
-                                        <Button variant="ghost" size="sm" onClick={() => router.delete(route('center.google.deconnecter'))}>
-                                            {t('Déconnecter')}
-                                        </Button>
+                                        <MenuActions
+                                            libelle={t('Compte Google')}
+                                            actions={[
+                                                { libelle: t('Reconnecter'), href: route('center.google.connecter'), externe: true },
+                                                { libelle: t('Déconnecter'), onSelect: () => router.delete(route('center.google.deconnecter')) },
+                                            ]}
+                                        />
                                     </div>
                                 </>
                             ) : (
@@ -151,22 +144,17 @@ export default function LivesIndex({
                                             'Connectez votre compte Google pour créer les salles Meet automatiquement. Sinon, collez un lien Meet existant.',
                                         )}
                                     </span>
-                                    <Button size="sm" asChild>
+                                    <Button size="touch" variant="outline" asChild>
                                         <a href={route('center.google.connecter')}>{t('Connecter Google')}</a>
                                     </Button>
                                 </>
                             )}
-                        </CardContent>
-                    </Card>
+                    </div>
                 )}
 
                 {formulaire && classes.length > 0 && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-base">{t('Nouveau live')}</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <form onSubmit={creer} className="space-y-4 text-sm">
+                    <Section titre={t('Nouveau live')}>
+                            <form onSubmit={creer} className="space-y-3 text-sm">
                                 <div className="flex flex-wrap gap-2" role="radiogroup">
                                     {(
                                         [
@@ -181,16 +169,16 @@ export default function LivesIndex({
                                             role="radio"
                                             aria-checked={form.data.mode === m}
                                             onClick={() => form.setData('mode', m)}
-                                            className={`rounded-full border px-3 py-1.5 font-medium ${form.data.mode === m ? 'border-primary bg-primary text-primary-foreground' : 'border-border'}`}
+                                            className={`min-h-11 rounded-full border px-4 font-medium ${form.data.mode === m ? 'border-primary bg-primary text-primary-foreground' : 'border-border'}`}
                                         >
                                             {t(libelle)}
                                         </button>
                                     ))}
                                 </div>
                                 <label className="block">
-                                    <span className="font-medium">{t('Classe')}</span>
+                                    <span className="text-sm font-medium">{t('Classe')}</span>
                                     <select
-                                        className="border-input bg-background mt-1 w-full rounded-md border p-2"
+                                        className={`${champ} mt-1`}
                                         value={form.data.classe}
                                         onChange={(e) => form.setData('classe', e.target.value)}
                                     >
@@ -202,9 +190,9 @@ export default function LivesIndex({
                                     </select>
                                 </label>
                                 <label className="block">
-                                    <span className="font-medium">{t('Titre')}</span>
+                                    <span className="text-sm font-medium">{t('Titre')}</span>
                                     <input
-                                        className="border-input bg-background mt-1 w-full rounded-md border p-2"
+                                        className={`${champ} mt-1`}
                                         value={form.data.title}
                                         onChange={(e) => form.setData('title', e.target.value)}
                                         required
@@ -213,9 +201,9 @@ export default function LivesIndex({
                                     {form.errors.title && <span className="text-xs text-rose-600">{form.errors.title}</span>}
                                 </label>
                                 <label className="block">
-                                    <span className="font-medium">{t('Ordre du jour')}</span>
+                                    <span className="text-sm font-medium">{t('Ordre du jour')}</span>
                                     <textarea
-                                        className="border-input bg-background mt-1 w-full rounded-md border p-2"
+                                        className={`${champ} mt-1`}
                                         rows={3}
                                         value={form.data.agenda}
                                         onChange={(e) => form.setData('agenda', e.target.value)}
@@ -224,12 +212,12 @@ export default function LivesIndex({
                                 <div className="grid gap-3 sm:grid-cols-3">
                                     {form.data.mode !== 'maintenant' && (
                                         <label className="block">
-                                            <span className="font-medium">
+                                            <span className="text-sm font-medium">
                                                 {form.data.mode === 'serie' ? t('Première séance') : t('Date et heure')}
                                             </span>
                                             <input
                                                 type="datetime-local"
-                                                className="border-input bg-background mt-1 w-full rounded-md border p-2"
+                                                className={`${champ} mt-1`}
                                                 value={form.data.starts_at}
                                                 onChange={(e) => form.setData('starts_at', e.target.value)}
                                                 required
@@ -238,28 +226,28 @@ export default function LivesIndex({
                                         </label>
                                     )}
                                     <label className="block">
-                                        <span className="font-medium">{t('Durée (minutes)')}</span>
+                                        <span className="text-sm font-medium">{t('Durée (minutes)')}</span>
                                         <input
                                             type="number"
                                             min={10}
                                             max={480}
-                                            className="border-input bg-background mt-1 w-full rounded-md border p-2"
+                                            className={`${champ} mt-1`}
                                             value={form.data.duration_minutes}
                                             onChange={(e) => form.setData('duration_minutes', Number(e.target.value))}
                                         />
                                     </label>
                                     {form.data.mode === 'serie' && (
                                         <label className="block">
-                                            <span className="font-medium">{t('Nombre de semaines')}</span>
+                                            <span className="text-sm font-medium">{t('Nombre de semaines')}</span>
                                             <input
                                                 type="number"
                                                 min={2}
                                                 max={26}
-                                                className="border-input bg-background mt-1 w-full rounded-md border p-2"
+                                                className={`${champ} mt-1`}
                                                 value={form.data.repetitions}
                                                 onChange={(e) => form.setData('repetitions', Number(e.target.value))}
                                             />
-                                            <span className="text-muted-foreground text-xs">
+                                            <span className="text-muted-foreground text-[13px]">
                                                 {t('Même jour, même heure, chaque semaine, même salle.')}
                                             </span>
                                         </label>
@@ -275,19 +263,19 @@ export default function LivesIndex({
                                                 role="radio"
                                                 aria-checked={form.data.fournisseur === f}
                                                 onClick={() => form.setData('fournisseur', f)}
-                                                className={`rounded-lg border p-2 text-left ${form.data.fournisseur === f ? 'border-primary ring-primary/30 ring-2' : 'border-border'}`}
+                                                className={`min-h-14 rounded-lg border px-3 py-2 text-left ${form.data.fournisseur === f ? 'border-primary ring-primary/30 ring-2' : 'border-border'}`}
                                             >
                                                 <span className="block font-medium">{t(FOURNISSEURS[f][0])}</span>
-                                                <span className="text-muted-foreground block text-xs">{t(FOURNISSEURS[f][1])}</span>
+                                                <span className="text-muted-foreground block text-[13px]">{t(FOURNISSEURS[f][1])}</span>
                                             </button>
                                         ))}
                                     </div>
                                 </fieldset>
                                 {form.data.fournisseur === 'google' && (
                                     <label className="block">
-                                        <span className="font-medium">{t('Accès à la salle Meet')}</span>
+                                        <span className="text-sm font-medium">{t('Accès à la salle Meet')}</span>
                                         <select
-                                            className="border-input bg-background mt-1 w-full rounded-md border p-2"
+                                            className={`${champ} mt-1`}
                                             value={form.data.access_type}
                                             onChange={(e) => form.setData('access_type', e.target.value as 'OPEN' | 'TRUSTED')}
                                         >
@@ -298,111 +286,119 @@ export default function LivesIndex({
                                 )}
                                 {form.data.fournisseur === 'lien' && (
                                     <label className="block">
-                                        <span className="font-medium">{t('Lien de la réunion')}</span>
+                                        <span className="text-sm font-medium">{t('Lien de la réunion')}</span>
                                         <input
                                             type="url"
                                             placeholder="https://"
                                             pattern="https://.*"
                                             required
-                                            className="border-input bg-background mt-1 w-full rounded-md border p-2"
+                                            className={`${champ} mt-1`}
                                             value={form.data.meeting_uri}
                                             onChange={(e) => form.setData('meeting_uri', e.target.value)}
                                         />
                                         {form.errors.meeting_uri && <span className="text-xs text-rose-600">{form.errors.meeting_uri}</span>}
                                     </label>
                                 )}
-                                <p className="text-muted-foreground text-xs">
+                                <p className="text-muted-foreground text-[13px]">
                                     {t('Les élèves de la classe sont prévenus (notification, ou e-mail à défaut).')}
                                 </p>
-                                <Button type="submit" disabled={form.processing}>
+                                <Button type="submit" size="xl" className="w-full sm:w-auto" disabled={form.processing}>
                                     {form.data.mode === 'maintenant' ? t('Lancer le live') : t('Planifier')}
                                 </Button>
                             </form>
-                        </CardContent>
-                    </Card>
+                    </Section>
                 )}
 
-                <div className="flex items-center gap-2 text-sm">
-                    <span className="text-muted-foreground">{t('Classe')}</span>
-                    <select
-                        className="border-input bg-background rounded-md border p-1.5"
-                        value={classeChoisie ?? ''}
-                        onChange={(e) => filtrer(e.target.value)}
-                    >
-                        <option value="">{t('Toutes mes classes')}</option>
-                        {classes.map((c) => (
-                            <option key={c.id} value={c.id}>
-                                {c.name}
-                            </option>
-                        ))}
-                    </select>
-                </div>
+                {classes.length > 1 && (
+                    <label className="block">
+                        <span className="sr-only">{t('Classe')}</span>
+                        <select className={champ} value={classeChoisie ?? ''} onChange={(e) => filtrer(e.target.value)}>
+                            <option value="">{t('Toutes mes classes')}</option>
+                            {classes.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                    {c.name}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                )}
 
-                <section className="space-y-2">
-                    <h2 className="text-muted-foreground text-sm font-bold tracking-wider uppercase">{t('À venir')}</h2>
-                    {aVenir.length === 0 && <p className="text-muted-foreground text-sm">{t('Aucun live prévu.')}</p>}
-                    {aVenir.map((l) => (
-                        <Card key={l.id}>
-                            <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4">
-                                <div className="min-w-0">
-                                    <p className="font-semibold">
-                                        {l.title} {l.statut === 'en_cours' && <Badge className="ml-1 bg-rose-600 text-white">{t('En cours')}</Badge>}
-                                        {l.serie && (
-                                            <Badge variant="outline" className="ml-1">
-                                                {t('Série')}
-                                            </Badge>
-                                        )}
-                                    </p>
-                                    <p className="text-muted-foreground text-xs">
-                                        {l.classe.name} · {date(l.starts_at)} · {t('{n} min', { n: l.duration_minutes })} ·{' '}
-                                        {t(FOURNISSEURS[l.fournisseur][0])}
-                                    </p>
-                                </div>
-                                <div className="flex flex-wrap gap-2">
-                                    <Button size="sm" onClick={() => router.post(route('center.lives.demarrer', l.id))}>
-                                        {l.statut === 'en_cours' ? t('Ouvrir la salle') : t('Démarrer')}
-                                    </Button>
-                                    {l.statut === 'a_venir' && (
-                                        <Button
-                                            size="sm"
-                                            variant="ghost"
-                                            className="text-rose-600"
-                                            onClick={() =>
-                                                confirm(t('Annuler ce live ?')) &&
-                                                router.post(route('center.lives.annuler', l.id), {}, { preserveScroll: true })
-                                            }
-                                        >
-                                            {t('Annuler')}
-                                        </Button>
-                                    )}
-                                </div>
-                            </CardContent>
-                        </Card>
-                    ))}
-                </section>
+                <Section titre={t('À venir')}>
+                    {aVenir.length === 0 ? (
+                        <LigneVide>{t('Aucun live prévu.')}</LigneVide>
+                    ) : (
+                        <Liste>
+                            {aVenir.map((l) => {
+                                // « Demarrer » a portee de pouce : en cours, ou dans moins d'une heure.
+                                const bientot = l.statut === 'en_cours' || new Date(l.starts_at).getTime() - Date.now() < 3_600_000;
+                                return (
+                                    <Ligne
+                                        key={l.id}
+                                        href={route('center.lives.show', l.id)}
+                                        chevron={false}
+                                        className="min-h-[4.5rem]"
+                                        debut={
+                                            <span className={`h-2.5 w-2.5 rounded-full ${l.statut === 'en_cours' ? 'bg-rose-500' : 'bg-muted-foreground/40'}`} aria-hidden />
+                                        }
+                                        titre={
+                                            <>
+                                                {l.title}
+                                                {l.statut === 'en_cours' && <span className="ml-1.5 text-[13px] font-semibold text-rose-600 dark:text-rose-400">{t('En cours')}</span>}
+                                                {l.serie && <span className="ml-1.5 text-[13px] font-normal text-muted-foreground">{t('Série')}</span>}
+                                            </>
+                                        }
+                                        meta={`${l.classe.name} · ${date(l.starts_at)} · ${t('{n} min', { n: l.duration_minutes })}`}
+                                        apres={
+                                            <span className="flex shrink-0 items-center gap-1">
+                                                {bientot && (
+                                                    <Button size="touch" onClick={() => router.post(route('center.lives.demarrer', l.id))}>
+                                                        {l.statut === 'en_cours' ? t('Ouvrir') : t('Démarrer')}
+                                                    </Button>
+                                                )}
+                                                <MenuActions
+                                                    libelle={t('Actions pour {titre}', { titre: l.title })}
+                                                    actions={[
+                                                        !bientot && { libelle: t('Démarrer'), onSelect: () => router.post(route('center.lives.demarrer', l.id)) },
+                                                        { libelle: t('Voir le détail'), href: route('center.lives.show', l.id) },
+                                                        l.statut === 'a_venir' && {
+                                                            libelle: t('Annuler le live'),
+                                                            danger: true,
+                                                            onSelect: () => confirm(t('Annuler ce live ?')) && router.post(route('center.lives.annuler', l.id), {}, { preserveScroll: true }),
+                                                        },
+                                                    ]}
+                                                />
+                                            </span>
+                                        }
+                                    />
+                                );
+                            })}
+                        </Liste>
+                    )}
+                </Section>
 
-                <section className="space-y-2">
-                    <h2 className="text-muted-foreground text-sm font-bold tracking-wider uppercase">{t('Passés')}</h2>
-                    {passes.length === 0 && <p className="text-muted-foreground text-sm">{t('Aucun live passé.')}</p>}
-                    {passes.map((l) => (
-                        <Link
-                            key={l.id}
-                            href={route('center.lives.show', l.id)}
-                            className="border-border hover:bg-muted/50 flex items-center justify-between gap-3 rounded-xl border p-3 text-sm"
-                        >
-                            <span className="min-w-0">
-                                <span className="font-medium">{l.title}</span>
-                                <span className="text-muted-foreground block text-xs">
-                                    {l.classe.name} · {date(l.starts_at)}
-                                </span>
-                            </span>
-                            <span className="text-muted-foreground shrink-0 text-xs">
-                                {t(STATUTS[l.statut])}
-                                {l.rejoints !== null && l.statut === 'termine' ? ` · ${t('{n} présents', { n: l.rejoints })}` : ''}
-                            </span>
-                        </Link>
-                    ))}
-                </section>
+                <Section titre={t('Passés')}>
+                    {passes.length === 0 ? (
+                        <LigneVide>{t('Aucun live passé.')}</LigneVide>
+                    ) : (
+                        <Liste>
+                            {passes.map((l) => (
+                                <Ligne
+                                    key={l.id}
+                                    href={route('center.lives.show', l.id)}
+                                    titre={l.title}
+                                    meta={[
+                                        l.classe.name,
+                                        date(l.starts_at),
+                                        t(STATUTS[l.statut]),
+                                        l.rejoints !== null && l.statut === 'termine' ? t('{n} présents', { n: l.rejoints }) : null,
+                                    ]
+                                        .filter(Boolean)
+                                        .join(' · ')}
+                                />
+                            ))}
+                        </Liste>
+                    )}
+                </Section>
             </div>
         </AppLayout>
     );

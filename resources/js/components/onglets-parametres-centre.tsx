@@ -33,40 +33,46 @@ export default function OngletsParametresCentre() {
     const surLAccueil = url === '/center/parametres';
 
     return (
-        <nav aria-label={t('Paramètres du centre')} className="space-y-2">
+        // Sur telephone, l'accueil des parametres est deja une liste des rubriques :
+        // la barre n'y apparait qu'a partir de la tablette.
+        <nav aria-label={t('Paramètres du centre')} className={surLAccueil ? 'hidden md:block' : 'space-y-1'}>
             {!surLAccueil && (
                 <Link
                     href="/center/parametres"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                    className="-ml-1 inline-flex min-h-11 items-center gap-1 px-1 text-sm font-medium text-muted-foreground hover:text-foreground md:min-h-0"
                 >
-                    <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                     {t('Paramètres du centre')}
                 </Link>
             )}
-            {/* Defilement horizontal sur telephone plutot qu'un debordement de la page. */}
-            <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-                <ul className="flex w-max min-w-full gap-1 rounded-xl border border-border bg-card p-1">
-                    {visibles.map((o) => {
-                        const actif = url === o.url || url.startsWith(o.url + '/');
-                        const Icone = o.icone;
-                        return (
-                            <li key={o.url} className="shrink-0">
-                                <Link
-                                    href={o.url}
-                                    aria-current={actif ? 'page' : undefined}
-                                    className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
-                                        actif
-                                            ? 'bg-primary text-primary-foreground shadow-sm'
-                                            : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                                    }`}
-                                >
-                                    <Icone className="h-4 w-4" aria-hidden="true" />
-                                    {o.titre}
-                                </Link>
-                            </li>
-                        );
-                    })}
-                </ul>
+            {/* Defilement horizontal sur telephone, avec un degrade de bord qui montre qu'il y a la suite. */}
+            <div className="relative -mx-4 md:mx-0">
+                <div className="overflow-x-auto px-4 [scrollbar-width:none] md:px-0">
+                    <ul className="flex w-max min-w-full gap-1 border-b border-border md:rounded-xl md:border md:bg-card md:p-1">
+                        {visibles.map((o) => {
+                            const actif = url === o.url || url.startsWith(o.url + '/');
+                            const Icone = o.icone;
+                            return (
+                                <li key={o.url} className="shrink-0">
+                                    <Link
+                                        href={o.url}
+                                        aria-current={actif ? 'page' : undefined}
+                                        className={`relative flex min-h-11 items-center gap-1.5 px-3 text-sm font-semibold whitespace-nowrap transition-colors md:min-h-9 md:rounded-lg md:font-medium ${
+                                            actif
+                                                ? 'text-foreground md:bg-primary md:text-primary-foreground md:shadow-sm'
+                                                : 'text-muted-foreground hover:text-foreground md:hover:bg-muted'
+                                        }`}
+                                    >
+                                        <Icone className="h-4 w-4" aria-hidden="true" />
+                                        {o.titre}
+                                        {actif && <span aria-hidden className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-primary md:hidden" />}
+                                    </Link>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </div>
+                <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-background to-transparent md:hidden" />
             </div>
         </nav>
     );

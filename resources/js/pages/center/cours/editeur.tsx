@@ -58,6 +58,8 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
     );
     const [etat, setEtat] = useState<'ok' | 'en_cours' | 'erreur'>('ok');
     const [plusActions, setPlusActions] = useState(false);
+    // Telephone : le plan, puis la seance choisie en plein ecran (retour au plan en haut).
+    const [vueSeance, setVueSeance] = useState(false);
     const [erreur, setErreur] = useState<string | null>(null);
     const minuteries = useRef<Record<string, number>>({});
     const enVol = useRef(0);
@@ -214,7 +216,7 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
                         />
                     </div>
                     <div className="flex min-w-0 flex-col gap-2 lg:items-end">
-                        <span className="text-xs text-muted-foreground max-sm:sr-only" role="status" aria-live="polite">
+                        <span className="text-[13px] text-muted-foreground max-sm:sr-only" role="status" aria-live="polite">
                             {etat === 'en_cours' ? t('Enregistrement…') : etat === 'erreur' ? t('Non enregistré') : t('Enregistré')}
                         </span>
                         <div className="flex flex-wrap gap-2 lg:justify-end">
@@ -229,12 +231,12 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
                             </select>
                             <Button
                                 variant="outline"
-                                className="size-11 shrink-0 px-0 sm:hidden"
+                                className="h-11 shrink-0 gap-1 px-3 sm:hidden"
                                 aria-label={t('Plus d’actions')}
                                 aria-expanded={plusActions}
                                 onClick={() => setPlusActions((v) => !v)}
                             >
-                                <MoreHorizontal className="size-5" />
+                                <MoreHorizontal className="size-5" aria-hidden /> {t('Plus')}
                             </Button>
                             <span aria-hidden className="basis-full sm:hidden" />
                             <Button
@@ -252,13 +254,13 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
                     </div>
                 </div>
                 {p.statut === 'publie' && !p.classroom_id && (
-                    <p className="rounded-md bg-muted p-2 text-xs text-muted-foreground">{t('Un modèle n’est vu par aucun élève : dupliquez-le vers une classe.')}</p>
+                    <p className="rounded-md bg-muted p-2 text-[13px] text-muted-foreground">{t('Un modèle n’est vu par aucun élève : dupliquez-le vers une classe.')}</p>
                 )}
                 {erreur && <p className="rounded-md border border-destructive/40 bg-destructive/5 p-2 text-sm text-destructive" role="alert">{erreur}</p>}
 
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
                     {/* Plan : modules et seances */}
-                    <nav aria-label={t('Plan du parcours')} className="space-y-3">
+                    <nav aria-label={t('Plan du parcours')} className={`space-y-3 ${vueSeance ? 'max-lg:hidden' : ''}`}>
                         {p.modules.map((m, mi) => (
                             <div
                                 key={m.id}
@@ -314,16 +316,16 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
                                             className={`flex items-center gap-0.5 rounded-md px-1 text-base lg:gap-1 lg:py-1 lg:text-sm ${s.id === choisie ? 'bg-primary/10' : 'hover:bg-muted'}`}
                                         >
                                             <GripVertical className="hidden size-3.5 shrink-0 cursor-grab text-muted-foreground lg:block" />
-                                            <button type="button" onClick={() => setChoisie(s.id)} className="min-h-11 min-w-0 flex-1 truncate text-left lg:min-h-0" aria-current={s.id === choisie ? 'true' : undefined}>
+                                            <button type="button" onClick={() => { setChoisie(s.id); setVueSeance(true); }} className="min-h-11 min-w-0 flex-1 truncate text-left lg:min-h-0" aria-current={s.id === choisie ? 'true' : undefined}>
                                                 {s.titre}
                                             </button>
-                                            {s.statut === 'brouillon' && <Badge variant="secondary" className="shrink-0 text-xs">{t('Brouillon')}</Badge>}
+                                            {s.statut === 'brouillon' && <Badge variant="secondary" className="shrink-0 text-[12px]">{t('Brouillon')}</Badge>}
                                             <BoutonIcone label={t('Monter la séance')} onClick={() => si > 0 ? deplacerSeance(s.id, m.id, si - 1) : mi > 0 && deplacerSeance(s.id, p.modules[mi - 1].id, p.modules[mi - 1].seances.length)} disabled={si === 0 && mi === 0}><ArrowUp className="size-4 lg:size-3" /></BoutonIcone>
                                             <BoutonIcone label={t('Descendre la séance')} onClick={() => si < m.seances.length - 1 ? deplacerSeance(s.id, m.id, si + 1) : mi < p.modules.length - 1 && deplacerSeance(s.id, p.modules[mi + 1].id, 0)} disabled={si === m.seances.length - 1 && mi === p.modules.length - 1}><ArrowDown className="size-4 lg:size-3" /></BoutonIcone>
                                         </li>
                                     ))}
                                 </ul>
-                                <Button variant="ghost" size="sm" className="mt-1 w-full justify-start max-lg:h-10" onClick={() => executer(`/center/cours/modules/${m.id}/seances`, 'POST', {})}>
+                                <Button variant="ghost" size="sm" className="mt-1 w-full justify-start max-lg:h-11" onClick={() => executer(`/center/cours/modules/${m.id}/seances`, 'POST', {})}>
                                     <Plus className="size-3.5" /> {t('Ajouter une séance')}
                                 </Button>
                             </div>
@@ -334,7 +336,14 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
                     </nav>
 
                     {/* La seance choisie */}
-                    <div className="min-w-0">
+                    <div className={`min-w-0 ${vueSeance ? '' : 'max-lg:hidden'}`}>
+                        <button
+                            type="button"
+                            onClick={() => setVueSeance(false)}
+                            className="-ml-1 mb-2 inline-flex min-h-11 items-center gap-0.5 pr-2 text-[15px] font-medium text-muted-foreground hover:text-foreground lg:hidden"
+                        >
+                            <ChevronLeft className="h-4 w-4" aria-hidden /> {t('Plan du parcours')}
+                        </button>
                         {!seance ? (
                             <p className="rounded-lg border p-6 text-sm text-muted-foreground">{t('Choisissez ou ajoutez une séance.')}</p>
                         ) : (
@@ -372,7 +381,7 @@ export default function Editeur({ parcours: initial, classes, medias: mediasInit
 
 function BoutonIcone({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
     return (
-        <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className="inline-flex h-11 w-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30 lg:size-7">
+        <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30 lg:size-7">
             {children}
         </button>
     );
@@ -659,7 +668,7 @@ function EditeurBloc({ bloc: b, majBloc, medias, ajouterMedia, parcoursId, exerc
                         </Champ>
                     )}
                     {c.source !== 'media' && (c.seuil_visionnage ?? 0) > 0 && (
-                        <p className="text-xs text-muted-foreground sm:col-span-2">{t('Une vidéo YouTube ou Vimeo ne se mesure pas : l’élève peut la valider après la part demandée de sa durée.')}</p>
+                        <p className="text-[13px] text-muted-foreground sm:col-span-2">{t('Une vidéo YouTube ou Vimeo ne se mesure pas : l’élève peut la valider après la part demandée de sa durée.')}</p>
                     )}
                 </div>
             );
@@ -718,7 +727,7 @@ function EditeurBloc({ bloc: b, majBloc, medias, ajouterMedia, parcoursId, exerc
                         <Button type="button" variant="outline" size="sm" className="max-sm:h-10" onClick={() => creerExercice(b.id)}>
                             {t('Créer un nouvel exercice')}
                         </Button>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-1 text-[13px] text-muted-foreground">
                             {t('Tous les formats d’examen, écrit à la main ou avec l’IA. Il remplira ce bloc dès son enregistrement.')}
                         </p>
                     </div>
@@ -734,7 +743,7 @@ function EditeurBloc({ bloc: b, majBloc, medias, ajouterMedia, parcoursId, exerc
                         <Champ label={t('Mots minimum')}><input type="number" min={1} className={champ} value={c.mots_min ?? ''} onChange={(e) => maj({ mots_min: nombre(e.target.value) })} /></Champ>
                         <Champ label={t('Mots maximum')}><input type="number" min={1} className={champ} value={c.mots_max ?? ''} onChange={(e) => maj({ mots_max: nombre(e.target.value) })} /></Champ>
                     </div>
-                    <p className="text-xs text-muted-foreground">{t('La copie part dans « À corriger » du suivi, avec un premier avis automatique.')}</p>
+                    <p className="text-[13px] text-muted-foreground">{t('La copie part dans « À corriger » du suivi, avec un premier avis automatique.')}</p>
                 </div>
             );
         case 'oral':
@@ -744,7 +753,7 @@ function EditeurBloc({ bloc: b, majBloc, medias, ajouterMedia, parcoursId, exerc
                     <Champ label={t('Durée maximale d’enregistrement (s)')} className="sm:w-64">
                         <input type="number" min={10} max={900} className={champ} value={c.duree_max_secondes ?? 120} onChange={(e) => maj({ duree_max_secondes: nombre(e.target.value) })} />
                     </Champ>
-                    <p className="text-xs text-muted-foreground">{t('L’enregistrement part dans « À corriger » du suivi.')}</p>
+                    <p className="text-[13px] text-muted-foreground">{t('L’enregistrement part dans « À corriger » du suivi.')}</p>
                 </div>
             );
         case 'vocabulaire': {
@@ -830,7 +839,7 @@ function EditeurQuiz({ contenu: c, maj }: { contenu: any; maj: (p: Record<string
                     {q.type === 'trous' && (
                         <>
                             <textarea aria-label={t('Texte à trous')} rows={2} className={champ} value={q.texte} onChange={(e) => fixer(i, { texte: e.target.value })} placeholder="Ich [bin] müde. Er [hat|hatte] Zeit." />
-                            <p className="text-xs text-muted-foreground">{t('Mettez la réponse entre crochets : [bin]. Plusieurs réponses acceptées : [hat|hatte].')}</p>
+                            <p className="text-[13px] text-muted-foreground">{t('Mettez la réponse entre crochets : [bin]. Plusieurs réponses acceptées : [hat|hatte].')}</p>
                         </>
                     )}
                 </div>
@@ -863,7 +872,7 @@ function ChoixMedia({ types, valeur, onChange, medias, ajouterMedia, parcoursId 
                 </select>
             </Champ>
             <div className="flex flex-wrap items-center gap-2 text-xs">
-                <input type="file" accept={accept} aria-label={t('Envoyer un fichier')} onChange={(e) => setFichier(e.target.files?.[0] ?? null)} className="min-h-9 max-w-full text-xs" />
+                <input type="file" accept={accept} aria-label={t('Envoyer un fichier')} onChange={(e) => setFichier(e.target.files?.[0] ?? null)} className="min-h-11 max-w-full text-[13px]" />
                 <label className="flex min-h-9 items-center gap-1.5">
                     <input type="checkbox" className="size-5 shrink-0" checked={droits} onChange={(e) => setDroits(e.target.checked)} /> {t('J’ai les droits de diffuser ce fichier')}
                 </label>
@@ -935,11 +944,11 @@ function TexteRiche({ html, onChange, medias }: { html: string; onChange: (html:
         <div className="rounded-md border">
             <div className="flex flex-wrap gap-1 border-b bg-muted/40 p-1" role="toolbar" aria-label={t('Mise en forme')}>
                 {outils.map(([label, icone, action]) => (
-                    <button key={label} type="button" aria-label={label} title={label} onMouseDown={(e) => e.preventDefault()} onClick={action} className="inline-flex size-9 items-center justify-center rounded hover:bg-background lg:size-8">
+                    <button key={label} type="button" aria-label={label} title={label} onMouseDown={(e) => e.preventDefault()} onClick={action} className="inline-flex size-11 items-center justify-center rounded hover:bg-background lg:size-8">
                         {icone}
                     </button>
                 ))}
-                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('formatBlock', 'p')} className="min-h-9 rounded px-2 text-xs hover:bg-background lg:min-h-8">{t('Paragraphe')}</button>
+                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('formatBlock', 'p')} className="min-h-11 rounded px-2 text-[13px] hover:bg-background lg:min-h-8">{t('Paragraphe')}</button>
             </div>
             {image && (
                 <div className="flex flex-wrap items-center gap-2 border-b p-2 text-xs">

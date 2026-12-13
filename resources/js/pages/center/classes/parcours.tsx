@@ -1,13 +1,14 @@
 import { Illustration } from '@/components/illustration';
 import InputError from '@/components/input-error';
-import { Badge } from '@/components/ui/badge';
+import { AvatarInitiales } from '@/components/center/liste-centre';
+import { champ, LienRetour, Liste, Ligne, LigneVide, MenuActions, Onglets, Repli, Section } from '@/components/center/mobile-ui';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { instanceCourante } from '@/lib/instance';
 import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { Check, Plus, Search } from 'lucide-react';
+import { useRef, useState } from 'react';
 
 interface Etape {
     id: number;
@@ -63,8 +64,6 @@ interface Props {
 }
 
 const NIVEAUX = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-const champ =
-    'w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
 
 /** Une étape du parcours : titre, consigne, seuil, et les gestes pour la ranger. */
 function LigneEtape({ classroomId, etape, premiere, derniere }: { classroomId: number; etape: Etape; premiere: boolean; derniere: boolean }) {
@@ -91,74 +90,50 @@ function LigneEtape({ classroomId, etape, premiere, derniere }: { classroomId: n
     }
 
     return (
-        <li className="border-border rounded-lg border p-3">
-            {/* Sur téléphone, les gestes passent sous le titre : à côté, ils ne lui laissaient presque rien. */}
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
-                <div className="flex min-w-0 flex-1 items-start gap-3">
-                    <span className="bg-primary/10 text-primary mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold">
-                        {etape.numero}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold break-words sm:truncate">{etape.titre}</p>
-                        <p className="text-muted-foreground mt-0.5 flex flex-wrap gap-x-2 text-xs">
-                            <span>{t(etape.type)}</span>
-                            {etape.competence && <span>· {t(etape.competence)}</span>}
-                            {etape.niveau && <span>· {etape.niveau}</span>}
-                            {etape.kind === 'exercice' && <span>· {etape.source === 'centre' ? t('Exercice du centre') : t('Banque PrePla')}</span>}
-                            {etape.seuil_reussite && <span>· {t('Réussite ≥ {seuil} %', { seuil: etape.seuil_reussite })}</span>}
-                        </p>
-                        {etape.consigne && <p className="mt-1 text-xs">{etape.consigne}</p>}
-                        {!etape.jouable && (
-                            <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-300">
-                                {etape.kind === 'replay'
-                                    ? t(
-                                          "Vos élèves ne voient plus cette étape : le replay n'est plus publié, ou le live a été annulé. Republiez-le depuis le bilan du live, ou retirez l'étape.",
-                                      )
-                                    : t(
-                                          "Vos élèves ne voient plus cette étape : l'exercice n'appartient pas à l'examen actuel de la classe, ou il a été retiré. Retirez-la ou remplacez-la.",
-                                      )}
-                            </p>
-                        )}
-                    </div>
+        <li className="px-4 py-2.5 sm:px-3">
+            <div className="flex items-center gap-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[13px] font-bold text-primary">{etape.numero}</span>
+                <div className="min-w-0 flex-1">
+                    <p className="truncate text-[15px] font-semibold">{etape.titre}</p>
+                    <p className="truncate text-[13px] text-muted-foreground">
+                        {[
+                            t(etape.type),
+                            etape.competence ? t(etape.competence) : null,
+                            etape.niveau,
+                            etape.kind === 'exercice' ? (etape.source === 'centre' ? t('Centre') : t('PrePla')) : null,
+                            etape.seuil_reussite ? t('Réussite ≥ {seuil} %', { seuil: etape.seuil_reussite }) : null,
+                        ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                    </p>
                 </div>
-                <div className="flex shrink-0 items-center justify-end gap-0.5">
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        disabled={premiere}
-                        onClick={() => deplacer('haut')}
-                        aria-label={t("Monter l'étape {numero}", { numero: etape.numero })}
-                    >
-                        <ArrowUp size={16} />
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        disabled={derniere}
-                        onClick={() => deplacer('bas')}
-                        aria-label={t("Descendre l'étape {numero}", { numero: etape.numero })}
-                    >
-                        <ArrowDown size={16} />
-                    </Button>
-                    <Button variant="ghost" size="sm" onClick={() => setOuverte((o) => !o)} aria-expanded={ouverte}>
-                        {ouverte ? t('Fermer') : t('Modifier')}
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="text-rose-500 hover:text-rose-600"
-                        onClick={retirer}
-                        aria-label={t("Retirer l'étape {numero}", { numero: etape.numero })}
-                    >
-                        <Trash2 size={16} />
-                    </Button>
-                </div>
+                <MenuActions
+                    libelle={t("Actions de l'étape {numero}", { numero: etape.numero })}
+                    actions={[
+                        { libelle: ouverte ? t('Fermer') : t('Modifier'), onSelect: () => setOuverte((o) => !o) },
+                        { libelle: t('Monter'), onSelect: () => deplacer('haut'), desactive: premiere },
+                        { libelle: t('Descendre'), onSelect: () => deplacer('bas'), desactive: derniere },
+                        { libelle: t('Retirer du parcours'), onSelect: retirer, danger: true },
+                    ]}
+                />
             </div>
+            {etape.consigne && <p className="mt-1 pl-11 text-[13px]">{etape.consigne}</p>}
+            {!etape.jouable && (
+                <p className="mt-1 pl-11 text-[13px] font-medium text-amber-700 dark:text-amber-300">
+                    {etape.kind === 'replay'
+                        ? t(
+                              "Vos élèves ne voient plus cette étape : le replay n'est plus publié, ou le live a été annulé. Republiez-le depuis le bilan du live, ou retirez l'étape.",
+                          )
+                        : t(
+                              "Vos élèves ne voient plus cette étape : l'exercice n'appartient pas à l'examen actuel de la classe, ou il a été retiré. Retirez-la ou remplacez-la.",
+                          )}
+                </p>
+            )}
             {ouverte && (
-                <form onSubmit={enregistrer} className="border-border mt-3 grid gap-3 border-t pt-3">
+                <form onSubmit={enregistrer} className="mt-3 grid gap-3 border-t border-border pt-3">
                     <div className={`grid gap-3 ${etape.kind === 'exercice' ? 'sm:grid-cols-[1fr_9rem]' : ''}`}>
                         <div className="grid gap-1.5">
-                            <label htmlFor={`titre-${etape.id}`} className="text-xs font-semibold">
+                            <label htmlFor={`titre-${etape.id}`} className="text-sm font-medium">
                                 {t('Titre (facultatif)')}
                             </label>
                             <input
@@ -173,7 +148,7 @@ function LigneEtape({ classroomId, etape, premiere, derniere }: { classroomId: n
                         </div>
                         {etape.kind === 'exercice' && (
                             <div className="grid gap-1.5">
-                                <label htmlFor={`seuil-${etape.id}`} className="text-xs font-semibold">
+                                <label htmlFor={`seuil-${etape.id}`} className="text-sm font-medium">
                                     {t('Seuil de réussite')}
                                 </label>
                                 <input
@@ -191,7 +166,7 @@ function LigneEtape({ classroomId, etape, premiere, derniere }: { classroomId: n
                         )}
                     </div>
                     <div className="grid gap-1.5">
-                        <label htmlFor={`consigne-${etape.id}`} className="text-xs font-semibold">
+                        <label htmlFor={`consigne-${etape.id}`} className="text-sm font-medium">
                             {t("Consigne pour l'élève (facultatif)")}
                         </label>
                         <textarea
@@ -204,7 +179,7 @@ function LigneEtape({ classroomId, etape, premiere, derniere }: { classroomId: n
                         />
                         <InputError message={form.errors.consigne} />
                     </div>
-                    <p className="text-muted-foreground text-xs">
+                    <p className="text-[13px] text-muted-foreground">
                         {etape.kind === 'replay'
                             ? t("L'étape est faite quand l'élève a assisté au live ou ouvert le replay.")
                             : t(
@@ -212,7 +187,7 @@ function LigneEtape({ classroomId, etape, premiere, derniere }: { classroomId: n
                               )}
                     </p>
                     <div>
-                        <Button type="submit" size="sm" disabled={form.processing}>
+                        <Button type="submit" size="touch" className="w-full sm:w-auto" disabled={form.processing}>
                             {form.processing ? t('Enregistrement…') : t('Enregistrer')}
                         </Button>
                     </div>
@@ -234,25 +209,25 @@ function ExerciceAAjouter({ classroomId, exercice }: { classroomId: number; exer
         );
     }
     return (
-        <li className="border-border flex items-center justify-between gap-3 rounded-lg border p-2.5 text-sm">
+        <li className="flex min-h-14 items-center justify-between gap-3 px-4 py-2 sm:px-3">
             <div className="min-w-0">
-                <p className="truncate font-medium">{exercice.titre}</p>
-                <p className="text-muted-foreground truncate text-xs">
+                <p className="truncate text-[15px] font-medium">{exercice.titre}</p>
+                <p className="truncate text-[13px] text-muted-foreground">
                     {t(exercice.type)}
                     {exercice.competence && ` · ${t(exercice.competence)}`}
                     {exercice.niveau && ` · ${exercice.niveau}`}
                     {exercice.deja_pris && ` · ${t('déjà dans le parcours')}`}
                 </p>
             </div>
-            <Button variant="outline" size="sm" onClick={ajouter} disabled={envoi || exercice.deja_pris} className="shrink-0">
-                {exercice.deja_pris ? (
-                    t('Déjà ajouté')
-                ) : (
-                    <>
-                        <Plus size={14} /> {t('Ajouter')}
-                    </>
-                )}
-            </Button>
+            {exercice.deja_pris ? (
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center text-emerald-600 dark:text-emerald-400" title={t('Déjà ajouté')}>
+                    <Check className="h-5 w-5" aria-label={t('Déjà ajouté')} role="img" />
+                </span>
+            ) : (
+                <Button variant="outline" size="icon" onClick={ajouter} disabled={envoi} className="h-11 w-11 shrink-0 rounded-full" aria-label={t('Ajouter « {titre} »', { titre: exercice.titre })}>
+                    <Plus className="size-5" />
+                </Button>
+            )}
         </li>
     );
 }
@@ -269,23 +244,23 @@ function ReplayAAjouter({ classroomId, replay }: { classroomId: number; replay: 
         );
     }
     return (
-        <li className="border-border flex items-center justify-between gap-3 rounded-lg border p-2.5 text-sm">
+        <li className="flex min-h-14 items-center justify-between gap-3 px-4 py-2 sm:px-3">
             <div className="min-w-0">
-                <p className="truncate font-medium">{replay.titre}</p>
-                <p className="text-muted-foreground truncate text-xs">
+                <p className="truncate text-[15px] font-medium">{replay.titre}</p>
+                <p className="truncate text-[13px] text-muted-foreground">
                     {t('Replay de live')} · {new Date(replay.date).toLocaleDateString(locale)}
                     {replay.deja_pris && ` · ${t('déjà dans le parcours')}`}
                 </p>
             </div>
-            <Button variant="outline" size="sm" onClick={ajouter} disabled={envoi || replay.deja_pris} className="shrink-0">
-                {replay.deja_pris ? (
-                    t('Déjà ajouté')
-                ) : (
-                    <>
-                        <Plus size={14} /> {t('Ajouter')}
-                    </>
-                )}
-            </Button>
+            {replay.deja_pris ? (
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center text-emerald-600 dark:text-emerald-400" title={t('Déjà ajouté')}>
+                    <Check className="h-5 w-5" aria-label={t('Déjà ajouté')} role="img" />
+                </span>
+            ) : (
+                <Button variant="outline" size="icon" onClick={ajouter} disabled={envoi} className="h-11 w-11 shrink-0 rounded-full" aria-label={t('Ajouter « {titre} »', { titre: replay.titre })}>
+                    <Plus className="size-5" />
+                </Button>
+            )}
         </li>
     );
 }
@@ -313,6 +288,7 @@ export default function ParcoursDeClasse({
     const [source, setSource] = useState<'prepla' | 'centre' | 'replays'>('prepla');
     const [recherche, setRecherche] = useState(filtres);
     const [copieDepuis, setCopieDepuis] = useState('');
+    const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     function chercher(e?: React.FormEvent, valeurs = recherche) {
         e?.preventDefault();
@@ -334,152 +310,133 @@ export default function ParcoursDeClasse({
         }
     }
 
+    const mascotte = instanceCourante().mascotte;
+
     return (
         <AppLayout>
             <Head title={t('Parcours · {classe}', { classe: classroom.name })} />
-            <div className="mx-auto w-full max-w-3xl space-y-5 p-4 md:p-6">
+            <div className="mx-auto w-full max-w-3xl space-y-4 p-4 md:p-6">
                 <div>
-                    <Link href={route('center.classes.show', classroom.id)} className="text-muted-foreground hover:text-foreground text-sm">
-                        ← {classroom.name}
-                    </Link>
-                    <h1 className="mt-1 text-2xl font-bold tracking-tight">{t('Parcours de la classe')}</h1>
-                    <p className="text-muted-foreground text-sm">
+                    <LienRetour href={route('center.classes.show', classroom.id)}>{classroom.name}</LienRetour>
+                    <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t('Parcours de la classe')}</h1>
+                    <p className="mt-0.5 text-sm text-muted-foreground">
                         {classroom.level ?? t('Niveau libre')} · {classroom.exam ?? t('Examen par défaut')}
                     </p>
                 </div>
 
                 {!contenuCentre && (
-                    <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
-                        {t('Votre espace utilise le')} <strong>{t('parcours PrePla par défaut')}</strong>
-                        {t(' : vos élèves ne voient pas encore ce parcours.')}{' '}
+                    <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+                        <p>{t('Vos élèves suivent encore le parcours PrePla par défaut : ils ne voient pas celui-ci.')}</p>
                         {peutChangerLeReglage ? (
-                            <Link href={`${route('center.personnalisation.edit')}#contenu-eleves`} className="font-semibold underline">
-                                {t('Passer au « Parcours créé par le centre »')}
-                            </Link>
+                            <Button asChild size="touch" variant="outline" className="w-full border-amber-400 bg-background sm:w-auto">
+                                <Link href={`${route('center.personnalisation.edit')}#contenu-eleves`}>{t('Utiliser le parcours du centre')}</Link>
+                            </Button>
                         ) : (
-                            t('Le responsable de l’espace peut passer au « Parcours créé par le centre ».')
+                            <p>{t('Le responsable de l’espace peut passer au « Parcours créé par le centre ».')}</p>
                         )}
                     </div>
                 )}
 
                 {flash?.success && (
-                    <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
+                    <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
                         {flash.success}
                     </div>
                 )}
                 <InputError message={errors?.exercise_id} />
                 <InputError message={errors?.live_session_id} />
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-base">{t('Étapes ({n})', { n: etapes.length })}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                        {etapes.length === 0 ? (
-                            <div className="text-center">
-                            <Illustration src="/illustrations/centre/parcours-vide.webp" alt="" size={112} className="mb-2" />
-                            <p className="text-muted-foreground text-sm">
-                                {t("Aucune étape pour le moment. Ajoutez des exercices ci-dessous, dans l'ordre où vos élèves doivent les faire.")}
-                            </p>
-                            </div>
-                        ) : (
-                            <ol className="space-y-2">
-                                {etapes.map((etape, i) => (
-                                    <LigneEtape
-                                        key={etape.id}
-                                        classroomId={classroom.id}
-                                        etape={etape}
-                                        premiere={i === 0}
-                                        derniere={i === etapes.length - 1}
-                                    />
-                                ))}
-                            </ol>
-                        )}
-                        {autresClasses.length > 0 && (
-                            <div className="border-border flex flex-wrap items-end gap-2 border-t pt-3">
-                                <div className="grid min-w-[12rem] flex-1 gap-1.5">
-                                    <label htmlFor="copier-depuis" className="text-xs font-semibold">
-                                        {t("Copier le parcours d'une autre classe")}
-                                    </label>
-                                    <select id="copier-depuis" className={champ} value={copieDepuis} onChange={(e) => setCopieDepuis(e.target.value)}>
-                                        <option value="">{t('Choisir une classe')}</option>
-                                        {autresClasses.map((c) => (
-                                            <option key={c.id} value={c.id}>
-                                                {c.name} ({t(c.etapes > 1 ? '{n} étapes' : '{n} étape', { n: c.etapes })})
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <Button variant="outline" onClick={copier} disabled={!copieDepuis}>
+                <Section titre={t('Étapes ({n})', { n: etapes.length })}>
+                    {etapes.length === 0 ? (
+                        <div className="flex items-center gap-3 py-1">
+                            {mascotte && <Illustration src="/illustrations/centre/parcours-vide.webp" alt="" size={64} />}
+                            <p className="text-[15px] text-muted-foreground">{t('Aucune étape. Ajoutez des exercices ci-dessous, dans l’ordre voulu.')}</p>
+                        </div>
+                    ) : (
+                        <Liste>
+                            {etapes.map((etape, i) => (
+                                <LigneEtape key={etape.id} classroomId={classroom.id} etape={etape} premiere={i === 0} derniere={i === etapes.length - 1} />
+                            ))}
+                        </Liste>
+                    )}
+                    {autresClasses.length > 0 && (
+                        <Repli titre={t("Copier le parcours d'une autre classe")}>
+                            <div className="flex gap-2">
+                                <label htmlFor="copier-depuis" className="sr-only">
+                                    {t("Copier le parcours d'une autre classe")}
+                                </label>
+                                <select id="copier-depuis" className={champ} value={copieDepuis} onChange={(e) => setCopieDepuis(e.target.value)}>
+                                    <option value="">{t('Choisir une classe')}</option>
+                                    {autresClasses.map((c) => (
+                                        <option key={c.id} value={c.id}>
+                                            {c.name} ({t(c.etapes > 1 ? '{n} étapes' : '{n} étape', { n: c.etapes })})
+                                        </option>
+                                    ))}
+                                </select>
+                                <Button variant="outline" size="touch" onClick={copier} disabled={!copieDepuis}>
                                     {t('Copier')}
                                 </Button>
                             </div>
-                        )}
-                    </CardContent>
-                </Card>
+                        </Repli>
+                    )}
+                </Section>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-base">{t('Ajouter une étape')}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                        <div
-                            role="tablist"
-                            aria-label={t('Origine des exercices')}
-                            className="border-border inline-flex rounded-lg border p-0.5 text-sm"
-                        >
-                            {(['prepla', 'centre', 'replays'] as const).map((s) => (
-                                <button
-                                    key={s}
-                                    role="tab"
-                                    aria-selected={source === s}
-                                    onClick={() => setSource(s)}
-                                    className={`rounded-md px-3 py-1.5 ${source === s ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-                                >
-                                    {s === 'prepla'
-                                        ? t('Banque PrePla')
-                                        : s === 'centre'
-                                          ? t('Exercices du centre ({n})', { n: exercicesCentre.length })
-                                          : t('Replays de live ({n})', { n: replays.length })}
-                                </button>
-                            ))}
-                        </div>
+                <Section titre={t('Ajouter une étape')}>
+                    <Onglets
+                        libelle={t('Origine des exercices')}
+                        valeur={source}
+                        onChange={setSource}
+                        onglets={[
+                            { valeur: 'prepla', libelle: t('PrePla') },
+                            { valeur: 'centre', libelle: t('Centre'), compte: exercicesCentre.length },
+                            { valeur: 'replays', libelle: t('Replays'), compte: replays.length },
+                        ]}
+                    />
 
-                        {source === 'replays' ? (
-                            replays.length === 0 ? (
-                                <p className="text-muted-foreground text-sm">
-                                    {t(
-                                        "Aucun replay publié pour cette classe. Après un live, collez le lien de l'enregistrement dans son bilan et publiez le replay.",
-                                    )}{' '}
-                                    <Link
-                                        href={route('center.lives.index', { classe: classroom.id })}
-                                        className="text-primary font-semibold hover:underline"
-                                    >
-                                        {t('Live class')}
-                                    </Link>
-                                </p>
-                            ) : (
-                                <ul className="space-y-2">
-                                    {replays.map((r) => (
-                                        <ReplayAAjouter key={r.id} classroomId={classroom.id} replay={r} />
-                                    ))}
-                                </ul>
-                            )
-                        ) : source === 'prepla' ? (
-                            <>
-                                <form onSubmit={chercher} className="grid gap-2 sm:grid-cols-[1fr_11rem_7rem_auto]">
+                    {source === 'replays' ? (
+                        replays.length === 0 ? (
+                            <p className="py-2 text-[15px] text-muted-foreground">
+                                {t("Aucun replay publié pour cette classe. Après un live, collez le lien de l'enregistrement dans son bilan et publiez le replay.")}{' '}
+                                <Link href={route('center.lives.index', { classe: classroom.id })} className="font-semibold text-primary hover:underline">
+                                    {t('Live class')}
+                                </Link>
+                            </p>
+                        ) : (
+                            <Liste>
+                                {replays.map((r) => (
+                                    <ReplayAAjouter key={r.id} classroomId={classroom.id} replay={r} />
+                                ))}
+                            </Liste>
+                        )
+                    ) : source === 'prepla' ? (
+                        <>
+                            <form onSubmit={chercher} className="space-y-2">
+                                <label className="relative block">
+                                    <span className="sr-only">{t('Rechercher un exercice')}</span>
+                                    <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
                                     <input
-                                        aria-label={t('Rechercher un exercice')}
+                                        type="search"
                                         placeholder={t('Rechercher (titre, format)')}
-                                        className={champ}
+                                        className={`${champ} pl-9`}
                                         value={recherche.q}
-                                        onChange={(e) => setRecherche({ ...recherche, q: e.target.value })}
+                                        onChange={(e) => {
+                                            const valeurs = { ...recherche, q: e.target.value };
+                                            setRecherche(valeurs);
+                                            // Recherche instantanee : on attend une courte pause dans la frappe.
+                                            if (minuteur.current) clearTimeout(minuteur.current);
+                                            minuteur.current = setTimeout(() => chercher(undefined, valeurs), 350);
+                                        }}
                                     />
+                                </label>
+                                <div className="grid grid-cols-2 gap-2">
                                     <select
                                         aria-label={t('Compétence')}
                                         className={champ}
                                         value={recherche.competence}
-                                        onChange={(e) => chercher(undefined, { ...recherche, competence: e.target.value })}
+                                        onChange={(e) => {
+                                            const valeurs = { ...recherche, competence: e.target.value };
+                                            setRecherche(valeurs);
+                                            chercher(undefined, valeurs);
+                                        }}
                                     >
                                         <option value="">{t('Toutes compétences')}</option>
                                         {competences.map((c) => (
@@ -492,7 +449,11 @@ export default function ParcoursDeClasse({
                                         aria-label={t('Niveau')}
                                         className={champ}
                                         value={recherche.niveau}
-                                        onChange={(e) => chercher(undefined, { ...recherche, niveau: e.target.value })}
+                                        onChange={(e) => {
+                                            const valeurs = { ...recherche, niveau: e.target.value };
+                                            setRecherche(valeurs);
+                                            chercher(undefined, valeurs);
+                                        }}
                                     >
                                         <option value="">{t('Tous niveaux')}</option>
                                         {NIVEAUX.map((n) => (
@@ -501,72 +462,67 @@ export default function ParcoursDeClasse({
                                             </option>
                                         ))}
                                     </select>
-                                    <Button type="submit" variant="outline">
-                                        {t('Chercher')}
-                                    </Button>
-                                </form>
-                                <p className="text-muted-foreground text-xs">
-                                    {classroom.exam
-                                        ? t("Les exercices PrePla de l'examen de la classe ({examen}), au niveau de la classe par défaut.", {
-                                              examen: classroom.exam,
-                                          })
-                                        : t("Les exercices PrePla de l'examen de la classe, au niveau de la classe par défaut.")}
-                                </p>
-                                {banque.length === 0 ? (
-                                    <p className="text-muted-foreground text-sm">{t('Aucun exercice ne correspond.')}</p>
-                                ) : (
-                                    <ul className="space-y-2">
-                                        {banque.map((e) => (
-                                            <ExerciceAAjouter key={e.id} classroomId={classroom.id} exercice={e} />
-                                        ))}
-                                    </ul>
-                                )}
-                            </>
-                        ) : exercicesCentre.length === 0 ? (
-                            <p className="text-muted-foreground text-sm">
-                                {t("Votre centre n'a pas encore d'exercice.")}{' '}
-                                <Link href={route('center.exercises.create')} className="text-primary font-semibold hover:underline">
-                                    {t('Créer un exercice')}
-                                </Link>
+                                </div>
+                            </form>
+                            <p className="text-[13px] text-muted-foreground">
+                                {classroom.exam
+                                    ? t("Les exercices PrePla de l'examen de la classe ({examen}), au niveau de la classe par défaut.", { examen: classroom.exam })
+                                    : t("Les exercices PrePla de l'examen de la classe, au niveau de la classe par défaut.")}
                             </p>
-                        ) : (
-                            <ul className="space-y-2">
-                                {exercicesCentre.map((e) => (
-                                    <ExerciceAAjouter key={e.id} classroomId={classroom.id} exercice={e} />
-                                ))}
-                            </ul>
-                        )}
-                    </CardContent>
-                </Card>
+                            {banque.length === 0 ? (
+                                <LigneVide>{t('Aucun exercice ne correspond.')}</LigneVide>
+                            ) : (
+                                <Liste>
+                                    {banque.map((e) => (
+                                        <ExerciceAAjouter key={e.id} classroomId={classroom.id} exercice={e} />
+                                    ))}
+                                </Liste>
+                            )}
+                        </>
+                    ) : exercicesCentre.length === 0 ? (
+                        <p className="py-2 text-[15px] text-muted-foreground">
+                            {t("Votre centre n'a pas encore d'exercice.")}{' '}
+                            <Link href={route('center.exercises.create')} className="font-semibold text-primary hover:underline">
+                                {t('Créer un exercice')}
+                            </Link>
+                        </p>
+                    ) : (
+                        <Liste>
+                            {exercicesCentre.map((e) => (
+                                <ExerciceAAjouter key={e.id} classroomId={classroom.id} exercice={e} />
+                            ))}
+                        </Liste>
+                    )}
+                </Section>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-base">{t('Avancement des élèves')}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2">
-                        {avancement.length === 0 && <p className="text-muted-foreground text-sm">{t('Aucun élève dans cette classe.')}</p>}
-                        {avancement.map((a) => (
-                            <div
-                                key={a.id}
-                                className="border-border flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg border p-2.5 text-sm"
-                            >
-                                <Link href={route('center.students.show', a.id)} className="min-w-0 flex-1 truncate font-medium hover:underline">
-                                    {a.name}
-                                </Link>
-                                <span className="text-muted-foreground text-xs">
-                                    {a.total === 0
-                                        ? '—'
-                                        : a.actuelle
-                                          ? t('Étape {numero} : {titre}', { numero: a.actuelle.numero, titre: a.actuelle.titre })
-                                          : t('Parcours terminé')}
-                                </span>
-                                <Badge variant={a.total > 0 && a.faites === a.total ? 'default' : 'secondary'} className="tabular-nums">
-                                    {t(a.total > 1 ? '{faites}/{total} étapes' : '{faites}/{total} étape', { faites: a.faites, total: a.total })}
-                                </Badge>
-                            </div>
-                        ))}
-                    </CardContent>
-                </Card>
+                <Section titre={t('Avancement des élèves')}>
+                    {avancement.length === 0 ? (
+                        <LigneVide>{t('Aucun élève dans cette classe.')}</LigneVide>
+                    ) : (
+                        <Liste>
+                            {avancement.map((a) => (
+                                <Ligne
+                                    key={a.id}
+                                    href={route('center.students.show', a.id)}
+                                    debut={<AvatarInitiales nom={a.name} />}
+                                    titre={a.name}
+                                    meta={
+                                        a.total === 0
+                                            ? '—'
+                                            : a.actuelle
+                                              ? t('Étape {numero} : {titre}', { numero: a.actuelle.numero, titre: a.actuelle.titre })
+                                              : t('Parcours terminé')
+                                    }
+                                    fin={
+                                        <span className={`text-[13px] font-semibold tabular-nums ${a.total > 0 && a.faites === a.total ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'}`}>
+                                            {t('{faites}/{total}', { faites: a.faites, total: a.total })}
+                                        </span>
+                                    }
+                                />
+                            ))}
+                        </Liste>
+                    )}
+                </Section>
             </div>
         </AppLayout>
     );

@@ -3,7 +3,8 @@ import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { useAttenteLeconSuivante } from "@/components/generation-en-cours";
 import { useEffect, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { Renard } from '@/components/renard';
+import { ArrowRight, Check, ChevronRight } from 'lucide-react';
 
 interface Objective {
     order: number;
@@ -44,7 +45,6 @@ interface Props {
 const OXFORD = '#1A2B48';
 const SKY = '#4A90E2';
 const GOLD = '#F5A623';
-// Vert assez fonce pour porter un texte blanc (5,3:1) ; l'ancien #48b77b tenait 2,5:1.
 const GREEN = '#23794a';
 
 const categoryLabels: Record<string, string> = {
@@ -72,6 +72,27 @@ const categoryLabels: Record<string, string> = {
     'speaking.accuracy': 'Précision orale',
 };
 
+// Les morceaux d'un concept écrit en anglais (« level_exam.b1 », « reading ») :
+// traduits un par un quand le concept n'a pas de libellé complet.
+const segmentLabels: Record<string, string> = {
+    level_exam: 'Examen de niveau',
+    'level-exam': 'Examen de niveau',
+    placement: 'Test de niveau',
+    review: 'Révision',
+    revision: 'Révision',
+    consolidation: 'Consolidation',
+    reading: 'Lecture',
+    listening: 'Écoute',
+    writing: 'Écriture',
+    speaking: 'Expression orale',
+    grammar: 'Grammaire',
+    vocabulary: 'Vocabulaire',
+    pronunciation: 'Prononciation',
+    spelling: 'Orthographe',
+    punctuation: 'Ponctuation',
+    coherence: 'Cohérence',
+};
+
 const categoryColors: Record<string, string> = {
     grammar: '#E74C3C',
     vocabulary: '#9B59B6',
@@ -93,10 +114,23 @@ function getCategoryLabel(cat: string): string {
     const label = categoryLabels[cat];
     if (label) return label;
     
-    // Fallback: format dot notation nicely
-    return cat.split('.')
-        .map(segment => segment.charAt(0).toUpperCase() + segment.slice(1).replace(/_/g, ' '))
-        .join(' › ');
+    // Sinon, chaque morceau traduit s'il est connu ; les niveaux CECRL en majuscules.
+    return cat
+        .split('.')
+        .map((segment) => {
+            const cle = segment.toLowerCase();
+            if (segmentLabels[cle]) return segmentLabels[cle];
+            if (/^[abc][12]$/.test(cle)) return cle.toUpperCase();
+            const texte = segment.replace(/[_-]/g, ' ');
+            return texte.charAt(0).toUpperCase() + texte.slice(1);
+        })
+        .join(' · ');
+}
+
+/** Deux libellés qui disent la même chose, à la ponctuation et la casse près. */
+function memeTexte(a: string, b: string | null | undefined): boolean {
+    const n = (x: string) => x.toLowerCase().replace(/[^a-z0-9à-ÿ]/g, '');
+    return n(a) === n(b ?? '');
 }
 
 export default function LearningIndex({ lessons, skeleton, errorStats }: Props) {
@@ -113,34 +147,38 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
 
     return (
         <AppLayout>
-            <Head title="Mon Parcours" />
+            <Head title="Mon parcours" />
             {attenteLecon}
             <div className="mx-auto max-w-2xl px-4 pt-3 pb-6 sm:py-8">
                 {/* En-tete court : le bouton de la prochaine lecon arrive tout de suite. */}
                 <div className="mb-3" style={stagger(0)}>
-                    <h1 className="text-[22px] font-bold tracking-tight text-foreground">Mon Parcours</h1>
-                    <p className="text-[14px] text-muted-foreground">Chaque leçon s’adapte à tes progrès.</p>
+                    <h1 className="text-xl font-black tracking-tight text-foreground sm:text-2xl">Mon parcours</h1>
+                    <p className="text-sm text-muted-foreground">Chaque leçon s’adapte à tes progrès.</p>
                 </div>
 
-                {/* Prochaine lecon : l'action principale, visible sans defiler */}
-                <div className="mb-5" style={stagger(1)}>
+                {/* Prochaine leçon : le même bandeau que l'accueil (bleu nuit, renard, bouton blanc). */}
+                <div className="mb-5 overflow-hidden rounded-2xl bg-gradient-to-br from-[#193b67] via-[#173458] to-[#14243e] p-4 text-white sm:p-6" style={stagger(1)}>
+                    <div className="flex items-start gap-3">
+                        <div className="min-w-0 flex-1">
+                            <p className="text-[13px] font-semibold text-blue-100">Prochaine leçon</p>
+                            <p className="mt-0.5 text-xl leading-snug font-extrabold tracking-tight break-words text-white">
+                                {skeleton?.current_objective?.title || 'Commencer mon apprentissage'}
+                            </p>
+                            {/* La notion, si elle dit autre chose que le titre (« Examen de niveau B1 » deux fois sinon). */}
+                            {skeleton?.current_objective?.concept &&
+                                memeTexte(getCategoryLabel(skeleton.current_objective.concept), skeleton.current_objective.title) === false && (
+                                    <p className="mt-1 text-sm text-blue-100/90">{getCategoryLabel(skeleton.current_objective.concept)}</p>
+                                )}
+                        </div>
+                        <Renard pose="encourage" size={120} decoratif className="mx-0 h-20 w-16 shrink-0" />
+                    </div>
                     <Link
                         href="/lessons/next"
                         onClick={attendreLecon}
-                        className="group flex min-h-[72px] items-center gap-3 rounded-2xl bg-primary px-4 py-3 text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                        data-action-principale
+                        className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 text-base font-bold text-[#193b67] transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:inline-flex sm:w-auto sm:px-6"
                     >
-                        <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold uppercase tracking-wide opacity-90">Prochaine leçon</p>
-                            <p className="mt-0.5 text-[17px] font-bold leading-snug break-words">
-                                {skeleton?.current_objective?.title || 'Commencer mon apprentissage'}
-                            </p>
-                            {skeleton?.current_objective?.concept && (
-                                <p className="mt-0.5 text-[13px] opacity-90">{getCategoryLabel(skeleton.current_objective.concept)}</p>
-                            )}
-                        </div>
-                        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-foreground/15" aria-hidden="true">
-                            <ChevronRight className="size-6 transition-transform group-hover:translate-x-0.5" />
-                        </span>
+                        {skeleton?.current_objective ? 'Commencer la leçon' : 'C’est parti'} <ArrowRight className="size-5" aria-hidden="true" />
                     </Link>
                 </div>
 
@@ -157,11 +195,18 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                                 style={{ width: mounted ? `${skeleton.progress_percent}%` : '0%' }}
                             />
                         </div>
+                        {/* Une seule mention « prioritaire » : les objectifs urgents sont marqués d'un point. */}
+                        {skeleton.objectives.some((o) => o.priority === 'high' && o.status !== 'done') && (
+                            <p className="mb-1 flex items-center gap-2 text-[13px] text-muted-foreground">
+                                <span className="size-2 shrink-0 rounded-full bg-amber-500" aria-hidden="true" /> Point orange : à travailler en priorité
+                            </p>
+                        )}
                         <ol className="divide-y divide-border">
                             {skeleton.objectives.map((obj, i) => {
                                 const isDone = obj.status === 'done';
                                 const isCurrent = obj.status === 'current';
                                 const isSkipped = obj.status === 'skipped';
+                                const prioritaire = obj.priority === 'high' && !isDone && !isSkipped;
                                 return (
                                     <li
                                         key={i}
@@ -169,24 +214,20 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                                         className={`flex min-h-11 min-w-0 items-center gap-3 py-1.5 ${isCurrent ? 'font-semibold' : ''}`}
                                     >
                                         <span
-                                            className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${isDone ? 'text-white' : isCurrent ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
-                                            style={isDone ? { background: GREEN } : undefined}
+                                            className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${isDone ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200' : isCurrent ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
                                             aria-hidden="true"
                                         >
-                                            {isDone ? '✓' : isSkipped ? '—' : (obj.order !== undefined ? obj.order + 1 : i + 1)}
+                                            {isDone ? <Check className="size-3.5" strokeWidth={3} /> : isSkipped ? '—' : obj.order !== undefined ? obj.order + 1 : i + 1}
                                         </span>
                                         <p
-                                            className={`min-w-0 flex-1 truncate text-[15px] ${isDone ? 'text-muted-foreground' : isCurrent ? 'text-primary-texte' : 'text-foreground'}`}
-                                            style={{ textDecoration: isDone || isSkipped ? 'line-through' : 'none' }}
+                                            className={`min-w-0 flex-1 truncate text-[15px] ${isDone || isSkipped ? 'text-muted-foreground' : isCurrent ? 'text-primary-texte' : 'text-foreground'}`}
                                         >
                                             {obj.title}
                                             {isDone && <span className="sr-only"> (fait)</span>}
+                                            {isSkipped && <span className="sr-only"> (passé)</span>}
+                                            {prioritaire && <span className="sr-only"> (prioritaire)</span>}
                                         </p>
-                                        {obj.priority === 'high' && (
-                                            <span className="shrink-0 rounded bg-red-100 px-1.5 py-0.5 text-xs font-bold text-red-800 dark:bg-red-950/60 dark:text-red-200">
-                                                Priorité
-                                            </span>
-                                        )}
+                                        {prioritaire && <span className="size-2 shrink-0 rounded-full bg-amber-500" aria-hidden="true" />}
                                     </li>
                                 );
                             })}

@@ -1,113 +1,193 @@
-import { Head } from '@inertiajs/react';
+import { ArtIcon } from '@/components/art-icon';
+import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-function Icon({ name, size = 20, className, style }: { name: string; size?: number; className?: string; style?: React.CSSProperties }) {
-    return <img src={`/icons/${name}.png`} alt="" width={size} height={size} className={className} style={{ objectFit: 'contain', ...style }} />;
-}
-import type { UserProfile, ExerciseAttempt } from '@/types';
+import { competence, ilYA } from '@/lib/suivi';
+import { nomDuType } from '@/lib/types-exercice';
+import type { ExerciseAttempt, UserProfile } from '@/types';
+import { Head, Link } from '@inertiajs/react';
+import { ChevronRight } from 'lucide-react';
 
 interface Props {
     profile: UserProfile | null;
     recentAttempts: ExerciseAttempt[];
 }
 
+const ICONES: Record<string, { icone: string; ton: 'blue' | 'mint' | 'amber' | 'rose' }> = {
+    reading: { icone: 'book', ton: 'blue' },
+    listening: { icone: 'listening', ton: 'mint' },
+    writing: { icone: 'writing', ton: 'rose' },
+    speaking: { icone: 'speaking', ton: 'amber' },
+};
+
+/** Le pourcentage d'une tentative, ou null si elle n'est pas (encore) notée. */
+function pourcentage(attempt: ExerciseAttempt): number | null {
+    if (attempt.accuracy_percent === null || attempt.accuracy_percent === undefined) return null;
+    const n = Number(attempt.accuracy_percent);
+    return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : null;
+}
+
+function couleurScore(p: number | null): string {
+    if (p === null) return 'bg-muted text-muted-foreground';
+    if (p >= 80) return 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200';
+    if (p >= 50) return 'bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200';
+    return 'bg-rose-50 text-rose-800 dark:bg-rose-950/50 dark:text-rose-200';
+}
+
+const ligne =
+    'hover:bg-muted/50 focus-visible:ring-ring flex items-center gap-3 px-3 py-2 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset';
+
 export default function Recommendations({ profile, recentAttempts }: Props) {
-    const avgAccuracy = recentAttempts.length > 0
-        ? recentAttempts.reduce((sum, a) => sum + (a.accuracy_percent ?? 0), 0) / recentAttempts.length
-        : 0;
+    const notees = recentAttempts.map((a) => ({ a, p: pourcentage(a) })).filter((x): x is { a: ExerciseAttempt; p: number } => x.p !== null);
+    // Pas de « NaN % » : sans tentative notée, on affiche un tiret.
+    const moyenne = notees.length > 0 ? notees.reduce((s, x) => s + x.p, 0) / notees.length : null;
+
+    // Les conseils : les types d'exercice les moins réussis, du plus faible au moins faible.
+    const parType = new Map<number, { attempt: ExerciseAttempt; total: number; nb: number }>();
+    for (const { a, p } of notees) {
+        const typeId = a.exercise?.exercise_type_id;
+        if (!typeId || !a.exercise?.exam_id) continue;
+        const cur = parType.get(typeId) ?? { attempt: a, total: 0, nb: 0 };
+        cur.total += p;
+        cur.nb += 1;
+        parType.set(typeId, cur);
+    }
+    const conseils = [...parType.values()]
+        .map((x) => ({ ...x, moyenne: x.total / x.nb }))
+        .filter((x) => x.moyenne < 80)
+        .sort((a, b) => a.moyenne - b.moyenne)
+        .slice(0, 3);
+
+    const dernieres = recentAttempts.slice(0, 5);
 
     return (
         <AppLayout>
-            <Head title="Recommandations IA" />
-            <div className="space-y-6 p-4 md:p-6">
+            <Head title="Mes conseils" />
+            <div className="mx-auto w-full max-w-2xl space-y-5 px-4 pt-4 pb-6 sm:py-8">
                 <div>
-                    <h1 className="text-2xl font-bold">Recommandations d'étude</h1>
-                    <p className="text-muted-foreground">
-                        Suggestions personnalisées basées sur tes performances
-                    </p>
+                    <h1 className="text-foreground text-xl leading-tight font-bold">Mes conseils</h1>
+                    <p className="text-muted-foreground mt-0.5 text-sm">D’après tes derniers exercices.</p>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-3">
-                    <Card>
-                        <CardContent className="flex flex-col items-center py-6">
-                            <Icon name="target" size={32} className="text-blue-500" />
-                            <p className="mt-2 text-2xl font-bold">{profile?.current_level ?? '—'}</p>
-                            <p className="text-sm text-muted-foreground">Niveau actuel</p>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardContent className="flex flex-col items-center py-6">
-                            <Icon name="trending-up" size={32} className="text-green-500" />
-                            <p className="mt-2 text-2xl font-bold">{avgAccuracy.toFixed(0)}%</p>
-                            <p className="text-sm text-muted-foreground">Précision moyenne (10 derniers)</p>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardContent className="flex flex-col items-center py-6">
-                            <Icon name="lightbulb" size={32} className="text-yellow-500" />
-                            <p className="mt-2 text-2xl font-bold">{recentAttempts.length}</p>
-                            <p className="text-sm text-muted-foreground">Exercices récents</p>
-                        </CardContent>
-                    </Card>
-                </div>
+                {/* Les chiffres en une bande, comme sur la page Résultats. */}
+                <section aria-label="En bref" className="border-border divide-border grid grid-cols-3 divide-x rounded-2xl border">
+                    <div className="px-2 py-2.5 text-center">
+                        <p className="text-primary-texte text-xl leading-tight font-black">{profile?.current_level ?? '—'}</p>
+                        <p className="text-muted-foreground text-xs font-semibold">niveau</p>
+                    </div>
+                    <div className="px-2 py-2.5 text-center">
+                        <p className="text-foreground text-xl leading-tight font-black">{moyenne === null ? '—' : `${Math.round(moyenne)} %`}</p>
+                        <p className="text-muted-foreground text-xs font-semibold">réussite</p>
+                    </div>
+                    <div className="px-2 py-2.5 text-center">
+                        <p className="text-foreground text-xl leading-tight font-black">{recentAttempts.length}</p>
+                        <p className="text-muted-foreground text-xs font-semibold">
+                            {recentAttempts.length > 1 ? 'exercices récents' : 'exercice récent'}
+                        </p>
+                    </div>
+                </section>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Domaines prioritaires suggérés</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        {recentAttempts.length === 0 ? (
-                            <p className="text-muted-foreground">
-                                Fais d'abord quelques exercices pour obtenir des recommandations personnalisées.
-                            </p>
-                        ) : (
-                            <div className="space-y-3">
-                                <div className="rounded-lg border border-border p-4">
-                                    <div className="flex items-center gap-2">
-                                        <Badge>Priorité</Badge>
-                                        <span className="font-medium">Pratiquer davantage d'exercices</span>
-                                    </div>
-                                    <p className="mt-2 text-sm text-muted-foreground">
-                                        Continue à pratiquer pour enrichir ton profil de compétences. L'IA fournira des recommandations plus précises au fur et à mesure que tu complètes des exercices.
-                                    </p>
-                                </div>
+                <section aria-labelledby="conseils-titre">
+                    <h2 id="conseils-titre" className="text-muted-foreground mb-2 px-1 text-[13px] font-bold tracking-wider uppercase">
+                        Ce que je te conseille
+                    </h2>
+                    {recentAttempts.length === 0 ? (
+                        <div className="flex items-center gap-3">
+                            <Renard pose="encourage" size={64} decoratif className="mx-0 h-16 w-16 shrink-0 drop-shadow-none" />
+                            <div className="min-w-0">
+                                <p className="text-foreground text-[15px] leading-snug font-semibold">Fais quelques exercices d’abord.</p>
+                                <p className="text-muted-foreground mt-0.5 text-sm leading-snug">
+                                    Je verrai ce qui te réussit et ce qu’il faut retravailler.
+                                </p>
+                                <Link
+                                    href="/practice"
+                                    className="text-primary-texte mt-1 inline-flex min-h-11 items-center gap-1 text-[15px] font-bold hover:underline"
+                                >
+                                    Pratiquer <ChevronRight className="size-4" aria-hidden="true" />
+                                </Link>
                             </div>
-                        )}
-                    </CardContent>
-                </Card>
-
-                {recentAttempts.length > 0 && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Performances récentes</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="space-y-2">
-                                {recentAttempts.map((attempt) => (
-                                    <div
-                                        key={attempt.id}
-                                        className="flex items-center justify-between rounded-lg border border-border p-3"
-                                    >
-                                        <span className="text-sm font-medium">
-                                            {attempt.exercise?.exercise_type?.name ?? 'Exercice'}
-                                        </span>
-                                        <div className="flex items-center gap-2">
-                                            <Badge
-                                                variant={
-                                                    (attempt.accuracy_percent ?? 0) >= 80
-                                                        ? 'default'
-                                                        : 'secondary'
-                                                }
+                        </div>
+                    ) : (
+                        <ul className="border-border divide-border bg-card divide-y overflow-hidden rounded-2xl border">
+                            {conseils.length > 0 ? (
+                                conseils.map(({ attempt, moyenne: m, nb }) => {
+                                    const skill = attempt.exercise?.exercise_type?.skill_type ?? '';
+                                    const icone = ICONES[skill] ?? { icone: 'puzzle', ton: 'blue' as const };
+                                    return (
+                                        <li key={attempt.exercise?.exercise_type_id}>
+                                            <Link
+                                                href={route('practice.drill.type', [attempt.exercise!.exam_id, attempt.exercise!.exercise_type_id])}
+                                                className={`${ligne} min-h-16`}
                                             >
-                                                {Number(attempt.accuracy_percent || 0).toFixed(0)}%
-                                            </Badge>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </CardContent>
-                    </Card>
+                                                <ArtIcon name={icone.icone} size={40} tone={icone.ton} className="shrink-0" />
+                                                <span className="min-w-0 flex-1">
+                                                    <span className="text-foreground block truncate text-[15px] leading-tight font-semibold">
+                                                        {nomDuType(attempt.exercise?.exercise_type)}
+                                                    </span>
+                                                    <span className="text-muted-foreground mt-0.5 block truncate text-[13px]">
+                                                        {[competence(skill), `${Math.round(m)} % de réussite sur ${nb} essai${nb > 1 ? 's' : ''}`]
+                                                            .filter(Boolean)
+                                                            .join(' · ')}
+                                                    </span>
+                                                </span>
+                                                <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
+                                            </Link>
+                                        </li>
+                                    );
+                                })
+                            ) : (
+                                <li>
+                                    <Link href="/dashboard" className={`${ligne} min-h-16`}>
+                                        <ArtIcon name="star" size={40} tone="amber" className="shrink-0" />
+                                        <span className="min-w-0 flex-1">
+                                            <span className="text-foreground block truncate text-[15px] leading-tight font-semibold">
+                                                Continue ton parcours
+                                            </span>
+                                            <span className="text-muted-foreground mt-0.5 block truncate text-[13px]">
+                                                {notees.length > 0 ? 'Tes derniers exercices sont bien réussis' : 'Tes exercices attendent leur note'}
+                                            </span>
+                                        </span>
+                                        <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
+                                    </Link>
+                                </li>
+                            )}
+                        </ul>
+                    )}
+                </section>
+
+                {dernieres.length > 0 && (
+                    <section aria-labelledby="dernieres-titre">
+                        <div className="mb-1 flex items-center justify-between gap-2 px-1">
+                            <h2 id="dernieres-titre" className="text-muted-foreground text-[13px] font-bold tracking-wider uppercase">
+                                Dernières tentatives
+                            </h2>
+                            <Link href="/results" className="text-primary-texte flex min-h-11 items-center text-sm font-bold hover:underline">
+                                Tout voir
+                            </Link>
+                        </div>
+                        <ul className="border-border divide-border bg-card divide-y overflow-hidden rounded-2xl border">
+                            {dernieres.map((attempt) => {
+                                const p = pourcentage(attempt);
+                                return (
+                                    <li key={attempt.id}>
+                                        <Link href={route('results.attempt', attempt.id)} className={`${ligne} min-h-14`}>
+                                            <span className="min-w-0 flex-1">
+                                                <span className="text-foreground block truncate text-[15px] leading-tight font-semibold">
+                                                    {nomDuType(attempt.exercise?.exercise_type)}
+                                                </span>
+                                                <span className="text-muted-foreground mt-0.5 block truncate text-[13px] first-letter:uppercase">
+                                                    {ilYA(attempt.created_at)}
+                                                </span>
+                                            </span>
+                                            <span className={`shrink-0 rounded-lg px-2 py-1 text-[13px] font-bold tabular-nums ${couleurScore(p)}`}>
+                                                {p === null ? 'En attente' : `${Math.round(p)} %`}
+                                            </span>
+                                            <ChevronRight className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
+                                        </Link>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </section>
                 )}
             </div>
         </AppLayout>

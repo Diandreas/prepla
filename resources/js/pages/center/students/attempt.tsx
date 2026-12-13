@@ -1,6 +1,6 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
-import { Card, CardContent } from '@/components/ui/card';
+import { LienRetour, Repli, Tuile, Tuiles } from '@/components/center/mobile-ui';
 import { Check, Minus, X } from 'lucide-react';
 import { useT } from '@/lib/i18n/traduire';
 import { competence, dateHeure, duree } from '@/lib/suivi';
@@ -170,43 +170,31 @@ export default function TentativeShow({ student, tentative }: { student: { id: n
     return (
         <AppLayout>
             <Head title={`${student.name} — ${tentative.exercice}`} />
-            <div className="mx-auto w-full max-w-3xl space-y-5 p-4 md:p-6">
+            <div className="mx-auto w-full max-w-3xl space-y-4 p-4 md:p-6">
                 <div>
-                    <Link href={route('center.students.show', student.id)} className="text-sm text-muted-foreground hover:text-foreground">
-                        ← {student.name}
-                    </Link>
-                    <h1 className="mt-1 text-xl font-bold tracking-tight">{tentative.exercice}</h1>
-                    <p className="text-sm text-muted-foreground">
+                    <LienRetour href={route('center.students.show', student.id)}>{student.name}</LienRetour>
+                    <h1 className="text-xl font-bold tracking-tight">{tentative.exercice}</h1>
+                    <p className="mt-0.5 text-sm text-muted-foreground">
                         {[tentative.examen, tentative.niveau, tentative.partie, libelleCompetence ? t(libelleCompetence) : libelleCompetence].filter(Boolean).join(' · ')}
                     </p>
+                    <p className="text-[13px] text-muted-foreground">{t('Fait le {date}', { date: dateHeure(tentative.date) })}</p>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-3">
-                    <Card><CardContent className="p-4"><p className="font-semibold">{dateHeure(tentative.date)}</p><p className="text-sm text-muted-foreground">{t('Fait le')}</p></CardContent></Card>
-                    <Card><CardContent className="p-4"><p className="font-semibold">{duree(tentative.temps_secondes)}</p><p className="text-sm text-muted-foreground">{t('Temps passé')}</p></CardContent></Card>
-                    <Card>
-                        <CardContent className="p-4">
-                            <p className="font-semibold">
-                                {tentative.total !== null ? `${tentative.justes} / ${tentative.total}` : '—'}
-                                {tentative.precision !== null && <span className="text-muted-foreground"> · {Math.round(tentative.precision)}%</span>}
-                            </p>
-                            <p className="text-sm text-muted-foreground">{t('Résultat')}</p>
-                        </CardContent>
-                    </Card>
-                </div>
+                <Tuiles colonnes={3}>
+                    <Tuile valeur={tentative.precision !== null ? `${Math.round(tentative.precision)} %` : '—'} libelle={t('Résultat')} />
+                    <Tuile valeur={tentative.total !== null ? `${tentative.justes}/${tentative.total}` : '—'} libelle={t('justes')} />
+                    <Tuile valeur={duree(tentative.temps_secondes)} libelle={t('Temps passé')} />
+                </Tuiles>
 
                 {(tentative.consigne || tentative.texte) && (
-                    <Card>
-                        <CardContent className="space-y-2 p-4 text-sm">
-                            {tentative.consigne && <p className="italic text-muted-foreground">{tentative.consigne}</p>}
-                            {tentative.texte && (
-                                <details>
-                                    <summary className="cursor-pointer font-medium text-primary">{t("Voir le texte de l'exercice")}</summary>
-                                    <p className="mt-2 whitespace-pre-wrap leading-relaxed">{tentative.texte}</p>
-                                </details>
-                            )}
-                        </CardContent>
-                    </Card>
+                    <div className="space-y-1 text-sm">
+                        {tentative.consigne && <p className="text-muted-foreground">{tentative.consigne}</p>}
+                        {tentative.texte && (
+                            <Repli titre={<span className="text-primary">{t("Voir le texte de l'exercice")}</span>}>
+                                <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{tentative.texte}</p>
+                            </Repli>
+                        )}
+                    </div>
                 )}
 
                 <ol className="space-y-3">

@@ -1,18 +1,16 @@
 import { Link } from '@inertiajs/react';
 import axios from 'axios';
-import { CalendarCheck, ClipboardCheck, Clock, Flame, ListChecks, RefreshCw, Target, TrendingDown, TrendingUp, Trophy, Users } from 'lucide-react';
+import { CalendarCheck, ClipboardCheck, Flame, RefreshCw, TrendingDown, TrendingUp, Trophy } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Section, Tuile } from '@/components/center/mobile-ui';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useT } from '@/lib/i18n/traduire';
 import { duree, ilYA } from '@/lib/suivi';
 import {
     cheminCourbe,
     ecartPoints,
-    initiales,
     pointsCourbe,
-    prenom,
     variation,
     type Variation,
 } from '@/lib/tableau-de-classe';
@@ -65,13 +63,6 @@ const PERIODES: { cle: Periode; libelle: string; detail: string }[] = [
     { cle: 'tout', libelle: 'Depuis le début', detail: 'depuis l’arrivée des élèves' },
 ];
 
-// Or, argent, bronze : les memes que la page Classement des apprenants.
-const MEDAILLES = [
-    { fond: '#F5A623', ombre: '#d48b10', nom: 'Or' },
-    { fond: '#A8A9AD', ombre: '#7d7e82', nom: 'Argent' },
-    { fond: '#CD7F32', ombre: '#9a5e20', nom: 'Bronze' },
-];
-
 function couleurReussite(p: number | null): string {
     if (p === null) return 'bg-muted-foreground/40';
     if (p >= 75) return 'bg-emerald-500';
@@ -99,32 +90,10 @@ function Tendance({ v, titre }: { v: Variation | null; titre?: string }) {
     );
 }
 
-function Kpi({ icone: Icone, libelle, valeur, detail, tendance }: {
-    icone: typeof Users;
-    libelle: string;
-    valeur: React.ReactNode;
-    detail?: React.ReactNode;
-    tendance?: React.ReactNode;
-}) {
-    return (
-        <div className="min-w-0 rounded-xl border border-border bg-card p-3.5">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <Icone className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                <span className="truncate">{libelle}</span>
-            </div>
-            <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums">{valeur}</p>
-            <div className="mt-1 flex min-h-5 flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                {tendance}
-                {detail && <span className="truncate">{detail}</span>}
-            </div>
-        </div>
-    );
-}
-
 function ChoixPeriode({ valeur, onChange }: { valeur: Periode; onChange: (p: Periode) => void }) {
     const { t } = useT();
     return (
-        <div role="tablist" aria-label={t('Période')} className="inline-flex max-w-full rounded-lg border border-border bg-muted/50 p-0.5 text-xs">
+        <div role="tablist" aria-label={t('Période')} className="flex max-w-full rounded-lg border border-border bg-muted/50 p-0.5 text-sm">
             {PERIODES.map((p) => (
                 <button
                     key={p.cle}
@@ -133,27 +102,13 @@ function ChoixPeriode({ valeur, onChange }: { valeur: Periode; onChange: (p: Per
                     aria-selected={valeur === p.cle}
                     onClick={() => onChange(p.cle)}
                     className={cn(
-                        'min-h-9 whitespace-nowrap rounded-md px-2.5 py-1 font-medium transition-colors lg:min-h-0',
+                        'min-h-10 flex-1 whitespace-nowrap rounded-md px-2.5 font-medium transition-colors',
                         valeur === p.cle ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
                     )}
                 >
                     {t(p.libelle)}
                 </button>
             ))}
-        </div>
-    );
-}
-
-function Avatar({ nom, rang, taille = 'md' }: { nom: string; rang: number | null; taille?: 'sm' | 'md' | 'lg' }) {
-    const medaille = rang !== null && rang <= 3 ? MEDAILLES[rang - 1] : null;
-    const dims = taille === 'lg' ? 'h-16 w-16 text-xl' : taille === 'md' ? 'h-12 w-12 text-base' : 'h-8 w-8 text-xs';
-    return (
-        <div
-            className={cn('flex shrink-0 items-center justify-center rounded-full font-bold', dims, !medaille && 'bg-muted text-foreground')}
-            style={medaille ? { background: medaille.fond, color: '#fff', boxShadow: `0 3px 0 0 ${medaille.ombre}` } : undefined}
-            aria-hidden
-        >
-            {initiales(nom)}
         </div>
     );
 }
@@ -231,64 +186,25 @@ function Courbe({ semaines }: { semaines: Semaine[] }) {
     );
 }
 
-function Podium({ eleves }: { eleves: LigneClassement[] }) {
-    const { t } = useT();
-    // 2e, 1er, 3e : le premier au centre, plus haut.
-    const ordre = [eleves[1], eleves[0], eleves[2]];
-    const hauteurs = ['h-14', 'h-20', 'h-10'];
-    return (
-        <div className="flex items-end justify-center gap-2 pb-1 sm:gap-5">
-            {ordre.map((e, i) => {
-                if (!e) return <div key={i} className="w-[5.5rem] sm:w-28" />;
-                const premier = i === 1;
-                const medaille = MEDAILLES[Math.min(e.rang, 3) - 1];
-                return (
-                    <div key={e.id} className="flex w-[5.5rem] min-w-0 flex-col items-center sm:w-28">
-                        {premier && <Trophy className="mb-1 h-5 w-5" style={{ color: MEDAILLES[0].fond }} aria-hidden />}
-                        <div className="relative">
-                            <Avatar nom={e.name} rang={e.rang} taille={premier ? 'lg' : 'md'} />
-                            <span
-                                className="absolute -bottom-1.5 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-card text-xs font-bold text-white"
-                                style={{ background: medaille.fond }}
-                                aria-label={t('Médaille {nom}', { nom: t(medaille.nom).toLowerCase() })}
-                            >
-                                {e.rang}
-                            </span>
-                        </div>
-                        <Link href={route('center.students.show', e.id)} className="mt-1 block max-w-full truncate py-2 text-sm font-semibold leading-5 hover:underline">
-                            {prenom(e.name)}
-                        </Link>
-                        <p className="text-xs font-medium tabular-nums text-muted-foreground">{e.xp} XP</p>
-                        <div
-                            className={cn('mt-2 w-full rounded-t-xl border border-b-0', hauteurs[i])}
-                            style={{ background: `${medaille.fond}22`, borderColor: `${medaille.fond}55` }}
-                        />
-                    </div>
-                );
-            })}
-        </div>
-    );
-}
-
 function Squelette() {
     const { t } = useT();
     return (
         <div className="space-y-5" aria-busy="true" aria-label={t('Chargement du tableau de la classe')}>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[6.5rem] rounded-xl" />)}
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16 rounded-xl" />)}
             </div>
-            <Skeleton className="h-60 rounded-xl" />
-            <Skeleton className="h-48 rounded-xl" />
-            <Skeleton className="h-80 rounded-xl" />
+            <Skeleton className="h-52 rounded-xl" />
+            <Skeleton className="h-40 rounded-xl" />
         </div>
     );
 }
 
-export default function TableauDeClasse({ classroomId }: { classroomId: number }) {
+export default function TableauDeClasse({ classroomId, apres }: { classroomId: number; apres?: React.ReactNode }) {
     const { t } = useT();
     const [donnees, setDonnees] = useState<Tableau | null>(null);
     const [erreur, setErreur] = useState(false);
     const [periode, setPeriode] = useState<Periode>('semaine');
+    const [toutLeClassement, setToutLeClassement] = useState(false);
 
     const charger = useCallback(() => {
         setErreur(false);
@@ -302,12 +218,13 @@ export default function TableauDeClasse({ classroomId }: { classroomId: number }
 
     if (erreur) {
         return (
-            <Card>
-                <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
-                    <span className="text-muted-foreground">{t('Le tableau de la classe n’a pas pu être chargé.')}</span>
-                    <Button variant="outline" size="sm" onClick={charger}><RefreshCw className="mr-1.5 h-3.5 w-3.5" />{t('Réessayer')}</Button>
-                </CardContent>
-            </Card>
+            <div className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
+                <span className="text-muted-foreground">{t('Le tableau de la classe n’a pas pu être chargé.')}</span>
+                <Button variant="outline" size="touch" onClick={charger}>
+                    <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                    {t('Réessayer')}
+                </Button>
+            </div>
         );
     }
     if (!donnees) return <Squelette />;
@@ -316,213 +233,172 @@ export default function TableauDeClasse({ classroomId }: { classroomId: number }
     const classement = donnees.classement[periode];
     const competences = donnees.competences[periode];
     const detailPeriode = t(PERIODES.find((p) => p.cle === periode)!.detail);
-    const actifsDuClassement = classement.eleves.filter((e) => e.exercices > 0);
-    const podium = actifsDuClassement.slice(0, 3);
     const devoirs = kpis.devoirs;
     const tauxDevoirs = devoirs && devoirs.attendus > 0 ? Math.round((devoirs.rendus / devoirs.attendus) * 100) : null;
     const ecartPrecision = kpis.precision !== null && kpis.precision_avant !== null ? kpis.precision - kpis.precision_avant : null;
+    // Le classement en liste, sans podium : les 5 premiers, le reste sur demande.
+    const lignesClassement = toutLeClassement ? classement.eleves : classement.eleves.slice(0, 5);
 
     return (
-        <div className="space-y-5">
-            {/* Chiffres de la semaine */}
-            <section aria-label={t('Chiffres de la semaine')} className="space-y-3">
-                <div className="flex items-baseline justify-between gap-3">
-                    <h2 className="text-base font-semibold">{t('Cette semaine')}</h2>
-                    <span className="text-xs text-muted-foreground">{t('7 derniers jours, comparés aux 7 d’avant')}</span>
-                </div>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    <Kpi
-                        icone={Users}
+        <div className="space-y-4">
+            {/* Chiffres de la semaine : 4 tuiles compactes. */}
+            <Section titre={t('Cette semaine')} action={<span className="text-[13px] text-muted-foreground">{t('vs 7 jours d’avant')}</span>}>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <Tuile
+                        valeur={
+                            <>
+                                {kpis.eleves_actifs}
+                                <span className="text-sm font-medium text-muted-foreground"> / {kpis.eleves_total}</span>
+                            </>
+                        }
                         libelle={t('Élèves actifs')}
-                        valeur={<>{kpis.eleves_actifs}<span className="text-base font-medium text-muted-foreground"> / {kpis.eleves_total}</span></>}
-                        detail={kpis.eleves_total > 0 ? t('{n} % de la classe', { n: Math.round((kpis.eleves_actifs / kpis.eleves_total) * 100) }) : t('Aucun élève')}
                     />
-                    <Kpi
-                        icone={ListChecks}
+                    <Tuile
+                        valeur={
+                            <span className="inline-flex items-center gap-1.5">
+                                {kpis.exercices}
+                                <Tendance v={variation(kpis.exercices, kpis.exercices_avant)} titre={t('{n} la semaine précédente', { n: kpis.exercices_avant })} />
+                            </span>
+                        }
                         libelle={t('Exercices faits')}
-                        valeur={kpis.exercices}
-                        tendance={<Tendance v={variation(kpis.exercices, kpis.exercices_avant)} titre={t('{n} la semaine précédente', { n: kpis.exercices_avant })} />}
-                        detail={t('vs sem. préc.')}
                     />
-                    <Kpi
-                        icone={Clock}
+                    <Tuile
+                        valeur={
+                            <span className="inline-flex items-center gap-1.5">
+                                {duree(kpis.temps_secondes)}
+                                <Tendance v={variation(kpis.temps_secondes, kpis.temps_avant_secondes)} titre={t('{n} la semaine précédente', { n: duree(kpis.temps_avant_secondes) })} />
+                            </span>
+                        }
                         libelle={t('Temps de travail')}
-                        valeur={duree(kpis.temps_secondes)}
-                        tendance={<Tendance v={variation(kpis.temps_secondes, kpis.temps_avant_secondes)} titre={t('{n} la semaine précédente', { n: duree(kpis.temps_avant_secondes) })} />}
-                        detail={t('vs sem. préc.')}
                     />
-                    <Kpi
-                        icone={Target}
+                    <Tuile
+                        valeur={
+                            <span className="inline-flex items-center gap-1.5">
+                                {kpis.precision !== null ? `${Math.round(kpis.precision)} %` : '—'}
+                                <Tendance v={ecartPoints(ecartPrecision)} titre={t('Écart en points avec la semaine précédente')} />
+                            </span>
+                        }
                         libelle={t('Précision moyenne')}
-                        valeur={kpis.precision !== null ? `${Math.round(kpis.precision)} %` : '—'}
-                        tendance={<Tendance v={ecartPoints(ecartPrecision)} titre={t('Écart en points avec la semaine précédente')} />}
-                        detail={kpis.precision === null ? t('Pas d’exercice noté') : t('vs sem. préc.')}
                     />
                 </div>
                 {devoirs && (
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card p-3.5 text-sm">
-                        <span className="inline-flex items-center gap-1.5 font-medium">
-                            <ClipboardCheck className="h-4 w-4 text-muted-foreground" aria-hidden />
-                            {t('Devoirs rendus à temps')}
-                        </span>
-                        <div className="h-2 min-w-24 flex-1 overflow-hidden rounded-full bg-muted">
+                    <div className="space-y-1 pt-1">
+                        <div className="flex items-baseline justify-between gap-2 text-sm">
+                            <span className="inline-flex items-center gap-1.5 font-medium">
+                                <ClipboardCheck className="h-4 w-4 text-muted-foreground" aria-hidden />
+                                {t('Devoirs rendus à temps')}
+                            </span>
+                            <span className="font-semibold tabular-nums">{tauxDevoirs !== null ? `${tauxDevoirs} %` : '—'}</span>
+                        </div>
+                        <div className="h-2 overflow-hidden rounded-full bg-muted">
                             <div className={cn('h-full rounded-full', couleurReussite(tauxDevoirs))} style={{ width: `${tauxDevoirs ?? 0}%` }} />
                         </div>
-                        <span className="tabular-nums">
-                            <span className="font-semibold">{tauxDevoirs !== null ? `${tauxDevoirs} %` : '—'}</span>
-                            <span className="text-muted-foreground">
-                                {' · '}
-                                {devoirs.devoirs > 1
-                                    ? t('{rendus} / {attendus} sur {n} devoirs échus', { rendus: devoirs.rendus, attendus: devoirs.attendus, n: devoirs.devoirs })
-                                    : t('{rendus} / {attendus} sur {n} devoir échu', { rendus: devoirs.rendus, attendus: devoirs.attendus, n: devoirs.devoirs })}
-                            </span>
-                        </span>
+                        <p className="text-[13px] text-muted-foreground tabular-nums">
+                            {devoirs.devoirs > 1
+                                ? t('{rendus} / {attendus} sur {n} devoirs échus', { rendus: devoirs.rendus, attendus: devoirs.attendus, n: devoirs.devoirs })
+                                : t('{rendus} / {attendus} sur {n} devoir échu', { rendus: devoirs.rendus, attendus: devoirs.attendus, n: devoirs.devoirs })}
+                        </p>
                     </div>
                 )}
-            </section>
+            </Section>
 
-            {/* Activite des six dernieres semaines */}
-            <Card>
-                <CardHeader className="pb-2">
-                    <CardTitle className="text-base">{t('Activité des 6 dernières semaines')}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    {semaines.every((s) => s.exercices === 0) ? (
-                        <p className="py-6 text-center text-sm text-muted-foreground">{t('Aucun exercice fait par la classe ces six dernières semaines.')}</p>
-                    ) : (
-                        <Courbe semaines={semaines} />
-                    )}
-                </CardContent>
-            </Card>
+            <Section titre={t('Activité des 6 dernières semaines')}>
+                {semaines.every((s) => s.exercices === 0) ? (
+                    <p className="py-2 text-[15px] text-muted-foreground">{t('Aucun exercice fait par la classe ces six dernières semaines.')}</p>
+                ) : (
+                    <Courbe semaines={semaines} />
+                )}
+            </Section>
 
-            {/* Reussite par competence */}
-            <Card>
-                <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 pb-3">
-                    <CardTitle className="text-base">{t('Réussite par compétence')}</CardTitle>
-                    <ChoixPeriode valeur={periode} onChange={setPeriode} />
-                </CardHeader>
-                <CardContent>
-                    {competences.length === 0 ? (
-                        <p className="py-4 text-center text-sm text-muted-foreground">{t('Aucun exercice noté sur cette période ({detail}).', { detail: detailPeriode })}</p>
-                    ) : (
-                        <ul className="space-y-3">
-                            {competences.map((c) => (
-                                <li key={c.cle} className="grid grid-cols-[minmax(0,8.5rem)_1fr_auto] items-center gap-3 text-sm sm:grid-cols-[11rem_1fr_auto]">
-                                    <span className="truncate font-medium" title={t(c.libelle)}>{t(c.libelle)}</span>
-                                    <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-                                        <div className={cn('h-full rounded-full', couleurReussite(c.precision))} style={{ width: `${Math.max(2, c.precision)}%` }} />
-                                    </div>
-                                    <span className="w-20 text-right tabular-nums">
-                                        <span className="font-semibold">{Math.round(c.precision)} %</span>
-                                        <span className="ml-1 text-xs text-muted-foreground">({c.exercices})</span>
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </CardContent>
-            </Card>
-
-            {/* Classement de la classe */}
-            <Card>
-                <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 pb-3">
-                    <div>
-                        <CardTitle className="flex items-center gap-2 text-base">
-                            <Trophy className="h-4 w-4 text-amber-500" aria-hidden />
-                            {t('Classement de la classe')}
-                        </CardTitle>
-                        <p className="mt-0.5 text-xs text-muted-foreground">{t('XP gagnés en exercices · {detail}', { detail: detailPeriode })}</p>
-                    </div>
-                    <ChoixPeriode valeur={periode} onChange={setPeriode} />
-                </CardHeader>
-                <CardContent className="space-y-5">
-                    {classement.eleves.length === 0 ? (
-                        <p className="py-4 text-center text-sm text-muted-foreground">{t('Aucun élève n’a encore rejoint cette classe.')}</p>
-                    ) : (
-                        <>
-                            {podium.length > 0 ? (
-                                <Podium eleves={podium} />
-                            ) : (
-                                <p className="py-2 text-center text-sm text-muted-foreground">{t('Personne n’a encore fait d’exercice sur cette période.')}</p>
-                            )}
-
-                            <div className="overflow-hidden rounded-xl border border-border">
-                                <div className="hidden grid-cols-[2.5rem_minmax(0,1fr)_4.5rem_4rem_6.5rem_3.5rem] gap-2 border-b border-border bg-muted/40 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:grid">
-                                    <span>{t('Rang')}</span>
-                                    <span>{t('Élève')}</span>
-                                    <span className="text-right">XP</span>
-                                    <span className="text-right">{t('Exerc.')}</span>
-                                    <span className="text-right">{t('Précision')}</span>
-                                    <span className="text-right">{t('Série')}</span>
+            {/* Une seule periode pour la reussite et le classement. */}
+            <Section titre={t('Réussite par compétence')}>
+                <ChoixPeriode valeur={periode} onChange={setPeriode} />
+                {competences.length === 0 ? (
+                    <p className="py-2 text-[15px] text-muted-foreground">{t('Aucun exercice noté sur cette période ({detail}).', { detail: detailPeriode })}</p>
+                ) : (
+                    <ul className="space-y-3 pt-1">
+                        {competences.map((c) => (
+                            <li key={c.cle} className="grid grid-cols-[minmax(0,8.5rem)_1fr_auto] items-center gap-3 text-sm sm:grid-cols-[11rem_1fr_auto]">
+                                <span className="truncate font-medium" title={t(c.libelle)}>
+                                    {t(c.libelle)}
+                                </span>
+                                <div className="h-2.5 overflow-hidden rounded-full bg-muted">
+                                    <div className={cn('h-full rounded-full', couleurReussite(c.precision))} style={{ width: `${Math.max(2, c.precision)}%` }} />
                                 </div>
-                                <ol className="divide-y divide-border">
-                                    {classement.eleves.map((e) => {
-                                        const actif = e.exercices > 0;
-                                        const regulier = classement.plus_regulier === e.id;
-                                        const progresse = classement.meilleure_progression === e.id;
-                                        const ecart = ecartPoints(e.progression);
-                                        return (
-                                            <li
-                                                key={e.id}
-                                                className={cn(
-                                                    'grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-2 px-3 py-2.5 text-sm sm:grid-cols-[2.5rem_minmax(0,1fr)_4.5rem_4rem_6.5rem_3.5rem]',
-                                                    !actif && 'text-muted-foreground',
-                                                )}
-                                            >
-                                                <span className={cn('text-center font-bold tabular-nums sm:text-left', actif && e.rang <= 3 && 'text-foreground')}>
-                                                    {actif ? e.rang : '—'}
+                                <span className="w-20 text-right tabular-nums">
+                                    <span className="font-semibold">{Math.round(c.precision)} %</span>
+                                    <span className="ml-1 text-xs text-muted-foreground">({c.exercices})</span>
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </Section>
+
+            <Section
+                titre={
+                    <span className="inline-flex items-center gap-1.5">
+                        <Trophy className="h-4 w-4 text-amber-500" aria-hidden />
+                        {t('Classement de la classe')}
+                    </span>
+                }
+            >
+                <p className="text-[13px] text-muted-foreground">{t('XP gagnés en exercices · {detail}', { detail: detailPeriode })}</p>
+                {classement.eleves.length === 0 ? (
+                    <p className="py-2 text-[15px] text-muted-foreground">{t('Aucun élève n’a encore rejoint cette classe.')}</p>
+                ) : (
+                    <>
+                        <ol className="-mx-4 divide-y divide-border border-y border-border bg-card sm:mx-0 sm:overflow-hidden sm:rounded-xl sm:border">
+                            {lignesClassement.map((e) => {
+                                const actif = e.exercices > 0;
+                                const regulier = classement.plus_regulier === e.id;
+                                const progresse = classement.meilleure_progression === e.id;
+                                return (
+                                    <li key={e.id}>
+                                        <Link
+                                            href={route('center.students.show', e.id)}
+                                            className={cn('flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-muted/40 sm:px-3', !actif && 'text-muted-foreground')}
+                                        >
+                                            <span className={cn('w-6 shrink-0 text-center text-[15px] font-bold tabular-nums', actif && e.rang <= 3 && 'text-amber-600 dark:text-amber-400')}>
+                                                {actif ? e.rang : '—'}
+                                            </span>
+                                            <span className="min-w-0 flex-1">
+                                                <span className={cn('block truncate text-[15px] font-semibold', actif && 'text-foreground')}>
+                                                    {e.name}
+                                                    {regulier && (
+                                                        <CalendarCheck className="ml-1.5 inline h-4 w-4 text-sky-600 dark:text-sky-400" aria-label={t('Plus régulier')} role="img" />
+                                                    )}
+                                                    {progresse && (
+                                                        <TrendingUp className="ml-1.5 inline h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-label={t('Meilleure progression')} role="img" />
+                                                    )}
                                                 </span>
-                                                <div className="flex min-w-0 items-center gap-2.5">
-                                                    <Avatar nom={e.name} rang={actif ? e.rang : null} taille="sm" />
-                                                    <div className="min-w-0">
-                                                        <Link href={route('center.students.show', e.id)} className={cn('block truncate py-2 font-medium leading-5 hover:underline lg:py-0', actif && 'text-foreground')}>
-                                                            {e.name}
-                                                        </Link>
-                                                        <div className="flex flex-wrap items-center gap-1 pt-0.5">
-                                                            {regulier && (
-                                                                <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-1.5 py-0.5 text-xs font-semibold text-sky-700 dark:text-sky-300" title={t('{n} jours d’activité sur la période', { n: e.jours_actifs })}>
-                                                                    <CalendarCheck className="h-3 w-3" aria-hidden />{t('Plus régulier')}
-                                                                </span>
-                                                            )}
-                                                            {progresse && (
-                                                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                                                                    <TrendingUp className="h-3 w-3" aria-hidden />{t('Meilleure progression')}
-                                                                </span>
-                                                            )}
-                                                            {/* Sur telephone, les colonnes se lisent ici. */}
-                                                            <span className="text-xs text-muted-foreground sm:hidden">
-                                                                {actif
-                                                                    ? `${t('{n} ex.', { n: e.exercices })} · ${e.precision !== null ? `${Math.round(e.precision)} %` : '—'}${e.serie > 0 ? ` · ${t('{n} j', { n: e.serie })}` : ''}`
-                                                                    : e.derniere_activite ? t('Dernière activité {quand}', { quand: ilYA(e.derniere_activite) }) : t('Jamais venu')}
-                                                            </span>
-                                                            {!actif && (
-                                                                <span className="hidden text-xs text-muted-foreground sm:inline">
-                                                                    {e.derniere_activite ? t('Dernière activité {quand}', { quand: ilYA(e.derniere_activite) }) : t('Jamais venu')}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <span className={cn('text-right font-semibold tabular-nums', actif && 'text-amber-600 dark:text-amber-400')}>
-                                                    {e.xp}<span className="text-xs font-normal text-muted-foreground sm:hidden"> XP</span>
+                                                <span className="block truncate text-[13px] text-muted-foreground">
+                                                    {actif
+                                                        ? `${t('{n} ex.', { n: e.exercices })} · ${e.precision !== null ? `${Math.round(e.precision)} %` : '—'}${e.serie > 0 ? ` · ${t('{n} j', { n: e.serie })}` : ''}`
+                                                        : e.derniere_activite
+                                                          ? t('Dernière activité {quand}', { quand: ilYA(e.derniere_activite) })
+                                                          : t('Jamais venu')}
                                                 </span>
-                                                <span className="hidden text-right tabular-nums sm:block">{e.exercices}</span>
-                                                <span className="hidden flex-col items-end gap-0.5 tabular-nums sm:flex">
-                                                    <span>{e.precision !== null ? `${Math.round(e.precision)} %` : '—'}</span>
-                                                    {ecart && ecart.sens !== 'stable' && <Tendance v={ecart} titre={t('Écart avec la période précédente')} />}
-                                                </span>
-                                                <span className="hidden items-center justify-end gap-0.5 tabular-nums sm:flex" title={t('Jours d’affilée')}>
-                                                    {e.serie > 0 ? (<><Flame className="h-3.5 w-3.5 text-orange-500" aria-hidden />{e.serie}</>) : '—'}
-                                                </span>
-                                            </li>
-                                        );
-                                    })}
-                                </ol>
-                            </div>
-                        </>
-                    )}
-                </CardContent>
-            </Card>
+                                            </span>
+                                            <span className={cn('shrink-0 text-right text-[15px] font-semibold tabular-nums', actif && 'text-amber-600 dark:text-amber-400')}>
+                                                {e.xp}
+                                                <span className="text-xs font-normal text-muted-foreground"> XP</span>
+                                            </span>
+                                            {e.serie > 0 && <Flame className="hidden h-4 w-4 shrink-0 text-orange-500 sm:block" aria-hidden />}
+                                        </Link>
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                        {classement.eleves.length > 5 && (
+                            <Button type="button" variant="ghost" size="touch" className="w-full text-primary" onClick={() => setToutLeClassement((v) => !v)}>
+                                {toutLeClassement ? t('Voir les 5 premiers') : t('Voir tout le classement ({n})', { n: classement.eleves.length })}
+                            </Button>
+                        )}
+                    </>
+                )}
+            </Section>
+            {apres}
         </div>
     );
 }

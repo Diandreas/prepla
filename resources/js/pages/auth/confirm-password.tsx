@@ -1,13 +1,11 @@
-// Components
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/auth-layout';
-import { AUTH_BUTTON, AUTH_INPUT } from '@/layouts/auth/auth-fields';
+import { AUTH_BUTTON, PasswordInput } from '@/layouts/auth/auth-fields';
 
 export default function ConfirmPassword() {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -23,38 +21,30 @@ export default function ConfirmPassword() {
     };
 
     return (
-        <AuthLayout
-            title="Confirm your password"
-            description="This is a secure area of the application. Please confirm your password before continuing."
-        >
-            <Head title="Confirm password" />
+        <AuthLayout title="Confirme ton mot de passe" description="Pour continuer, retape ton mot de passe.">
+            <Head title="Confirmer le mot de passe" />
 
-            <form onSubmit={submit}>
-                <div className="space-y-6">
-                    <div className="grid gap-2">
-                        <Label htmlFor="password">Password</Label>
-                        <Input
-                            id="password"
-                            type="password"
-                            name="password"
-                            placeholder="Password"
-                            autoComplete="current-password"
-                            value={data.password}
-                            autoFocus
-                            onChange={(e) => setData('password', e.target.value)}
-                            className={AUTH_INPUT}
-                        />
-
-                        <InputError message={errors.password} />
-                    </div>
-
-                    <div className="flex items-center">
-                        <Button className={AUTH_BUTTON} disabled={processing}>
-                            {processing && <img src="/icons/loader.png" className="animate-spin" width={16} height={16} style={{ objectFit: 'contain' }} />}
-                            Confirm password
-                        </Button>
-                    </div>
+            <form className="flex flex-col gap-4" onSubmit={submit}>
+                <div className="grid gap-1.5">
+                    <Label htmlFor="password" className="text-[14px]">
+                        Mot de passe
+                    </Label>
+                    <PasswordInput
+                        id="password"
+                        name="password"
+                        placeholder="Mot de passe"
+                        autoComplete="current-password"
+                        value={data.password}
+                        autoFocus
+                        onChange={(e) => setData('password', e.target.value)}
+                    />
+                    <InputError message={errors.password} />
                 </div>
+
+                <Button type="submit" className={AUTH_BUTTON} disabled={processing} data-cta>
+                    {processing && <img src="/icons/loader.png" alt="" className="animate-spin" width={16} height={16} style={{ objectFit: 'contain' }} />}
+                    Confirmer
+                </Button>
             </form>
         </AuthLayout>
     );

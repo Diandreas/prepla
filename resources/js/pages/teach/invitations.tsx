@@ -1,11 +1,10 @@
-import { Head, useForm, usePage } from '@inertiajs/react';
-import { useState } from 'react';
-import AppLayout from '@/layouts/app-layout';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { BarreActionBas, champ, libelle, Ligne, Liste, Section, TitrePage } from '@/components/center/mobile-ui';
 import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import AppLayout from '@/layouts/app-layout';
+import { Head, useForm, usePage } from '@inertiajs/react';
+import { Check, Copy } from 'lucide-react';
+import { useState } from 'react';
 
 interface InvitationRow {
     id: number;
@@ -17,13 +16,30 @@ interface InvitationRow {
     usable: boolean;
 }
 
-interface ExamOption { id: number; name: string; language?: string | null }
+interface ExamOption {
+    id: number;
+    name: string;
+    language?: string | null;
+}
+
+const NIVEAUX = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+
+/** Champs de 48 px en 16 px (l'iPhone ne zoome pas). */
+const champHaut = champ.replace('h-11', 'h-12');
 
 /**
  * Inviter un enseignant. Le lien généré est affiché une seule fois : la base n'en
  * garde qu'une empreinte, on ne peut donc pas le retrouver ensuite.
+ *
+ * Mobile d'abord : les champs sont posés sur la page (pas de carte), le bouton
+ * « Créer le lien d'invitation » est collé en bas, et les invitations déjà
+ * envoyées suivent en lignes de 56 px.
  */
-export default function Invitations({ invitations, ownCenter, exams }: {
+export default function Invitations({
+    invitations,
+    ownCenter,
+    exams,
+}: {
     invitations: InvitationRow[];
     ownCenter?: { id: number; name: string } | null;
     exams: ExamOption[];
@@ -36,7 +52,10 @@ export default function Invitations({ invitations, ownCenter, exams }: {
         event.preventDefault();
         form.post(route('teach.invitations.store'), {
             preserveScroll: true,
-            onSuccess: () => { form.reset('name', 'email'); setCopied(false); },
+            onSuccess: () => {
+                form.reset('name', 'email');
+                setCopied(false);
+            },
         });
     }
 
@@ -53,118 +72,185 @@ export default function Invitations({ invitations, ownCenter, exams }: {
         <AppLayout>
             <Head title="Inviter un enseignant" />
             <div className="mx-auto w-full max-w-2xl space-y-5 p-4 md:p-6">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Inviter un enseignant</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        {ownCenter
-                            ? `Il rejoindra ${ownCenter.name} comme professeur.`
-                            : 'Son espace et sa première classe seront créés à son arrivée.'}
-                        {' '}Il choisira son mot de passe lui-même.
-                    </p>
-                </div>
+                <TitrePage
+                    titre="Inviter un enseignant"
+                    sousTitre={
+                        <>
+                            {ownCenter
+                                ? `Il rejoindra ${ownCenter.name} comme professeur.`
+                                : 'Son espace et sa première classe seront créés à son arrivée.'}{' '}
+                            Il choisira son mot de passe lui-même.
+                        </>
+                    }
+                />
 
                 {flash?.invitationLink && (
-                    <Card className="border-emerald-300 dark:border-emerald-800">
-                        <CardHeader>
-                            <CardTitle className="text-base">Lien à transmettre</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3">
-                            <p className="break-all rounded-lg bg-muted p-3 font-mono text-xs">{flash.invitationLink}</p>
-                            <div className="flex items-center gap-3">
-                                <Button type="button" onClick={() => copy(flash.invitationLink!)}>
-                                    {copied ? 'Copié' : 'Copier le lien'}
-                                </Button>
-                                <p className="text-xs text-muted-foreground">
-                                    Valable 14 jours, utilisable une seule fois. Note-le maintenant : il ne sera plus affiché.
-                                </p>
-                            </div>
-                        </CardContent>
-                    </Card>
+                    <section
+                        aria-label="Lien à transmettre"
+                        className="space-y-3 rounded-xl border border-emerald-300 bg-emerald-50/60 p-4 dark:border-emerald-800 dark:bg-emerald-950/30"
+                    >
+                        <p className="text-[15px] font-semibold">Lien à transmettre</p>
+                        <p className="bg-background rounded-lg p-3 font-mono text-sm break-all">{flash.invitationLink}</p>
+                        <Button type="button" size="touch" className="w-full sm:w-auto" onClick={() => copy(flash.invitationLink!)}>
+                            {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+                            {copied ? 'Copié' : 'Copier le lien'}
+                        </Button>
+                        <p className="text-muted-foreground text-sm">
+                            Valable 14 jours, utilisable une seule fois. Notez-le maintenant : il ne sera plus affiché.
+                        </p>
+                    </section>
                 )}
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-base">Nouvelle invitation</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <form onSubmit={submit} className="space-y-4">
-                            <div className="grid gap-2">
-                                <Label htmlFor="inv-name">Nom de l'enseignant</Label>
-                                <Input id="inv-name" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} disabled={form.processing} placeholder="Zidane Mbarga" />
-                                <InputError message={form.errors.name} />
-                            </div>
+                <form id="form-invitation" onSubmit={submit} className="space-y-4">
+                    <div>
+                        <label className="block">
+                            <span className={libelle}>Nom de l'enseignant</span>
+                            <input
+                                id="inv-name"
+                                required
+                                autoComplete="off"
+                                className={champHaut}
+                                value={form.data.name}
+                                onChange={(e) => form.setData('name', e.target.value)}
+                                disabled={form.processing}
+                                placeholder="Zidane Mbarga"
+                            />
+                        </label>
+                        <InputError message={form.errors.name} className="mt-1" />
+                    </div>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="inv-email">Son adresse e-mail</Label>
-                                <Input id="inv-email" type="email" value={form.data.email} onChange={(e) => form.setData('email', e.target.value.toLowerCase())} disabled={form.processing} placeholder="prof@exemple.com" />
-                                <InputError message={form.errors.email} />
-                            </div>
+                    <div>
+                        <label className="block">
+                            <span className={libelle}>Son adresse e-mail</span>
+                            <input
+                                id="inv-email"
+                                type="email"
+                                required
+                                autoComplete="off"
+                                inputMode="email"
+                                className={champHaut}
+                                value={form.data.email}
+                                onChange={(e) => form.setData('email', e.target.value.toLowerCase())}
+                                disabled={form.processing}
+                                placeholder="prof@exemple.com"
+                            />
+                        </label>
+                        <InputError message={form.errors.email} className="mt-1" />
+                    </div>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="inv-exam">Examen préparé</Label>
+                    <div>
+                        <label className="block">
+                            <span className={libelle}>Examen préparé</span>
+                            <select
+                                id="inv-exam"
+                                className={champHaut}
+                                value={form.data.exam_id}
+                                onChange={(e) => form.setData('exam_id', e.target.value)}
+                                disabled={form.processing}
+                            >
+                                <option value="">Il choisira lui-même</option>
+                                {exams.map((exam) => (
+                                    <option key={exam.id} value={exam.id}>
+                                        {exam.language ? `${exam.language} — ${exam.name}` : exam.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <InputError message={form.errors.exam_id} className="mt-1" />
+                    </div>
+
+                    {!ownCenter && (
+                        <div>
+                            <label className="block">
+                                <span className={libelle}>Nom de son espace</span>
+                                <input
+                                    id="inv-space"
+                                    className={champHaut}
+                                    value={form.data.space_name}
+                                    onChange={(e) => form.setData('space_name', e.target.value)}
+                                    disabled={form.processing}
+                                    placeholder="Vide : son nom + « cours de langue »"
+                                />
+                            </label>
+                            <InputError message={form.errors.space_name} className="mt-1" />
+                        </div>
+                    )}
+
+                    <div className="grid grid-cols-[1fr_6.5rem] gap-3">
+                        <div className="min-w-0">
+                            <label className="block">
+                                <span className={libelle}>Sa première classe</span>
+                                <input
+                                    id="inv-class"
+                                    required
+                                    className={champHaut}
+                                    value={form.data.classroom_name}
+                                    onChange={(e) => form.setData('classroom_name', e.target.value)}
+                                    disabled={form.processing}
+                                />
+                            </label>
+                        </div>
+                        <div>
+                            <label className="block">
+                                <span className={libelle}>Niveau</span>
                                 <select
-                                    id="inv-exam"
-                                    className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                                    value={form.data.exam_id}
-                                    onChange={(e) => form.setData('exam_id', e.target.value)}
+                                    id="inv-level"
+                                    className={champHaut}
+                                    value={form.data.level}
+                                    onChange={(e) => form.setData('level', e.target.value)}
                                     disabled={form.processing}
                                 >
-                                    <option value="">Il choisira lui-même</option>
-                                    {exams.map((exam) => (
-                                        <option key={exam.id} value={exam.id}>{exam.language ? `${exam.language} — ${exam.name}` : exam.name}</option>
+                                    <option value="">—</option>
+                                    {/* Une ancienne valeur libre reste affichable. */}
+                                    {form.data.level && !NIVEAUX.includes(form.data.level) && (
+                                        <option value={form.data.level}>{form.data.level}</option>
+                                    )}
+                                    {NIVEAUX.map((n) => (
+                                        <option key={n} value={n}>
+                                            {n}
+                                        </option>
                                     ))}
                                 </select>
-                                <InputError message={form.errors.exam_id} />
-                            </div>
+                            </label>
+                        </div>
+                    </div>
+                    <InputError message={form.errors.classroom_name || form.errors.level} />
 
-                            {!ownCenter && (
-                                <div className="grid gap-2">
-                                    <Label htmlFor="inv-space">Nom de son espace</Label>
-                                    <Input id="inv-space" value={form.data.space_name} onChange={(e) => form.setData('space_name', e.target.value)} disabled={form.processing} placeholder="Laissé vide : son nom + « cours de langue »" />
-                                    <InputError message={form.errors.space_name} />
-                                </div>
-                            )}
-
-                            <div className="grid gap-4 sm:grid-cols-[1fr_7rem]">
-                                <div className="grid gap-2">
-                                    <Label htmlFor="inv-class">Sa première classe</Label>
-                                    <Input id="inv-class" value={form.data.classroom_name} onChange={(e) => form.setData('classroom_name', e.target.value)} disabled={form.processing} />
-                                    <InputError message={form.errors.classroom_name} />
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="inv-level">Niveau</Label>
-                                    <Input id="inv-level" value={form.data.level} onChange={(e) => form.setData('level', e.target.value.toUpperCase())} disabled={form.processing} placeholder="A2" />
-                                </div>
-                            </div>
-
-                            <Button type="submit" className="w-full" disabled={form.processing || !form.data.name.trim() || !form.data.email.trim()}>
-                                {form.processing ? 'Création…' : 'Générer le lien'}
-                            </Button>
-                        </form>
-                    </CardContent>
-                </Card>
+                    <BarreActionBas>
+                        <button
+                            type="submit"
+                            disabled={form.processing}
+                            className="bg-primary text-primary-foreground hover:bg-primary/90 h-12 w-full rounded-xl px-6 text-base font-bold transition-colors disabled:opacity-60 md:w-auto"
+                        >
+                            {form.processing ? 'Création…' : "Créer le lien d'invitation"}
+                        </button>
+                    </BarreActionBas>
+                </form>
 
                 {invitations.length > 0 && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-base">Invitations envoyées</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
+                    <Section titre="Invitations envoyées">
+                        <Liste label="Invitations envoyées">
                             {invitations.map((invitation) => (
-                                <div key={invitation.id} className="flex items-center justify-between gap-3 rounded-lg border border-border/70 p-3 text-sm">
-                                    <div className="min-w-0">
-                                        <p className="truncate font-semibold">{invitation.name}</p>
-                                        <p className="truncate text-xs text-muted-foreground">{invitation.email}{invitation.space ? ` · ${invitation.space}` : ''}</p>
-                                    </div>
-                                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${invitation.accepted_at ? 'bg-emerald-100 text-emerald-700' : invitation.usable ? 'bg-amber-100 text-amber-700' : 'bg-muted text-muted-foreground'}`}>
-                                        {invitation.accepted_at ? `Entré le ${invitation.accepted_at}` : invitation.usable ? `Valable jusqu'au ${invitation.expires_at}` : 'Expirée'}
-                                    </span>
-                                </div>
+                                <Ligne
+                                    key={invitation.id}
+                                    titre={invitation.name}
+                                    meta={`${invitation.email}${invitation.space ? ` · ${invitation.space}` : ''}`}
+                                    fin={<Etat invitation={invitation} />}
+                                />
                             ))}
-                        </CardContent>
-                    </Card>
+                        </Liste>
+                    </Section>
                 )}
             </div>
         </AppLayout>
     );
+}
+
+function Etat({ invitation }: { invitation: InvitationRow }) {
+    const [texte, couleurs] = invitation.accepted_at
+        ? [`Entré le ${invitation.accepted_at}`, 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300']
+        : invitation.usable
+          ? [`Jusqu'au ${invitation.expires_at}`, 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300']
+          : ['Expirée', 'bg-muted text-muted-foreground'];
+    return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${couleurs}`}>{texte}</span>;
 }

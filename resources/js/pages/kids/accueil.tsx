@@ -1,37 +1,50 @@
-import { avecMarque } from '@/lib/instance';
+import { Illustration } from '@/components/illustration';
+import { avecMarque, instanceCourante } from '@/lib/instance';
 import { Link, router } from '@inertiajs/react';
+import { Headphones, Plus, Users } from 'lucide-react';
 import KidsLayout, { Drapeau, RENARD } from '@/layouts/kids-layout';
 
 interface Enfant { id: number; prenom: string; avatar: string; langue: string; etoiles: number }
 interface Langue { nom: string; drapeau: string }
+
+/** Les trois promesses de Kids, chacune avec une illustration maison. */
+const ATOUTS = [
+    { image: '/illustrations/competences/ecoute.webp', renard: true, titre: 'Écouter et répéter', texte: 'Une vraie voix prononce chaque mot.' },
+    { image: '/illustrations/prepla-kids/themes/animaux.webp', renard: false, titre: 'Des jeux, pas des leçons', texte: '12 thèmes, de la famille aux transports.' },
+    { image: '/illustrations/prepla-kids/themes/famille.webp', renard: false, titre: 'Les parents suivent', texte: 'Mots appris, temps de jeu, mots à revoir.' },
+];
 
 /**
  * /kids : pour un visiteur, la presentation de PrePla Kids ; pour un parent
  * connecte, « Qui joue ? ».
  */
 export default function Accueil({ connecte, enfants, langues }: { connecte: boolean; enfants: Enfant[]; langues: Record<string, Langue> }) {
+    const mascotte = instanceCourante().mascotte;
+
     if (connecte && enfants.length > 0) {
         return (
             <KidsLayout titre="Qui joue ?">
-                <div className="space-y-8 py-6 text-center">
-                    <img src={RENARD} alt="" className="mx-auto h-36 w-auto object-contain drop-shadow-lg" />
-                    <h1 className="text-4xl font-black tracking-tight sm:text-5xl">Qui joue ?</h1>
-                    <div className="flex flex-wrap justify-center gap-5">
+                <div className="mx-auto max-w-md space-y-5 text-center">
+                    <div className="flex items-center justify-center gap-3">
+                        <Illustration src={RENARD} alt="" size={72} className="mx-0 h-[72px] w-auto" />
+                        <h1 className="text-3xl font-black tracking-tight">Qui joue ?</h1>
+                    </div>
+                    <div className="flex flex-wrap justify-center gap-3">
                         {enfants.map((e) => (
                             <button
                                 key={e.id}
                                 type="button"
                                 onClick={() => router.post(route('kids.jouer', e.id))}
-                                className="group flex w-40 flex-col items-center gap-2 rounded-[2rem] bg-white p-5 shadow-lg ring-4 ring-transparent transition hover:-translate-y-1 hover:ring-amber-300 focus-visible:ring-sky-400 focus-visible:outline-none"
+                                className="flex w-[calc(50%-0.375rem)] flex-col items-center gap-1 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-sky-100 transition hover:ring-4 hover:ring-amber-300 focus-visible:ring-4 focus-visible:ring-sky-400 focus-visible:outline-none active:scale-95"
                             >
-                                <span className="text-7xl transition group-hover:scale-110">{e.avatar}</span>
+                                <span className="text-6xl leading-none">{e.avatar}</span>
                                 <span className="text-xl font-black">{e.prenom}</span>
-                                <span className="text-sm font-bold text-slate-500"><Drapeau langue={e.langue} /> ⭐ {e.etoiles}</span>
+                                <span className="text-base font-bold text-slate-600"><Drapeau langue={e.langue} /> ⭐ {e.etoiles}</span>
                             </button>
                         ))}
                     </div>
-                    <Link href={route('kids.parents')} className="inline-block rounded-full bg-white/80 px-5 py-2.5 text-sm font-bold text-slate-600 shadow-sm">
-                        👨‍👩‍👧 Espace parent
+                    <Link href={route('kids.parents')} className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-base font-bold text-slate-700 ring-1 ring-slate-300 hover:bg-white">
+                        <Users className="h-5 w-5" aria-hidden="true" /> Espace parent
                     </Link>
                 </div>
             </KidsLayout>
@@ -40,47 +53,59 @@ export default function Accueil({ connecte, enfants, langues }: { connecte: bool
 
     return (
         <KidsLayout titre="Apprendre les langues en jouant">
-            <section className="grid items-center gap-8 py-6 md:grid-cols-2">
-                <div className="space-y-5 text-center md:text-left">
-                    <h1 className="text-4xl font-black leading-tight tracking-tight sm:text-5xl">
-                        Six langues <span className="text-amber-500">en jouant</span>, de l'anglais au chinois.
-                    </h1>
-                    <p className="text-lg font-medium text-slate-600">
-                        Pour les enfants de 6 à 12 ans : des mots illustrés qui parlent, des jeux d'écoute et de mémoire, des étoiles à gagner. Les parents suivent les progrès.
-                    </p>
-                    <div className="flex flex-wrap justify-center gap-2 text-2xl md:justify-start">
-                        {Object.entries(langues).map(([cle, l]) => (
-                            <span key={cle} className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-base font-bold shadow-sm"><Drapeau langue={cle} /> {l.nom}</span>
-                        ))}
+            <div className="mx-auto max-w-md space-y-6 md:max-w-2xl">
+                <section className="space-y-4">
+                    <div className="flex items-center gap-3">
+                        {mascotte && <img src={RENARD} alt={avecMarque('Le renard de PrePla, un livre sous le bras')} className="h-24 w-24 shrink-0 object-contain" />}
+                        <div>
+                            <h1 className="text-[28px] font-black leading-tight tracking-tight sm:text-4xl">
+                                Les langues <span className="text-amber-600">en jouant</span>
+                            </h1>
+                            <p className="mt-1 text-base font-medium text-slate-700">
+                                Pour les 6 à 12 ans : des mots qui parlent, des jeux et des étoiles à gagner.
+                            </p>
+                        </div>
                     </div>
-                    <div className="flex flex-col gap-3 sm:flex-row sm:justify-center md:justify-start">
-                        <Link href={route('kids.inscription')} className="flex h-14 items-center justify-center rounded-2xl bg-amber-400 px-6 text-lg font-black text-amber-950 shadow-[0_5px_0_0_#d97706] transition active:translate-y-1 active:shadow-none">
-                            {connecte ? 'Ajouter mon enfant' : 'Créer mon compte parent'}
+
+                    <ul className="grid grid-cols-3 gap-2" aria-label="Langues proposées">
+                        {Object.entries(langues).map(([cle, l]) => (
+                            <li key={cle} className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-white/80 px-1 text-sm font-bold text-slate-800 ring-1 ring-sky-100 sm:text-base">
+                                <Drapeau langue={cle} className="h-3.5 w-5" /> {l.nom}
+                            </li>
+                        ))}
+                    </ul>
+
+                    <div className="space-y-2">
+                        <Link href={route('kids.inscription')} className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-amber-400 px-6 text-base font-black text-amber-950 transition hover:bg-amber-300 active:scale-[0.98]">
+                            {connecte ? <><Plus className="h-5 w-5" aria-hidden="true" /> Ajouter mon enfant</> : 'Créer mon compte parent'}
                         </Link>
                         {!connecte && (
-                            <Link href={route('kids.parents')} className="flex h-14 items-center justify-center rounded-2xl bg-white px-6 text-lg font-bold text-slate-700 shadow-sm">
+                            <Link href={route('kids.parents')} className="flex h-12 w-full items-center justify-center rounded-2xl border-2 border-slate-300 bg-white/60 px-6 text-base font-bold text-slate-800 hover:bg-white">
                                 J'ai déjà un compte
                             </Link>
                         )}
                     </div>
-                    <p className="text-sm text-slate-500">Les 3 premiers thèmes sont gratuits. L'enfant joue sans e-mail ni mot de passe.</p>
-                </div>
-                <img src={RENARD} alt={avecMarque("Le renard de PrePla, un livre sous le bras")} className="mx-auto h-80 w-auto object-contain drop-shadow-xl md:h-[26rem]" />
-            </section>
+                    <p className="text-center text-sm text-slate-600">Les 3 premiers thèmes sont gratuits. L'enfant joue sans e-mail ni mot de passe.</p>
+                </section>
 
-            <section className="grid gap-4 py-6 sm:grid-cols-3">
-                {[
-                    ['🎧', 'Écouter et répéter', 'Chaque mot est prononcé par une vraie voix : l\'enfant entend la bonne prononciation dès le début.'],
-                    ['🎮', 'Des jeux, pas des leçons', 'Écoute et touche, lis et trouve, memory : 12 thèmes, de la famille aux transports.'],
-                    ['👨‍👩‍👧', 'Les parents suivent', 'Mots appris, temps de jeu, mots à revoir : vous voyez où en est chaque enfant.'],
-                ].map(([icone, titre, texte]) => (
-                    <div key={titre} className="rounded-3xl bg-white p-6 shadow-md">
-                        <div className="text-5xl">{icone}</div>
-                        <h2 className="mt-3 text-xl font-black">{titre}</h2>
-                        <p className="mt-1 text-slate-600">{texte}</p>
-                    </div>
-                ))}
-            </section>
+                <section aria-label="Ce que propose Kids">
+                    <ul className="divide-y divide-sky-100 overflow-hidden rounded-2xl bg-white ring-1 ring-sky-100">
+                        {ATOUTS.map((a) => (
+                            <li key={a.titre} className="flex min-h-16 items-center gap-3 px-3 py-2">
+                                {a.renard && !mascotte ? (
+                                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><Headphones className="h-6 w-6" aria-hidden="true" /></span>
+                                ) : (
+                                    <img src={a.image} alt="" loading="lazy" className="h-12 w-12 shrink-0 object-contain" />
+                                )}
+                                <div className="min-w-0 flex-1">
+                                    <h2 className="text-base font-black leading-tight">{a.titre}</h2>
+                                    <p className="text-sm text-slate-600">{a.texte}</p>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            </div>
         </KidsLayout>
     );
 }

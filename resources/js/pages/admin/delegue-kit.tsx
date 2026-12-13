@@ -1,8 +1,8 @@
+import { LienRetour, Section } from '@/components/admin/admin-ui';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
-import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, Copy, Download, Film, Image as ImageIcon } from 'lucide-react';
+import { Head } from '@inertiajs/react';
+import { Check, Copy, Download } from 'lucide-react';
 import QRCode from 'qrcode';
 import { useEffect, useRef, useState } from 'react';
 
@@ -187,6 +187,16 @@ function dessinerVideo(ctx: CanvasRenderingContext2D, t: number, kit: Kit, logo:
     }
 }
 
+/** Le message WhatsApp lisible : *gras* s'affiche en gras, sans les asterisques (la copie garde le texte brut). */
+function MessageWhatsApp({ texte: brut }: { texte: string }) {
+    const morceaux = brut.split(/(\*[^*\n]+\*)/g);
+    return (
+        <p className="bg-muted rounded-xl p-3 text-[15px] leading-relaxed break-words whitespace-pre-wrap">
+            {morceaux.map((m, i) => (m.length > 2 && m.startsWith('*') && m.endsWith('*') ? <strong key={i}>{m.slice(1, -1)}</strong> : m))}
+        </p>
+    );
+}
+
 function telecharger(url: string, nom: string) {
     const a = document.createElement('a');
     a.href = url;
@@ -248,6 +258,13 @@ export default function DelegueKit({ kit, logo }: { kit: Kit; logo: string | nul
         requestAnimationFrame(image);
     }
 
+    const BoutonCopier = ({ valeur, libelle }: { valeur: string; libelle: string }) => (
+        <Button variant="outline" className="h-11 flex-1" onClick={() => copier(valeur)}>
+            {copie === valeur ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+            {copie === valeur ? 'Copié' : libelle}
+        </Button>
+    );
+
     return (
         <AppLayout
             breadcrumbs={[
@@ -256,69 +273,57 @@ export default function DelegueKit({ kit, logo }: { kit: Kit; logo: string | nul
             ]}
         >
             <Head title={`Kit du délégué ${kit.code}`} />
-            <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-6">
-                <div className="flex items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-bold">Kit de {kit.nom}</h1>
-                        <p className="text-muted-foreground text-sm">Code {kit.code}, à envoyer au délégué pour son statut WhatsApp.</p>
-                    </div>
-                    <Link href={route('admin.delegues.index')} className="text-primary inline-flex items-center gap-1 text-sm hover:underline">
-                        <ArrowLeft className="h-4 w-4" /> Délégués
-                    </Link>
+            <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pt-1 pb-4 md:p-6">
+                <div>
+                    <LienRetour href={route('admin.delegues.index')}>Délégués</LienRetour>
+                    <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Kit de délégué · {kit.nom}</h1>
+                    <p className="text-muted-foreground text-sm">Code {kit.code}, à envoyer au délégué pour son statut WhatsApp.</p>
                 </div>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-base">Lien et message</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <code className="bg-muted rounded px-2 py-1 text-sm">{kit.lien}</code>
-                            <Button size="sm" variant="outline" onClick={() => copier(kit.lien)}>
-                                <Copy className="mr-1 h-4 w-4" />
-                                {copie === kit.lien ? 'Copié' : 'Copier le lien'}
-                            </Button>
-                        </div>
-                        <pre className="bg-muted rounded-lg p-3 text-sm whitespace-pre-wrap">{kit.message}</pre>
-                        <Button size="sm" variant="outline" onClick={() => copier(kit.message)}>
-                            <Copy className="mr-1 h-4 w-4" />
-                            {copie === kit.message ? 'Copié' : 'Copier le message'}
-                        </Button>
-                    </CardContent>
-                </Card>
+                <Section titre="Lien et message">
+                    <p className="text-primary text-[15px] font-medium break-all">{kit.lien}</p>
+                    <MessageWhatsApp texte={kit.message} />
+                    <div className="flex gap-2">
+                        <BoutonCopier valeur={kit.lien} libelle="Copier le lien" />
+                        <BoutonCopier valeur={kit.message} libelle="Copier le message" />
+                    </div>
+                </Section>
 
-                <div className="grid gap-6 md:grid-cols-2">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2 text-base">
-                                <ImageIcon className="h-4 w-4" /> Image de statut
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3">
-                            <canvas ref={image} width={L} height={H} className="w-full rounded-xl border" />
-                            <Button
-                                className="w-full"
-                                disabled={!medias}
-                                onClick={() => telecharger(image.current!.toDataURL('image/png'), `statut-${kit.code}.png`)}
-                            >
-                                <Download className="mr-1 h-4 w-4" /> Télécharger l'image
-                            </Button>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2 text-base">
-                                <Film className="h-4 w-4" /> Vidéo de 15 secondes
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3">
-                            <canvas ref={video} width={L} height={H} className="w-full rounded-xl border" />
-                            <Button className="w-full" disabled={!medias || enCours} onClick={enregistrerVideo}>
-                                <Download className="mr-1 h-4 w-4" />{' '}
-                                {enCours ? 'Enregistrement… 15 s, garde cet onglet ouvert' : 'Fabriquer et télécharger la vidéo'}
-                            </Button>
-                        </CardContent>
-                    </Card>
+                <div className="grid gap-5 md:grid-cols-2">
+                    <Section titre="Image de statut">
+                        <canvas
+                            ref={image}
+                            width={L}
+                            height={H}
+                            className="border-border mx-auto block w-3/5 max-w-[16rem] rounded-xl border"
+                            aria-label="Aperçu de l'image de statut"
+                        />
+                        <Button
+                            className="h-12 w-full text-base font-semibold"
+                            disabled={!medias}
+                            onClick={() => telecharger(image.current!.toDataURL('image/png'), `statut-${kit.code}.png`)}
+                        >
+                            <Download className="h-4 w-4" aria-hidden /> Télécharger l'image
+                        </Button>
+                    </Section>
+                    <Section titre="Vidéo de 15 secondes" className="md:border-t-0 md:pt-0">
+                        <canvas
+                            ref={video}
+                            width={L}
+                            height={H}
+                            className="border-border mx-auto block w-3/5 max-w-[16rem] rounded-xl border"
+                            aria-label="Aperçu de la vidéo de statut"
+                        />
+                        <Button
+                            variant="outline"
+                            className="h-12 w-full text-base font-semibold"
+                            disabled={!medias || enCours}
+                            onClick={enregistrerVideo}
+                        >
+                            <Download className="h-4 w-4" aria-hidden />
+                            {enCours ? 'Enregistrement… 15 s, gardez cet onglet ouvert' : 'Fabriquer et télécharger la vidéo'}
+                        </Button>
+                    </Section>
                 </div>
             </div>
         </AppLayout>

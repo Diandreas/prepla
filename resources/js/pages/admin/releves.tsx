@@ -1,11 +1,10 @@
-import { Head, router } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import { Badge } from '@/components/ui/badge';
+import { LigneVide, Liste } from '@/components/admin/admin-ui';
+import { BadgeStatut } from '@/components/center/liste-centre';
+import { MiseEnPageReleves, selectFiltre } from '@/components/onglets-releves';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { DataTable, type Column } from '@/components/ui/data-table';
-import OngletsReleves from '@/components/onglets-releves';
 import { dateHeure } from '@/lib/suivi';
+import { Link, router } from '@inertiajs/react';
+import { ChevronRight, Download } from 'lucide-react';
 
 interface LigneActifs {
     centre_id: number;
@@ -43,7 +42,18 @@ function libellePalier(palier: string | null): string {
     return palier === 'reseau' ? 'Réseau' : palier;
 }
 
-const select = 'rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
+/** Le detail d'une ligne : « 12 élèves actifs · Palier A1 ». */
+function detail(l: LigneActifs): string {
+    if (l.actifs === null) return 'Pas encore calculé';
+    const eleves = `${l.actifs} élève${l.actifs > 1 ? 's' : ''} actif${l.actifs > 1 ? 's' : ''}`;
+    return l.palier ? `${eleves} · Palier ${libellePalier(l.palier)}` : eleves;
+}
+
+function Etat({ l }: { l: LigneActifs }) {
+    if (l.en_cours) return <BadgeStatut libelle="En cours" ton="primaire" />;
+    if (l.actifs === null) return <BadgeStatut libelle="Non calculé" ton="alerte" />;
+    return <BadgeStatut libelle="Arrêté" ton="succes" />;
+}
 
 /**
  * Les releves mensuels des centres (super administrateur). Onglet « Élèves
@@ -57,54 +67,29 @@ export default function Releves({ actifs }: { onglet: string; actifs: DonneesAct
     const calculer = (forcer: boolean) =>
         router.post(route('admin.releves.actifs.calculer'), { mois: actifs.mois, forcer }, { preserveScroll: true });
 
-    const columns: Column<LigneActifs>[] = [
-        actifs.centre !== null
-            ? { key: 'periode', header: 'Mois', cell: (l) => <span className="font-semibold">{libelleMois(l.periode)}</span> }
-            : {
-                  key: 'centre',
-                  header: 'Centre',
-                  cell: (l) => (
-                      <span className="font-semibold">
-                          {l.centre}
-                          {!l.is_active && <span className="ml-2 text-xs font-normal text-muted-foreground">(inactif)</span>}
-                      </span>
-                  ),
-              },
-        { key: 'actifs', header: 'Élèves actifs', sortValue: (l) => l.actifs ?? -1, cell: (l) => (l.actifs === null ? '—' : l.actifs) },
-        { key: 'palier', header: 'Palier', cell: (l) => libellePalier(l.palier) },
-        {
-            key: 'etat',
-            header: 'État',
-            cell: (l) =>
-                l.en_cours ? (
-                    <Badge variant="secondary">En cours</Badge>
-                ) : l.actifs === null ? (
-                    <Badge variant="outline">Non calculé</Badge>
-                ) : (
-                    <span className="text-xs text-muted-foreground">Arrêté le {dateHeure(l.computed_at)}</span>
-                ),
-        },
-    ];
+    const parCentre = actifs.centre !== null;
+    const n = actifs.non_calcules;
 
     return (
-        <AppLayout>
-            <Head title="Relevés" />
-            <div className="mx-auto w-full max-w-5xl space-y-5 p-4 md:p-6">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Relevés</h1>
-                    <p className="text-sm text-muted-foreground">Ce que chaque centre doit à PrePla, mois par mois.</p>
-                </div>
-
-                <OngletsReleves actif="actifs" />
-
-                <p className="text-sm text-muted-foreground">
-                    Un élève actif a fait au moins un exercice dans le mois (heure de Douala) pendant qu'il était élève du centre. Palier A1
-                    jusqu'à 50, A2 jusqu'à 150, A3 jusqu'à 300, réseau au-delà.
-                </p>
-
-                <div className="flex flex-wrap items-center gap-2">
+        <MiseEnPageReleves
+            actif="actifs"
+            titreOnglet="Élèves actifs"
+            explication={
+                <details className="group">
+                    <summary className="text-primary -my-1 inline-flex min-h-11 cursor-pointer list-none items-center gap-1 font-medium [&::-webkit-details-marker]:hidden">
+                        Comment c'est calculé ?
+                        <ChevronRight className="h-4 w-4 transition-transform group-open:rotate-90" aria-hidden />
+                    </summary>
+                    <p className="pt-1 text-[15px] leading-relaxed">
+                        Un élève actif a fait au moins un exercice dans le mois (heure de Douala) pendant qu'il était élève du centre. Palier A1
+                        jusqu'à 50, A2 jusqu'à 150, A3 jusqu'à 300, réseau au-delà.
+                    </p>
+                </details>
+            }
+            filtres={
+                <>
                     <select
-                        className={select}
+                        className={selectFiltre}
                         aria-label="Centre"
                         value={actifs.centre ?? ''}
                         onChange={(e) => aller(e.target.value ? { centre: e.target.value } : { mois: actifs.mois })}
@@ -116,8 +101,8 @@ export default function Releves({ actifs }: { onglet: string; actifs: DonneesAct
                             </option>
                         ))}
                     </select>
-                    {actifs.centre === null && (
-                        <select className={select} aria-label="Mois" value={actifs.mois} onChange={(e) => aller({ mois: e.target.value })}>
+                    {!parCentre && (
+                        <select className={selectFiltre} aria-label="Mois" value={actifs.mois} onChange={(e) => aller({ mois: e.target.value })}>
                             {actifs.mois_disponibles.map((m) => (
                                 <option key={m} value={m}>
                                     {libelleMois(m)}
@@ -125,46 +110,86 @@ export default function Releves({ actifs }: { onglet: string; actifs: DonneesAct
                             ))}
                         </select>
                     )}
-                    <Button asChild size="sm" variant="outline" className="ml-auto">
-                        <a href={route('admin.releves.actifs.csv', filtre)}>Exporter (CSV)</a>
+                    <Button asChild variant="outline" className="h-11 w-full sm:ml-auto sm:w-auto">
+                        <a href={route('admin.releves.actifs.csv', filtre)}>
+                            <Download className="h-4 w-4" aria-hidden /> Exporter en CSV
+                        </a>
                     </Button>
+                </>
+            }
+        >
+            {!parCentre && actifs.mois_termine && (
+                <div
+                    role="status"
+                    className={`flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between ${
+                        n > 0 ? 'border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/40' : 'border-border'
+                    }`}
+                >
+                    <p className={`text-[15px] ${n > 0 ? 'text-amber-900 dark:text-amber-100' : 'text-muted-foreground'}`}>
+                        {n > 0
+                            ? `${n} centre${n > 1 ? 's' : ''} sans relevé arrêté pour ${libelleMois(actifs.mois)}.`
+                            : `Le relevé de ${libelleMois(actifs.mois)} est arrêté pour tous les centres.`}
+                    </p>
+                    {n > 0 ? (
+                        <Button className="h-11 w-full shrink-0 sm:w-auto" onClick={() => calculer(false)}>
+                            Arrêter le relevé
+                        </Button>
+                    ) : (
+                        <Button
+                            variant="outline"
+                            className="h-11 w-full shrink-0 sm:w-auto"
+                            onClick={() => {
+                                if (confirm(`Recalculer ${libelleMois(actifs.mois)} pour tous les centres ? Les chiffres arrêtés seront remplacés.`))
+                                    calculer(true);
+                            }}
+                        >
+                            Recalculer
+                        </Button>
+                    )}
                 </div>
+            )}
 
-                {actifs.centre === null && actifs.mois_termine && (
-                    <Card>
-                        <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
-                            <span className="text-muted-foreground">
-                                {actifs.non_calcules > 0
-                                    ? `${actifs.non_calcules} centre(s) sans relevé arrêté pour ${libelleMois(actifs.mois)}.`
-                                    : `Le relevé de ${libelleMois(actifs.mois)} est arrêté pour tous les centres.`}
-                            </span>
-                            {actifs.non_calcules > 0 ? (
-                                <Button size="sm" onClick={() => calculer(false)}>
-                                    Arrêter le relevé
-                                </Button>
-                            ) : (
-                                <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => {
-                                        if (confirm(`Recalculer ${libelleMois(actifs.mois)} pour tous les centres ? Les chiffres arrêtés seront remplacés.`)) calculer(true);
-                                    }}
-                                >
-                                    Recalculer
-                                </Button>
-                            )}
-                        </CardContent>
-                    </Card>
-                )}
-
-                <DataTable
-                    columns={columns}
-                    rows={actifs.lignes}
-                    rowKey={(l) => `${l.centre_id}-${l.periode}`}
-                    onRowClick={actifs.centre === null ? (l) => aller({ centre: l.centre_id }) : undefined}
-                    empty="Aucun centre pour l'instant."
-                />
-            </div>
-        </AppLayout>
+            {actifs.lignes.length === 0 ? (
+                <LigneVide>Aucun centre pour l'instant.</LigneVide>
+            ) : (
+                <Liste label={parCentre ? 'Mois du centre' : `Centres en ${libelleMois(actifs.mois)}`}>
+                    {actifs.lignes.map((l) => {
+                        const contenu = (
+                            <>
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate text-base font-semibold">
+                                        {parCentre ? libelleMois(l.periode) : l.centre}
+                                        {!parCentre && !l.is_active && (
+                                            <span className="text-muted-foreground ml-1.5 text-[13px] font-normal">(inactif)</span>
+                                        )}
+                                    </p>
+                                    <p className="text-muted-foreground text-[13px]">
+                                        {detail(l)}
+                                        {!l.en_cours && l.actifs !== null && l.computed_at && <> · le {dateHeure(l.computed_at)}</>}
+                                    </p>
+                                </div>
+                                <Etat l={l} />
+                            </>
+                        );
+                        return (
+                            <li key={`${l.centre_id}-${l.periode}`}>
+                                {parCentre ? (
+                                    <div className="flex min-h-16 items-center gap-3 px-4 py-2.5">{contenu}</div>
+                                ) : (
+                                    <Link
+                                        href={route('admin.releves.index', { centre: l.centre_id })}
+                                        preserveState
+                                        className="hover:bg-muted/40 active:bg-muted/60 flex min-h-16 items-center gap-3 px-4 py-2.5 transition-colors"
+                                    >
+                                        {contenu}
+                                        <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
+                                    </Link>
+                                )}
+                            </li>
+                        );
+                    })}
+                </Liste>
+            )}
+        </MiseEnPageReleves>
     );
 }

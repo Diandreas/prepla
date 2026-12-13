@@ -1,13 +1,14 @@
+import { ArtIcon } from '@/components/art-icon';
+import { Markdown } from '@/components/markdown';
+import { Renard } from '@/components/renard';
+import { useTutorInputTools } from '@/components/tutor-input-tools';
+import AppLayout from '@/layouts/app-layout';
+import { instanceCourante } from '@/lib/instance';
+import { nomDeLangue } from '@/lib/types-exercice';
 import { Head, Link } from '@inertiajs/react';
 import axios from 'axios';
 import { ArrowLeft, Send, Trash2 } from 'lucide-react';
-import AppLayout from '@/layouts/app-layout';
-import { ArtIcon } from '@/components/art-icon';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Markdown } from '@/components/markdown';
-import { useState, useEffect, useRef } from 'react';
-import { TutorInputTools } from '@/components/tutor-input-tools';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 interface Message {
     role: 'user' | 'assistant';
@@ -33,15 +34,30 @@ const STARTERS = [
 ];
 
 export default function Explainer({ tutorContext }: { tutorContext: TutorContext }) {
-    return <Tutor key={`${tutorContext.userId}:${tutorContext.examId}:${tutorContext.explanationLanguage}:${tutorContext.level}`} tutorContext={tutorContext} />;
+    return (
+        <Tutor
+            key={`${tutorContext.userId}:${tutorContext.examId}:${tutorContext.explanationLanguage}:${tutorContext.level}`}
+            tutorContext={tutorContext}
+        />
+    );
+}
+
+/** L'avatar du coach : le renard, ou une ampoule si l'instance n'a pas de mascotte. */
+function Avatar() {
+    return instanceCourante().mascotte ? (
+        <Renard pose="reflechit" size={36} decoratif className="mx-0 size-9 shrink-0 drop-shadow-none" />
+    ) : (
+        <ArtIcon name="lightbulb" size={36} tone="amber" className="shrink-0" />
+    );
 }
 
 function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
+    const langueExplications = nomDeLangue(tutorContext.explanationLanguage);
     const STORAGE_KEY = `prepla-tutor-v2:${tutorContext.userId}:${tutorContext.examId ?? 'none'}:${tutorContext.explanationLanguage}`;
     const GREETING: Message = {
         role: 'assistant',
         content: tutorContext.practiceLanguage
-            ? `Je t’aide à pratiquer : **${tutorContext.practiceLanguage}**${tutorContext.level ? ` · niveau **${tutorContext.level}**` : ''}. Mes explications suivent ta langue de profil : **${tutorContext.explanationLanguage}**. Quelle notion veux-tu travailler ?`
+            ? `Je t’aide à pratiquer : **${tutorContext.practiceLanguage}**${tutorContext.level ? ` · niveau **${tutorContext.level}**` : ''}. Mes explications suivent ta langue de profil : **${langueExplications}**. Quelle notion veux-tu travailler ?`
             : 'Quelle langue souhaites-tu pratiquer ? Choisis ton objectif dans ton profil pour que je puisse adapter mes réponses.',
     };
     // Persist the conversation so it survives reloads/navigation.
@@ -50,9 +66,17 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
             const saved = localStorage.getItem(STORAGE_KEY);
             if (saved) {
                 const parsed = JSON.parse(saved);
-                if (Array.isArray(parsed) && parsed.length) return [GREETING, ...parsed.slice(1).filter((message: Message) => ['user', 'assistant'].includes(message?.role) && typeof message?.content === 'string')];
+                if (Array.isArray(parsed) && parsed.length)
+                    return [
+                        GREETING,
+                        ...parsed
+                            .slice(1)
+                            .filter((message: Message) => ['user', 'assistant'].includes(message?.role) && typeof message?.content === 'string'),
+                    ];
             }
-        } catch { /* ignore */ }
+        } catch {
+            /* ignore */
+        }
         return [GREETING];
     });
     const [input, setInput] = useState('');
@@ -64,23 +88,61 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
 
     // Save on every change.
     useEffect(() => {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(messages)); } catch { /* ignore */ }
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+        } catch {
+            /* ignore */
+        }
     }, [messages, STORAGE_KEY]);
+
+    // La barre de saisie est collée en bas et sa hauteur varie (le champ
+    // grandit, une ligne d'état peut s'ajouter) : on réserve sa hauteur exacte
+    // sous la conversation pour que le dernier message ne passe jamais dessous.
+    const barreRef = useRef<HTMLDivElement>(null);
+    const [hauteurBarre, setHauteurBarre] = useState(88);
+    useLayoutEffect(() => {
+        const barre = barreRef.current;
+        if (!barre || typeof ResizeObserver === 'undefined') return;
+        const obs = new ResizeObserver(() => setHauteurBarre(barre.offsetHeight));
+        obs.observe(barre);
+        return () => obs.disconnect();
+    }, []);
+
+    // Le champ grandit avec le texte, jusqu'à 5 lignes environ.
+    useLayoutEffect(() => {
+        const champ = inputRef.current;
+        if (!champ) return;
+        champ.style.height = 'auto';
+        champ.style.height = `${Math.min(champ.scrollHeight, 136)}px`;
+    }, [input]);
 
     // Auto-scroll to the latest message.
     useEffect(() => {
         if (messages.length > 1 || sending) {
             endRef.current?.scrollIntoView({
                 behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-                block: 'nearest',
+                block: 'end',
             });
         }
     }, [messages, sending]);
 
+    const outils = useTutorInputTools({
+        disabled: sending,
+        onBusy: setMediaBusy,
+        onText: (text) => {
+            setInput((previous) => (previous.trim() ? `${previous}\n\n${text}` : text));
+            inputRef.current?.focus();
+        },
+    });
+
     function clearChat() {
         setMessages([GREETING]);
         setSendError(null);
-        try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+        try {
+            localStorage.removeItem(STORAGE_KEY);
+        } catch {
+            /* ignore */
+        }
     }
 
     async function handleSend() {
@@ -95,131 +157,169 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
 
         try {
             const res = await axios.post(route('ai-tools.explainer.ask'), {
-                messages: newMessages.slice(1) // exclude local greeting
+                messages: newMessages.slice(1), // exclude local greeting
             });
-            setMessages((prev) => [
-                ...prev,
-                { role: 'assistant', content: res.data.reply }
-            ]);
+            setMessages((prev) => [...prev, { role: 'assistant', content: res.data.reply }]);
         } catch (error) {
             setMessages((prev) => prev.slice(0, -1));
             setInput(question);
-            setSendError(axios.isAxiosError(error) && [429, 503].includes(error.response?.status ?? 0)
-                ? 'Le tuteur est très sollicité pour le moment. Ta question est conservée : réessaie dans quelques instants.'
-                : 'La réponse n’a pas pu être chargée. Ta question est conservée : vérifie ta connexion et réessaie.');
+            setSendError(
+                axios.isAxiosError(error) && [429, 503].includes(error.response?.status ?? 0)
+                    ? 'Le tuteur est très sollicité pour le moment. Ta question est conservée : réessaie dans quelques instants.'
+                    : 'La réponse n’a pas pu être chargée. Ta question est conservée : vérifie ta connexion et réessaie.',
+            );
         } finally {
             setSending(false);
         }
     }
 
+    const envoiImpossible = !input.trim() || sending || mediaBusy;
+
     return (
-        <AppLayout>
-            <Head title="Explicateur IA" />
-            {/* Height tuned for mobile: leave room for the bottom tab bar + safe area
-                so the chat is fully scrollable and the input stays reachable. */}
-            <div className="studio-page mx-auto flex h-[calc(100dvh-9rem)] min-h-[480px] w-full max-w-4xl flex-col p-3 md:h-[calc(100dvh-8rem)] md:p-6">
-                <div className="mb-4 flex items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                        <Link href="/ai-tools" aria-label="Retour aux outils IA" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
-                            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                        </Link>
-                        <div>
-                            <h1 className="text-base font-bold text-foreground sm:text-lg">Ton coach, à ton rythme</h1>
-                            <p className="mt-0.5 text-xs text-muted-foreground">{tutorContext.practiceLanguage ?? 'Langue à choisir'}{tutorContext.level ? ` · ${tutorContext.level}` : ''} · Explications : {tutorContext.explanationLanguage}</p>
-                        </div>
+        <AppLayout focusMode>
+            <Head title="Ton coach" />
+
+            {/* Barre fine : retour, titre, effacer. */}
+            <header className="border-border/70 bg-background/90 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+                <div className="mx-auto flex h-12 max-w-2xl items-center gap-1 px-1">
+                    <Link
+                        href="/ai-tools"
+                        aria-label="Retour aux outils IA"
+                        className="text-foreground hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                    >
+                        <ArrowLeft className="size-5" aria-hidden="true" />
+                    </Link>
+                    <div className="min-w-0 flex-1 leading-tight">
+                        <h1 className="truncate text-[15px] font-semibold">Ton coach</h1>
+                        <p className="text-muted-foreground truncate text-xs">
+                            {[tutorContext.practiceLanguage ?? 'Langue à choisir', tutorContext.level].filter(Boolean).join(' · ')} · explications en{' '}
+                            {langueExplications.toLowerCase()}
+                        </p>
                     </div>
-                    {messages.length > 1 && (
+                    {messages.length > 1 ? (
                         <button
+                            type="button"
                             onClick={clearChat}
                             disabled={sending}
                             aria-label="Effacer la conversation"
-                            className="flex h-10 shrink-0 items-center gap-2 rounded-xl border border-border px-3 text-xs font-bold text-muted-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                            title="Effacer la conversation"
+                            className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40"
                         >
-                            <Trash2 className="h-4 w-4" aria-hidden="true" /><span className="hidden sm:inline">Effacer</span>
+                            <Trash2 className="size-5" aria-hidden="true" />
                         </button>
+                    ) : (
+                        <span className="size-11 shrink-0" aria-hidden="true" />
                     )}
                 </div>
+            </header>
 
-                <Card className="studio-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl">
-                    <CardContent className="flex min-h-0 flex-1 flex-col p-0">
-                        {/* Messages */}
-                        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 sm:p-6" role="log" aria-label="Conversation avec le tuteur" aria-live="polite" aria-relevant="additions text">
-                            {messages.map((msg, i) => (
+            {/* Les messages, directement sur le fond : pas de carte autour. */}
+            <main
+                className="text-foreground mx-auto max-w-2xl px-4 pt-[calc(3.75rem+env(safe-area-inset-top))]"
+                style={{ paddingBottom: hauteurBarre + 12 }}
+            >
+                <div className="space-y-4" role="log" aria-label="Conversation avec le tuteur" aria-live="polite" aria-relevant="additions text">
+                    {messages.map((msg, i) => (
+                        <div key={i}>
+                            <div className={`flex items-end gap-2 ${msg.role === 'user' ? 'justify-end' : ''}`}>
+                                {msg.role === 'assistant' && <Avatar />}
                                 <div
-                                    key={i}
-                                    className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : ''}`}
+                                    className={`max-w-[85%] min-w-0 overflow-x-hidden rounded-2xl px-3.5 py-2.5 text-[15px] leading-relaxed break-words ${
+                                        msg.role === 'user'
+                                            ? 'bg-primary text-primary-foreground rounded-br-md whitespace-pre-wrap'
+                                            : 'bg-muted text-foreground rounded-bl-md'
+                                    }`}
                                 >
-                                    {msg.role === 'assistant' && (
-                                        <ArtIcon name="lightbulb" size={34} tone="amber" className="shrink-0" />
-                                    )}
-                                    <div
-                                        className={`max-w-[85%] min-w-0 overflow-x-hidden break-words rounded-2xl p-4 text-sm leading-relaxed ${
-                                            msg.role === 'user'
-                                                ? 'rounded-tr-sm bg-[#1a2b48] text-white dark:bg-blue-900'
-                                                : 'rounded-tl-sm bg-muted/70 text-foreground'
-                                        }`}
+                                    {msg.role === 'assistant' ? <Markdown content={msg.content} /> : msg.content}
+                                </div>
+                            </div>
+                            {/* Un seul rappel, sous le premier message. */}
+                            {i === 0 && (
+                                <p className="text-muted-foreground mt-2 pl-11 text-[13px] leading-snug">
+                                    L’IA peut se tromper : vérifie l’important dans tes cours. Audio et photos sont envoyés au service IA pour en lire
+                                    le texte.
+                                </p>
+                            )}
+                        </div>
+                    ))}
+                    {sending && (
+                        <div className="flex items-end gap-2">
+                            <Avatar />
+                            <p className="bg-muted text-muted-foreground rounded-2xl rounded-bl-md px-3.5 py-2.5 text-[15px]" role="status">
+                                Le coach réfléchit…
+                            </p>
+                        </div>
+                    )}
+                    {messages.length === 1 && !sending && (
+                        <div className="pl-11">
+                            <p className="text-muted-foreground mb-2 text-[13px] font-semibold">Pour commencer :</p>
+                            <div className="flex flex-wrap gap-2">
+                                {STARTERS.map((question) => (
+                                    <button
+                                        key={question}
+                                        type="button"
+                                        onClick={() => {
+                                            setInput(question);
+                                            inputRef.current?.focus();
+                                        }}
+                                        className="border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring min-h-11 rounded-2xl border px-3.5 py-2 text-left text-[15px] leading-snug transition-colors focus-visible:ring-2 focus-visible:outline-none"
                                     >
-                                        {msg.role === 'assistant'
-                                            ? <Markdown content={msg.content} />
-                                            : msg.content}
-                                    </div>
-                                </div>
-                            ))}
-                            {sending && (
-                                <div className="flex gap-3">
-                                    <ArtIcon name="lightbulb" size={34} tone="amber" className="shrink-0" />
-                                    <div className="rounded-2xl bg-muted p-4 text-sm text-muted-foreground" role="status">
-                                        <span className="sr-only">Le tuteur prépare sa réponse…</span>
-                                        <span className="inline-flex gap-1" aria-hidden="true">
-                                            <span className="h-2 w-2 rounded-full bg-current motion-safe:animate-bounce" style={{ animationDelay: '0ms' }} />
-                                            <span className="h-2 w-2 rounded-full bg-current motion-safe:animate-bounce" style={{ animationDelay: '150ms' }} />
-                                            <span className="h-2 w-2 rounded-full bg-current motion-safe:animate-bounce" style={{ animationDelay: '300ms' }} />
-                                        </span>
-                                    </div>
-                                </div>
-                            )}
-                            {messages.length === 1 && !sending && (
-                                <div className="space-y-2 pl-0 sm:pl-[46px]">
-                                    <p className="mb-3 text-xs font-semibold text-muted-foreground">Besoin d’une idée pour commencer ?</p>
-                                    {STARTERS.map((question) => (
-                                        <button key={question} type="button" onClick={() => { setInput(question); inputRef.current?.focus(); }} className="block w-full rounded-xl border border-border bg-background px-4 py-3 text-left text-xs leading-relaxed text-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                                            {question}
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                            <div ref={endRef} />
+                                        {question}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
+                    )}
+                    <div ref={endRef} style={{ scrollMarginBottom: hauteurBarre + 12 }} />
+                </div>
+            </main>
 
-                        {/* Input */}
-                        <div className="shrink-0 border-t border-border bg-card p-3 sm:p-4">
-                            <TutorInputTools disabled={sending} onBusy={setMediaBusy} onText={text => { setInput(previous => previous.trim() ? `${previous}\n\n${text}` : text); inputRef.current?.focus(); }} />
-                            {sendError && <p role="alert" className="mb-3 rounded-xl bg-rose-50 p-3 text-xs leading-relaxed text-rose-800 dark:bg-rose-950/40 dark:text-rose-200">{sendError}</p>}
-                            <form className="flex items-end gap-2" onSubmit={(event) => { event.preventDefault(); void handleSend(); }}>
-                                <textarea
-                                    ref={inputRef}
-                                    rows={2}
-                                    aria-label="Ta question au tuteur"
-                                    disabled={sending}
-                                    className="min-w-0 flex-1 resize-none rounded-2xl border border-border bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 sm:text-sm"
-                                    placeholder="Qu’aimerais-tu comprendre ?"
-                                    value={input}
-                                    onChange={(e) => setInput(e.target.value)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                                            e.preventDefault();
-                                            void handleSend();
-                                        }
-                                    }}
-                                />
-                                <Button type="submit" size="icon" aria-label="Envoyer ma question" className="mb-1 h-11 w-11 shrink-0 rounded-xl bg-[#1a2b48] text-white hover:bg-[#2a4165] dark:bg-blue-800 dark:hover:bg-blue-700" disabled={!input.trim() || sending || mediaBusy}>
-                                    <Send className="h-4 w-4" aria-hidden="true" />
-                                </Button>
-                            </form>
-                            <p className="mt-2 px-1 text-xs leading-relaxed text-muted-foreground">L’IA peut se tromper. Vérifie les points importants avec tes supports de cours.</p>
-                        </div>
-                    </CardContent>
-                </Card>
+            {/* La saisie, collée en bas : dicter, photo, champ, envoyer. */}
+            <div ref={barreRef} className="border-border/70 bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl">
+                <div className="mx-auto max-w-2xl px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+                    {outils.statut}
+                    {sendError && (
+                        <p
+                            role="alert"
+                            className="mb-2 rounded-xl bg-rose-50 px-3 py-2 text-[13px] leading-snug text-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
+                        >
+                            {sendError}
+                        </p>
+                    )}
+                    <form
+                        className="flex items-end gap-1"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            void handleSend();
+                        }}
+                    >
+                        <div className="flex shrink-0 items-center pb-0.5">{outils.boutons}</div>
+                        <textarea
+                            ref={inputRef}
+                            rows={1}
+                            aria-label="Ta question au tuteur"
+                            disabled={sending}
+                            className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 max-h-[136px] min-h-12 min-w-0 flex-1 resize-none rounded-3xl border px-4 py-3 text-base leading-snug focus:ring-2 focus:outline-none"
+                            placeholder="Ta question…"
+                            value={input}
+                            onChange={(e) => setInput(e.target.value)}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                                    e.preventDefault();
+                                    void handleSend();
+                                }
+                            }}
+                        />
+                        <button
+                            type="submit"
+                            aria-label="Envoyer ma question"
+                            disabled={envoiImpossible}
+                            className="bg-primary text-primary-foreground focus-visible:ring-ring ml-1 grid size-12 shrink-0 place-items-center rounded-full transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            <Send className="size-5" aria-hidden="true" />
+                        </button>
+                    </form>
+                </div>
             </div>
         </AppLayout>
     );

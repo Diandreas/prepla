@@ -1,4 +1,4 @@
-import { ArtIcon } from '@/components/art-icon';
+import { ChoixDate } from '@/components/choix-date';
 import { avecMarque, instanceCourante } from '@/lib/instance';
 import { type BreadcrumbItem, type SharedData, type UserProfile } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
@@ -46,12 +46,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useInitials } from '@/hooks/use-initials';
 import AppLayout from '@/layouts/app-layout';
-import { ChevronRight, LockKeyhole } from 'lucide-react';
-
-// Custom icon component using icons from /public/icons
-function CustomIcon({ name, className, style }: { name: string; className?: string; style?: React.CSSProperties }) {
-    return <img src={`/icons/${name}.png`} alt={name} className={className || 'h-5 w-5'} style={{ objectFit: 'contain', ...style }} />;
-}
+import { ChevronRight, LockKeyhole, LogOut, Moon, Star, User } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -63,10 +58,59 @@ const breadcrumbs: BreadcrumbItem[] = [
 interface Exam {
     id: number;
     name: string;
+    slug?: string | null;
+    max_score?: number | null;
     language: {
         name: string;
         flag: string;
     };
+}
+
+/** « 6,5 » : un score à la française. */
+const scoreFr = (n: number) => String(n).replace('.', ',');
+
+/**
+ * Les scores qu'on peut viser, selon l'échelle de l'examen : bandes IELTS de
+ * 0,5 en 0,5, paliers TOEFL, niveaux TCF... Un champ « ex. 7 » ne disait pas
+ * sur combien on comptait.
+ */
+function scoresPossibles(exam?: Exam): { valeur: string; libelle: string }[] {
+    if (!exam) return [];
+    const slug = exam.slug ?? '';
+    const plage = (de: number, a: number, pas: number) =>
+        Array.from({ length: Math.floor((a - de) / pas) + 1 }, (_, i) => Math.round((de + i * pas) * 10) / 10);
+    let valeurs: number[];
+    let sur: number | null = exam.max_score ?? null;
+    const libelles: Record<number, string> = {};
+    if (slug === 'ielts') {
+        valeurs = plage(4, 9, 0.5);
+        sur = 9;
+    } else if (slug === 'toefl') {
+        valeurs = plage(40, 120, 10);
+    } else if (slug === 'tcf') {
+        valeurs = [100, 200, 300, 400, 500, 600];
+        ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].forEach((n, i) => (libelles[valeurs[i]] = n));
+    } else if (slug === 'cambridge') {
+        valeurs = plage(140, 230, 10);
+        sur = null;
+    } else if (slug === 'testdaf') {
+        valeurs = [3, 4, 5];
+        libelles[3] = 'TDN 3';
+        libelles[4] = 'TDN 4';
+        libelles[5] = 'TDN 5';
+        sur = null;
+    } else if (exam.max_score && exam.max_score > 0) {
+        const pas = exam.max_score >= 500 ? 100 : exam.max_score >= 100 ? 10 : 1;
+        valeurs = plage(pas, exam.max_score, pas);
+    } else {
+        // DELF, Goethe, ÖSD, DELE... : notes sur 100, réussite à 50 ou 60.
+        valeurs = plage(50, 100, 10);
+        sur = 100;
+    }
+    return valeurs.map((v) => ({
+        valeur: String(v),
+        libelle: `${scoreFr(v)}${sur ? ` / ${sur}` : ''}${libelles[v] ? ` (${libelles[v]})` : ''}`,
+    }));
 }
 
 interface ProfileProps {
@@ -144,16 +188,28 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
         setShowExamChangeDialog(false);
     };
 
-    const sectionTitleStyle = 'text-xs font-bold uppercase tracking-wide text-muted-foreground mb-1.5 px-1';
-    const itemStyle = 'flex min-h-14 items-center justify-between w-full px-3.5 py-2 text-left transition-colors active:bg-muted/50 group';
-    const itemIconBg = 'profile-icon-surface flex h-9 w-9 items-center justify-center rounded-xl mr-3';
+    const examChoisi = exams.find((e) => e.id.toString() === learningForm.data.target_exam_id);
+    const scores = scoresPossibles(examChoisi);
+    const scoreActuel =
+        learningForm.data.target_score === null || learningForm.data.target_score === undefined ? '' : String(learningForm.data.target_score);
+    // Un score enregistré hors des paliers proposés reste affiché tel quel.
+    if (scoreActuel && !scores.some((c) => Number(c.valeur) === Number(scoreActuel))) {
+        scores.unshift({ valeur: scoreActuel, libelle: scoreFr(Number(scoreActuel)) });
+    }
+
+    const titreSection = 'text-muted-foreground mb-2 px-1 text-xs font-bold tracking-wider uppercase';
+    const groupe = 'border-border bg-card divide-border divide-y overflow-hidden rounded-2xl border';
+    const ligne =
+        'hover:bg-muted/50 focus-visible:ring-ring flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset';
+    const declencheur = 'border-muted-foreground/40 bg-background h-12 w-full rounded-xl border text-base font-semibold';
+    const libelleChamp = 'text-foreground mb-1 block text-[15px] font-semibold';
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('profile.title', 'Profil')} />
 
-            <div className="mx-auto max-w-2xl space-y-4 px-4 pt-4 pb-6 md:py-8">
-                {/* 1. En-tete : une ligne (l'XP et la serie sont deja dans la barre du haut). */}
+            <div className="mx-auto max-w-2xl space-y-5 px-4 pt-4 pb-6 md:py-8">
+                {/* 1. En-tête : une ligne (l'XP et la série sont déjà dans la barre du haut). */}
                 <div className="flex items-center gap-3 px-1">
                     <Avatar className="h-12 w-12 shrink-0">
                         <AvatarImage src={auth.user.avatar} />
@@ -162,59 +218,28 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
                         </AvatarFallback>
                     </Avatar>
                     <div className="min-w-0">
-                        <h2 className="truncate text-lg font-bold tracking-tight">{auth.user.name}</h2>
-                        <p className="text-muted-foreground truncate text-[13px]">{auth.user.email}</p>
+                        <h1 className="truncate text-xl font-black tracking-tight">{auth.user.name}</h1>
+                        <p className="text-muted-foreground truncate text-sm">{auth.user.email}</p>
                     </div>
                 </div>
 
-                {/* 2. Subscription — compact row */}
-                {!offrePrePlaMasquee && (
-                    <Link
-                        href={route('subscription.index')}
-                        className="flex min-h-14 items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-white"
-                        style={{ background: 'linear-gradient(135deg, #1A2B48, #2a3f6a)' }}
-                    >
-                        <div className="flex min-w-0 items-center gap-2.5">
-                            <ArtIcon name="credit-card" size={36} tone="amber" />
-                            <div className="min-w-0">
-                                <p className="truncate text-sm font-black">{isPremium ? avecMarque('PrePla Plus') : avecMarque('PrePla Standard')}</p>
-                                <p className="text-[13px] font-semibold text-white/80">
-                                    {onTrial
-                                        ? `Essai gratuit · il te reste ${trialDaysLeft ?? 0} jour${(trialDaysLeft ?? 0) > 1 ? 's' : ''}`
-                                        : isPremium
-                                          ? t('profile.premium_active', 'Premium actif')
-                                          : t('profile.go_premium', 'Passe au Premium')}
-                                </p>
-                            </div>
-                        </div>
-                        <span className="shrink-0 rounded-lg bg-white/15 px-3 py-1.5 text-[13px] font-bold">
-                            {isPremium && !onTrial ? t('profile.manage', 'Gérer') : "S'abonner"}
-                        </span>
-                    </Link>
-                )}
-
-                {/* 3. Learning Settings */}
-                <div>
-                    <h3 className={sectionTitleStyle}>{t('profile.study_settings', "Paramètres d'étude")}</h3>
-                    <div className="bg-card divide-y overflow-hidden rounded-2xl border shadow-sm">
-                        {/* Target Exam */}
-                        <div className="space-y-2 p-3">
-                            <div className="flex items-center">
-                                <div className={itemIconBg + ' bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300'}>
-                                    <CustomIcon name="book" className="h-4 w-4" />
-                                </div>
-                                <div className="flex-1">
-                                    <p className="text-sm font-bold">{t('profile.prepared_exam', 'Examen préparé')}</p>
-                                    <p className="text-muted-foreground text-xs">{t('profile.select_goal', 'Sélectionne ton objectif')}</p>
-                                </div>
-                            </div>
+                {/* 2. Paramètres d'étude : des champs nets de 48 px, libellé au-dessus. */}
+                <section aria-labelledby="titre-etude">
+                    <h2 id="titre-etude" className={titreSection}>
+                        {t('profile.study_settings', "Paramètres d'étude")}
+                    </h2>
+                    <div className="border-border bg-card space-y-3 rounded-2xl border p-4">
+                        <div>
+                            <span id="libelle-examen" className={libelleChamp}>
+                                {t('profile.prepared_exam', 'Examen préparé')}
+                            </span>
                             <Select value={learningForm.data.target_exam_id} onValueChange={handleExamChange}>
-                                <SelectTrigger className="bg-muted/30 h-11 w-full border-none font-bold">
+                                <SelectTrigger aria-labelledby="libelle-examen" className={declencheur}>
                                     <SelectValue placeholder={t('profile.choose_exam', 'Choisir un examen')} />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {exams.map((exam) => (
-                                        <SelectItem key={exam.id} value={exam.id.toString()}>
+                                        <SelectItem key={exam.id} value={exam.id.toString()} className="min-h-11 text-base">
                                             <span className="inline-flex items-center gap-1.5">
                                                 <FlagImg flag={exam.language.flag} size={16} /> {exam.name}
                                             </span>
@@ -224,190 +249,212 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
                             </Select>
                         </div>
 
-                        {/* Level & Goal */}
-                        <div className="grid grid-cols-2 gap-3 p-3">
-                            <div className="space-y-1.5">
-                                <Label className="text-muted-foreground ml-1 text-xs font-bold tracking-wide uppercase">
-                                    {t('profile.current_level', 'Niveau actuel')}
-                                </Label>
-                                {/* Niveau en lecture seule : défini par le test de placement,
-                                    non modifiable ici. */}
-                                <div className="bg-muted/30 flex h-11 items-center justify-between rounded-md px-3">
-                                    {/* Le niveau mene a la fiche CECRL, ouverte sur ce niveau. */}
-                                    <Link
-                                        href={`${route('niveaux')}#${learningForm.data.current_level}`}
-                                        className="-ml-1 inline-flex min-h-11 items-center px-1 text-base font-black underline-offset-2 hover:underline"
-                                        title="Ce que veut dire ce niveau"
-                                    >
-                                        {learningForm.data.current_level}
-                                    </Link>
-                                    <Link
-                                        href={route('onboarding.placement')}
-                                        className="text-primary-texte -mr-2 inline-flex min-h-11 items-center px-2 text-[13px] font-semibold hover:underline"
-                                    >
-                                        {t('profile.retake_test', 'Repasser le test')}
-                                    </Link>
-                                </div>
+                        <div className="grid grid-cols-2 items-end gap-3">
+                            <div>
+                                <span className={libelleChamp}>{t('profile.current_level', 'Niveau actuel')}</span>
+                                {/* Niveau en lecture seule, fixé par le test de placement : il mène à la fiche CECRL. */}
+                                <Link
+                                    href={`${route('niveaux')}#${learningForm.data.current_level}`}
+                                    title="Ce que veut dire ce niveau"
+                                    className="border-border bg-muted/40 text-foreground hover:bg-muted flex h-12 items-center justify-between rounded-xl border px-3 text-base font-black"
+                                >
+                                    {learningForm.data.current_level}
+                                    <ChevronRight className="text-muted-foreground size-4" aria-hidden="true" />
+                                </Link>
                             </div>
-                            <div className="space-y-1.5">
-                                <Label className="text-muted-foreground ml-1 text-xs font-bold tracking-wide uppercase">
+                            <div>
+                                <span id="libelle-score" className={libelleChamp}>
                                     {t('profile.target_score', 'Score visé')}
-                                </Label>
-                                <Input
-                                    type="number"
-                                    step="0.1"
-                                    inputMode="decimal"
-                                    placeholder="ex. 7"
-                                    aria-label={t('profile.target_score', 'Score visé')}
-                                    className="bg-muted/30 h-11 border-none text-center text-base font-bold"
-                                    value={learningForm.data.target_score}
-                                    onChange={(e) => learningForm.setData('target_score', e.target.value)}
+                                </span>
+                                <Select
+                                    value={scoreActuel || 'aucun'}
+                                    onValueChange={(v) => learningForm.setData('target_score', v === 'aucun' ? '' : v)}
+                                    disabled={!examChoisi}
+                                >
+                                    <SelectTrigger aria-labelledby="libelle-score" className={declencheur}>
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="aucun" className="min-h-11 text-base">
+                                            Pas d’objectif
+                                        </SelectItem>
+                                        {scores.map((c) => (
+                                            <SelectItem key={c.valeur} value={c.valeur} className="min-h-11 text-base">
+                                                {c.libelle}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 items-end gap-3">
+                            <div>
+                                <span id="libelle-date" className={libelleChamp}>
+                                    {t('profile.exam_date', "Date de l'examen")}
+                                </span>
+                                <ChoixDate
+                                    labelledBy="libelle-date"
+                                    value={learningForm.data.exam_date}
+                                    onChange={(v) => learningForm.setData('exam_date', v)}
+                                    className={declencheur}
                                 />
                             </div>
-                        </div>
 
-                        {/* Exam Date */}
-                        <div className="flex items-center justify-between gap-2 p-3">
-                            <div className="flex min-w-0 items-center">
-                                <div className={itemIconBg + ' bg-purple-100 text-purple-600 dark:bg-purple-900/40 dark:text-purple-300'}>
-                                    <CustomIcon name="calendar" className="h-4 w-4" />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-bold">{t('profile.exam_date', "Date de l'examen")}</p>
-                                    <p className="text-muted-foreground text-xs">{t('profile.exam_day', 'Jour J')}</p>
-                                </div>
+                            <div>
+                                <span id="libelle-langue" className={libelleChamp}>
+                                    {t('profile.interface_language', "Langue de l'interface")}
+                                </span>
+                                <Select
+                                    value={learningForm.data.interface_language}
+                                    onValueChange={(val) => learningForm.setData('interface_language', val)}
+                                >
+                                    <SelectTrigger aria-labelledby="libelle-langue" className={declencheur}>
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {languesInterface('fr') && (
+                                            <SelectItem value="fr" className="min-h-11 text-base">
+                                                🇫🇷 Français
+                                            </SelectItem>
+                                        )}
+                                        {languesInterface('en') && (
+                                            <SelectItem value="en" className="min-h-11 text-base">
+                                                🇬🇧 English
+                                            </SelectItem>
+                                        )}
+                                        {languesInterface('de') && (
+                                            <SelectItem value="de" className="min-h-11 text-base">
+                                                🇩🇪 Deutsch
+                                            </SelectItem>
+                                        )}
+                                    </SelectContent>
+                                </Select>
                             </div>
-                            <Input
-                                type="date"
-                                className="bg-muted/30 h-11 w-auto border-none text-base font-bold"
-                                value={learningForm.data.exam_date}
-                                onChange={(e) => learningForm.setData('exam_date', e.target.value)}
-                            />
                         </div>
 
-                        {/* Interface Language */}
-                        <div className="flex items-center justify-between gap-2 p-3">
-                            <div className="flex min-w-0 items-center">
-                                <div className={itemIconBg + ' bg-orange-100 text-orange-600 dark:bg-orange-900/40 dark:text-orange-300'}>
-                                    <CustomIcon name="languages" className="h-4 w-4" />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-bold">{t('profile.interface_language', "Langue de l'interface")}</p>
-                                    <p className="text-muted-foreground text-xs">{t('profile.menu_instructions', 'Menu et consignes')}</p>
-                                </div>
-                            </div>
-                            <Select
-                                value={learningForm.data.interface_language}
-                                onValueChange={(val) => learningForm.setData('interface_language', val)}
-                            >
-                                <SelectTrigger className="bg-muted/30 h-11 w-auto min-w-[120px] border-none font-bold">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {languesInterface('fr') && <SelectItem value="fr">🇫🇷 Français</SelectItem>}
-                                    {languesInterface('en') && <SelectItem value="en">🇬🇧 English</SelectItem>}
-                                    {languesInterface('de') && <SelectItem value="de">🇩🇪 Deutsch</SelectItem>}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="p-3">
-                            <Button onClick={submitLearning} disabled={learningForm.processing} size="touch" className="w-full rounded-xl font-bold">
-                                {learningForm.recentlySuccessful
-                                    ? t('common.saved', 'Enregistré !')
-                                    : t('profile.save_settings', 'Sauvegarder les paramètres')}
-                            </Button>
-                        </div>
+                        <button
+                            type="button"
+                            onClick={submitLearning}
+                            disabled={learningForm.processing}
+                            className="bg-primary text-primary-foreground focus-visible:ring-ring flex h-12 w-full items-center justify-center rounded-xl px-4 text-base font-bold hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none disabled:opacity-60"
+                        >
+                            {learningForm.recentlySuccessful
+                                ? t('common.saved', 'Enregistré !')
+                                : t('profile.save_settings', 'Sauvegarder les paramètres')}
+                        </button>
                     </div>
-                </div>
+                    <Link
+                        href={route('onboarding.placement')}
+                        className="text-primary-texte mt-1 inline-flex min-h-11 items-center px-1 text-[15px] font-semibold hover:underline"
+                    >
+                        {t('profile.retake_test_level', 'Repasser le test de niveau')}
+                    </Link>
+                </section>
 
-                {/* 4. Personal Information */}
-                <div>
-                    <h3 className={sectionTitleStyle}>{t('profile.personal_info', 'Informations Personnelles')}</h3>
-                    <div className="bg-card divide-y overflow-hidden rounded-2xl border shadow-sm">
-                        <button onClick={() => setIsEditingInfo(!isEditingInfo)} className={itemStyle}>
-                            <div className="flex items-center">
-                                <div className={itemIconBg + ' bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'}>
-                                    <CustomIcon name="user" className="h-4 w-4" />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-bold">{auth.user.name}</p>
-                                    <p className="text-muted-foreground text-xs">{t('profile.full_name', 'Nom complet')}</p>
-                                </div>
-                            </div>
-                            <ChevronRight className="text-muted-foreground h-4 w-4" aria-hidden="true" />
+                {/* 3. Compte : abonnement et nom, en lignes de liste. */}
+                <section aria-labelledby="titre-compte">
+                    <h2 id="titre-compte" className={titreSection}>
+                        Compte
+                    </h2>
+                    <div className={groupe}>
+                        {!offrePrePlaMasquee && (
+                            <Link href={route('subscription.index')} className={ligne}>
+                                <Star className="size-5 shrink-0 text-amber-500" aria-hidden="true" />
+                                <span className="min-w-0 flex-1">
+                                    <span className="text-foreground block text-[15px] font-medium">Abonnement</span>
+                                    <span className="text-muted-foreground block truncate text-[13px]">
+                                        {onTrial
+                                            ? `Essai gratuit · il te reste ${trialDaysLeft ?? 0} jour${(trialDaysLeft ?? 0) > 1 ? 's' : ''}`
+                                            : isPremium
+                                              ? avecMarque('PrePla Plus')
+                                              : `${avecMarque('PrePla Standard')} · ${t('profile.go_premium', 'Passe au Premium')}`}
+                                    </span>
+                                </span>
+                                <ChevronRight className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
+                            </Link>
+                        )}
+                        <button type="button" onClick={() => setIsEditingInfo(!isEditingInfo)} aria-expanded={isEditingInfo} className={ligne}>
+                            <User className="text-foreground size-5 shrink-0" aria-hidden="true" />
+                            <span className="min-w-0 flex-1">
+                                <span className="text-foreground block truncate text-[15px] font-medium">{auth.user.name}</span>
+                                <span className="text-muted-foreground block text-[13px]">{t('profile.full_name', 'Nom complet')} et e-mail</span>
+                            </span>
+                            <ChevronRight
+                                className={`text-muted-foreground size-4 shrink-0 transition-transform ${isEditingInfo ? 'rotate-90' : ''}`}
+                                aria-hidden="true"
+                            />
                         </button>
 
                         {isEditingInfo && (
-                            <form onSubmit={submitInfo} className="bg-muted/5 animate-in slide-in-from-top-1 space-y-4 p-4 duration-200">
-                                <div className="grid gap-2">
-                                    <Label htmlFor="name">{t('profile.name', 'Nom')}</Label>
-                                    <Input id="name" value={infoForm.data.name} onChange={(e) => infoForm.setData('name', e.target.value)} />
+                            <form onSubmit={submitInfo} className="space-y-4 p-4">
+                                <div className="grid gap-1.5">
+                                    <Label htmlFor="name" className="text-[15px]">
+                                        {t('profile.name', 'Nom')}
+                                    </Label>
+                                    <Input
+                                        id="name"
+                                        className="h-12 text-base"
+                                        value={infoForm.data.name}
+                                        onChange={(e) => infoForm.setData('name', e.target.value)}
+                                    />
                                 </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="email">{t('profile.email', 'Email')}</Label>
+                                <div className="grid gap-1.5">
+                                    <Label htmlFor="email" className="text-[15px]">
+                                        {t('profile.email', 'Email')}
+                                    </Label>
                                     <Input
                                         id="email"
                                         type="email"
+                                        className="h-12 text-base"
                                         value={infoForm.data.email}
                                         onChange={(e) => infoForm.setData('email', e.target.value)}
                                     />
                                 </div>
-                                <div className="flex justify-end gap-2">
-                                    <Button type="button" variant="ghost" size="sm" onClick={() => setIsEditingInfo(false)}>
+                                <div className="flex gap-2">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        className="h-12 flex-1 text-[15px]"
+                                        onClick={() => setIsEditingInfo(false)}
+                                    >
                                         {t('common.cancel', 'Annuler')}
                                     </Button>
-                                    <Button type="submit" size="sm" disabled={infoForm.processing}>
+                                    <Button type="submit" className="h-12 flex-1 text-[15px] font-bold" disabled={infoForm.processing}>
                                         {t('common.save', 'Enregistrer')}
                                     </Button>
                                 </div>
                             </form>
                         )}
                     </div>
-                </div>
+                </section>
 
-                {/* 5. App Settings */}
-                <div>
-                    <h3 className={sectionTitleStyle}>{t('profile.app_settings', 'Application')}</h3>
-                    <div className="bg-card divide-y overflow-hidden rounded-2xl border shadow-sm">
-                        <Link href={route('appearance')} className={itemStyle}>
-                            <div className="flex items-center">
-                                <div className={itemIconBg + ' bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'}>
-                                    <CustomIcon name="moon" className="h-4 w-4" />
-                                </div>
-                                <p className="text-sm font-bold">{t('profile.appearance', 'Apparence')}</p>
-                            </div>
-                            <ChevronRight className="text-muted-foreground h-4 w-4" aria-hidden="true" />
+                {/* 4. Application : réglages, déconnexion, et en dernier, discrète, la suppression. */}
+                <section aria-labelledby="titre-application">
+                    <h2 id="titre-application" className={titreSection}>
+                        {t('profile.app_settings', 'Application')}
+                    </h2>
+                    <div className={groupe}>
+                        <Link href={route('appearance')} className={ligne}>
+                            <Moon className="text-foreground size-5 shrink-0" aria-hidden="true" />
+                            <span className="text-foreground min-w-0 flex-1 text-[15px] font-medium">{t('profile.appearance', 'Apparence')}</span>
+                            <ChevronRight className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
                         </Link>
-                        <Link href={route('password.edit')} className={itemStyle}>
-                            <div className="flex items-center">
-                                <div className={itemIconBg + ' bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'}>
-                                    <LockKeyhole className="h-4 w-4" aria-hidden="true" />
-                                </div>
-                                <p className="text-sm font-bold">{t('profile.security_password', 'Sécurité & Mot de passe')}</p>
-                            </div>
-                            <ChevronRight className="text-muted-foreground h-4 w-4" aria-hidden="true" />
+                        <Link href={route('password.edit')} className={ligne}>
+                            <LockKeyhole className="text-foreground size-5 shrink-0" aria-hidden="true" />
+                            <span className="text-foreground min-w-0 flex-1 text-[15px] font-medium">Mot de passe</span>
+                            <ChevronRight className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
                         </Link>
-                        <Link href={route('logout')} method="post" as="button" className={itemStyle}>
-                            <div className="flex items-center text-red-600">
-                                <div className={itemIconBg + ' bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-300'}>
-                                    <CustomIcon name="log-out" className="h-4 w-4" />
-                                </div>
-                                <p className="text-sm font-bold">{t('profile.logout', 'Déconnexion')}</p>
-                            </div>
+                        <PushNotificationToggle ligne />
+                        <Link href={route('logout')} method="post" as="button" className={ligne}>
+                            <LogOut className="size-5 shrink-0 text-red-700 dark:text-red-300" aria-hidden="true" />
+                            <span className="min-w-0 flex-1 text-[15px] font-semibold text-red-700 dark:text-red-300">
+                                {t('profile.logout', 'Déconnexion')}
+                            </span>
                         </Link>
+                        <DeleteUser ligne />
                     </div>
-                </div>
-
-                {/* 6. Notifications */}
-                <div>
-                    <PushNotificationToggle />
-                </div>
-
-                {/* 7. Supprimer le compte : discret, l'action reste derriere une confirmation. */}
-                <div>
-                    <DeleteUser />
-                </div>
+                </section>
 
                 <p className="text-muted-foreground text-center text-xs">{instanceCourante().nom} v1.2.0</p>
             </div>

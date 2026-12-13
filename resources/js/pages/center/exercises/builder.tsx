@@ -63,7 +63,7 @@ interface Props {
     };
 }
 
-const ETAPES = ['Examen et niveau', 'Type d’exercice', 'Contenu', 'Aperçu'];
+const ETAPES = ['Examen', 'Type', 'Contenu', 'Aperçu'];
 
 const ICONES: Record<string, typeof BookOpen> = {
     reading: BookOpen,
@@ -394,8 +394,8 @@ export default function ExerciseBuilder({ exerciseTypes, exams: tousLesExamens, 
             <Head title={titrePage} />
             <div className="mx-auto w-full max-w-6xl space-y-5 p-4 pb-32 md:p-6 md:pb-32">
                 <div>
-                    <Link href={retourLien} className="text-sm text-muted-foreground hover:text-foreground">{retourTexte}</Link>
-                    <h1 className="mt-1 text-2xl font-bold tracking-tight">{titrePage}</h1>
+                    <Link href={retourLien} className="-ml-1 inline-flex min-h-11 items-center px-1 text-sm text-muted-foreground hover:text-foreground">{retourTexte}</Link>
+                    <h1 className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">{titrePage}</h1>
                     <p className="text-sm text-muted-foreground">
                         {editing ? `${titreDuType} · ${exam?.name ?? ''} · ${difficulty}` : t('Quatre étapes : l’examen, le type, le contenu, puis l’aperçu avant d’enregistrer.')}
                     </p>
@@ -408,7 +408,7 @@ export default function ExerciseBuilder({ exerciseTypes, exams: tousLesExamens, 
                         <span><strong>{t('Brouillon restauré.')}</strong> {t('Vous reprenez l’exercice commencé sur cet appareil.')}</span>
                         <div className="flex gap-2">
                             <Button type="button" variant="ghost" size="sm" onClick={repartirDeZero}>{t('Repartir de zéro')}</Button>
-                            <Button type="button" variant="ghost" size="icon" className="h-8 w-8" onClick={() => setBrouillonRestaure(false)} aria-label={t('Fermer')}><X className="h-4 w-4" /></Button>
+                            <Button type="button" variant="ghost" size="icon" className="size-11" onClick={() => setBrouillonRestaure(false)} aria-label={t('Fermer')}><X className="h-4 w-4" /></Button>
                         </div>
                     </div>
                 )}
@@ -437,7 +437,7 @@ export default function ExerciseBuilder({ exerciseTypes, exams: tousLesExamens, 
                         <fieldset>
                             <legend className="text-sm font-medium">{t('Examen')}</legend>
                             {editing && <p className="text-xs text-muted-foreground">{t('L’examen d’un exercice existant ne change pas.')}</p>}
-                            <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                            <div className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-3">
                                 {exams.map((e) => (
                                     <CarteChoix key={e.id} choisi={examId === e.id} disabled={editing} onClick={() => choisirExamen(e.id)} titre={e.name} />
                                 ))}
@@ -705,32 +705,37 @@ export default function ExerciseBuilder({ exerciseTypes, exams: tousLesExamens, 
                         <div className="rounded-2xl border border-border bg-muted/30 p-4 sm:p-6">
                             <Apercu componentKey={componentKey} skillType={selectedType?.skill_type} content={content} questions={questionsAEnvoyer(questions, content)} lang={exam?.language ?? 'en'} titreDuType={titreDuType} />
                         </div>
+                        {!devoir && !cible && retour !== 'devoir' && (
+                            <Button type="button" variant="outline" size="touch" className="w-full sm:hidden" onClick={() => save(true)} disabled={saving}>
+                                {t('Enregistrer et donner en devoir')}
+                            </Button>
+                        )}
                     </section>
                 )}
             </div>
 
             {/* Barre d'actions : collee en bas, a portee de pouce sur telephone. */}
-            <div className="sticky bottom-0 z-20 border-t border-border bg-background/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur">
-                <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2">
+            <div className="fixed inset-x-0 bottom-[var(--app-tabbar-total)] z-30 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:sticky md:bottom-0 md:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+                <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2">
                     <div>
                         {etape > 1 && !(editing && etape === 3) && (
-                            <Button type="button" variant="ghost" onClick={() => aller(etape - 1)}><ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t('Retour')}</Button>
+                            <Button type="button" variant="ghost" size="xl" className="px-3" onClick={() => aller(etape - 1)} aria-label={t('Retour')}><ArrowLeft className="h-4 w-4" aria-hidden="true" /> <span className="hidden sm:inline">{t('Retour')}</span></Button>
                         )}
                         {editing && etape === 1 && (
-                            <Button type="button" variant="ghost" onClick={() => aller(3)}><ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t('Retour au contenu')}</Button>
+                            <Button type="button" variant="ghost" size="xl" className="px-3" onClick={() => aller(3)}><ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t('Contenu')}</Button>
                         )}
                     </div>
-                    <div className="flex flex-wrap items-center justify-end gap-2">
+                    <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
                         {etape === 3 && resume && afficherProblemes && <span className="hidden text-xs font-semibold text-amber-700 sm:inline dark:text-amber-300">{resume}</span>}
-                        {etape === 1 && <Button type="button" onClick={() => aller(editing ? 3 : 2)} disabled={!examId}>{t('Continuer')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>}
-                        {etape === 2 && <Button type="button" onClick={() => aller(3)} disabled={!typeId}>{t('Continuer')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>}
-                        {etape === 3 && enEdition && <Button type="button" onClick={() => aller(4)}>{t('Voir l’aperçu')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>}
+                        {etape === 1 && <Button type="button" size="xl" className="flex-1 sm:flex-none" onClick={() => aller(editing ? 3 : 2)} disabled={!examId}>{t('Continuer')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>}
+                        {etape === 2 && <Button type="button" size="xl" className="flex-1 sm:flex-none" onClick={() => aller(3)} disabled={!typeId}>{t('Continuer')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>}
+                        {etape === 3 && enEdition && <Button type="button" size="xl" className="flex-1 sm:flex-none" onClick={() => aller(4)}>{t('Voir l’aperçu')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>}
                         {etape === 4 && (
                             <>
                                 {!devoir && !cible && retour !== 'devoir' && (
-                                    <Button type="button" variant="outline" onClick={() => save(true)} disabled={saving}>{t('Enregistrer et donner en devoir')}</Button>
+                                    <Button type="button" variant="outline" size="xl" className="hidden sm:inline-flex" onClick={() => save(true)} disabled={saving}>{t('Enregistrer et donner en devoir')}</Button>
                                 )}
-                                <Button type="button" onClick={() => save(false)} disabled={saving}>{saving ? t('Enregistrement…') : libelleEnregistrer}</Button>
+                                <Button type="button" size="xl" className="flex-1 sm:flex-none" onClick={() => save(false)} disabled={saving}>{saving ? t('Enregistrement…') : libelleEnregistrer}</Button>
                             </>
                         )}
                     </div>
@@ -788,7 +793,7 @@ function CarteChoix({ choisi, disabled, onClick, titre }: { choisi: boolean; dis
             disabled={disabled && !choisi}
             onClick={onClick}
             className={cn(
-                'flex min-h-14 items-center justify-between gap-2 rounded-xl border-[1.5px] bg-background px-4 text-left font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+                'flex min-h-11 items-center justify-between gap-2 rounded-xl border-[1.5px] bg-background px-3 py-2 text-left text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
                 choisi ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-primary/60 hover:bg-muted/40',
             )}
         >

@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import AppLayout from '@/layouts/app-layout';
 import { Renard } from '@/components/renard';
@@ -44,15 +44,25 @@ export default function Achievements({ achievements, earnedIds }: Props) {
             <div className="mx-auto max-w-3xl space-y-4 px-4 pt-4 pb-6 md:p-6">
                 <div>
                     <h1 className="text-xl font-bold tracking-tight md:text-2xl">{t('achievements.title', 'Mes badges')}</h1>
-                    <p className="text-sm text-muted-foreground">
-                        {t('achievements.unlocked', '{{earned}} sur {{total}} débloqués', { earned: earnedIds.length, total: achievements.length })}
-                    </p>
+                    {/* « 0 sur 0 débloqués » ne disait rien : le compteur n'apparaît qu'avec des badges. */}
+                    {achievements.length > 0 && (
+                        <p className="text-sm text-muted-foreground">
+                            {t('achievements.unlocked', '{{earned}} sur {{total}} débloqués', { earned: earnedIds.length, total: achievements.length })}
+                        </p>
+                    )}
                 </div>
 
                 {achievements.length === 0 ? (
                     <div className="flex flex-col items-center gap-2 py-6 text-center">
                         <Renard pose="encourage" size={120} decoratif className="h-28 w-28" />
                         <p className="max-w-xs text-[15px] text-muted-foreground">{t('achievements.empty')}</p>
+                        <Link
+                            href={route('practice.index')}
+                            data-action-principale
+                            className="bg-primary text-primary-foreground focus-visible:ring-ring mt-3 flex h-12 w-full max-w-sm items-center justify-center rounded-xl px-4 text-base font-bold hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none"
+                        >
+                            Faire un exercice
+                        </Link>
                     </div>
                 ) : (
                 <ul className="divide-y divide-border/70 overflow-hidden rounded-2xl border border-border/70 bg-card lg:grid lg:grid-cols-2 lg:divide-y-0">

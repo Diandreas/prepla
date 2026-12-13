@@ -61,6 +61,10 @@ class UserError extends Model
         'mcq-cloze', 'key-word-transformation', 'grammar-mcq',
         'vocabulary-card', 'essay', 'essay-editor', 'short-writing',
         'letter-writing', 'letter-email-writing',
+        // Les fautes relevees dans une redaction ou une prise de parole corrigee :
+        // elles se revisent en corrigeant la phrase (App\Services\RevisionDEcrit).
+        // Sans elles, une faute d'oral transcrit n'etait jamais revisable.
+        'writing-corrector', 'speaking-evaluation',
     ];
 
     /**
@@ -159,6 +163,22 @@ class UserError extends Model
             ->whereNotNull('correct_answer')
             ->where('correct_answer', '!=', '')
             ->orderBy('next_review_at');
+    }
+
+    /**
+     * Les fautes d'une production libre (redaction, oral transcrit), par
+     * opposition aux questions fermees (QCM, phrase a trou). Meme critere que
+     * App\Services\RevisionDEcrit::estProduction.
+     */
+    public function scopeProduction($query, bool $oui = true)
+    {
+        $critere = function ($q) {
+            $q->whereIn('exercise_type_slug', \App\Services\RevisionDEcrit::SLUGS_PRODUCTION)
+                ->orWhere(fn ($q) => $q->whereNull('exercise_id')
+                    ->where(fn ($q) => $q->where('question_id', 'like', 'redaction-%')->orWhere('question_id', 'like', 'oral-%')));
+        };
+
+        return $oui ? $query->where($critere) : $query->whereNot($critere);
     }
 
     /**

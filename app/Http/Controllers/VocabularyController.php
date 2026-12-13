@@ -5,45 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\UserVocabulary;
 use App\Services\Dictionary\DictionaryService;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 
 class VocabularyController extends Controller
 {
     public function __construct(
         private DictionaryService $dictionary
     ) {}
-
-    // GET /vocabulary - list all user words
-    public function index(Request $request)
-    {
-        $user = $request->user();
-        $profile = $user->profile;
-        $language = $profile->targetExam?->language;
-
-        $words = UserVocabulary::where('user_id', $user->id)
-            ->when($language, fn($q) => $q->where('language_slug', $language->slug))
-            ->orderByDesc('created_at')
-            ->paginate(20);
-
-        $dueCount = UserVocabulary::dueForReview($user->id)->count();
-
-        return Inertia::render('vocabulary/index', [
-            'words' => $words,
-            'dueCount' => $dueCount,
-        ]);
-    }
-
-    // GET /vocabulary/learn - learn new words
-    public function learn(Request $request)
-    {
-        $user = $request->user();
-        $profile = $user->profile;
-        $language = $profile->targetExam?->language;
-
-        return Inertia::render('vocabulary/learn', [
-            'language' => $language?->slug ?? 'english',
-        ]);
-    }
 
     /**
      * API for the discovery page - get a random word
@@ -78,20 +45,6 @@ class VocabularyController extends Controller
             'example' => $word->example,
             'translation' => $word->translation,
             'ipa' => null, // Not yet in dictionary_words table
-        ]);
-    }
-
-    // GET /vocabulary/review - review due words (spaced repetition)
-    public function review(Request $request)
-    {
-        $user = $request->user();
-
-        $words = UserVocabulary::dueForReview($user->id)
-            ->limit(20)
-            ->get();
-
-        return Inertia::render('vocabulary/review', [
-            'words' => $words,
         ]);
     }
 

@@ -1,6 +1,7 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 
 import AppearanceTabs from '@/components/appearance-tabs';
+import { EnTeteRetour } from '@/components/entete-retour';
 import { SoundToggle } from '@/components/sound-toggle';
 import { type BreadcrumbItem } from '@/types';
 
@@ -22,31 +23,19 @@ export default function Appearance() {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Apparence" />
 
-            <div className="mx-auto max-w-2xl space-y-6 py-6 pb-24 md:py-10 px-4">
-                {/* Mobile Back Button */}
-                <div className="md:hidden mb-6">
-                    <Link href={route('profile.edit')} className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground">
-                        <img src="/icons/chevron-right.png" alt="" width={16} height={16} style={{ objectFit: 'contain', transform: 'rotate(180deg)' }} className="mr-1" />
-                        Retour au profil
-                    </Link>
-                </div>
+            <div className="mx-auto max-w-2xl space-y-4 px-4 pt-1 pb-6 md:py-10">
+                <EnTeteRetour href={route('profile.edit')} libelleRetour="Retour au profil" flecheMobileSeule titre="Apparence" />
 
-                <div className="flex items-center gap-3 mb-6">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <img src="/icons/moon.png" alt="" width={20} height={20} style={{ objectFit: 'contain' }} />
+                {/* Une seule liste groupée : le thème (3 choix), puis les sons. */}
+                <section aria-labelledby="titre-theme" className="space-y-2">
+                    <h2 id="titre-theme" className="text-muted-foreground px-1 text-xs font-bold tracking-wider uppercase">
+                        Thème et sons
+                    </h2>
+                    <div className="border-border bg-card divide-border divide-y overflow-hidden rounded-2xl border">
+                        <AppearanceTabs />
+                        <SoundToggle />
                     </div>
-                    <div>
-                        <h2 className="text-xl font-black">Apparence</h2>
-                        <p className="text-sm text-muted-foreground">Personnalise le thème de l'application</p>
-                    </div>
-                </div>
-
-                <div className="overflow-hidden rounded-2xl border bg-card shadow-sm p-4 md:p-6">
-                    <AppearanceTabs />
-                </div>
-
-                {/* Sound effects toggle */}
-                <SoundToggle />
+                </section>
             </div>
         </AppLayout>
     );

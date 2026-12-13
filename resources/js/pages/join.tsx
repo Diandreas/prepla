@@ -1,9 +1,8 @@
-import { Head, useForm, usePage } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import { LogoDeCentre } from '@/components/app-logo';
+import { Renard } from '@/components/renard';
+import AppLayout from '@/layouts/app-layout';
 import type { Marque } from '@/types';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Head, useForm, usePage } from '@inertiajs/react';
 
 export default function Join({
     alreadyInCenter,
@@ -20,6 +19,7 @@ export default function Join({
     const form = useForm({ code: code ?? '' });
     // Venu par le lien d'un centre : la page porte sa marque (JoinCenterController::show).
     const marque = (usePage().props as { marque?: Marque }).marque;
+    const vide = !form.data.code.trim();
 
     function submit(e: React.FormEvent) {
         e.preventDefault();
@@ -29,53 +29,76 @@ export default function Join({
     return (
         <AppLayout>
             <Head title="Rejoindre un centre" />
-            <div className="mx-auto w-full max-w-md space-y-5 p-4 md:p-6">
+            <div className="mx-auto w-full max-w-md px-4 pt-4 pb-6 md:py-8">
                 {centreInvitant && marque && marque.centre_id != null && (
-                    <div className="flex items-center rounded-xl border p-3">
+                    <div className="mb-4 flex items-center">
                         <LogoDeCentre nom={marque.nom} logoUrl={marque.logo_url} masquerPrepla={marque.masquer_prepla} />
                     </div>
                 )}
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight">
-                        {centreInvitant ? `Rejoindre « ${centreInvitant.nom} »` : 'Rejoindre ton centre'}
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        {centreInvitant
-                            ? `Classe « ${centreInvitant.classe} » : vérifie le code, puis rejoins-la.`
-                            : currentCenter && !alreadyInCenter
-                            ? `Tu es inscrit à « ${currentCenter} ». Saisis le code d'une autre classe de ton établissement pour la rejoindre.`
-                            : "Saisis le code d'invitation fourni par ton établissement."}
-                    </p>
+
+                <div className="flex items-center gap-3">
+                    <div className="min-w-0 flex-1">
+                        <h1 className="text-foreground text-xl leading-tight font-extrabold">
+                            {alreadyInCenter ? 'Rejoindre un centre' : centreInvitant ? `Rejoindre « ${centreInvitant.nom} »` : 'Rejoindre ton centre'}
+                        </h1>
+                        <p className="text-muted-foreground mt-1 text-[15px] leading-snug">
+                            {alreadyInCenter
+                                ? 'Ce code est réservé aux élèves.'
+                                : centreInvitant
+                                  ? `Classe « ${centreInvitant.classe} » : vérifie le code, puis rejoins-la.`
+                                  : currentCenter
+                                    ? `Tu es inscrit à « ${currentCenter} ». Saisis le code d'une autre classe de ton établissement.`
+                                    : 'Ton centre te donne un code de 8 caractères.'}
+                        </p>
+                    </div>
+                    <Renard pose={alreadyInCenter ? 'reflechit' : 'welcome'} size={88} decoratif className="mx-0 h-22 w-22 shrink-0" />
                 </div>
 
                 {alreadyInCenter ? (
-                    <Card>
-                        <CardContent className="p-4 text-sm text-muted-foreground">
-                            Vous encadrez déjà un espace : ce code est réservé aux élèves.
-                        </CardContent>
-                    </Card>
+                    <p className="text-muted-foreground mt-6 text-[15px]">Vous encadrez déjà un espace : vous n'avez pas besoin de code.</p>
                 ) : (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-base">Code d'invitation</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <form onSubmit={submit} className="space-y-4">
-                                <input
-                                    autoFocus
-                                    className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-center text-lg font-bold uppercase tracking-widest focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                                    placeholder="ABC12345"
-                                    value={form.data.code}
-                                    onChange={(e) => form.setData('code', e.target.value.toUpperCase())}
-                                    maxLength={12}
-                                />
-                                {form.errors.code && <p className="text-xs text-rose-500">{form.errors.code}</p>}
-                                <Button type="submit" disabled={form.processing || !form.data.code.trim()} className="w-full">
-                                    {form.processing ? 'Vérification…' : 'Rejoindre'}
-                                </Button>
-                            </form>
-                        </CardContent>
-                    </Card>
+                    <form onSubmit={submit} className="mt-6">
+                        <label htmlFor="code" className="text-foreground text-[14px] font-semibold">
+                            Code de la classe
+                        </label>
+                        <input
+                            id="code"
+                            name="code"
+                            autoFocus
+                            autoComplete="off"
+                            autoCapitalize="characters"
+                            spellCheck={false}
+                            className="border-input bg-background text-foreground placeholder:text-muted-foreground/70 placeholder:font-normal placeholder:tracking-normal placeholder:normal-case focus-visible:border-primary focus-visible:ring-primary/30 mt-1.5 h-12 w-full rounded-xl border px-4 text-base font-bold tracking-[0.2em] uppercase focus-visible:ring-2 focus-visible:outline-none"
+                            placeholder="Ex. : ABC12345"
+                            value={form.data.code}
+                            onChange={(e) => form.setData('code', e.target.value.toUpperCase())}
+                            maxLength={12}
+                            aria-invalid={form.errors.code ? true : undefined}
+                            aria-describedby={form.errors.code ? 'code-erreur' : 'code-aide'}
+                        />
+                        {form.errors.code ? (
+                            <p id="code-erreur" role="alert" className="mt-1.5 text-sm font-medium text-red-600 dark:text-red-400">
+                                {form.errors.code}
+                            </p>
+                        ) : (
+                            <p id="code-aide" className="text-muted-foreground mt-1.5 text-sm">
+                                Demande-le à ton professeur ou regarde le message d'invitation.
+                            </p>
+                        )}
+
+                        {/* Le bouton reste visible au-dessus de la barre d'onglets, comme dans une tâche. */}
+                        <div className="h-20 md:hidden" aria-hidden />
+                        <div className="border-border/70 bg-background/95 fixed inset-x-0 bottom-[var(--app-tabbar-total)] z-30 border-t px-4 py-3 backdrop-blur md:static md:z-auto md:mt-6 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+                            <button
+                                type="submit"
+                                disabled={form.processing || vide}
+                                data-cta
+                                className="bg-primary text-primary-foreground focus-visible:ring-ring mx-auto flex h-12 w-full max-w-md items-center justify-center rounded-xl px-4 text-base font-bold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
+                            >
+                                {form.processing ? 'Vérification…' : 'Rejoindre'}
+                            </button>
+                        </div>
+                    </form>
                 )}
             </div>
         </AppLayout>

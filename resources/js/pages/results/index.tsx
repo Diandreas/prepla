@@ -6,6 +6,7 @@ import { ArtIcon } from '@/components/art-icon';
 import { Illustration } from '@/components/illustration';
 import { instanceCourante } from '@/lib/instance';
 import type { UserProfile, ExerciseAttempt } from '@/types';
+import { libelleDuType } from '@/lib/createur-exercices';
 
 interface SkillStat {
     count: number;
@@ -173,8 +174,14 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
 }
 
 /** Une séance en une ligne dense : format, examen et date, score, XP. */
-export function AttemptRow({ attempt, flag }: { attempt: ExerciseAttempt; flag?: React.ReactNode }) {
+export function AttemptRow({ attempt, flag, sansDate = false }: { attempt: ExerciseAttempt; flag?: React.ReactNode; sansDate?: boolean }) {
     const percent = accuracy(attempt.accuracy_percent);
+    // Le type en français, court (« QCM », « Article ») ; le titre de l'exercice s'il en a un.
+    const typeRecord = attempt.exercise?.exercise_type;
+    const typeLong = typeRecord ? libelleDuType({ slug: typeRecord.slug, component_key: typeRecord.component_key, name: typeRecord.name }) : 'Exercice';
+    const type = typeLong === 'Questions à choix multiples' ? 'QCM' : typeLong;
+    const contenu = attempt.exercise?.content as { title?: unknown } | null | undefined;
+    const titre = typeof contenu?.title === 'string' && contenu.title.trim() ? contenu.title.trim() : typeLong;
     const isGraded = attempt.accuracy_percent !== null && attempt.accuracy_percent !== undefined;
     return (
         <Link
@@ -182,10 +189,10 @@ export function AttemptRow({ attempt, flag }: { attempt: ExerciseAttempt; flag?:
             className="hover:bg-muted/50 focus-visible:ring-ring flex min-h-14 items-center gap-3 px-3 py-2 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
         >
             <div className="min-w-0 flex-1">
-                <p className="text-foreground truncate text-[15px] leading-tight font-bold">{attempt.exercise?.exercise_type?.name ?? 'Exercice'}</p>
+                <p className="text-foreground truncate text-[15px] leading-tight font-bold">{titre}</p>
                 <p className="text-muted-foreground mt-0.5 truncate text-xs">
                     {flag}
-                    {[attempt.exercise?.exam?.name, new Date(attempt.created_at).toLocaleDateString('fr-FR')].filter(Boolean).join(' · ')}
+                    {[titre !== type ? type : null, attempt.exercise?.exam?.name, sansDate ? null : new Date(attempt.created_at).toLocaleDateString('fr-FR')].filter(Boolean).join(' · ')}
                     {' · '}
                     <span className="font-semibold text-amber-700 dark:text-amber-300">+{attempt.xp_earned} XP</span>
                 </p>

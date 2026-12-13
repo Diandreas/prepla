@@ -35,7 +35,7 @@ function ChoixExamen({ langues, essai }: { langues: Language[]; essai: EssaiLang
     const { t } = useTranslation();
 
     return (
-        <div className="accueil-choix">
+        <div id="essayer" className="accueil-choix">
             <p className="accueil-choix-titre">{t('landing.choix_titre')}</p>
             <p className="accueil-choix-aide">{t('landing.choix_aide')}</p>
             <div className="accueil-choix-langues">
@@ -59,7 +59,7 @@ function ChoixExamen({ langues, essai }: { langues: Language[]; essai: EssaiLang
             </div>
             <p className="accueil-choix-pied">
                 {t('landing.choix_note')}{' '}
-                <Link href="/essayer" className="accueil-lien whitespace-nowrap">{t('landing.choix_tous')} →</Link>
+                <Link href="/essayer" className="accueil-lien accueil-lien-zone whitespace-nowrap">{t('landing.choix_tous')} →</Link>
             </p>
         </div>
     );

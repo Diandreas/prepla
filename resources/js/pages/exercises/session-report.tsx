@@ -7,6 +7,7 @@ import { ArrowRight, Check, CheckCircle2, Clock, RotateCcw, Sparkles, TrendingUp
 import { CeQuilFautRetenir } from '@/components/exercises/ce-quil-faut-retenir';
 import { cn } from '@/lib/utils';
 import { Renard } from '@/components/renard';
+import { langueEnFrancais } from '@/lib/types-exercice';
 
 // AI-evaluated question types (essay/speaking/short-answer) return `explanation`
 // as an object ({concept,evidence,hint,french_translation}), not a string.
@@ -72,7 +73,7 @@ function AnneauDeScore({ pourcentage, reussi, seuil }: { pourcentage: number; re
     const part = Math.max(0, Math.min(1, pourcentage / 100));
 
     return (
-        <div className="relative h-24 w-24 shrink-0 sm:h-32 sm:w-32" role="img" aria-label={`Précision : ${pourcentage} %, seuil de validation ${seuil} %`}>
+        <div className="relative h-20 w-20 shrink-0 sm:h-32 sm:w-32" role="img" aria-label={`Précision : ${pourcentage} %, seuil de validation ${seuil} %`}>
             <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
                 <circle cx="60" cy="60" r={rayon} fill="none" strokeWidth="10" className="stroke-muted" />
                 <circle
@@ -88,8 +89,8 @@ function AnneauDeScore({ pourcentage, reussi, seuil }: { pourcentage: number; re
                 />
             </svg>
             <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className={cn(POLICE_TITRES, 'text-[26px] font-extrabold tabular-nums leading-none sm:text-4xl')}>{pourcentage}<span className="text-base sm:text-2xl">%</span></span>
-                <span className="mt-0.5 text-xs font-semibold text-muted-foreground">seuil {seuil} %</span>
+                <span className={cn(POLICE_TITRES, 'text-[22px] font-extrabold tabular-nums leading-none sm:text-4xl')}>{pourcentage}<span className="text-sm sm:text-2xl">%</span></span>
+                <span className="mt-0.5 hidden text-xs font-semibold text-muted-foreground sm:block">seuil {seuil} %</span>
             </div>
         </div>
     );
@@ -152,6 +153,17 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
         show: { opacity: 1, y: 0 }
     };
 
+    const message = unavailable
+        ? 'Une partie de la correction est indisponible. Ce problème technique ne compte pas comme une lacune : réessaie pour terminer la validation.'
+        : hasRemediation
+          ? 'Une reprise ciblée t’attend : revois la notion, entraîne-toi, puis valide à nouveau cet objectif.'
+          : isExam
+            ? passed
+                ? `Examen validé (≥${threshold} %). Continue ton parcours au niveau ${userLevel}.`
+                : `Il faut ${threshold} % pour valider ce palier. Revois les notions manquées avec une leçon ciblée et des exercices : l’examen se rouvrira ensuite.`
+            : passed
+              ? `Concept validé (≥${threshold} %). Tu peux passer au suivant.`
+              : `Il te faut ${threshold} % pour valider ce concept. Tu es à ${Math.round(accuracy)} % — refais une session ou revois la leçon.`;
     const statut = unavailable ? 'Correction incomplète' : isExam ? (passed ? 'Palier validé' : 'Reprises personnalisées') : (passed ? 'Concept validé' : 'À consolider');
     // Memes boutons que la seance de reference et la page de resultat d'exercice.
     const secondaire = 'inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3 sm:px-4 text-[15px] font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
@@ -200,15 +212,15 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                 >
                     {/* En-tete : statut, titre, message, anneau de score */}
                     <motion.section variants={item} className="relative sm:overflow-hidden sm:rounded-3xl sm:border sm:border-border sm:bg-card sm:p-8">
-                        <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2 md:flex md:gap-8">
-                            {/* La mascotte reagit au score, comme a la fin d'une lecon : elle
-                                applaudit, fete, ou encourage. (Les GIF de trophee generiques
-                                ne disaient rien de plus et n'etaient pas la mascotte.) */}
+                        {/* Téléphone : le renard (petit) et le titre sur une ligne, puis l'anneau et le message. */}
+                        <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-3 md:flex md:gap-8">
+                            {/* La mascotte réagit au score, comme à la fin d'une leçon : elle
+                                applaudit, fête, ou encourage. */}
                             <Renard
                                 pose={accuracy >= 80 ? 'bravo' : passed ? 'lecon-finie' : 'encourage'}
                                 size={120}
                                 decoratif
-                                className="mx-0 h-16 w-16 shrink-0 sm:h-28 sm:w-28"
+                                className="mx-0 h-14 w-14 shrink-0 sm:h-28 sm:w-28"
                             />
                             <div className="min-w-0 flex-1 md:text-left">
                                 <span
@@ -225,24 +237,12 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                                 <h1 className={cn(POLICE_TITRES, 'text-[20px] font-extrabold leading-tight tracking-tight text-foreground sm:text-3xl')}>
                                     {nodeTitle}
                                 </h1>
-                                <p className="mt-2 hidden text-base leading-relaxed text-muted-foreground md:block">
-                                    {unavailable ? 'Une partie de la correction est indisponible. Ce problème technique ne compte pas comme une lacune : réessaie pour terminer la validation.' : hasRemediation ? 'Une reprise ciblée t’attend : revois la notion, entraîne-toi, puis valide à nouveau cet objectif.' : isExam
-                                        ? passed
-                                            ? `Examen validé (≥${threshold} %). Continue ton parcours au niveau ${userLevel}.`
-                                            : `Il faut ${threshold} % pour valider ce palier. Revois les notions manquées avec une leçon ciblée et des exercices : l’examen se rouvrira ensuite.`
-                                        : passed ? `Concept validé (≥${threshold} %). Tu peux passer au suivant.`
-                                            : `Il te faut ${threshold} % pour valider ce concept. Tu es à ${Math.round(accuracy)} % — refais une session ou revois la leçon.`}
-                                </p>
+                                <p className="mt-2 hidden text-base leading-relaxed text-muted-foreground md:block">{message}</p>
                             </div>
-                            <AnneauDeScore pourcentage={Math.round(accuracy)} reussi={passed} seuil={threshold} />
-                            <p className="col-span-3 text-[15px] leading-snug text-muted-foreground md:hidden">
-                                    {unavailable ? 'Une partie de la correction est indisponible. Ce problème technique ne compte pas comme une lacune : réessaie pour terminer la validation.' : hasRemediation ? 'Une reprise ciblée t’attend : revois la notion, entraîne-toi, puis valide à nouveau cet objectif.' : isExam
-                                        ? passed
-                                            ? `Examen validé (≥${threshold} %). Continue ton parcours au niveau ${userLevel}.`
-                                            : `Il faut ${threshold} % pour valider ce palier. Revois les notions manquées avec une leçon ciblée et des exercices : l’examen se rouvrira ensuite.`
-                                        : passed ? `Concept validé (≥${threshold} %). Tu peux passer au suivant.`
-                                            : `Il te faut ${threshold} % pour valider ce concept. Tu es à ${Math.round(accuracy)} % — refais une session ou revois la leçon.`}
-                                </p>
+                            <div className="col-span-2 flex items-center gap-3 md:contents">
+                                <AnneauDeScore pourcentage={Math.round(accuracy)} reussi={passed} seuil={threshold} />
+                                <p className="min-w-0 flex-1 text-[15px] leading-snug text-muted-foreground md:hidden">{message}</p>
+                            </div>
                         </div>
                     </motion.section>
 
@@ -257,7 +257,7 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                         <Chiffre
                             icone={CheckCircle2}
                             libelle="Réussite"
-                            valeur={`${reussis} / ${details.length} exercice${details.length > 1 ? 's' : ''}`}
+                            valeur={details.length === 0 ? 'Aucun exercice fait' : `${reussis} / ${details.length} exercice${details.length > 1 ? 's' : ''}`}
                             ton="bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200"
                         />
                         <Chiffre
@@ -269,7 +269,7 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                         <Chiffre
                             icone={TrendingUp}
                             libelle="Niveau"
-                            valeur={`${node?.exam?.language?.name ?? ''} · ${userLevel}`}
+                            valeur={[langueEnFrancais(node?.exam?.language?.name), userLevel].filter(Boolean).join(' · ')}
                             ton="bg-primary/10 text-primary-texte"
                         />
                     </motion.div>

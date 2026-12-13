@@ -25,39 +25,55 @@ export function HowItWorks({ video }: { video: VideoAccueil | null }) {
                 </h2>
                 <p className="accueil-section-chapo">{t('landing.etapes_chapo')}</p>
 
-                <ol className="accueil-grille trois">
+                {/* Telephone : une ligne par etape (vignette, titre, texte) ; ecran
+                    large : trois cartes. */}
+                <ol className="accueil-grille trois lignes">
                     {ETAPES.map((etape, i) => (
                         <li key={etape.cle} className="accueil-carte overflow-hidden">
+                            {/* La vignette lance le passage de la video (sur telephone, le
+                                lien texte disparait : la vignette suffit). */}
                             {video && (
-                                <img
-                                    src={video.sources[etape.image]}
-                                    alt=""
-                                    width={400}
-                                    height={225}
-                                    loading="lazy"
-                                    decoding="async"
-                                    className="aspect-video w-full object-cover"
-                                />
+                                <button
+                                    type="button"
+                                    className="accueil-vignette relative block w-full overflow-hidden"
+                                    aria-label={t('landing.etape_voir_aria', { secondes: etape.depuis })}
+                                    onClick={() => jouer(etape.depuis)}
+                                >
+                                    <img
+                                        src={video.sources[etape.image]}
+                                        alt=""
+                                        width={400}
+                                        height={225}
+                                        loading="lazy"
+                                        decoding="async"
+                                        className="aspect-video w-full object-cover"
+                                    />
+                                    <span aria-hidden="true" className="absolute inset-0 grid place-items-center sm:hidden">
+                                        <span className="grid size-8 place-items-center rounded-full bg-black/60 text-sm text-white">▶</span>
+                                    </span>
+                                </button>
                             )}
                             <div className="p-5">
-                                <p className="text-xs font-bold uppercase tracking-widest" style={{ color: 'var(--accent)' }}>
+                                <p className="text-[13px] font-bold" style={{ color: 'var(--accent)' }}>
                                     {t('landing.etape_numero', { numero: i + 1 })}
                                 </p>
-                                <h3 className="mt-1.5 text-lg font-bold" style={{ color: 'var(--texte)' }}>
+                                <h3 className="mt-0.5 text-base font-bold sm:mt-1.5 sm:text-lg" style={{ color: 'var(--texte)' }}>
                                     {t(`landing.${etape.cle}_titre`)}
                                 </h3>
-                                <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--texte-moyen)' }}>
+                                <p className="mt-1 text-[15px] leading-snug sm:mt-2 sm:leading-relaxed" style={{ color: 'var(--texte-moyen)' }}>
                                     {t(`landing.${etape.cle}_texte`)}
                                 </p>
                                 {video && (
+                                    <div className="hidden sm:block">
                                     <button
                                         type="button"
-                                        className="accueil-lien mt-3 text-sm font-semibold"
+                                        className="accueil-lien accueil-lien-zone mt-2 text-[15px] font-semibold"
                                         aria-label={t('landing.etape_voir_aria', { secondes: etape.depuis })}
                                         onClick={() => jouer(etape.depuis)}
                                     >
                                         ▶ {t('landing.etape_voir')}
                                     </button>
+                                    </div>
                                 )}
                             </div>
                         </li>

@@ -3,7 +3,9 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { CalendarCheck, ChevronDown, ClipboardList, Clock, ListChecks, Plus, Target, TrendingDown, TrendingUp, UserPlus, Users } from 'lucide-react';
+import { ChevronDown, ClipboardList, Clock, TrendingDown, TrendingUp } from 'lucide-react';
+import { AvatarInitiales } from '@/components/center/liste-centre';
+import { Liste, Ligne, LigneVide, MenuActions, Section, TitrePage, Tuile, Tuiles } from '@/components/center/mobile-ui';
 import { dateHeure, duree } from '@/lib/suivi';
 import { Drapeau } from '@/components/center/barre-classement';
 import { activiteCoherente } from '@/lib/classement-centre';
@@ -53,17 +55,17 @@ function LigneClasse({ k, decroche }: { k: ClasseActivite; decroche?: boolean })
     return (
         <Link
             href={route('center.classes.show', k.id)}
-            className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2 text-sm transition hover:border-primary/40 hover:bg-muted/40"
+            className="flex min-h-14 items-center justify-between gap-3 border-b border-border py-2 text-sm transition last:border-b-0 hover:bg-muted/40"
         >
             <span className="min-w-0">
                 <span className="block truncate font-medium">{k.name}</span>
-                <span className="block text-xs text-muted-foreground">
+                <span className="block text-[13px] text-muted-foreground">
                     {k.actifs > 1 ? t('{actifs} / {eleves} actifs', { actifs: k.actifs, eleves: k.eleves }) : t('{actifs} / {eleves} actif', { actifs: k.actifs, eleves: k.eleves })}
                     {k.precision !== null && <> · {t('{p} % de réussite', { p: Math.round(k.precision) })}</>}
                 </span>
             </span>
             <span className="flex shrink-0 flex-col items-end gap-0.5">
-                <span className="text-xs tabular-nums text-muted-foreground">
+                <span className="text-[13px] tabular-nums text-muted-foreground">
                     {decroche
                         ? t('{n} exo (avant {avant})', { n: k.exercices, avant: k.avant })
                         : t('{n} exo · {moyenne}/élève', { n: k.exercices, moyenne: langue === 'en' ? parEleve : parEleve.replace('.', ',') })}
@@ -126,11 +128,11 @@ function Stat({ label, value, detail, href }: { label: string; value: React.Reac
 }
 
 /** Une classe qui ne travaille plus depuis une semaine se voit d'un coup d'oeil. */
-function etat(derniere: string | null, t: ReturnType<typeof useT>['t'], langue: string): { texte: string; classe: string } {
-    if (!derniere) return { texte: t('Aucune activité'), classe: 'text-muted-foreground' };
+function etat(derniere: string | null, t: ReturnType<typeof useT>['t'], langue: string): { texte: string; point: string } {
+    if (!derniere) return { texte: t('Aucune activité'), point: 'bg-muted-foreground/40' };
     const jours = (Date.now() - new Date(derniere).getTime()) / 86_400_000;
-    if (jours > 7) return { texte: t('Inactive · {quand}', { quand: ilYALangue(derniere, langue) }), classe: 'text-amber-600 dark:text-amber-400' };
-    return { texte: t('Active · {quand}', { quand: ilYALangue(derniere, langue) }), classe: 'text-emerald-600 dark:text-emerald-400' };
+    if (jours > 7) return { texte: t('Inactive · {quand}', { quand: ilYALangue(derniere, langue) }), point: 'bg-amber-500' };
+    return { texte: t('Active · {quand}', { quand: ilYALangue(derniere, langue) }), point: 'bg-emerald-500' };
 }
 
 /**
@@ -140,15 +142,15 @@ function etat(derniere: string | null, t: ReturnType<typeof useT>['t'], langue: 
  */
 function Detail({ titre, resume, children }: { titre: string; resume?: string; children: React.ReactNode }) {
     return (
-        <details className="group rounded-xl border border-border bg-card">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <span>
+        <details className="group border-t border-border pt-2">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+                <span className="min-w-0">
                     {titre}
-                    {resume && <span className="block text-xs font-normal text-muted-foreground">{resume}</span>}
+                    {resume && <span className="block truncate text-[13px] font-normal text-muted-foreground">{resume}</span>}
                 </span>
                 <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
             </summary>
-            <div className="space-y-5 px-4 pb-4">{children}</div>
+            <div className="space-y-5 pt-2 pb-4">{children}</div>
         </details>
     );
 }
@@ -195,139 +197,144 @@ export default function CenterDashboard({
     return (
         <AppLayout>
             <Head title={center.name} />
-            <div className="mx-auto w-full max-w-4xl space-y-5 p-4 md:p-6">
-                <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight">{center.name}</h1>
-                        <p className="text-sm text-muted-foreground">
-                            {responsable ? t('Tableau de bord du centre') : t('Mes classes dans ce centre')}
-                        </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                        {/* L'action la plus frequente en plein ; les autres en contour. */}
-                        <Button asChild size="sm">
-                            <Link href={route('center.assignments.create')}><ClipboardList className="mr-1.5 h-4 w-4" /> {t('Donner un devoir')}</Link>
-                        </Button>
-                        {responsable && (
-                            <>
-                                <Button asChild size="sm" variant="outline">
-                                    <Link href={route('center.classes.index')}><Plus className="mr-1.5 h-4 w-4" /> {t('Nouvelle classe')}</Link>
-                                </Button>
-                                <Button asChild size="sm" variant="outline">
-                                    <Link href={route('center.equipe')}><UserPlus className="mr-1.5 h-4 w-4" /> {t('Équipe')}</Link>
-                                </Button>
-                            </>
-                        )}
-                    </div>
-                </div>
+            <div className="mx-auto w-full max-w-4xl space-y-4 p-4 md:p-6">
+                <TitrePage
+                    titre={center.name}
+                    sousTitre={responsable ? t('Tableau de bord du centre') : t('Mes classes dans ce centre')}
+                    actions={
+                        responsable ? (
+                            <MenuActions
+                                libelle={t('Plus d’actions')}
+                                actions={[
+                                    { libelle: t('Nouvelle classe'), href: route('center.classes.index') },
+                                    { libelle: t('Équipe'), href: route('center.equipe') },
+                                ]}
+                            />
+                        ) : undefined
+                    }
+                />
+                {/* Une seule action principale : la plus frequente. */}
+                <Button asChild size="touch" className="w-full sm:w-auto">
+                    <Link href={route('center.assignments.create')}>
+                        <ClipboardList className="mr-1.5 h-4 w-4" /> {t('Donner un devoir')}
+                    </Link>
+                </Button>
 
                 {s && courante ? (
-                    <section aria-label={t('Chiffres de la semaine')} className="space-y-3">
-                        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                            <h2 className="text-base font-semibold">{t('Cette semaine')}</h2>
-                            <span className="text-xs text-muted-foreground">{t('7 derniers jours, comparés aux 7 d’avant')}</span>
-                        </div>
-                        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                    <Section titre={t('Cette semaine')} action={<span className="text-[13px] text-muted-foreground">{t('vs 7 jours d’avant')}</span>}>
+                        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
                             <Link href={route('center.students.index')} className="block min-w-0 rounded-xl transition hover:opacity-90">
-                                <Kpi
-                                    icone={Users}
+                                <Tuile
+                                    valeur={
+                                        <span className="inline-flex items-center gap-1.5">
+                                            <span>
+                                                {courante.actifs}
+                                                <span className="text-sm font-medium text-muted-foreground"> / {semaine.eleves}</span>
+                                            </span>
+                                            <Tendance v={variation(courante.actifs, precedente?.actifs ?? 0)} titre={t("Comparé aux 7 jours d'avant")} />
+                                        </span>
+                                    }
                                     libelle={t('Élèves actifs')}
-                                    valeur={<>{courante.actifs}<span className="text-base font-medium text-muted-foreground"> / {semaine.eleves}</span></>}
-                                    tendance={<Tendance v={variation(courante.actifs, precedente?.actifs ?? 0)} titre={t("Comparé aux 7 jours d'avant")} />}
-                                    detail={semaine.eleves > 0 ? `${taux(courante.actifs, semaine.eleves)} %` : t('Aucun élève')}
                                 />
                             </Link>
-                            <Kpi
-                                icone={ListChecks}
+                            <Tuile
+                                valeur={
+                                    <span className="inline-flex items-center gap-1.5">
+                                        {courante.exercices}
+                                        <Tendance v={variation(courante.exercices, precedente?.exercices ?? 0)} titre={precedente ? t('avant : {valeur}', { valeur: precedente.exercices }) : undefined} />
+                                    </span>
+                                }
                                 libelle={t('Exercices faits')}
-                                valeur={courante.exercices}
-                                tendance={<Tendance v={variation(courante.exercices, precedente?.exercices ?? 0)} />}
-                                detail={precedente ? t('avant : {valeur}', { valeur: precedente.exercices }) : undefined}
                             />
-                            <Kpi
-                                icone={Target}
+                            <Tuile
+                                valeur={
+                                    <span className="inline-flex items-center gap-1.5">
+                                        {courante.precision !== null ? `${Math.round(courante.precision)} %` : '—'}
+                                        <Tendance
+                                            v={courante.precision !== null && precedente?.precision != null ? ecartPoints(courante.precision - precedente.precision) : null}
+                                            titre={precedente?.precision != null ? t('avant : {valeur}', { valeur: `${Math.round(precedente.precision)} %` }) : undefined}
+                                        />
+                                    </span>
+                                }
                                 libelle={t('Précision moyenne')}
-                                valeur={courante.precision !== null ? `${Math.round(courante.precision)} %` : '—'}
-                                tendance={<Tendance v={courante.precision !== null && precedente?.precision != null ? ecartPoints(courante.precision - precedente.precision) : null} />}
-                                detail={precedente?.precision != null ? t('avant : {valeur}', { valeur: `${Math.round(precedente.precision)} %` }) : undefined}
                             />
-                            <Kpi
-                                icone={CalendarCheck}
+                            <Tuile
+                                valeur={
+                                    <span className="inline-flex items-center gap-1.5">
+                                        {tauxDevoirs !== null ? `${tauxDevoirs} %` : '—'}
+                                        <Tendance
+                                            v={tauxDevoirs !== null && tauxDevoirsAvant !== null ? ecartPoints(tauxDevoirs - tauxDevoirsAvant) : null}
+                                            titre={s.devoirs.attendus > 0 ? t('{rendus} / {attendus} copies', { rendus: s.devoirs.rendus, attendus: s.devoirs.attendus }) : t('aucune échéance')}
+                                        />
+                                    </span>
+                                }
                                 libelle={t('Devoirs rendus à temps')}
-                                valeur={tauxDevoirs !== null ? `${tauxDevoirs} %` : '—'}
-                                tendance={<Tendance v={tauxDevoirs !== null && tauxDevoirsAvant !== null ? ecartPoints(tauxDevoirs - tauxDevoirsAvant) : null} />}
-                                detail={s.devoirs.attendus > 0 ? t('{rendus} / {attendus} copies', { rendus: s.devoirs.rendus, attendus: s.devoirs.attendus }) : t('aucune échéance')}
                             />
                         </div>
-                    </section>
+                    </Section>
                 ) : (
-                    <div className="grid grid-cols-2 gap-3">
-                        <Stat label={t('Élèves actifs cette semaine')} value={`${semaine.actifs} / ${semaine.eleves}`} href={route('center.students.index')} />
-                        <Stat label={t('Exercices cette semaine')} value={semaine.exercices} detail={t('{duree} de travail', { duree: duree(semaine.minutes * 60) })} />
-                    </div>
+                    <Tuiles colonnes={2}>
+                        <Link href={route('center.students.index')} className="block min-w-0">
+                            <Tuile libelle={t('Élèves actifs cette semaine')} valeur={`${semaine.actifs} / ${semaine.eleves}`} />
+                        </Link>
+                        <Tuile libelle={t('Exercices · {duree}', { duree: duree(semaine.minutes * 60) })} valeur={semaine.exercices} />
+                    </Tuiles>
                 )}
 
                 {/* Loi de Hick / Miller : en haut, seulement les 4 chiffres cles et ce qui
                     demande un geste (eleves a relancer, classes). Le reste est replie. */}
                 {a_relancer.length > 0 && (
-                    <Card className="border-amber-300/70 dark:border-amber-900">
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-base">{t('À relancer')}</CardTitle>
-                            <p className="text-xs text-muted-foreground">{t("Jamais venus, ou sans exercice depuis plus d'une semaine.")}</p>
-                        </CardHeader>
-                        <CardContent className="grid gap-2 sm:grid-cols-2">
+                    <Section titre={t('À relancer ({n})', { n: a_relancer.length })}>
+                        <p className="text-[13px] text-muted-foreground">{t("Jamais venus, ou sans exercice depuis plus d'une semaine.")}</p>
+                        <Liste>
                             {a_relancer.map((e) => (
-                                <Link
+                                <Ligne
                                     key={e.id}
                                     href={route('center.students.show', e.id)}
-                                    className="flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm transition hover:border-primary/40 hover:bg-muted/40"
-                                >
-                                    <span className="truncate font-medium">{e.name}</span>
-                                    <span className="shrink-0 text-xs text-muted-foreground" title={dateHeure(e.derniere_activite)}>
-                                        {e.derniere_activite ? activite(e.derniere_activite) : t('jamais venu')}
-                                    </span>
-                                </Link>
+                                    debut={<AvatarInitiales nom={e.name} />}
+                                    titre={e.name}
+                                    meta={<span title={dateHeure(e.derniere_activite)}>{e.derniere_activite ? activite(e.derniere_activite) : t('jamais venu')}</span>}
+                                />
                             ))}
-                        </CardContent>
-                    </Card>
+                        </Liste>
+                    </Section>
                 )}
 
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-base">{responsable ? t('Les classes') : t('Mes classes')}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2">
-                        {classes.length === 0 && (
-                            <p className="text-sm text-muted-foreground">
-                                {responsable ? t('Aucune classe pour le moment.') : t("Aucune classe ne t'est encore confiée dans ce centre.")}
-                            </p>
-                        )}
-                        {classes.map((k) => {
-                            const e = etat(k.derniere_activite, t, langue);
-                            return (
-                                <Link
-                                    key={k.id}
-                                    href={route('center.classes.show', k.id)}
-                                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-md border px-3 py-2.5 text-sm transition hover:border-primary/40 hover:bg-muted/40"
-                                >
-                                    <span className="min-w-0">
-                                        <span className="font-medium">{k.name}</span>
-                                        {k.level && <span className="text-muted-foreground"> · {k.level}</span>}
-                                        {responsable && (
-                                            <span className="block truncate text-xs text-muted-foreground">
-                                                {k.enseignants.length ? k.enseignants.join(', ') : t('Sans enseignant')}
+                <Section titre={responsable ? t('Les classes') : t('Mes classes')}>
+                    {classes.length === 0 ? (
+                        <LigneVide>{responsable ? t('Aucune classe pour le moment.') : t("Aucune classe ne t'est encore confiée dans ce centre.")}</LigneVide>
+                    ) : (
+                        <Liste>
+                            {classes.map((k) => {
+                                const e = etat(k.derniere_activite, t, langue);
+                                return (
+                                    <Ligne
+                                        key={k.id}
+                                        href={route('center.classes.show', k.id)}
+                                        debut={<span aria-hidden className={`h-2.5 w-2.5 rounded-full ${e.point}`} />}
+                                        titre={
+                                            <>
+                                                {k.name}
+                                                {k.level && <span className="font-normal text-muted-foreground"> · {k.level}</span>}
+                                            </>
+                                        }
+                                        meta={
+                                            <span title={dateHeure(k.derniere_activite)}>
+                                                {[
+                                                    k.eleves > 1 ? t('{n} élèves', { n: k.eleves }) : t('{n} élève', { n: k.eleves }),
+                                                    responsable ? (k.enseignants.length ? k.enseignants.join(', ') : t('Sans enseignant')) : null,
+                                                    e.texte,
+                                                ]
+                                                    .filter(Boolean)
+                                                    .join(' · ')}
                                             </span>
-                                        )}
-                                    </span>
-                                    <span className="flex items-center gap-3 text-xs tabular-nums">
-                                        <span className="text-muted-foreground">{k.eleves > 1 ? t('{n} élèves', { n: k.eleves }) : t('{n} élève', { n: k.eleves })}</span>
-                                        <span className={e.classe} title={dateHeure(k.derniere_activite)}>{e.texte}</span>
-                                    </span>
-                                </Link>
-                            );
-                        })}
-                    </CardContent>
-                </Card>
+                                        }
+                                    />
+                                );
+                            })}
+                        </Liste>
+                    )}
+                </Section>
 
                 <Detail titre={t("Voir le détail")} resume={t("Temps de travail, places, activité sur 8 semaines, compétences, répartition")}>
                         {s && courante && (
