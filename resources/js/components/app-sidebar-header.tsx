@@ -1,7 +1,9 @@
 import ChoixLangue from '@/components/choix-langue';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
 import { useAppearance } from '@/hooks/use-appearance';
+import { useInitials } from '@/hooks/use-initials';
 import i18n from '@/lib/i18n/i18n';
 import { useT } from '@/lib/i18n/traduire';
 import { instanceCourante } from '@/lib/instance';
@@ -111,6 +113,7 @@ export function AppSidebarHeader() {
     const { t } = useTranslation();
     const { t: tc } = useT();
     const { toggleSidebar } = useSidebar();
+    const initiales = useInitials();
     const page = usePage<SharedData & { userProfile?: (UserProfile & { interface_language?: string | null }) | null }>();
     const { userProfile, isPremium, freeExercisesUsedToday, freeExercisesLimit } = page.props;
     // Le compteur suit le middleware : un responsable d'espace libre-service est
@@ -132,6 +135,9 @@ export function AppSidebarHeader() {
     const surLesParametres = ['/center/parametres', '/center/personnalisation', '/center/acces', '/center/parrainage'].some(
         (p) => url === p || url.startsWith(p + '/') || url.startsWith(p + '?'),
     );
+
+    const utilisateur = (page.props.auth as Auth | undefined)?.user;
+    const surLeProfil = url === '/settings' || url.startsWith('/settings/');
 
     // Find current page title (resolve its i18n key; fall back to the brand name)
     const titleKey = PAGE_TITLE_KEYS.find(([path]) => url === path || url.startsWith(path + '/'))?.[1];
@@ -274,6 +280,24 @@ export function AppSidebarHeader() {
                     <ChoixLangue />
                     <ThemeToggleButton />
                 </div>
+                {/* Telephone : le profil etait au fond du menu, sous neuf entrees.
+                    En haut a droite, la ou chaque appli le met, d'un seul geste. */}
+                {utilisateur && (
+                    <Link
+                        href="/settings/profile"
+                        aria-label={tc('Mon profil')}
+                        title={tc('Mon profil')}
+                        aria-current={surLeProfil ? 'page' : undefined}
+                        className="-mr-1.5 flex h-11 w-11 items-center justify-center rounded-full sm:hidden"
+                    >
+                        <Avatar
+                            className={`h-8 w-8 overflow-hidden rounded-full ${surLeProfil ? 'ring-primary ring-offset-background ring-2 ring-offset-1' : 'ring-border ring-1'}`}
+                        >
+                            <AvatarImage src={utilisateur.avatar} alt="" />
+                            <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">{initiales(utilisateur.name)}</AvatarFallback>
+                        </Avatar>
+                    </Link>
+                )}
             </div>
         </header>
     );
