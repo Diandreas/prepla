@@ -658,7 +658,16 @@ class ExerciseGeneratorService
             // tolere un texte chinois debutant plus court (la moitie du minimum).
             // Reconnu a ses caracteres : le type arrive parfois avec une section
             // chargee sans son examen (garnir-vivier : section:id,slug).
-            $plancher = (preg_match('/\p{Han}/u', $passage) && in_array($difficulty, ['A0', 'A1', 'A2'], true)) ? 0.5 : 0.8;
+            //
+            // Et dans toutes les langues, un texte de debutant est court : au
+            // CELI et au CILS A1, 40 a 55 mots etaient refuses (plancher 64) et
+            // l'italien debutant ne se remplissait pas (13/12). A1 : la moitie du
+            // minimum ; A2 : 60 %.
+            $plancher = match (true) {
+                in_array($difficulty, ['A0', 'A1'], true) => 0.5,
+                $difficulty === 'A2' => preg_match('/\p{Han}/u', $passage) ? 0.5 : 0.6,
+                default => 0.8,
+            };
             if ($mots < (int) floor($min * $plancher) || $mots > (int) ceil($max * 1.5)) {
                 $defauts[] = "texte de {$mots} mots, attendu {$min}-{$max} au {$difficulty}";
             }

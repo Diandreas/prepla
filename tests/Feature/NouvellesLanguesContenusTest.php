@@ -462,3 +462,19 @@ test('un message court ecrit dans la question et le mot context ne declenchent p
     expect($defauts($message))->not->toContain('consigne qui renvoie a un texte absent')
         ->and($defauts($contexte))->not->toContain('consigne qui renvoie a un texte absent');
 });
+
+test('un court texte de debutant est accepte dans toutes les langues, pas au B1', function () {
+    $generateur = app(ExerciseGeneratorService::class);
+    [$exam, $type] = nlcType('italian');
+    // Quarante-cinq mots : une lecture de CELI Impatto.
+    $passage = trim(str_repeat('Marco abita a Roma con la sua famiglia e lavora in un bar. ', 4)).' Il sabato va al mare.';
+    $candidat = ['content' => ['passage' => $passage], 'questions' => [[
+        'id' => 'q1', 'type' => 'mcq', 'text' => 'Dove abita Marco?', 'options' => ['Roma', 'Milano', 'Napoli', 'Torino'],
+        'correct_answer' => 'A', 'explanation' => 'Le texte dit « abita a Roma ».',
+    ]]];
+    $trop = fn (string $niveau) => collect(nlcPrive($generateur, 'defautsDeQualite', $candidat, $type, $niveau, 'reading', null, null, 'Français'))
+        ->contains(fn ($d) => str_starts_with($d, 'texte de'));
+
+    expect($trop('A1'))->toBeFalse()
+        ->and($trop('B1'))->toBeTrue();
+});
