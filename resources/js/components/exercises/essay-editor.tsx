@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 interface EssayEditorProps {
     question: {
         id: string;
@@ -12,8 +10,19 @@ interface EssayEditorProps {
 }
 
 export function EssayEditor({ question, onAnswer, selectedAnswer }: EssayEditorProps) {
-    const minWords = question.min_words ?? 150;
-    const maxWords = question.max_words ?? 300;
+    // L'objectif vient de la question ; à défaut, on reprend « N mots » de la consigne.
+    // On n'invente plus de fourchette par défaut (elle contredisait la consigne).
+    const nombreConsigne = question.text.match(/(\d+)\s*mots/i)?.[1];
+    const objectif =
+        question.min_words && question.max_words
+            ? `${question.min_words}–${question.max_words} mots`
+            : question.min_words
+              ? `${question.min_words} mots minimum`
+              : question.max_words
+                ? `${question.max_words} mots maximum`
+                : nombreConsigne
+                  ? `environ ${nombreConsigne} mots`
+                  : null;
     const text = selectedAnswer ?? '';
     const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
 
@@ -28,7 +37,7 @@ export function EssayEditor({ question, onAnswer, selectedAnswer }: EssayEditorP
             />
             <div className="flex justify-between text-[13px] text-muted-foreground">
                 <span>{wordCount} mots</span>
-                <span>Objectif : {minWords}–{maxWords} mots</span>
+                {objectif && <span>Objectif : {objectif}</span>}
             </div>
         </div>
     );

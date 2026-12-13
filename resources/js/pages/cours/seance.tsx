@@ -142,7 +142,7 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl, sui
                         href={retourUrl}
                         aria-label={apercu ? t('courses.close_preview', 'Fermer l’aperçu') : t('courses.back_to_path', 'Retour au parcours')}
                         title={parcours.titre}
-                        className="grid size-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <X className="size-5" aria-hidden="true" />
                     </Link>
@@ -168,7 +168,7 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl, sui
                                         aria-current={i === index && !terminee ? 'step' : undefined}
                                         aria-label={`${t('courses.step_n', 'Étape {{n}}', { n: i + 1 })} : ${nom}${fait ? ` (${t('courses.done', 'Fait')})` : ''}${!ouvert ? ` (${t('courses.locked', 'Verrouillée')})` : ''}`}
                                         title={nom}
-                                        className="relative flex h-6 w-full items-center disabled:cursor-not-allowed"
+                                        className="relative flex h-6 w-full items-center disabled:cursor-not-allowed after:absolute after:inset-x-0 after:-top-3.5 after:-bottom-1.5 after:content-['']"
                                     >
                                         <span
                                             className={`block h-1 w-full rounded-full transition-colors ${i === index && !terminee ? 'bg-primary' : fait ? 'bg-emerald-500' : ouvert ? 'bg-muted-foreground/25' : 'bg-muted-foreground/10'}`}

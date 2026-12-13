@@ -393,7 +393,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                         href="/dashboard"
                         aria-label="Retour au parcours"
                         title="Retour au parcours"
-                        className="grid size-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <X className="size-5" aria-hidden="true" />
                     </Link>
@@ -419,7 +419,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                                         aria-current={i === etapeCourante ? 'step' : undefined}
                                         aria-label={nom}
                                         title={nom}
-                                        className="flex h-6 w-full items-center disabled:cursor-default"
+                                        className="relative flex h-6 w-full items-center disabled:cursor-default after:absolute after:inset-x-0 after:-top-3.5 after:-bottom-1.5 after:content-['']"
                                     >
                                         <span
                                             className={`block h-1 w-full rounded-full transition-colors ${i === etapeCourante && phase !== 'results' ? 'bg-primary' : i < etapeCourante || phase === 'results' ? 'bg-emerald-500' : 'bg-muted-foreground/20'}`}

@@ -186,11 +186,8 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                         <X className="size-5" aria-hidden="true" />
                     </Link>
                     <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">Résultats de la séance</p>
-                    {details.length > 0 && (
-                        <span className="shrink-0 px-3 text-[13px] font-medium tabular-nums text-muted-foreground">
-                            {reussis}/{details.length}
-                        </span>
-                    )}
+                    {/* Le « x/y » sans libellé répétait la ligne « Réussite » : on centre le titre à la place. */}
+                    <span className="size-11 shrink-0" aria-hidden="true" />
                 </div>
             </header>
 

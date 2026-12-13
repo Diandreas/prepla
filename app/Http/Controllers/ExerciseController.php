@@ -442,10 +442,28 @@ class ExerciseController extends Controller
 
             return array_merge($item, [
                 'question_text' => $item['question_text'] ?? $this->questionPrompt($question),
-                'given_answer' => $this->readableAnswer($given),
+                'given_answer' => $this->lisibleDonne($question, $this->readableAnswer($given)),
                 'expected_answer' => $this->scoringService->expectedAnswerText($question),
             ]);
         }, $feedback);
+    }
+
+    /**
+     * La réponse donnée à un QCM, lisible comme la réponse attendue : « A) Hallo! »
+     * plutôt que la lettre seule, qui n'apprend rien dans le bilan de séance.
+     */
+    private function lisibleDonne(array $question, string $donne): string
+    {
+        $lettre = strtoupper($donne);
+        $options = Exercise::optionList($question['options'] ?? null);
+        if ($options !== [] && preg_match('/^[A-Z]$/', $lettre)) {
+            $texteChoix = $options[ord($lettre) - ord('A')] ?? '';
+            if ($texteChoix !== '') {
+                return $lettre.') '.$texteChoix;
+            }
+        }
+
+        return $donne;
     }
 
     /** L'énoncé d'une question, quel que soit le champ où le générateur l'a rangé. */

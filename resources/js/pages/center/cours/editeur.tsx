@@ -451,6 +451,21 @@ function EditeurSeance(props: PropsSeance) {
     };
     const resumeRegles = [libellesOuverture[s.deblocage] ?? '', s.duree_minutes ? `${s.duree_minutes} min` : ''].filter(Boolean).join(' · ');
 
+    // Telephone : les blocs sont replies (une ligne chacun), on en ouvre un a la fois.
+    // A partir de 640 px, tous ouverts comme avant. Un bloc tout juste ajoute s'ouvre.
+    const [tousOuverts, setTousOuverts] = useState(false);
+    const [blocOuvert, setBlocOuvert] = useState<number | null>(null);
+    useEffect(() => {
+        if (window.matchMedia('(min-width: 640px)').matches) setTousOuverts(true);
+    }, []);
+    const idsConnus = useRef<number[] | null>(null);
+    useEffect(() => {
+        const ids = s.blocs.map((b) => b.id);
+        const nouveau = idsConnus.current ? ids.find((id) => !idsConnus.current!.includes(id)) : undefined;
+        if (nouveau !== undefined) setBlocOuvert(nouveau);
+        idsConnus.current = ids;
+    }, [s.blocs]);
+
     return (
         <div className="space-y-4">
             <div className="space-y-3 rounded-lg border bg-card p-3 sm:p-4">
@@ -550,7 +565,10 @@ function EditeurSeance(props: PropsSeance) {
             </div>
 
             <ol className="space-y-3">
-                {s.blocs.map((b, i) => (
+                {s.blocs.map((b, i) => {
+                    const ouvert = tousOuverts || blocOuvert === b.id;
+                    const libelleType = t(types.find((x) => x.value === b.type)?.label ?? b.type);
+                    return (
                     <li
                         key={b.id}
                         onDragOver={(e) => glisse?.kind === 'bloc' && e.preventDefault()}
@@ -561,24 +579,38 @@ function EditeurSeance(props: PropsSeance) {
                         }}
                         className="rounded-lg border bg-card"
                     >
-                        <div className="flex flex-wrap items-center gap-x-1 gap-y-1 border-b px-3 py-2 lg:flex-nowrap lg:gap-x-2">
+                        <div className={`flex flex-wrap items-center gap-x-1 gap-y-1 px-3 py-1.5 sm:py-2 lg:flex-nowrap lg:gap-x-2 ${ouvert ? 'border-b' : ''}`}>
+                            <button
+                                type="button"
+                                aria-expanded={ouvert}
+                                onClick={() => setBlocOuvert(ouvert ? null : b.id)}
+                                className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md text-left sm:hidden"
+                            >
+                                <ChevronDown className={`size-4 shrink-0 text-muted-foreground transition-transform ${ouvert ? 'rotate-180' : '-rotate-90'}`} aria-hidden />
+                                <Badge variant="secondary" className="shrink-0">{libelleType}</Badge>
+                                {!ouvert && <span className="min-w-0 truncate text-[15px]">{b.titre}</span>}
+                                <span className="sr-only">{ouvert ? t('Replier le bloc') : t('Ouvrir le bloc')}</span>
+                            </button>
                             <span draggable onDragStart={() => setGlisse({ kind: 'bloc', id: b.id })} onDragEnd={() => setGlisse(null)} className="hidden cursor-grab text-muted-foreground lg:inline" title={t('Glisser pour déplacer (ici ou vers une autre séance)')}>
                                 <GripVertical className="size-4" />
                             </span>
-                            <Badge variant="secondary">{t(types.find((x) => x.value === b.type)?.label ?? b.type)}</Badge>
-                            <input aria-label={t('Titre du bloc')} placeholder={t('Titre du bloc (facultatif)')} className="min-h-9 min-w-0 flex-1 rounded border-transparent bg-transparent px-1 text-base hover:border-input focus:border-input max-lg:order-last max-lg:basis-full lg:min-h-0 lg:text-sm" value={b.titre ?? ''} maxLength={160} onChange={(e) => props.majBloc(b.id, { titre: e.target.value || null })} />
-                            <label className="flex min-h-9 items-center gap-1.5 text-xs max-lg:mr-auto lg:min-h-0">
+                            <Badge variant="secondary" className="max-sm:hidden">{libelleType}</Badge>
+                            <input aria-label={t('Titre du bloc')} placeholder={t('Titre du bloc (facultatif)')} className={`${ouvert ? '' : 'max-sm:hidden'} min-h-9 min-w-0 flex-1 rounded border-transparent bg-transparent px-1 text-base hover:border-input focus:border-input max-lg:order-last max-lg:basis-full lg:min-h-0 lg:text-sm`} value={b.titre ?? ''} maxLength={160} onChange={(e) => props.majBloc(b.id, { titre: e.target.value || null })} />
+                            <label className={`${ouvert ? '' : 'max-sm:hidden'} flex min-h-11 items-center gap-1.5 text-sm max-sm:order-last max-sm:basis-full max-lg:mr-auto sm:min-h-9 lg:min-h-0 lg:text-xs`}>
                                 <input type="checkbox" className="size-5 shrink-0" checked={b.obligatoire} onChange={(e) => props.majBloc(b.id, { obligatoire: e.target.checked })} /> {t('Obligatoire')}
                             </label>
                             <BoutonIcone label={t('Monter le bloc')} onClick={() => deplacerBloc(b.id, s.id, i - 1)} disabled={i === 0}><ArrowUp className="size-3.5" /></BoutonIcone>
                             <BoutonIcone label={t('Descendre le bloc')} onClick={() => deplacerBloc(b.id, s.id, i + 1)} disabled={i === s.blocs.length - 1}><ArrowDown className="size-3.5" /></BoutonIcone>
                             <BoutonIcone label={t('Supprimer le bloc')} onClick={() => window.confirm(t('Supprimer ce bloc ?')) && executer(`/center/cours/blocs/${b.id}`, 'DELETE')}><Trash2 className="size-3.5" /></BoutonIcone>
                         </div>
-                        <div className="p-3">
-                            <EditeurBloc bloc={b} {...props} />
-                        </div>
+                        {ouvert && (
+                            <div className="p-3">
+                                <EditeurBloc bloc={b} {...props} />
+                            </div>
+                        )}
                     </li>
-                ))}
+                    );
+                })}
             </ol>
 
             <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed p-3">

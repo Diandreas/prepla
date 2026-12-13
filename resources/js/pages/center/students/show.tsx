@@ -461,7 +461,7 @@ export default function StudentShow({
                                         <span className="font-medium">{t(o.dimension)}</span>
                                         <span className="text-xs text-muted-foreground">
                                             {t(g.libelle)} · {comp(o.competence)} ·{' '}
-                                            <Link href={route('center.students.attempt', { user: student.id, attempt: o.tentative })} className="underline underline-offset-2 max-sm:inline-block max-sm:py-2">
+                                            <Link href={route('center.students.attempt', { user: student.id, attempt: o.tentative })} className="underline underline-offset-2 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:px-1">
                                                 {dateHeure(o.date)}
                                             </Link>
                                         </span>

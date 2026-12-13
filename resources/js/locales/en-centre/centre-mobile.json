@@ -1,4 +1,6 @@
 {
     "Plus d’actions": "More actions",
-    "Afficher les {n} autres": "Show the other {n}"
+    "Afficher les {n} autres": "Show the other {n}",
+    "Replier le bloc": "Collapse block",
+    "Ouvrir le bloc": "Expand block"
 }

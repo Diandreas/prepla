@@ -393,11 +393,8 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                         <X className="size-5" aria-hidden="true" />
                     </Link>
                     <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">{exerciseTitle ?? 'Résultats'}</p>
-                    {feedback.length > 0 && (
-                        <span className="text-muted-foreground shrink-0 px-3 text-[13px] font-medium tabular-nums">
-                            {reussies}/{feedback.length}
-                        </span>
-                    )}
+                    {/* Le « x/y » sans libellé ne disait rien ici : il est dans la bande de chiffres. */}
+                    <span className="size-11 shrink-0" aria-hidden="true" />
                 </div>
             </header>
 
@@ -429,7 +426,11 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                                 : `${Number(attempt.accuracy_percent ?? 0).toFixed(0)}%`}
                         </p>
                         <p className="text-muted-foreground text-xs font-semibold">
-                            {correctionEnseignant ? t('correction_enseignant.carte') : 'Précision'}
+                            {correctionEnseignant
+                                ? t('correction_enseignant.carte')
+                                : feedback.length > 0
+                                  ? `${reussies}/${feedback.length} justes`
+                                  : 'Précision'}
                         </p>
                     </div>
                     <div ref={carteXp} className="relative flex flex-col items-center justify-center px-2 py-2.5">
