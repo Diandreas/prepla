@@ -28,9 +28,16 @@ final class Referencement
         $page = $route !== null && is_array($pages) ? ($pages[$route] ?? []) : [];
         $valeurs = array_merge(config('seo.defaut', []), is_array($page) ? $page : []);
 
+        $description = (string) ($valeurs['description'] ?? '');
+        // La description generale enumere les six langues et quinze examens de
+        // PrePla : une marque blanche limitee a ses examens annonce son slogan.
+        if (\App\Support\MarqueInstance::examens() !== [] && ($route === 'home' || ! isset($page['description']))) {
+            $description = config('marque.slogan').' : test de niveau, plan de révision et exercices corrigés.';
+        }
+
         return [
             'titre' => (string) ($valeurs['titre'] ?? \App\Support\MarqueInstance::texte('PrePla')),
-            'description' => (string) ($valeurs['description'] ?? ''),
+            'description' => \App\Support\MarqueInstance::texte($description),
             'image' => \App\Support\MarqueInstance::imageDePartage(isset($valeurs['image']) ? (string) $valeurs['image'] : null),
             'indexable' => (bool) ($valeurs['indexable'] ?? true),
         ];

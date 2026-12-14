@@ -69,8 +69,8 @@ class VerifierMarque extends Command
         }
 
         foreach ($i['langues_interface'] as $langue) {
-            if (! in_array($langue, ['fr', 'en', 'de'], true)) {
-                $this->warn("Langue non prise en charge : $langue (fr, en, de)");
+            if (! in_array($langue, \App\Support\LanguesInterface::TOUTES, true)) {
+                $this->warn("Langue non prise en charge : $langue (".implode(", ", \App\Support\LanguesInterface::TOUTES).")");
                 $problemes++;
             }
         }

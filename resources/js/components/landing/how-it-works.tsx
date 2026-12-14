@@ -23,7 +23,8 @@ export function HowItWorks({ video }: { video: VideoAccueil | null }) {
                 <h2 id="etapes-titre">
                     {t('landing.etapes_titre')} <em>{t('landing.etapes_titre_accent')}</em>
                 </h2>
-                <p className="accueil-section-chapo">{t('landing.etapes_chapo')}</p>
+                {/* Sans video (marque blanche), la phrase n'annonce pas ce qu'elle raconte. */}
+                {video && <p className="accueil-section-chapo">{t('landing.etapes_chapo')}</p>}
 
                 {/* Telephone : une ligne par etape (vignette, titre, texte) ; ecran
                     large : trois cartes. */}

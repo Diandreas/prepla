@@ -65,11 +65,25 @@ function ChoixExamen({ langues, essai }: { langues: Language[]; essai: EssaiLang
     );
 }
 
+/** « CILS et CELI » quand l'instance limite ses examens, sinon null. */
+export function listeDExamens(langues: Language[], limitee: boolean, langue = 'fr'): string | null {
+    if (!limitee) {
+        return null;
+    }
+    const noms = langues.flatMap((langue) => (langue.exams ?? []).map((examen) => examen.name));
+    if (noms.length === 0) {
+        return null;
+    }
+    return new Intl.ListFormat(langue, { type: 'conjunction' }).format(noms);
+}
+
 export function HeroSection({ langues, essai, video }: { langues: Language[]; essai: EssaiLangue[]; video: VideoAccueil | null }) {
-    const { t } = useTranslation();
-    const { auth } = usePage<SharedData>().props;
+    const { t, i18n } = useTranslation();
+    const { auth, instance } = usePage<SharedData>().props;
     const connecte = !!auth?.user;
     const nombre = langues.reduce((total, langue) => total + (langue.exams?.length ?? 0), 0);
+    // Une marque blanche limitee a ses examens les nomme ; PrePla annonce ses six langues.
+    const examens = listeDExamens(langues, !!instance?.examens?.length, i18n.language);
 
     return (
         <section className="accueil-haut" aria-labelledby="accueil-titre">
@@ -79,7 +93,7 @@ export function HeroSection({ langues, essai, video }: { langues: Language[]; es
                         {t('landing.titre_question')}{' '}
                         <span className="accueil-haut-par-ici">{t('landing.titre_reponse')}</span>
                     </h1>
-                    <p className="accueil-haut-sous-titre">{t('landing.sous_titre', { nombre })}</p>
+                    <p className="accueil-haut-sous-titre">{examens ? t('landing.sous_titre_examens', { examens }) : t('landing.sous_titre', { nombre })}</p>
                 </div>
 
                 {/* L'essai sans compte, des le premier ecran : un examen, un toucher,

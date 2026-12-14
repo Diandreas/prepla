@@ -197,3 +197,39 @@ test('sur une marque blanche, un eleve ne peut pas ouvrir un espace enseignant',
     config(['marque.ouverture_espaces' => 'true']);
     $this->actingAs($u)->get('/enseigner')->assertOk();
 });
+
+test("l'accueil d'une marque blanche ne montre que ses examens, sans la video ni le texte de PrePla", function () {
+    marqueFsz();
+
+    $reponse = $this->get('/');
+
+    $reponse->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('welcome')
+        ->where('video', null)
+        ->where('languages', fn ($langues) => collect($langues)->pluck('slug')->values()->all() === ['german']
+            && collect($langues)->flatMap(fn ($l) => collect($l['exams'])->pluck('slug'))->sort()->values()->all() === ['goethe', 'telc'])
+    );
+
+    $html = $reponse->getContent();
+    expect($html)->not->toContain('PrePla, par où commencer')
+        ->and($html)->not->toContain("d'anglais, de français, d'allemand")
+        ->and($html)->toContain('Deutsch lernen : test de niveau');
+});
+
+test("l'accueil de PrePla garde ses quinze examens et sa video", function () {
+    $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('languages', fn ($langues) => count($langues) === count(config('languages.languages')))
+    );
+});
+
+test('le filtre des essais retire les examens hors de la marque', function () {
+    config(['marque.nom' => 'Ascona', 'marque.examens' => ['cils']]);
+
+    $catalogue = [
+        ['slug' => 'italian', 'nom' => 'Italien', 'examens' => [['slug' => 'cils'], ['slug' => 'celi']]],
+        ['slug' => 'german', 'nom' => 'Allemand', 'examens' => [['slug' => 'goethe']]],
+    ];
+
+    expect(\App\Support\MarqueInstance::filtrerEssais($catalogue))
+        ->toBe([['slug' => 'italian', 'nom' => 'Italien', 'examens' => [['slug' => 'cils']]]]);
+});

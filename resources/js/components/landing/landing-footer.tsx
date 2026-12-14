@@ -1,14 +1,19 @@
 import { PhoneGlyph, WhatsAppGlyph } from '@/components/support-fab';
 import { supportEmailUrl, supportTelUrl, supportTelephone, supportWhatsappUrl } from '@/lib/contact';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
+import type { Language } from '@/data/languages';
+import type { SharedData } from '@/types';
+import { listeDExamens } from './hero-section';
 import { useTranslation } from 'react-i18next';
 import { useTokens } from './landing-theme';
 
-export function LandingFooter({ nombreDExamens }: { nombreDExamens: number }) {
+export function LandingFooter({ nombreDExamens, langues = [] }: { nombreDExamens: number; langues?: Language[] }) {
+    const { instance } = usePage<SharedData>().props;
+    const { t, i18n } = useTranslation();
+    const examens = listeDExamens(langues, !!instance?.examens?.length, i18n.language);
     // Les liens « # » (Discord, X) ne menaient nulle part : seuls restent les vrais.
     const socialLinks = [{ icon: '✉', href: supportEmailUrl(), label: 'E-mail' }];
     const T = useTokens();
-    const { t } = useTranslation();
 
     const footerLinks = {
         [t('landing.footer_col_product')]: [
@@ -56,7 +61,7 @@ export function LandingFooter({ nombreDExamens }: { nombreDExamens: number }) {
                         </Link>
 
                         <p style={{ fontFamily: '"Plus Jakarta Sans", sans-serif', fontSize: '0.9375rem', color: T.textMid, lineHeight: 1.6, maxWidth: '22rem', margin: '0 0 0.75rem' }}>
-                            {t('landing.footer_tagline', { nombre: nombreDExamens })}
+                            {examens ? t('landing.footer_tagline_examens', { examens }) : t('landing.footer_tagline', { nombre: nombreDExamens })}
                         </p>
 
                         {/* Support joignable directement : même numéro pour WhatsApp et les appels */}

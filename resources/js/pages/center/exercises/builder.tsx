@@ -560,7 +560,7 @@ export default function ExerciseBuilder({ exerciseTypes, exams: tousLesExamens, 
                                     </div>
                                     <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_10rem]">
                                         <label className="text-sm font-medium">{t('Thème')}
-                                            <input className={`mt-1 ${champ}`} maxLength={120} value={theme} onChange={(e) => setTheme(e.target.value)} placeholder={t('Ex. : la santé, le travail en Allemagne')} />
+                                            <input className={`mt-1 ${champ}`} maxLength={120} value={theme} onChange={(e) => setTheme(e.target.value)} placeholder={t('Ex. : la santé, le travail, les voyages')} />
                                         </label>
                                         <label className="text-sm font-medium">{t('Nombre de questions')}
                                             <select className={`mt-1 ${champ}`} value={nombre} onChange={(e) => setNombre(e.target.value)}>

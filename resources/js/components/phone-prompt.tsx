@@ -1,5 +1,6 @@
 import { router, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/lib/i18n/traduire';
 
@@ -41,9 +42,11 @@ export function PhonePrompt() {
         setVisible(false);
     }
 
-    return (
+    // Rendue dans <body> : posee dans la page, la fenetre restait sous la barre
+    // d'onglets du telephone, qui cachait « Plus tard » et « Enregistrer ».
+    return createPortal(
         <div role="dialog" aria-modal="true" aria-labelledby="phone-prompt-title" className="fixed inset-0 z-[120] flex items-end justify-center bg-black/40 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-            <div className="w-full max-w-sm rounded-t-2xl border border-border bg-card p-5 shadow-2xl sm:rounded-2xl">
+            <div className="w-full max-w-sm rounded-t-2xl border border-border bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl">
                 <h2 id="phone-prompt-title" className="text-base font-bold">{t('Ton numéro de téléphone')}</h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                     {t('Pour te joindre si ton compte a un souci, et te demander ton avis sur {marque}. Jamais partagé, et tu peux refuser.')}
@@ -74,6 +77,7 @@ export function PhonePrompt() {
                     </div>
                 </form>
             </div>
-        </div>
+        </div>,
+        document.body,
     );
 }

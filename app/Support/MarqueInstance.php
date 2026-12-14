@@ -54,6 +54,67 @@ class MarqueInstance
     }
 
     /** Remplace « PrePla » par le nom de l'instance dans un texte visible. */
+    /**
+     * Les langues de config('languages.languages') reduites aux examens de
+     * l'instance ; une langue sans examen retenu disparait. Rien a filtrer sur
+     * PrePla (liste vide = tous).
+     *
+     * @param  array<int, array<string, mixed>>  $langues
+     * @return array<int, array<string, mixed>>
+     */
+    public static function filtrerLangues(array $langues): array
+    {
+        $slugs = self::examens();
+        if ($slugs === []) {
+            return $langues;
+        }
+
+        $retenues = array_map(function (array $langue) use ($slugs) {
+            $langue['exams'] = array_values(array_filter(
+                (array) ($langue['exams'] ?? []),
+                fn ($examen) => in_array($examen['slug'] ?? null, $slugs, true),
+            ));
+
+            return $langue;
+        }, $langues);
+
+        return array_values(array_filter($retenues, fn (array $langue) => $langue['exams'] !== []));
+    }
+
+    /**
+     * Le catalogue des essais sans compte (ExercicesDEssai::catalogue), reduit
+     * aux examens de l'instance.
+     *
+     * @param  array<int, array<string, mixed>>  $catalogue
+     * @return array<int, array<string, mixed>>
+     */
+    public static function filtrerEssais(array $catalogue): array
+    {
+        $slugs = self::examens();
+        if ($slugs === []) {
+            return $catalogue;
+        }
+
+        $retenues = array_map(function (array $langue) use ($slugs) {
+            $langue['examens'] = array_values(array_filter(
+                (array) ($langue['examens'] ?? []),
+                fn ($examen) => in_array($examen['slug'] ?? null, $slugs, true),
+            ));
+
+            return $langue;
+        }, $catalogue);
+
+        return array_values(array_filter($retenues, fn (array $langue) => $langue['examens'] !== []));
+    }
+
+    /** La description de l'application dans les donnees structurees de l'accueil. */
+    public static function descriptionAppli(): string
+    {
+        return self::personnalisee()
+            ? config('marque.slogan').' : test de niveau, plan de révision et exercices corrigés.'
+            : 'Plateforme de préparation aux examens de langue (anglais, français, allemand, espagnol, italien, chinois) : test de niveau, plan de révision et exercices corrigés.';
+    }
+
     public static function texte(string $texte): string
     {
         return self::personnalisee() ? str_replace(self::NOM_PREPLA, self::nom(), $texte) : $texte;

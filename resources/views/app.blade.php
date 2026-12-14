@@ -28,7 +28,11 @@
         @include('partials.meta')
 
         @if (request()->routeIs('home'))
-        @php($videoAccueil = \App\Support\VideoAccueil::donnees())
+        {{-- La video presente PrePla : jamais annoncee par une marque blanche. --}}
+        {{-- Formes en ligne seulement : un bloc de fin PHP s'apparierait avec la
+             forme en ligne de plus haut. Le texte vit dans MarqueInstance. --}}
+        @php($videoAccueil = \App\Support\MarqueInstance::personnalisee() ? null : \App\Support\VideoAccueil::donnees())
+        @php($descriptionAppli = \App\Support\MarqueInstance::descriptionAppli())
         {{-- Données structurées : uniquement sur la landing publique. L'abonnement
              est facturé en dollars : la monnaie annoncée était l'euro. --}}
         <script type="application/ld+json">
@@ -39,7 +43,7 @@
             "url": "{{ url('/') }}",
             "applicationCategory": "EducationalApplication",
             "operatingSystem": "Web",
-            "description": "Plateforme de préparation aux examens de langue (anglais, français, allemand, espagnol, italien, chinois) : test de niveau, plan de révision et exercices corrigés.",
+            "description": @json($descriptionAppli),
             "inLanguage": ["fr", "en", "de"],
             "offers": {
                 "@@type": "Offer",

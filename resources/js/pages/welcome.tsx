@@ -63,7 +63,7 @@ function WelcomeInner({ languages, video, essai }: WelcomeProps) {
                 {!instanceCourante().masquer_prix_publics && <PricingSection />}
                 <CentresSection />
             </main>
-            <LandingFooter nombreDExamens={examens.length} />
+            <LandingFooter nombreDExamens={examens.length} langues={languages} />
         </div>
     );
 }

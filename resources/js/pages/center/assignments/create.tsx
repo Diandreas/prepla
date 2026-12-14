@@ -175,7 +175,7 @@ export default function AssignmentCreate({ classrooms, exercises, preselection =
                             <label htmlFor="titre" className={libelle}>
                                 {t('Titre')}
                             </label>
-                            <input id="titre" className={champ} value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} placeholder={t('Ex. : Révisions Lesen Teil 2')} />
+                            <input id="titre" className={champ} value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} placeholder={t('Ex. : Révisions compréhension écrite, semaine 2')} />
                             {form.errors.title && <p className="mt-1 text-sm text-rose-600 dark:text-rose-400">{form.errors.title}</p>}
                         </div>
                         <div>
