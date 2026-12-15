@@ -72,7 +72,8 @@ class GoogleController extends Controller
 
             // See RegisteredUserController::store() for why this check exists
             // — prevents an infinite free trial via delete + re-register.
-            $alreadyHadTrial = ConsumedTrial::alreadyUsedBy($user->email);
+            // Sur PrePla meme, plus d'essai (voir RegisteredUserController).
+            $alreadyHadTrial = ! \App\Support\MarqueInstance::personnalisee() || ConsumedTrial::alreadyUsedBy($user->email);
 
             UserProfile::create([
                 'user_id'      => $user->id,

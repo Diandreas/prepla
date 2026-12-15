@@ -126,6 +126,10 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/complete', [OnboardingController::class, 'complete'])->name('complete');
     });
 
+    // « Choisis ta formule » : fin de l'onboarding et limites gratuites atteintes
+    // (apprenant independant de PrePla seulement, voir OffrePrePla).
+    Route::get('formule', \App\Http\Controllers\FormuleController::class)->name('formule');
+
     // Protected by onboarding
     Route::middleware([EnsureOnboardingComplete::class])->group(function () {
         Route::get('dashboard', DashboardController::class)->name('dashboard');
@@ -150,7 +154,7 @@ Route::middleware(['auth'])->group(function () {
         // sur exercise.show. (La route « generate » d'une section, appelee par
         // aucun ecran et hors quota, a ete retiree.)
         Route::get('practice/{exam}/drill/{exerciseType}', [PracticeController::class, 'drillByType'])->middleware(['throttle:ai-calls', EnsureExerciseQuota::class])->name('practice.drill.type');
-        Route::get('practice/{exam}/simulate', [PracticeController::class, 'simulate'])->name('practice.simulate');
+        Route::get('practice/{exam}/simulate', [PracticeController::class, 'simulate'])->middleware(\App\Http\Middleware\ReserveAuPremium::class.':epreuve')->name('practice.simulate');
         Route::post('practice/{exam}/simulate', [PracticeController::class, 'submitSimulation'])->name('practice.simulate.store');
 
         // Le quota gratuit se vérifie à l'ENTRÉE d'un exercice, jamais à l'envoi :
@@ -205,10 +209,10 @@ Route::middleware(['auth'])->group(function () {
             Route::post('api/tts/speak', [TtsController::class, 'speak'])->name('tts.speak');
 
             // AI Tools (routes de génération/appel IA uniquement — pas les pages GET d'affichage)
-            Route::post('ai-tools/generator', [AiToolsController::class, 'generateExercise'])->name('ai-tools.generator.store');
-            Route::post('ai-tools/writing-corrector', [AiToolsController::class, 'submitWriting'])->name('ai-tools.writing-corrector.store');
+            Route::post('ai-tools/generator', [AiToolsController::class, 'generateExercise'])->middleware(\App\Http\Middleware\ReserveAuPremium::class.':outil')->name('ai-tools.generator.store');
+            Route::post('ai-tools/writing-corrector', [AiToolsController::class, 'submitWriting'])->middleware(\App\Http\Middleware\ReserveAuPremium::class.':outil')->name('ai-tools.writing-corrector.store');
             Route::post('ai-tools/writing-corrector/extract', [AiToolsController::class, 'extractWritingImage'])->name('ai-tools.writing-corrector.extract');
-            Route::post('ai-tools/explainer/ask', [AiToolsController::class, 'askExplainer'])->name('ai-tools.explainer.ask');
+            Route::post('ai-tools/explainer/ask', [AiToolsController::class, 'askExplainer'])->middleware(\App\Http\Middleware\ReserveAuPremium::class.':outil')->name('ai-tools.explainer.ask');
             Route::post('ai-tools/explainer/transcribe', [AiToolsController::class, 'transcribeTutor'])->name('ai-tools.explainer.transcribe');
             Route::post('ai-tools/explainer/image', [AiToolsController::class, 'extractWritingImage'])->name('ai-tools.explainer.image');
         });
@@ -219,9 +223,9 @@ Route::middleware(['auth'])->group(function () {
         // disait a l'apprenant comment s'y prendre.
         Route::get('guide', [\App\Http\Controllers\GuideController::class, 'show'])->name('guide');
         Route::get('ai-tools', [AiToolsController::class, 'index'])->name('ai-tools.index');
-        Route::get('ai-tools/generator', [AiToolsController::class, 'generator'])->name('ai-tools.generator');
-        Route::get('ai-tools/writing-corrector', [AiToolsController::class, 'writingCorrector'])->name('ai-tools.writing-corrector');
-        Route::get('ai-tools/explainer', [AiToolsController::class, 'explainer'])->name('ai-tools.explainer');
+        Route::get('ai-tools/generator', [AiToolsController::class, 'generator'])->middleware(\App\Http\Middleware\ReserveAuPremium::class.':outil')->name('ai-tools.generator');
+        Route::get('ai-tools/writing-corrector', [AiToolsController::class, 'writingCorrector'])->middleware(\App\Http\Middleware\ReserveAuPremium::class.':outil')->name('ai-tools.writing-corrector');
+        Route::get('ai-tools/explainer', [AiToolsController::class, 'explainer'])->middleware(\App\Http\Middleware\ReserveAuPremium::class.':outil')->name('ai-tools.explainer');
         Route::get('ai-tools/recommendations', [AiToolsController::class, 'recommendations'])->name('ai-tools.recommendations');
 
         // Vocabulary — fusionné avec le Dictionnaire : les pages "Mon Lexique" /

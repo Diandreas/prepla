@@ -116,7 +116,7 @@ export function AppSidebarHeader() {
     const { toggleSidebar } = useSidebar();
     const initiales = useInitials();
     const page = usePage<SharedData & { userProfile?: (UserProfile & { interface_language?: string | null }) | null }>();
-    const { userProfile, isPremium, freeExercisesUsedToday, freeExercisesLimit } = page.props;
+    const { userProfile, isPremium, freeExercisesUsedToday, freeExercisesLimit, offre } = page.props;
     // Le compteur suit le middleware : un responsable d'espace libre-service est
     // limite, il doit le voir avant d'etre bloque.
     const quotaExempt = (page.props as { quotaExempt?: boolean }).quotaExempt ?? false;
@@ -227,7 +227,18 @@ export function AppSidebarHeader() {
 
             {/* Right: a single discreet stat group + theme toggle */}
             <div className="flex shrink-0 items-center gap-2">
-                {!isPremium &&
+                {offre ? (
+                    // Apprenant gratuit de PrePla : le compteur se voit aussi sur
+                    // telephone, et mene a « Choisis ta formule ».
+                    <Link
+                        href={route('formule', { raison: 'tableau' })}
+                        className="flex items-center gap-1 rounded-full border border-amber-300/60 bg-amber-50 px-2.5 py-1 text-xs font-black text-amber-700 tabular-nums dark:bg-amber-950/30 dark:text-amber-300"
+                        title={tc("Exercices gratuits aujourd'hui")}
+                        aria-label={tc("Exercices gratuits aujourd'hui")}
+                    >
+                        {offre.exercicesParJour - offre.exercicesRestants}/{offre.exercicesParJour}
+                    </Link>
+                ) : !isPremium &&
                     !quotaExempt &&
                     (marque?.masquer_prepla ? (
                         // Marque blanche : le compteur reste, sans mener a l'offre PrePla Plus.

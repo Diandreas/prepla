@@ -50,3 +50,4 @@ app/Services/Content/StarterPracticeLibrary.php
 app/Services/Content/PalierDeDifficulte.php
 app/Services/Content/StructureOfficielle.php
 app/Services/Content/ExerciseTypeSuitability.php
+app/Http/Middleware/ReserveAuPremium.php

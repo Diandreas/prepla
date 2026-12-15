@@ -45,6 +45,8 @@ class AiToolsController extends Controller
         $exam = Exam::findOrFail($validated['exam_id']);
         $exercises = $generator->generateBatch($validated['exercise_type_ids'], $exam, $validated['difficulty']);
 
+        \App\Services\Billing\OffrePrePla::noter($request->user(), \App\Services\Billing\OffrePrePla::OUTIL);
+
         // Load relationships for the results page
         foreach($exercises as $ex) {
             $ex->load('exerciseType');
@@ -96,6 +98,8 @@ class AiToolsController extends Controller
         if ($categories !== []) {
             app(\App\Services\Curriculum\CurriculumPlannerService::class)->reassess($request->user());
         }
+
+        \App\Services\Billing\OffrePrePla::noter($request->user(), \App\Services\Billing\OffrePrePla::OUTIL);
 
         return back()->with('correction', $result);
     }
@@ -152,6 +156,8 @@ class AiToolsController extends Controller
                 'error' => Traduction::t('Le tuteur est temporairement indisponible. Réessaie dans quelques instants.'),
             ], 503);
         }
+
+        \App\Services\Billing\OffrePrePla::noter($request->user(), \App\Services\Billing\OffrePrePla::OUTIL);
 
         return response()->json(['reply' => $response]);
     }

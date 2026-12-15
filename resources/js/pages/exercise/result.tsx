@@ -1,5 +1,6 @@
 import { nomDuSiteCourant } from '@/lib/marque-courante';
 import { ArtIcon } from '@/components/art-icon';
+import { LigneOffreGratuite } from '@/components/offre-gratuite';
 import { Renard } from '@/components/renard';
 import { XpEnvol } from '@/components/xp-envol';
 import { envolerXpVersCompteur } from '@/lib/xp-vers-compteur';
@@ -505,6 +506,9 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
                 )}
 
                 {correctionEnseignant && <NoteEnseignant correction={correctionEnseignant} />}
+
+                {/* Apprenant gratuit de PrePla : ce qu'il lui reste aujourd'hui. */}
+                {!historique && <LigneOffreGratuite />}
 
                 {/* Question review */}
                 <section className="space-y-2" aria-labelledby="revoir-reponses" style={stagger(3)}>

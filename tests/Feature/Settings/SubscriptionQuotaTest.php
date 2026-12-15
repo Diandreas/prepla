@@ -46,14 +46,14 @@ test('free user under the daily limit passes through', function () {
         ->assertSee('ok');
 });
 
-test('free user is redirected to subscription page once the daily limit is reached', function () {
+test('free PrePla learner is sent to the plan page once the daily limit is reached', function () {
     $user = User::factory()->create();
 
     makeAttempt($user, EnsureExerciseQuota::DAILY_FREE_LIMIT);
 
     $this->actingAs($user)
         ->get('/__test/quota-guarded')
-        ->assertRedirect(route('subscription.index'))
+        ->assertRedirect(route('formule', ['raison' => 'quota']))
         ->assertSessionHas('error');
 });
 

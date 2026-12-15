@@ -37,6 +37,8 @@ export interface SharedData {
     isPremium: boolean;
     onTrial: boolean;
     trialDaysLeft: number;
+    /** Offre PrePla de l'apprenant gratuit (app/Services/Billing/OffrePrePla.php) ; null sinon. */
+    offre?: OffreGratuite | null;
     freeExercisesUsedToday: number;
     freeExercisesLimit: number;
     marque?: Marque;
@@ -288,4 +290,13 @@ export interface FicheCecrl {
     niveaux: NiveauCecrl[];
     A0: { nom: string; profil: string };
     reperes: string;
+}
+
+/** Ce qu'il reste a un apprenant gratuit de PrePla (OffrePrePla::pourFront). */
+export interface OffreGratuite {
+    exercicesParJour: number;
+    exercicesRestants: number;
+    epreuvesRestantes: number;
+    correctionsRestantes: number;
+    outilsRestants: number;
 }

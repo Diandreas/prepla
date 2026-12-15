@@ -83,7 +83,7 @@ mêmes types d'épreuves, pas de dictionnaire.</li>
 
 <p>PrePla propose un test de placement gratuit, un parcours d'exercices adapté au format
 TCF/TEF et une correction par IA de tes productions écrites et orales — de quoi structurer
-ta préparation sans tourner en rond. <a href="/register">Essaie gratuitement pendant 7 jours</a>.</p>
+ta préparation sans tourner en rond. <a href="/register">Essaie gratuitement</a>.</p>
 HTML,
             ],
             [
@@ -136,8 +136,7 @@ d'une opinion claire et argumentée, et s'entraîner à parler sans réciter par
 ce socle sert quel que soit le nom exact de l'examen sur ton relevé de notes.</p>
 
 <p>PrePla couvre les deux formats (TEF et TCF) avec des exercices adaptés au niveau
-CECR visé et une correction IA immédiate. <a href="/register">Teste gratuitement pendant
-7 jours</a> pour voir où tu en es.</p>
+CECR visé et une correction IA immédiate. <a href="/register">Teste gratuitement</a> pour voir où tu en es.</p>
 HTML,
             ],
             [
@@ -252,7 +251,7 @@ l'épreuve où la progression est la plus lente sans retour extérieur.</li>
 
 <p>PrePla propose un parcours structuré par niveau CECR (A1 à C2), avec des exercices
 calqués sur le format DELF/DALF et une correction IA de tes écrits.
-<a href="/register">Essaie gratuitement 7 jours</a>.</p>
+<a href="/register">Essaie gratuitement</a>.</p>
 HTML,
             ],
             [
@@ -312,8 +311,7 @@ corrigées.</li>
 </ol>
 
 <p>PrePla propose un parcours d'allemand structuré par niveau CECR avec correction IA
-immédiate de l'écrit et de l'oral. <a href="/register">Essaie gratuitement pendant 7
-jours</a>.</p>
+immédiate de l'écrit et de l'oral. <a href="/register">Essaie gratuitement</a>.</p>
 HTML,
             ],
             [
@@ -427,8 +425,7 @@ ciblé sur les critères de correction précis de chaque épreuve.</li>
 </ul>
 
 <p>PrePla situe ton niveau réel par épreuve avec un test de placement, puis cible
-l'entraînement sur ton épreuve la plus faible. <a href="/register">Essaie gratuitement
-7 jours</a>.</p>
+l'entraînement sur ton épreuve la plus faible. <a href="/register">Essaie gratuitement</a>.</p>
 HTML,
             ],
             [
@@ -480,8 +477,7 @@ réel (pas un score "juste suffisant" obtenu de justesse), et t'entraîner à
 argumentée — c'est exactement ce que l'entretien va tester.</p>
 
 <p>PrePla t'aide à structurer ta préparation DELF/DALF avec un test de placement et des
-exercices d'expression orale corrigés par IA. <a href="/register">Essaie gratuitement 7
-jours</a>.</p>
+exercices d'expression orale corrigés par IA. <a href="/register">Essaie gratuitement</a>.</p>
 HTML,
             ],
             [
@@ -579,7 +575,7 @@ plus de temps que d'apprendre juste du premier coup.</li>
 
 <p>Les exercices de speaking de PrePla incluent une correction par IA qui repère ces
 erreurs récurrentes de prononciation, pas seulement le vocabulaire et la grammaire.
-<a href="/register">Essaie gratuitement 7 jours</a>.</p>
+<a href="/register">Essaie gratuitement</a>.</p>
 HTML,
             ],
             [
@@ -628,8 +624,7 @@ directement la qualité de ta lettre de motivation, pas seulement ton score
 d'examen.</p>
 
 <p>PrePla corrige tes productions écrites avec un retour détaillé sur la structure et
-l'argumentation, pas seulement la grammaire. <a href="/register">Essaie gratuitement 7
-jours</a>.</p>
+l'argumentation, pas seulement la grammaire. <a href="/register">Essaie gratuitement</a>.</p>
 HTML,
             ],
             [
@@ -675,7 +670,7 @@ l'autre le jour J. Vérifie d'abord lequel est accepté par ta destination (souv
 deux, mais pas toujours), puis entraîne-toi spécifiquement sur le format choisi.</p>
 
 <p>PrePla propose des exercices calqués sur le format TOEFL comme IELTS, avec
-correction IA immédiate. <a href="/register">Essaie gratuitement 7 jours</a>.</p>
+correction IA immédiate. <a href="/register">Essaie gratuitement</a>.</p>
 HTML,
             ],
             [
@@ -721,7 +716,7 @@ ciblée nourrit le score à l'examen.</p>
 
 <p>PrePla se concentre sur la partie « préparation ciblée » : exercices calqués sur le
 format réel de ton examen, avec correction immédiate. <a href="/register">Essaie
-gratuitement 7 jours</a>.</p>
+gratuitement</a>.</p>
 HTML,
             ],
             [
@@ -818,7 +813,7 @@ risquer un échec plus coûteux qu'une préparation correcte dès le départ. Le
 calcul, c'est le coût total en cas d'échec à comparer au coût d'une préparation
 sérieuse en amont.</p>
 
-<p>PrePla propose un essai gratuit de 7 jours pour évaluer ton niveau réel avant
+<p>PrePla propose une formule gratuite (3 exercices par jour) pour évaluer ton niveau réel avant
 d'investir dans une préparation ou une inscription à l'examen.
 <a href="/register">Commence gratuitement</a>.</p>
 HTML,

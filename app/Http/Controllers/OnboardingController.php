@@ -371,6 +371,12 @@ class OnboardingController extends Controller
         Cache::forget("placement_v3_{$profile->target_exam_id}_{$request->user()->id}");
         Cache::forget("placement_answers_{$request->user()->id}");
 
+        // L'apprenant independant de PrePla choisit sa formule tout de suite,
+        // programme en main : Premium, ou gratuit en sachant ce qu'il limite.
+        if (\App\Services\Billing\OffrePrePla::limite($request->user())) {
+            return redirect()->route('formule', ['raison' => 'bienvenue']);
+        }
+
         return redirect()->route('dashboard');
     }
 }

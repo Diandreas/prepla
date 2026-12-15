@@ -98,5 +98,5 @@ test('un apprenant libre reste arrete par le quota', function () {
     }
 
     $this->actingAs($learner)->get(route('node.start', $node))
-        ->assertRedirect(route('subscription.index'));
+        ->assertRedirect(route('formule', ['raison' => 'quota']));
 });

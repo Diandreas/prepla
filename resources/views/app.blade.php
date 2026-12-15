@@ -49,7 +49,7 @@
                 "@@type": "Offer",
                 "price": "0",
                 "priceCurrency": "USD",
-                "description": "Gratuit : 3 exercices par jour ; 7 jours d'exercices illimités à l'inscription."
+                "description": "Gratuit : 3 exercices par jour."
             }
         }
         </script>

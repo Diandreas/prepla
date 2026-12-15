@@ -81,7 +81,7 @@ test('une nouvelle seance est refusee a l entree quand le quota est atteint', fu
     }
 
     $this->actingAs($user)->get(route('node.start', $node))
-        ->assertRedirect(route('subscription.index'))
+        ->assertRedirect(route('formule', ['raison' => 'quota']))
         ->assertSessionHas('error', fn (string $message) => str_contains($message, 'exercices gratuits'));
 });
 

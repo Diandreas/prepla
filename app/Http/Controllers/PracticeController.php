@@ -761,6 +761,8 @@ class PracticeController extends Controller
                     : Traduction::t('Examen blanc terminé. Sur l\'ensemble de l\'épreuve : {precision}% — {vides} parties sur {servies} sont restées vides. Sur les parties traitées seules : {traitees}% (+{xp} XP)', $variables);
             }
             \Illuminate\Support\Facades\Cache::put("{$key}:result", $summary, now()->addMinutes(10));
+            // L'epreuve blanche offerte au gratuit est consommee a la remise.
+            \App\Services\Billing\OffrePrePla::noter($user, \App\Services\Billing\OffrePrePla::EPREUVE);
 
             return redirect()->route('dashboard')->with('success', $summary);
         } finally {

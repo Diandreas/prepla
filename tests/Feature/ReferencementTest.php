@@ -20,7 +20,7 @@ test('l accueil porte son titre et sa banniere', function () {
 test('l inscription porte sa propre banniere', function () {
     $this->get(route('register'))
         ->assertOk()
-        ->assertSee('Créer un compte — essai gratuit 7 jours — PrePla', false)
+        ->assertSee('Créer un compte gratuit — PrePla', false)
         ->assertSee('og/inscription.png', false);
 });
 

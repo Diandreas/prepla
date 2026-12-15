@@ -60,7 +60,9 @@ class RegisteredUserController extends Controller
         // password-confirmation only) and re-register with the same email to
         // get a fresh 7-day trial indefinitely. ConsumedTrial rows survive
         // account deletion, so the trial is only ever granted once per email.
-        $alreadyHadTrial = ConsumedTrial::alreadyUsedBy($user->email);
+        // Sur PrePla meme, plus d'essai : la formule se choisit a la fin de
+        // l'onboarding (OffrePrePla). Les marques blanches gardent leurs 7 jours.
+        $alreadyHadTrial = ! \App\Support\MarqueInstance::personnalisee() || ConsumedTrial::alreadyUsedBy($user->email);
 
         UserProfile::create([
             'user_id' => $user->id,

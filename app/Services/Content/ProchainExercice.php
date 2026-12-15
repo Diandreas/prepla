@@ -47,6 +47,12 @@ class ProchainExercice
         $this->palier = $palier;
         $types = $this->typesOuvrables($exam, $niveau);
 
+        // Corrections IA offertes epuisees (apprenant gratuit de PrePla) : on ne
+        // lui propose plus d'ecrit ni d'oral, qu'il ne pourrait pas ouvrir.
+        if (\App\Services\Billing\OffrePrePla::bloque($user, \App\Services\Billing\OffrePrePla::CORRECTION)) {
+            $types = $types->reject(fn ($t) => in_array($t->skill_type, \App\Services\Billing\OffrePrePla::COMPETENCES_IA, true))->values();
+        }
+
         if ($types->isEmpty()) {
             return $this->rien(Traduction::t('Aucun format n’est encore disponible pour ton niveau.'));
         }

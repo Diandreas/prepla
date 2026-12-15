@@ -3,6 +3,24 @@
 use App\Models\ConsumedTrial;
 use App\Models\User;
 
+// L'essai de 7 jours n'existe plus que sur une marque blanche (OffrePrePla) :
+// c'est la qu'il faut encore empecher de le recommencer.
+beforeEach(fn () => config(['marque.nom' => 'Centre Partenaire']));
+
+test('PrePla itself grants no trial at registration', function () {
+    config(['marque.nom' => 'PrePla']);
+
+    $this->post(route('register'), [
+        'name' => 'Apprenant PrePla',
+        'email' => 'prepla-sans-essai@example.com',
+        'phone' => '+237 6 55 44 33 22',
+        'password' => 'password123',
+        'password_confirmation' => 'password123',
+    ]);
+
+    expect(User::where('email', 'prepla-sans-essai@example.com')->first()->profile->trial_ends_at)->toBeNull();
+});
+
 test('a brand new registration grants a trial and records the email as consumed', function () {
     $response = $this->post(route('register'), [
         'name' => 'Nouvel Élève',

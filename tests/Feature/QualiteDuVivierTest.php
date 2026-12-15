@@ -184,7 +184,7 @@ test('un compte gratuit a court de quota ne fait plus generer d exercice', funct
     $url = $route === 'practice.drill.type' ? route($route, [$exam, $type]) : route($route, $exam);
 
     $this->actingAs($user)->get($url)
-        ->assertRedirect(route('subscription.index'))
+        ->assertRedirect(route('formule', ['raison' => 'quota']))
         ->assertSessionHas('error', fn (string $message) => str_contains($message, 'exercices gratuits'));
 })->with(['practice.continuer', 'practice.drill.type']);
 

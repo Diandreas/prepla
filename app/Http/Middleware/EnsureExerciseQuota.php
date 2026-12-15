@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\CenterUser;
 use App\Models\User;
 use App\Models\UserExerciseAttempt;
+use App\Services\Billing\OffrePrePla;
 use App\Support\Traduction;
 use Closure;
 use Illuminate\Http\Request;
@@ -54,15 +55,38 @@ class EnsureExerciseQuota
                 ->count();
 
             if ($completedToday >= self::DAILY_FREE_LIMIT) {
+                // L'apprenant independant de PrePla arrive sur « Choisis ta
+                // formule », qui dit pourquoi ; une marque blanche garde sa page.
                 return redirect()
-                    ->route('subscription.index')
+                    ->route(OffrePrePla::concerne($user) ? 'formule' : 'subscription.index', OffrePrePla::concerne($user) ? ['raison' => 'quota'] : [])
                     ->with('error', Traduction::t('Tu as atteint ta limite de {limite} exercices gratuits aujourd\'hui. Reviens demain, ou passe au Premium pour continuer sans limite.', ['limite' => self::DAILY_FREE_LIMIT]));
+            }
+
+            // L'ecrit et l'oral sont corriges par l'IA : quelques corrections
+            // offertes, puis Premium. Refuse a l'entree, jamais a l'envoi.
+            if (self::demandeUneCorrectionIa($request) && OffrePrePla::bloque($user, OffrePrePla::CORRECTION)) {
+                return redirect()->route('formule', ['raison' => OffrePrePla::CORRECTION]);
             }
 
             return $next($request);
         } finally {
             $lock->release();
         }
+    }
+
+    /** L'exercice ouvert (ou le type demande) est-il d'ecrit ou d'oral ? */
+    private static function demandeUneCorrectionIa(Request $request): bool
+    {
+        $exercice = $request->route('exercise');
+        $type = $request->route('exerciseType');
+
+        $competence = match (true) {
+            $exercice instanceof \App\Models\Exercise => $exercice->exerciseType?->skill_type,
+            $type instanceof \App\Models\ExerciseType => $type->skill_type,
+            default => null,
+        };
+
+        return in_array($competence, OffrePrePla::COMPETENCES_IA, true);
     }
 
     /**

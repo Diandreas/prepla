@@ -34,8 +34,8 @@ return [
         ],
 
         'register' => [
-            'titre' => 'Créer un compte — essai gratuit 7 jours',
-            'description' => "Ouvre ton compte PrePla : un test de niveau, un parcours construit pour ton examen et des exercices générés à ta mesure. Sept jours d'essai, sans engagement.",
+            'titre' => 'Créer un compte gratuit',
+            'description' => "Ouvre ton compte PrePla : un test de niveau, un parcours construit pour ton examen et des exercices générés à ta mesure. Gratuit, sans carte bancaire.",
             'image' => 'og/inscription.png',
         ],
 

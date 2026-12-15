@@ -63,7 +63,8 @@ function onboard(Exam $exam): User
     test()->post(route('onboarding.native-language.store'), ['native_language' => 'Français'])->assertRedirect();
     test()->post(route('onboarding.exam.store'), ['exam_id' => $exam->id])->assertRedirect();
     test()->post(route('onboarding.goal.store'), ['current_level' => 'A1'])->assertRedirect();
-    test()->post(route('onboarding.complete'))->assertRedirect(route('dashboard'));
+    // L'apprenant independant de PrePla choisit sa formule a la fin (OffrePrePla).
+    test()->post(route('onboarding.complete'))->assertRedirect(route('formule', ['raison' => 'bienvenue']));
 
     return $user;
 }

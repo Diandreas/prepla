@@ -47,4 +47,16 @@ return [
         ],
     ],
 
+    // L'offre PrePla (App\Services\Billing\OffrePrePla) : ce qu'un apprenant
+    // independant sans abonnement peut essayer avant de payer. Jamais applique
+    // aux membres d'un centre ni sur une instance en marque blanche.
+    'offre' => [
+        // Epreuves blanches completes (Pratiquer -> Epreuve blanche).
+        'epreuves_offertes' => (int) env('OFFRE_EPREUVES_OFFERTES', 1),
+        // Exercices d'ecrit et d'oral corriges par l'IA.
+        'corrections_ia_offertes' => (int) env('OFFRE_CORRECTIONS_IA_OFFERTES', 3),
+        // Outils IA : correcteur de redaction, tuteur, generateur d'exercices.
+        'outils_ia_offerts' => (int) env('OFFRE_OUTILS_IA_OFFERTS', 5),
+    ],
+
 ];

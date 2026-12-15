@@ -107,6 +107,8 @@ class HandleInertiaRequests extends Middleware
             'freeExercisesLimit' => EnsureExerciseQuota::DAILY_FREE_LIMIT,
             // Le personnel d'un espace libre-service est limite comme un apprenant :
             // l'interface doit le lui annoncer avant le blocage, pas le cacher.
+            // L'offre PrePla de l'apprenant gratuit : ce qu'il lui reste (null sinon).
+            'offre' => fn () => \App\Services\Billing\OffrePrePla::pourFront($user),
             'quotaExempt' => fn () => $user !== null && ! $isPremium && EnsureExerciseQuota::exempte($user),
             // La marque affichee (PrePla, ou celle du centre une fois le lot A livre).
             // Aussi pour les eleves et les pages publiques : jamais derriere un role.

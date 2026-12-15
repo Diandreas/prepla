@@ -5,6 +5,7 @@ resources/js/components/appearance-dropdown.tsx
 resources/js/components/appearance-tabs.tsx
 resources/js/components/bilan-niveau.tsx
 resources/js/components/blank-sentence.tsx
+resources/js/components/breadcrumbs.tsx
 resources/js/components/choix-date.tsx
 resources/js/components/daily-mission.tsx
 resources/js/components/delete-user.tsx
@@ -63,6 +64,7 @@ resources/js/components/loading-animation.tsx
 resources/js/components/mobile-tab-bar.tsx
 resources/js/components/nav-main.tsx
 resources/js/components/navigation-overlay.tsx
+resources/js/components/offre-gratuite.tsx
 resources/js/components/paiement-mobile-money.tsx
 resources/js/components/phone-prompt.tsx
 resources/js/components/push-notification-toggle.tsx
@@ -96,6 +98,7 @@ resources/js/pages/exercise/result.tsx
 resources/js/pages/exercise/show.tsx
 resources/js/pages/exercises/player.tsx
 resources/js/pages/exercises/session-report.tsx
+resources/js/pages/formule.tsx
 resources/js/pages/guide.tsx
 resources/js/pages/join.tsx
 resources/js/pages/leaderboard.tsx
@@ -124,4 +127,3 @@ resources/js/pages/settings/appearance.tsx
 resources/js/pages/settings/password.tsx
 resources/js/pages/settings/profile.tsx
 resources/js/pages/settings/subscription.tsx
-resources/js/components/breadcrumbs.tsx

@@ -1,5 +1,6 @@
 import { BilanNiveauCarte, type BilanNiveau } from '@/components/bilan-niveau';
 import { DailyMission, LigneAccueil, MissionExtras, type JourneyAction } from '@/components/daily-mission';
+import { CarteOffreGratuite } from '@/components/offre-gratuite';
 import BandeauLive from '@/components/live/bandeau-live';
 import { LoadingAnimation } from '@/components/loading-animation';
 import AppLayout from '@/layouts/app-layout';
@@ -361,6 +362,8 @@ export default function Dashboard() {
 
             <div className="mx-auto max-w-lg px-4 pt-2 pb-4 lg:grid lg:max-w-5xl lg:grid-cols-3 lg:items-start lg:gap-6 lg:pt-4">
                 <div className="space-y-3 lg:col-span-2">
+                    {/* Apprenant gratuit de PrePla : la limite du jour, toujours en vue. */}
+                    <CarteOffreGratuite />
                     {/* Cours en direct : une ligne sous l'action principale, jamais au-dessus. */}
                     {centerMode && <BandeauLive ligne />}
 
