@@ -1,4 +1,6 @@
 import { Illustration } from '@/components/illustration';
+import { EtatOffreGratuite } from '@/components/offre-gratuite';
+import type { SharedData } from '@/types';
 import PaiementMobileMoney, { type MobileMoney } from '@/components/paiement-mobile-money';
 import { Renard } from '@/components/renard';
 import RetourFapshi, { type RetourFapshiInfo } from '@/components/retour-fapshi';
@@ -146,14 +148,16 @@ export default function Subscription({
 
     const renewDate = renewsAt ? new Date(renewsAt * 1000).toLocaleDateString(locale) : null;
 
+    // Les memes avantages que « Choisis ta formule » (pages/formule.tsx) : une
+    // liste qui annoncait l'audio des ecoutes, deja offert a tous, trompait.
     const features = [
-        'Accès illimité à tous les examens (IELTS, DELF, Goethe...)',
-        'Correction IA instantanée pour rédactions et oraux',
-        "Expliqueur d'erreurs illimité sur chaque exercice",
-        "Générateur d'exercices IA sans limites quotidiennes",
-        'Statistiques de progression avancées',
-        "Audio TTS pour tous les exercices d'écoute",
+        'Exercices illimités, tous les jours',
+        'Épreuves blanches complètes, autant que tu veux',
+        'Correction IA de chaque rédaction et de chaque oral',
+        'Outils IA illimités : correcteur, tuteur, générateur',
+        'Ton parcours personnalisé jusqu’au jour de l’examen',
     ];
+    const gratuit = Boolean(usePage<SharedData>().props.offre);
 
     const carteStripe = (
         <Card
@@ -366,8 +370,12 @@ export default function Subscription({
                 <div className="flex items-center gap-3">
                     <Illustration src="/illustrations/abonnement/premium.webp" alt="" size={64} className="mx-0 h-16 w-16 shrink-0" />
                     <div className="min-w-0">
-                        <h1 className="text-2xl font-bold tracking-tight">{t('Ton abonnement')}</h1>
-                        <p className="text-muted-foreground text-sm">{t('Booste ta préparation et réussis ton examen')}</p>
+                        <h1 className="text-2xl font-bold tracking-tight">
+                            {gratuit ? t('Passe à {marque} Plus', { marque: instanceCourante().nom }) : t('Ton abonnement')}
+                        </h1>
+                        <p className="text-muted-foreground text-sm">
+                            {gratuit ? t('Exercices illimités, épreuves blanches et correction IA.') : t('Booste ta préparation et réussis ton examen')}
+                        </p>
                     </div>
                 </div>
 
@@ -422,6 +430,26 @@ export default function Subscription({
                     </div>
                 )}
 
+                {/* Apprenant gratuit de PrePla : sa formule et ce qu'il lui reste. */}
+                <EtatOffreGratuite />
+
+                {/* Ce que PrePla Plus debloque : avant le paiement, pas sous le pli. */}
+                {!isPremium && (
+                    <section className="bg-card rounded-2xl border p-4">
+                        <h2 className="text-base font-bold">{t('Ce que {marque} Plus débloque')}</h2>
+                        <ul className="mt-2 space-y-2">
+                            {features.map((f) => (
+                                <li key={f} className="flex gap-2.5 text-[15px]">
+                                    <svg className="text-primary mt-0.5 h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                                        <path d="M5 12.5l4.5 4.5L19 7.5" />
+                                    </svg>
+                                    <span>{t(f)}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
+
                 {/* Deux moyens de paiement : on choisit par onglet, Mobile Money d'abord. */}
                 {avecMobile && avecCarte && (
                     <div role="tablist" aria-label={t('Moyen de paiement')} className="bg-muted grid grid-cols-2 gap-1 rounded-xl p-1">
@@ -454,23 +482,6 @@ export default function Subscription({
                     <p className="text-muted-foreground rounded-xl border px-3 py-3 text-center text-sm">
                         {t('Les abonnements sont temporairement indisponibles. Réessaie plus tard.')}
                     </p>
-                )}
-
-                {/* Ce que PrePla Plus debloque */}
-                {!isPremium && (
-                    <section className="border-t pt-4">
-                        <h2 className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
-                            {t('Ce que {marque} Plus débloque')}
-                        </h2>
-                        <ul className="mt-2 space-y-1.5">
-                            {features.map((f) => (
-                                <li key={f} className="flex gap-2 text-sm">
-                                    <img src="/icons/check-circle.png" alt="" width={16} height={16} className="mt-0.5 shrink-0 object-contain" />
-                                    <span>{t(f)}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </section>
                 )}
 
                 {/* Abonne par carte : gestion (renouvellement, annulation, factures). */}

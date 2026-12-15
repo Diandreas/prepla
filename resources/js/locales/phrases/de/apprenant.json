@@ -1461,5 +1461,12 @@
   "J’ai un code promo": "Ich habe einen Gutscheincode",
   "Gratuit": "Kostenlos",
   "Revenir demain": "Morgen wiederkommen",
-  "Continuer en gratuit": "Kostenlos weitermachen"
+  "Continuer en gratuit": "Kostenlos weitermachen",
+  "Épreuve blanche offerte : {n}": "Kostenlose Probeprüfung übrig: {n}",
+  "Corrections IA offertes : {n}": "Kostenlose KI-Korrekturen übrig: {n}",
+  "Essais des outils IA : {n}": "Versuche mit KI-Werkzeugen übrig: {n}",
+  "Ta formule actuelle": "Dein aktueller Tarif",
+  "Gratuite": "Kostenlos",
+  "Passe à {marque} Plus": "Wechsle zu {marque} Plus",
+  "Exercices illimités, épreuves blanches et correction IA.": "Unbegrenzt Übungen, Probeprüfungen und KI-Korrektur."
 }

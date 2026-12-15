@@ -64,3 +64,35 @@ export function LigneOffreGratuite() {
         </p>
     );
 }
+
+/** En tete de la page d'abonnement : la formule actuelle et ce qu'il en reste. */
+export function EtatOffreGratuite() {
+    const { offre } = usePage<SharedData>().props;
+    const { t } = useT();
+    if (!offre) return null;
+
+    const lignes = [
+        t('{faits}/{total} exercices aujourd’hui', { faits: offre.exercicesParJour - offre.exercicesRestants, total: offre.exercicesParJour }),
+        t('Épreuve blanche offerte : {n}', { n: offre.epreuvesRestantes }),
+        t('Corrections IA offertes : {n}', { n: offre.correctionsRestantes }),
+        t('Essais des outils IA : {n}', { n: offre.outilsRestants }),
+    ];
+
+    return (
+        <section className="rounded-2xl border border-amber-300/70 bg-amber-50 px-4 py-3 dark:border-amber-700/50 dark:bg-amber-950/30" aria-label={t('Ta formule actuelle')}>
+            <p className="text-sm text-amber-800 dark:text-amber-200">
+                {t('Ta formule actuelle')} : <strong className="text-amber-950 dark:text-amber-50">{t('Gratuite')}</strong>
+            </p>
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+                {lignes.map((l) => (
+                    <li
+                        key={l}
+                        className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900 tabular-nums dark:bg-amber-900/50 dark:text-amber-100"
+                    >
+                        {l}
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
+}

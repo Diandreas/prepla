@@ -54,5 +54,12 @@
   "J’ai un code promo": "I have a promo code",
   "Gratuit": "Free",
   "Revenir demain": "Come back tomorrow",
-  "Continuer en gratuit": "Continue for free"
+  "Continuer en gratuit": "Continue for free",
+  "Épreuve blanche offerte : {n}": "Free mock exam left: {n}",
+  "Corrections IA offertes : {n}": "Free AI markings left: {n}",
+  "Essais des outils IA : {n}": "AI tool tries left: {n}",
+  "Ta formule actuelle": "Your current plan",
+  "Gratuite": "Free",
+  "Passe à {marque} Plus": "Go {marque} Plus",
+  "Exercices illimités, épreuves blanches et correction IA.": "Unlimited exercises, mock exams and AI marking."
 }

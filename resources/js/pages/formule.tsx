@@ -118,7 +118,7 @@ export default function ChoisirFormule({ raison, prix, prixPlein, code, fapshi, 
                 <section className="relative mt-6 rounded-2xl border-2 border-primary bg-card p-5 shadow-sm" aria-labelledby="titre-premium">
                     <span className="absolute -top-3 left-5 rounded-full bg-primary px-3 py-0.5 text-xs font-bold text-primary-foreground">{t('Recommandé')}</span>
                     <h2 id="titre-premium" className="text-lg font-bold">
-                        {instanceCourante().nom} Premium
+                        {instanceCourante().nom} Plus
                     </h2>
 
                     <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-muted p-1" role="radiogroup" aria-label={t('Durée')}>

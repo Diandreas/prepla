@@ -1461,5 +1461,12 @@
   "J’ai un code promo": "我有优惠码",
   "Gratuit": "免费",
   "Revenir demain": "明天再来",
-  "Continuer en gratuit": "继续使用免费版"
+  "Continuer en gratuit": "继续使用免费版",
+  "Épreuve blanche offerte : {n}": "剩余免费模拟考试：{n}",
+  "Corrections IA offertes : {n}": "剩余免费 AI 批改：{n}",
+  "Essais des outils IA : {n}": "剩余 AI 工具试用：{n}",
+  "Ta formule actuelle": "你当前的方案",
+  "Gratuite": "免费版",
+  "Passe à {marque} Plus": "升级到 {marque} Plus",
+  "Exercices illimités, épreuves blanches et correction IA.": "无限练习、模拟考试和 AI 批改。"
 }

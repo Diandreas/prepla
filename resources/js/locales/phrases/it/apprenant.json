@@ -1461,5 +1461,12 @@
   "J’ai un code promo": "Ho un codice promozionale",
   "Gratuit": "Gratis",
   "Revenir demain": "Torna domani",
-  "Continuer en gratuit": "Continua gratis"
+  "Continuer en gratuit": "Continua gratis",
+  "Épreuve blanche offerte : {n}": "Simulazione d’esame gratuita: {n}",
+  "Corrections IA offertes : {n}": "Correzioni con l’IA gratuite: {n}",
+  "Essais des outils IA : {n}": "Prove degli strumenti IA: {n}",
+  "Ta formule actuelle": "Il tuo piano attuale",
+  "Gratuite": "Gratuito",
+  "Passe à {marque} Plus": "Passa a {marque} Plus",
+  "Exercices illimités, épreuves blanches et correction IA.": "Esercizi illimitati, simulazioni d’esame e correzione con l’IA."
 }
