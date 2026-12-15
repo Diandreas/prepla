@@ -21,8 +21,9 @@
     }
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $langue }}">
+<html lang="{{ $langue }}" translate="no" class="notranslate">
 <head>
+        <meta name="google" content="notranslate">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">

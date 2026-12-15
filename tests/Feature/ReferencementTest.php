@@ -92,3 +92,12 @@ test('chaque entree du referencement nomme une route existante', function () {
         expect(\Illuminate\Support\Facades\Route::has($nom))->toBeTrue("Route inconnue dans config/seo.php : {$nom}");
     }
 });
+
+test("l'application interdit la traduction automatique du navigateur", function () {
+    // Chrome sur Android traduisait les ecrans tout seul : textes faux, et
+    // React casse quand le traducteur remplace les noeuds qu'il gere.
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee('translate="no"', false)
+        ->assertSee('<meta name="google" content="notranslate">', false);
+});
