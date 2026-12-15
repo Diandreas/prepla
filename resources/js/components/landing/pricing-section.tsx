@@ -96,9 +96,12 @@ export function PricingSection() {
                     <Tarifs />
                 </Deferred>
 
-                <p className="mx-auto mt-5 max-w-3xl text-center text-[13px] leading-relaxed" style={{ color: 'var(--texte-doux)' }}>
-                    {t('landing.tarifs_note')}
-                </p>
+                {/* La note decrit l'offre gratuite de PrePla, pas celle d'un centre. */}
+                {!instanceCourante().personnalisee && (
+                    <p className="mx-auto mt-5 max-w-3xl text-center text-[13px] leading-relaxed" style={{ color: 'var(--texte-doux)' }}>
+                        {t('landing.tarifs_note')}
+                    </p>
+                )}
             </div>
         </section>
     );

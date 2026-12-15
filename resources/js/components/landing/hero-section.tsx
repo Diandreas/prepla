@@ -124,7 +124,7 @@ export function HeroSection({ langues, essai, video }: { langues: Language[]; es
                                     {t('landing.cta_compte')}
                                 </Link>
                             </div>
-                            <p className="accueil-haut-reassurance">{t('landing.reassurance')}</p>
+                            <p className="accueil-haut-reassurance">{instance?.personnalisee ? t('landing.reassurance_centre') : t('landing.reassurance')}</p>
                         </>
                     )}
                 </div>

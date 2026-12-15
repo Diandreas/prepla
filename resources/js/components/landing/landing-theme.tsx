@@ -41,6 +41,16 @@ export function LandingThemeProvider({ children }: { children: React.ReactNode }
     );
 }
 
+/** La couleur melangee de blanc jusqu'a se lire (4,5:1) sur ce fond. */
+function eclaircir(couleur: string, fond: string): string {
+    const canaux = [1, 3, 5].map((i) => parseInt(couleur.slice(i, i + 2), 16));
+    for (let part = 0; part < 1; part += 0.05) {
+        const c = '#' + canaux.map((v) => Math.round(v + (255 - v) * part).toString(16).padStart(2, '0')).join('');
+        if (contraste(c, fond) >= 4.5) return c;
+    }
+    return '#ffffff';
+}
+
 // --- Shared design tokens per theme ---
 export function useTokens() {
     const { theme } = useLandingTheme();
@@ -94,6 +104,13 @@ export function useTokens() {
     const primaire = instance.couleurs.primaire;
     const secondaire = instance.couleurs.secondaire;
     const lisibleSurClair = (c: string) => (contraste(c, '#ffffff') >= 4.5 ? c : '#1a1a1a');
+    // En sombre, une couleur de marque foncee (le vert nuit d'Ascona) disparaissait
+    // sur le fond : boutons et liens illisibles. On prend la secondaire si elle se
+    // lit, sinon la primaire eclaircie juste assez.
+    const FOND_SOMBRE = '#121212';
+    const surSombre = contraste(secondaire, FOND_SOMBRE) >= 4.5 ? secondaire : eclaircir(primaire, FOND_SOMBRE);
+    const essai = dark && contraste(secondaire, FOND_SOMBRE) < 3 ? primaire : secondaire;
+    const surEssai = contraste('#ffffff', essai) >= 4 ? '#ffffff' : FOND_SOMBRE;
 
     return {
         ...base,
@@ -105,10 +122,10 @@ export function useTokens() {
         ink:  '#1a1a1a',
         sky:  primaire,
         gold: secondaire,
-        essai:    secondaire,
-        surEssai: '#121212',
-        accent:   dark ? secondaire : lisibleSurClair(primaire),
-        lien:     dark ? secondaire : lisibleSurClair(primaire),
+        essai,
+        surEssai,
+        accent:   dark ? surSombre : lisibleSurClair(primaire),
+        lien:     dark ? surSombre : lisibleSurClair(primaire),
         glowSky:  dark ? `${primaire}29` : `${primaire}1a`,
         glowGold: dark ? `${secondaire}1a` : `${secondaire}12`,
         navBg:       dark ? 'rgba(18,18,18,0.95)' : 'rgba(247,246,244,0.95)',
