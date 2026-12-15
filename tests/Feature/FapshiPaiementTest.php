@@ -124,14 +124,14 @@ test('demarrer cree le paiement avant l appel puis redirige vers la page Fapshi'
 
     $p = FapshiPaiement::sole();
     expect($p->only(['user_id', 'external_id', 'trans_id', 'formule', 'montant', 'statut']))
-        ->toBe(['user_id' => $awa->id, 'external_id' => "pp-{$p->id}", 'trans_id' => 'll7J2fl4', 'formule' => 'mensuel', 'montant' => 6500, 'statut' => 'CREATED']);
+        ->toBe(['user_id' => $awa->id, 'external_id' => "pp-{$p->id}", 'trans_id' => 'll7J2fl4', 'formule' => 'mensuel', 'montant' => 7500, 'statut' => 'CREATED']);
 
     Http::assertSent(function (Request $r) use ($awa, $p) {
         return $r->url() === 'https://sandbox.fapshi.com/initiate-pay'
             && $r->method() === 'POST'
             && $r->hasHeader('apiuser', 'user-test')
             && $r->hasHeader('apikey', 'FAK_TEST_cle')
-            && $r['amount'] === 6500
+            && $r['amount'] === 7500
             && $r['userId'] === "u{$awa->id}"
             && $r['externalId'] === "pp-{$p->id}"
             && $r['email'] === 'awa@exemple.cm'

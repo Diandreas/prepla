@@ -96,6 +96,6 @@ test('la page d abonnement donne les numeros, le prix en FCFA et l e-mail pour W
             ->where('mobileMoney.mtn', '683735889')
             ->where('mobileMoney.whatsapp', '237693427913')
             ->where('mobileMoney.email', 'awa@exemple.cm')
-            ->where('mobileMoney.prix.mensuel', 6500)
+            ->where('mobileMoney.prix.mensuel', 7500)
             ->where('premiumUntil', null));
 });
