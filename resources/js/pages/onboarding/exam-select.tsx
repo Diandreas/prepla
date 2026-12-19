@@ -1,4 +1,5 @@
-import { router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
+import { instanceCourante } from '@/lib/instance';
 import OnboardingLayout, { choiceClass, OnboardingCta, OnboardingTitle } from '@/layouts/onboarding-layout';
 import { useState } from 'react';
 import type { ExamRecord, LanguageWithExams } from '@/types';
@@ -212,6 +213,21 @@ export default function ExamSelect({ languages }: Props) {
                             );
                         })}
                     </div>
+
+                    {/* Site d'un centre : la classe donne l'examen et le niveau. Sans ce
+                        raccourci, l'eleve repondait a tout le questionnaire avant de
+                        pouvoir entrer le code de son enseignant. */}
+                    {instanceCourante().personnalisee && (
+                        <div className="bg-primary/5 border-primary/30 mt-6 rounded-2xl border-2 p-4">
+                            <p className="text-[15px] font-bold">{t('Ton enseignant t’a donné un code ?')}</p>
+                            <Link
+                                href={route('center.join')}
+                                className="bg-primary text-primary-foreground mt-3 flex min-h-12 w-full items-center justify-center rounded-xl px-4 text-[15px] font-bold"
+                            >
+                                {t('J’ai un code de classe')}
+                            </Link>
+                        </div>
+                    )}
                 </>
             )}
 
