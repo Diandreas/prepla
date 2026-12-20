@@ -1,5 +1,5 @@
+import { MontrealBanner } from '@/components/montreal-banner';
 import { ArtIcon } from '@/components/art-icon';
-import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
@@ -33,13 +33,10 @@ export default function AiToolsIndex() {
         <AppLayout>
             <Head title={t('Outils IA')} />
             <div className="mx-auto w-full max-w-2xl px-4 pt-4 pb-6 sm:py-8">
-                <div className="flex items-center gap-3">
-                    <Renard pose="welcome" size={56} decoratif className="mx-0 h-14 w-14 shrink-0 drop-shadow-none" />
-                    <div className="min-w-0">
-                        <h1 className="text-foreground text-xl leading-tight font-bold">{t('Outils IA')}</h1>
-                        <p className="text-muted-foreground mt-0.5 text-sm leading-snug">{t('Un coup de main quand tu en as besoin.')}</p>
-                    </div>
-                </div>
+                <MontrealBanner page="tools" pose="reflechit">
+                    <h1>{t('Outils IA')}</h1>
+                    <p>{t('Un coup de main quand tu en as besoin.')}</p>
+                </MontrealBanner>
 
                 <ul className="border-border divide-border bg-card mt-4 divide-y overflow-hidden rounded-2xl border" aria-label={t('Choisis un outil')}>
                     {OUTILS.map((outil) => (

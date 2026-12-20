@@ -1,5 +1,5 @@
+import { MontrealBanner } from '@/components/montreal-banner';
 import { Head, Link } from '@inertiajs/react';
-import { Renard } from '@/components/renard';
 import { ArrowRight, ChevronRight, History, Sparkles } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { ArtIcon } from '@/components/art-icon';
@@ -48,7 +48,9 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
         <AppLayout>
             <Head title={t('Résultats')} />
             <div className="mx-auto max-w-3xl space-y-5 px-4 pt-3 pb-6 sm:space-y-6 sm:py-8">
-                <h1 className="sr-only">{t('Ton carnet de progression')}</h1>
+                <MontrealBanner page="results" pose={totalAttempts > 0 ? 'bravo' : 'encourage'}>
+                    <h1>{t('Ton carnet de progression')}</h1>
+                </MontrealBanner>
                 {totalAttempts > 0 ? (
                     <section aria-label={t('En bref')} className="border-border grid grid-cols-3 divide-x divide-border rounded-2xl border">
                         <div className="px-2 py-2.5 text-center">
@@ -78,7 +80,6 @@ export default function ResultsIndex({ profile, skillStats, recentAttempts }: Pr
                 ) : (
                     // Rien encore : la mascotte encourage.
                     <section className="flex items-center gap-3">
-                        <Renard pose="encourage" size={72} decoratif className="mx-0 h-16 w-16 shrink-0 drop-shadow-none" />
                         <div className="min-w-0">
                             <p className="text-foreground text-lg leading-tight font-black">{t('Le premier pas compte.')}</p>
                             <p className="text-muted-foreground mt-1 text-sm leading-snug">{t('Termine un exercice pour découvrir tes points forts.')}</p>

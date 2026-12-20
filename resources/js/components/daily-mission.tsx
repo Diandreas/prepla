@@ -1,3 +1,4 @@
+import { MontrealBanner } from '@/components/montreal-banner';
 import { Link, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 import { useT } from '@/lib/i18n/traduire';
@@ -11,7 +12,6 @@ function titreDeMission(titre: string, t: (fr: string, vars?: Record<string, str
     return palier ? t('Valider mon palier {niveau}', { niveau: palier[1] }) : t(titre);
 }
 import { LearningModePicker } from './learning-mode-picker';
-import { Renard } from './renard';
 import { ArrowRight, AudioLines, BookOpen, ChevronRight, Headphones, Loader2, Mic, RotateCcw, Route as RouteIcon, Sparkles } from 'lucide-react';
 
 export interface JourneyAction {
@@ -26,9 +26,9 @@ export interface JourneyAction {
 }
 
 /**
- * Le haut de l'accueil : le salut (renard + prénom + niveau), puis LA prochaine
+ * Le haut de l'accueil : le salut et le décor, puis la prochaine
  * action dans une seule grande carte dont le bouton est visible sans défiler
- * (il tombe vers 330 px sur un Pixel 7).
+ * sur mobile.
  */
 export function DailyMission({ action, name, level, serie = 0, seriePerdue = false }: { action: JourneyAction; reviewCount: number; name?: string; level?: string; serie?: number; seriePerdue?: boolean }) {
     const { t } = useT();
@@ -49,44 +49,39 @@ export function DailyMission({ action, name, level, serie = 0, seriePerdue = fal
     const etape = action.etape;
     // Une seule ligne de repères sous le titre : la classe, l'échéance, l'avancée.
     // La consigne générique (« Complétez les exercices… ») ne s'affiche que
-    // quand il n'y a pas ces repères, et sur une ligne au plus sur téléphone.
+    // quand il n'y a pas ces repères.
     const aDesReperes = Boolean(devoir || etape);
     return <section className="mx-auto max-w-5xl px-4 pt-3 sm:pt-5" aria-labelledby="daily-mission-title">
-        <header className="mb-2 flex min-h-12 items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2">
-                {/* Le renard salue (ou fete la serie en cours). */}
-                <Renard pose={serie > 0 ? 'serie' : 'welcome'} size={44} decoratif className="mx-0 h-11 w-11 shrink-0 drop-shadow-none" />
-                <p className="min-w-0 truncate text-xl font-bold tracking-tight">{name ? t('Bonjour, {prenom}', { prenom: name.split(' ')[0] }) : t('Bonjour')} <span className="text-primary-texte">!</span></p>
-            </div>
-            {/* Le niveau mene a la fiche CECRL, ouverte sur ce niveau. */}
-            {level && <Link href={`${route('niveaux')}#${level}`} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-primary/25 bg-primary/5 px-3.5 text-sm font-bold text-primary-texte hover:bg-primary/10" aria-label={t('Niveau {niveau} : voir ce que ce niveau veut dire', { niveau: level })}>{t('Niveau {niveau}', { niveau: level })}</Link>}
-        </header>
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#193b67] via-[#173458] to-[#14243e] p-4 text-white sm:p-6">
+        <MontrealBanner page="home" pose={preparing ? 'reflechit' : serie === 0 && seriePerdue ? 'serie-perdue' : undefined}>
+            <p className="mt-hello truncate">{name ? t('Bonjour, {prenom}', { prenom: name.split(' ')[0] }) : t('Bonjour')} !</p>
+        </MontrealBanner>
+        <div className="relative -mt-4 rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-6">
             <div className="flex items-start gap-3 sm:gap-7">
                 <div className="min-w-0 flex-1">
-                    <p className="mb-1 inline-flex items-center gap-1.5 text-[13px] font-semibold text-blue-100"><Sparkles size={14} aria-hidden="true" />{missionLabel}</p>
-                    <h1 id="daily-mission-title" className="text-xl font-extrabold leading-snug tracking-tight text-white sm:text-3xl">{titreDeMission(action.title, t)}</h1>
+                    <div className="flex items-center justify-between gap-2">
+                        <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-primary-texte"><Sparkles size={14} aria-hidden="true" />{missionLabel}</p>
+                        {level && <Link href={`${route('niveaux')}#${level}`} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-primary/25 bg-primary/5 px-3.5 text-sm font-bold text-primary-texte hover:bg-primary/10" aria-label={t('Niveau {niveau} : voir ce que ce niveau veut dire', { niveau: level })}>{t('Niveau {niveau}', { niveau: level })}</Link>}
+                    </div>
+                    <h1 id="daily-mission-title" className="mt-1 text-xl font-extrabold leading-snug tracking-tight sm:text-3xl">{titreDeMission(action.title, t)}</h1>
                     {action.description && (
-                        <p className={`mt-1 text-sm leading-snug text-blue-100/90 ${aDesReperes ? 'hidden sm:block' : 'line-clamp-2'}`}>{t(action.description)}</p>
+                        <p className={`mt-1 text-sm leading-snug text-muted-foreground ${aDesReperes ? 'hidden sm:block' : ''}`}>{t(action.description)}</p>
                     )}
                     {devoir && (
-                        <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] font-semibold text-blue-50">
+                        <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] font-semibold text-foreground">
                             {devoir.echeance && (
-                                <span className={devoir.en_retard ? 'rounded-full bg-rose-500/30 px-2 text-rose-50' : ''}>{devoir.echeance}</span>
+                                <span className={devoir.en_retard ? 'rounded-full bg-rose-500/15 px-2 text-rose-800 dark:text-rose-200' : ''}>{devoir.echeance}</span>
                             )}
                             <span>{devoir.echeance && <span aria-hidden="true" className="mr-1.5">·</span>}{devoir.total > 1 ? t('{fait}/{total} exercices', { fait: devoir.fait, total: devoir.total }) : t('{fait}/{total} exercice', { fait: devoir.fait, total: devoir.total })}</span>
-                            {devoir.classe && <span className="w-full truncate font-medium text-blue-100/90">{t('Classe « {classe} »', { classe: devoir.classe })}</span>}
+                            {devoir.classe && <span className="w-full truncate font-medium text-muted-foreground">{t('Classe « {classe} »', { classe: devoir.classe })}</span>}
                         </p>
                     )}
                     {etape && (
-                        <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] font-semibold text-blue-50">
+                        <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] font-semibold text-foreground">
                             <span>{etape.libelle}</span>
-                            {etape.classe && <span className="w-full truncate font-medium text-blue-100/90">{t('Classe « {classe} »', { classe: etape.classe })}</span>}
+                            {etape.classe && <span className="w-full truncate font-medium text-muted-foreground">{t('Classe « {classe} »', { classe: etape.classe })}</span>}
                         </p>
                     )}
                 </div>
-                {/* Serie retombee a zero : il console. Sinon il encourage. */}
-                <Renard pose={serie === 0 && seriePerdue ? 'serie-perdue' : 'encourage'} size={120} decoratif className="mx-0 h-20 w-16 shrink-0 sm:h-24 sm:w-20" />
             </div>
             <Link
                 href={action.url}
@@ -95,13 +90,13 @@ export function DailyMission({ action, name, level, serie = 0, seriePerdue = fal
                 aria-busy={preparing}
                 aria-live="polite"
                 data-action-principale
-                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 text-base font-bold text-[#193b67] transition hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white aria-busy:pointer-events-none aria-busy:opacity-80 sm:inline-flex sm:w-auto sm:px-6"
+                className="mt-3 flex min-h-12 py-2 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-base font-bold text-primary-foreground transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary aria-busy:pointer-events-none aria-busy:opacity-80 sm:inline-flex sm:w-auto sm:px-6"
             >
                 {preparing
                     ? <>{t('Préparation de ta séance…')} <Loader2 size={18} aria-hidden="true" className="animate-spin" /></>
                     : <>{actionLabel} <ArrowRight size={18} aria-hidden="true" /></>}
             </Link>
-            {preparing && <p className="mt-2 text-[13px] text-blue-100/90">{t('Tes exercices sont en cours d’écriture, cela peut prendre une trentaine de secondes.')}</p>}
+            {preparing && <p className="mt-2 text-[13px] text-muted-foreground">{t('Tes exercices sont en cours d’écriture, cela peut prendre une trentaine de secondes.')}</p>}
         </div>
     </section>;
 }

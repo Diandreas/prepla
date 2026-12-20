@@ -1,6 +1,6 @@
+import { MontrealBanner } from '@/components/montreal-banner';
 import { ArtIcon } from '@/components/art-icon';
 import { Illustration } from '@/components/illustration';
-import { Renard } from '@/components/renard';
 import { instanceCourante } from '@/lib/instance';
 import AppLayout from '@/layouts/app-layout';
 import type { ExamRecord, ExamSection, SharedData } from '@/types';
@@ -122,18 +122,16 @@ export default function ExamDashboard({
         <AppLayout>
             <Head title={`${exam.name} - ${t('page_titles.practice')}`} />
             <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pt-3 pb-6 sm:space-y-7 sm:px-6 sm:py-8">
-                <header className="flex items-center gap-2">
-                    {exam.language?.flag && <FlagImg flag={exam.language.flag} />}
-                    <h1 className="text-foreground min-w-0 flex-1 truncate text-base font-extrabold sm:text-2xl">
-                        {exam.name} <span className="text-muted-foreground font-bold">· {learnerLevel}</span>
-                    </h1>
-                    {attempts > 0 && (
-                        <span className="text-muted-foreground inline-flex shrink-0 items-center gap-1 text-xs font-semibold">
+                <MontrealBanner page="practice" pose="ecoute">
+                    <h1>{exam.name} · {learnerLevel}</h1>
+                    <div className="mt-2 flex items-center gap-2 text-sm font-semibold">
+                        {exam.language?.flag && <FlagImg flag={exam.language.flag} />}
+                        {attempts > 0 && <>
                             <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                             {t('practice.section_attempts', { count: attempts, defaultValue: '{{count}} tentatives' })}
-                        </span>
-                    )}
-                </header>
+                        </>}
+                    </div>
+                </MontrealBanner>
 
                 {flash?.error && (
                     <div
@@ -165,7 +163,6 @@ export default function ExamDashboard({
                 {prochain && (
                     <section aria-labelledby="practice-continuer" className="border-primary/25 bg-primary/5 rounded-2xl border p-3 sm:p-5">
                         <div className="flex items-center gap-3">
-                            <Renard pose="encourage" size={56} decoratif className="mx-0 h-14 w-14 shrink-0 drop-shadow-none" />
                             <div className="min-w-0 flex-1">
                                 <h2 id="practice-continuer" className="text-primary-texte text-xs font-bold tracking-wider uppercase">
                                     {tr('On continue')}

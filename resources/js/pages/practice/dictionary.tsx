@@ -1,4 +1,4 @@
-import { Renard } from '@/components/renard';
+import { MontrealBanner } from '@/components/montreal-banner';
 import AppLayout from '@/layouts/app-layout';
 import { Head, router } from '@inertiajs/react';
 import axios from 'axios';
@@ -68,16 +68,12 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
             <Head title={tr('Mes mots')} />
 
             <div className="mx-auto max-w-5xl px-3 py-3 sm:px-4 sm:py-5">
-                {/* Telephone : le titre est deja dans la barre du haut ; l'en-tete a mascotte ne reste que sur grand ecran. */}
-                <header className="border-primary/15 bg-primary/5 mb-5 hidden items-center gap-4 rounded-2xl border p-4 sm:flex">
-                    <img src="/illustrations/prepla-guide/welcome.png" alt="" width="80" height="80" className="h-20 w-20 shrink-0 object-contain" />
-                    <div>
-                        <h1 className="text-2xl font-extrabold">{tr('Mes mots')}</h1>
-                        <p className="text-muted-foreground mt-1 text-sm">
-                            {tr('Des mots rencontrés dans tes séances, des exemples pour les réutiliser et de courtes révisions au bon moment.')}
-                        </p>
-                    </div>
-                </header>
+                <div className="mb-4">
+                    <MontrealBanner page="words">
+                        <h1>{tr('Mes mots')}</h1>
+                        <p>{tr('Des mots rencontrés dans tes séances, des exemples pour les réutiliser et de courtes révisions au bon moment.')}</p>
+                    </MontrealBanner>
+                </div>
                 <form
                     className="mb-3 flex gap-2 sm:mb-4"
                     onSubmit={async (e) => {
@@ -146,8 +142,6 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                         </button>
                     </div>
                 )}
-                {/* Title moved to the global header → only the actions remain here,
-                    freeing the vertical space for the word list. */}
                 <div className="mb-3 flex gap-2 sm:mb-4 sm:gap-3">
                     <button
                         onClick={() => router.visit(route('dictionary.review_page'))}
@@ -217,9 +211,7 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                 {learningWords.length === 0 &&
                     masteredWords.length === 0 &&
                     (words.length === 0 ? (
-                        // Ecran vide : la mascotte invite a commencer, au lieu d'une phrase grise seule.
                         <div className="flex flex-col items-center px-4 py-8 text-center">
-                            <Renard pose="reflechit" size={112} decoratif className="h-24 w-24" />
                             <p className="text-foreground mt-3 font-bold">{tr('Ton carnet de mots est vide')}</p>
                             <p className="text-muted-foreground mt-1 max-w-xs text-sm">
                                 {tr('Touche « Découvrir » : tu reçois quelques mots utiles pour ton niveau, avec un exemple. Les mots de tes séances s’ajoutent aussi ici.')}

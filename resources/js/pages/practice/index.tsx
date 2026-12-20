@@ -1,3 +1,4 @@
+import { MontrealBanner } from '@/components/montreal-banner';
 import AppLayout from '@/layouts/app-layout';
 import { useT, type Vars } from '@/lib/i18n/traduire';
 import { langueEnFrancais } from '@/lib/types-exercice';
@@ -63,12 +64,17 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
         <AppLayout>
             <Head title={t('Pratiquer')} />
             <div className="mx-auto max-w-2xl space-y-5 px-4 pt-3 pb-6 sm:py-8">
-                <div>
-                    <h1 className="text-foreground text-xl font-black tracking-tight sm:text-2xl">{personnel ? t('Examens') : t('Pratiquer')}</h1>
+                {personnel ? (<div>
+                    <h1 className="text-foreground text-xl font-black tracking-tight sm:text-2xl">{t('Examens')}</h1>
                     <p className="text-muted-foreground mt-0.5 text-sm">
-                        {personnel ? t('Choisissez un examen à essayer, comme vos élèves le voient.') : t('Choisis ton examen pour t’entraîner.')}
+                        {t('Choisissez un examen à essayer, comme vos élèves le voient.')}
                     </p>
-                </div>
+                </div>) : (
+                    <MontrealBanner page="practice" pose="ecoute">
+                        <h1>{t('Pratiquer')}</h1>
+                        <p>{t('Choisis ton examen pour t’entraîner.')}</p>
+                    </MontrealBanner>
+                )}
 
                 {!personnel && (
                     <section aria-label={t('Outils')}>
