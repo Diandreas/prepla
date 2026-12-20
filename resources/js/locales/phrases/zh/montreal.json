@@ -3,5 +3,8 @@
     "Neige": "雪",
     "Nuit": "夜晚",
     "Changer le décor": "切换场景",
-    "Obtiens au moins {seuil} % pour passer au niveau {niveau}.": "至少获得 {seuil}% 即可升至 {niveau} 级。"
+    "Obtiens au moins {seuil} % pour passer au niveau {niveau}.": "至少获得 {seuil}% 即可升至 {niveau} 级。",
+    "Chercher un mot": "查找单词",
+    "Audio indisponible.": "暂时无法播放音频。",
+    "Ce mot ne figure pas dans ton carnet. Touche « Chercher » pour voir sa définition.": "单词本里没有这个词。点击“搜索”查看释义。"
 }

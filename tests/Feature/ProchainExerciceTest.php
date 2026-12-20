@@ -187,7 +187,21 @@ test('la page Pratiquer annonce ce qu on fait maintenant', function () {
 
     $props = $this->actingAs($u)->get('/practice/'.examenEntrainement()->id)->viewData('page')['props'];
 
-    expect($props['prochain']['pourquoi'])->toContain('vocabulaire');
+    expect($props['prochain']['pourquoi'])->toContain('vocabulaire')
+        ->and($props['prochain']['format'])->toHaveKeys(['slug', 'component_key', 'name'])
+        ->and($props['prochain']['format']['slug'])->toBe(app(ProchainExercice::class)->pour($u, examenEntrainement())['type']->slug);
+});
+
+test('la page ne promet pas un format qui sera tire au hasard au clic', function () {
+    $u = apprenantSeul();
+    foreach (['mcq', 'grammar-mcq', 'word-formation', 'true-false'] as $format) {
+        tentativeSur($u, $format, 100);
+    }
+
+    $props = $this->actingAs($u)->get('/practice/'.examenEntrainement()->id)->viewData('page')['props'];
+
+    expect($props['prochain']['format'])->toBeNull()
+        ->and($props['prochain']['pourquoi'])->toContain('Rien ne résiste');
 });
 
 test('les durees relatives sont en francais', function () {

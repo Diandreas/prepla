@@ -1,3 +1,4 @@
+import { coachStarters } from '@/lib/coach-starters';
 import { ArtIcon } from '@/components/art-icon';
 import { Markdown } from '@/components/markdown';
 import { Renard } from '@/components/renard';
@@ -5,7 +6,7 @@ import { useTutorInputTools } from '@/components/tutor-input-tools';
 import AppLayout from '@/layouts/app-layout';
 import { instanceCourante } from '@/lib/instance';
 import { nomDeLangue } from '@/lib/types-exercice';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import { ArrowLeft, Send, Trash2 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -24,15 +25,6 @@ interface TutorContext {
     level: string | null;
 }
 
-// Les deux premières questions sont celles auxquelles le tuteur ne savait pas
-// répondre : il ignorait où en était l'apprenant. Elles passent devant, parce
-// que c'est l'accompagnement qui manquait, pas les règles de grammaire.
-const STARTERS = [
-    'Où j’en suis ? Dis-moi franchement.',
-    'Je fais quoi maintenant ?',
-    'Fais-moi parler : donne-moi une phrase à dire à voix haute.',
-    'Explique-moi une règle de grammaire avec des exemples.',
-];
 
 export default function Explainer({ tutorContext }: { tutorContext: TutorContext }) {
     return (
@@ -84,7 +76,12 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
         }
         return [GREETING];
     });
-    const [input, setInput] = useState('');
+    const { url } = usePage();
+    const [input, setInput] = useState(() => {
+        const starter = new URLSearchParams(url.split('?')[1]).get('suggestion');
+        const match = Object.entries(coachStarters).find(([key]) => key === starter);
+        return match ? t(match[1]) : '';
+    });
     const [sending, setSending] = useState(false);
     const [mediaBusy, setMediaBusy] = useState(false);
     const [sendError, setSendError] = useState<string | null>(null);
@@ -258,7 +255,7 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
                         <div className="pl-11">
                             <p className="text-muted-foreground mb-2 text-[13px] font-semibold">{t('Pour commencer :')}</p>
                             <div className="flex flex-wrap gap-2">
-                                {STARTERS.map((question) => (
+                                {Object.values(coachStarters).map((question) => (
                                     <button
                                         key={question}
                                         type="button"

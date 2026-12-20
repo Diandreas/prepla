@@ -1,5 +1,6 @@
 import { playSound } from '@/hooks/use-sound';
 import { Link, usePage } from '@inertiajs/react';
+import { BookOpen, ChartNoAxesColumn, House, Puzzle, Sparkles, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 // `aussi` : d'autres adresses qui allument l'onglet (ex. les cours du centre
@@ -12,6 +13,14 @@ interface Tab {
     isCenter?: boolean;
     aussi?: string[];
 }
+
+const learnerIcons: Partial<Record<string, LucideIcon>> = {
+    home: House,
+    puzzle: Puzzle,
+    sparkles: Sparkles,
+    book: BookOpen,
+    statistics: ChartNoAxesColumn,
+};
 
 const LEARNER_TABS: Tab[] = [
     { labelKey: 'sidebar.home', href: '/dashboard', icon: 'home' },
@@ -123,6 +132,7 @@ export function MobileTabBar() {
             <div className="flex h-[var(--app-tabbar-h)] items-stretch justify-around px-0.5">
                 {tabs.map((tab) => {
                     const isActive = tab.href === actif;
+                    const Icon = tabs === LEARNER_TABS ? learnerIcons[tab.icon] : undefined;
 
                     return (
                         <Link
@@ -136,7 +146,15 @@ export function MobileTabBar() {
                         >
                             {/* L'icone seule, sans tuile : la pastille de l'onglet actif suffit. */}
                             <span className="app-mobile-icon" aria-hidden="true">
-                                <img src={`/icons/${tab.icon}.png`} alt="" width={24} height={24} className="h-6 w-6 object-contain" />
+                                {Icon ? (
+                                    <Icon
+                                        size={21}
+                                        strokeWidth={isActive ? 2.4 : 1.9}
+                                        className={isActive ? 'text-primary' : 'text-muted-foreground'}
+                                    />
+                                ) : (
+                                    <img src={`/icons/${tab.icon}.png`} alt="" width={24} height={24} className="h-6 w-6 object-contain" />
+                                )}
                             </span>
                             <span className="app-mobile-label text-muted-foreground max-w-full truncate text-xs leading-tight font-semibold tracking-tight">
                                 {t(tab.labelKey, tab.label ?? tab.labelKey)}

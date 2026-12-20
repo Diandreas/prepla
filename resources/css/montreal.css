@@ -8,13 +8,15 @@
     --mt-water: #506eac;
     --mt-sun: #fff2b5;
     --wash: #163678;
+    --mt-ground: #edf6ff;
+    --mt-shadow: #ccdeff;
     position: relative;
     isolation: isolate;
     overflow: hidden;
     container-type: inline-size;
     display: flex;
     align-items: center;
-    min-height: 134px;
+    min-height: 118px;
     border-radius: 20px;
     color: white;
     background: var(--wash);
@@ -43,31 +45,46 @@
     --wash: #39257e;
 }
 .montreal[data-page='words'] {
-    --wash: #055d68;
+    --wash: #075b67;
+    --mt-high: #097c90;
+    --mt-mid: #35a2ad;
+    --mt-low: #95e4cf;
+    --mt-ground: #a2ead1;
+    --mt-haze: #b9eed1;
+    --mt-shadow: #60c8b8;
 }
 .montreal[data-page='results'] {
-    --wash: #182961;
+    --wash: #243671;
+    --mt-high: #a46197;
+    --mt-mid: #ff9570;
+    --mt-low: #ffcb9c;
+    --mt-wall: #685590;
+    --mt-rock: #db8390;
 }
 .montreal-sky {
     position: absolute;
     z-index: -2;
-    bottom: -9%;
+    bottom: 0;
     right: 0;
     width: 100%;
-    height: auto;
-    min-height: 100%;
-    max-width: 640px;
+    height: 100%;
+    max-width: 394px;
 }
 .montreal:after {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(100deg, var(--wash) 9%, color-mix(in srgb, var(--wash) 86%, transparent) 46%, transparent 98%);
+    background: linear-gradient(
+        100deg,
+        var(--wash) max(14%, 100% - 394px),
+        color-mix(in srgb, var(--wash) 88%, transparent) max(40%, 100% - 246px),
+        transparent max(75%, 100% - 68px)
+    );
 }
 .montreal .mt-copy {
-    width: 70%;
-    padding: 18px clamp(14px, 5cqw, 32px);
+    width: 65%;
+    padding: 14px clamp(14px, 5cqw, 32px);
     padding-right: 0;
     text-shadow: 0 2px 5px #07193355;
     overflow-wrap: anywhere;
@@ -119,7 +136,7 @@
     bottom: 6%;
 }
 .montreal[data-page='home'] .montreal-sky {
-    bottom: -6%;
+    max-width: 100%;
 }
 .montreal[data-page='home'] h1 {
     font-size: clamp(21px, 6.6cqw, 34px);
@@ -165,7 +182,7 @@
 .montreal .flakes,
 .montreal .stars,
 .montreal .mooncut,
-.montreal:not([data-page='home']) .flight {
+.montreal:not([data-page='tools']) .flight {
     opacity: 0;
 }
 .montreal[data-sky='snow'] .flakes,
@@ -173,10 +190,10 @@
     opacity: 1;
 }
 .montreal[data-sky='night'] .orb {
-    transform: translate(22px, -23px);
+    transform: translate(8px, -10px);
 }
 .montreal[data-sky='snow'] .orb {
-    transform: translate(38px, -29px);
+    transform: translate(28px, -18px);
 }
 @media (min-width: 640px) {
     .montreal[data-page='home'] {
@@ -190,10 +207,10 @@
         width: 62%;
     }
     .montreal[data-page='home'] .montreal-sky {
-        bottom: -14%;
+        max-width: 580px;
     }
     .montreal[data-page='home']:after {
-        background: linear-gradient(95deg, var(--wash) max(10%, 100% - 620px), transparent 92%);
+        background: linear-gradient(95deg, var(--wash) max(10%, 100% - 550px), transparent 92%);
     }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -209,11 +226,30 @@
     .montreal[data-sky='snow'] .flakes {
         animation: montreal-snow 6s linear infinite;
     }
+    .montreal .boat {
+        animation: montreal-boat 6s ease-in-out infinite alternate;
+    }
+    .montreal .cable-car {
+        animation: montreal-cable 8s linear infinite alternate;
+    }
     .montreal .cloud {
         animation: montreal-wind 10s ease-in-out alternate infinite;
     }
     .montreal .flight {
         animation: montreal-plane 1s ease-out;
+    }
+}
+@keyframes montreal-boat {
+    to {
+        translate: 12px 1px;
+    }
+}
+@keyframes montreal-cable {
+    from {
+        translate: 5px -1.29px;
+    }
+    to {
+        translate: 35px -9px;
     }
 }
 @keyframes montreal-snow {

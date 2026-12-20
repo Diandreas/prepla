@@ -214,6 +214,7 @@ class PracticeController extends Controller
         $structure = app(\App\Services\Content\StructureOfficielle::class);
         $parties = $structure->parties($exam, $niveau);
         $pedagogiques = $structure->typesPedagogiques($exam, $niveau);
+        $prochain = app(\App\Services\Content\ProchainExercice::class)->pour($user, $exam, $niveau);
 
         return Inertia::render('practice/exam-dashboard', [
             'exam' => $exam,
@@ -222,8 +223,10 @@ class PracticeController extends Controller
             // ouvrir l'entrainement de chacune.
             // CE QU'ON FAIT MAINTENANT, et pourquoi. Une grille de formats ne
             // dit a personne par ou commencer ; une action unique, motivee, si.
-            'prochain' => ['pourquoi' => app(\App\Services\Content\ProchainExercice::class)
-                ->pour($user, $exam, $niveau)['pourquoi']],
+            'prochain' => [
+                'pourquoi' => $prochain['pourquoi'],
+                'format' => empty($prochain['aleatoire']) ? $prochain['type']?->only('slug', 'component_key', 'name') : null,
+            ],
             'examParts' => $parties,
             // D'OU VIENT CE QU'ON AFFIRME. L'ecran annonce « detail officiel »
             // sur chaque partie verifiee ; dire quel document l'atteste, et

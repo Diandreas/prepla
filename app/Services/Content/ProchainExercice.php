@@ -39,7 +39,7 @@ class ProchainExercice
     /**
      * Le prochain exercice, avec sa raison d'être.
      *
-     * @return array{type: ?ExerciseType, pourquoi: string, categorie: ?string, exercice: ?Exercise}
+     * @return array{type: ?ExerciseType, pourquoi: string, categorie: ?string, exercice: ?Exercise, aleatoire?: bool}
      */
     public function pour(User $user, Exam $exam, ?string $niveau = null, ?int $palier = null): array
     {
@@ -140,8 +140,9 @@ class ProchainExercice
     /** 4. Rien ne se distingue : on avance, simplement. */
     private function auHasard(User $user, Exam $exam, string $niveau, $types): array
     {
+        // Ne pas annoncer un format qui sera tiré de nouveau au clic.
         return $this->avec($types->random(), $user, $exam, $niveau, null,
-            Traduction::t('Rien ne résiste en ce moment : on continue d’avancer.'));
+            Traduction::t('Rien ne résiste en ce moment : on continue d’avancer.')) + ['aleatoire' => true];
     }
 
     /**

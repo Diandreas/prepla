@@ -7,7 +7,7 @@ import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
 import type { SharedData, UserProfile } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { Check, ChevronLeft, ChevronRight, ClipboardList } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, ClipboardList, CircleCheck, LockKeyhole } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 function Icon({ name, size = 20, style, className }: { name: string; size?: number; style?: React.CSSProperties; className?: string }) {
@@ -372,12 +372,12 @@ export default function Dashboard() {
                     {/* La place de cette ligne ne change jamais, meme a zero : c'est ce
                         qui permet d'y jeter un oeil sans la chercher. */}
                     {aujourdhui && (
-                        <p className="text-muted-foreground px-1 text-[13px] font-semibold" aria-live="polite">
+                        <p className="text-muted-foreground px-1 py-0.5 text-[13px] font-medium" aria-live="polite">
                             {aujourdhui.exercices === 0 ? (
                                 t('Aujourd’hui : rien encore. Un exercice suffit pour commencer.')
                             ) : (
                                 <>
-                                    {t('Aujourd’hui :')}{' '}
+                                    <CircleCheck className="mr-1 inline-block text-emerald-600 dark:text-emerald-400" size={16} aria-hidden />{t('Aujourd’hui :')}{' '}
                                     <span className="text-foreground">
                                         {aujourdhui.exercices > 1
                                             ? t('{n} exercices', { n: aujourdhui.exercices })
@@ -399,16 +399,19 @@ export default function Dashboard() {
                     {viewedChapter && (
                         <section aria-labelledby="mon-parcours" className="border-border/70 bg-card rounded-2xl border">
                             <div className="flex items-center gap-1 px-2 py-1">
-                                <button
-                                    onClick={() => setViewedChapterIdx((i) => Math.max(0, i - 1))}
-                                    disabled={viewedChapterIdx === 0}
-                                    className="text-foreground hover:bg-muted focus-visible:ring-ring flex size-11 shrink-0 items-center justify-center rounded-full transition focus-visible:ring-2 focus-visible:outline-none disabled:opacity-30"
-                                    aria-label={t('Chapitre précédent')}
-                                >
-                                    <ChevronLeft size={24} strokeWidth={2.5} aria-hidden="true" />
-                                </button>
-                                <div className="min-w-0 flex-1 py-1">
-                                    <div className="flex items-center gap-2">
+                                {activeChapterIdx > 0 && (
+                                    <button
+                                        onClick={() => setViewedChapterIdx((i) => Math.max(0, i - 1))}
+                                        disabled={viewedChapterIdx === 0}
+                                        className="text-foreground hover:bg-muted focus-visible:ring-ring flex size-11 shrink-0 items-center justify-center rounded-full transition focus-visible:ring-2 focus-visible:outline-none disabled:opacity-30"
+                                        aria-label={t('Chapitre précédent')}
+                                    >
+                                        <ChevronLeft size={24} strokeWidth={2.5} aria-hidden="true" />
+                                    </button>
+                                )}
+                                <div className="min-w-0 flex-1 px-1 py-1.5">
+                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                        <h2 id="mon-parcours" className="text-foreground mr-auto text-[15px] font-bold [overflow-wrap:anywhere]">{viewedChapter.name}</h2>
                                         <span className="text-muted-foreground truncate text-[13px] font-semibold">
                                             {t('Chapitre {n}/{total}', { n: viewedChapterIdx + 1, total: chapters.length })}
                                         </span>
@@ -422,28 +425,44 @@ export default function Dashboard() {
                                             <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.gris}`}>{t('Verrouillé')}</span>
                                         )}
                                     </div>
-                                    <h2 id="mon-parcours" className="text-foreground truncate text-[15px] font-bold">
-                                        {viewedChapter.name}
-                                    </h2>
-                                    <div aria-hidden="true" className="mt-1.5 flex h-1.5 gap-0.5 overflow-hidden rounded-full">
-                                        {viewedChapter.nodes.map(node => (
-                                            <span key={node.id} className={`flex-1 rounded-full ${node.status === 'completed' ? 'bg-primary' : 'bg-muted'}`} />
-                                        ))}
-                                    </div>
+                                    {totalInChapter > 0 && totalInChapter <= 6 && activeChapterIdx === 0 ? (
+                                        <div className="my-2 flex items-center" aria-hidden="true">
+                                            {viewedChapter.nodes.map((node, index) => {
+                                                const done = node.status === 'completed';
+                                                const current = index === firstActionableIdx;
+                                                return (
+                                                    <div key={node.id} className="flex flex-1 items-center last:flex-none">
+                                                        <span className={`grid size-6 place-items-center rounded-full ${done ? 'bg-emerald-600 text-white' : current ? 'bg-primary text-primary-foreground ring-primary/15 ring-4' : 'bg-muted text-muted-foreground'}`}>
+                                                            {done ? <Check size={15} strokeWidth={3}/> : current ? <span className="text-sm font-bold">{index + 1}</span> : <LockKeyhole size={12}/>}
+                                                        </span>
+                                                        {index < totalInChapter - 1 && <span className={`mx-1 h-0.5 flex-1 rounded-full ${done ? 'bg-emerald-500/60' : 'bg-border'}`} />}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    ) : (
+                                        <div aria-hidden="true" className="mt-1.5 flex h-1.5 gap-0.5 overflow-hidden rounded-full">
+                                            {viewedChapter.nodes.map(node => (
+                                                <span key={node.id} className={`flex-1 rounded-full ${node.status === 'completed' ? 'bg-primary' : 'bg-muted'}`} />
+                                            ))}
+                                        </div>
+                                    )}
                                     {/* La progression globale tient sur la même ligne : plus de carte à part. */}
                                     <p className="text-muted-foreground mt-1 text-xs font-semibold">
                                         {t('{fait}/{total} étapes', { fait: completedInChapter, total: totalInChapter })}
                                         {!contenuCentre && stats.total_nodes > 0 && <> · {t('{n} % du parcours', { n: stats.progress_percent })}</>}
                                     </p>
                                 </div>
-                                <button
-                                    onClick={() => setViewedChapterIdx((i) => Math.min(chapters.length - 1, i + 1))}
-                                    disabled={viewedChapterIdx >= chapters.length - 1 || viewedChapterIdx >= activeChapterIdx}
-                                    className="text-foreground hover:bg-muted focus-visible:ring-ring flex size-11 shrink-0 items-center justify-center rounded-full transition focus-visible:ring-2 focus-visible:outline-none disabled:opacity-30"
-                                    aria-label={t('Chapitre suivant')}
-                                >
-                                    <ChevronRight size={24} strokeWidth={2.5} aria-hidden="true" />
-                                </button>
+                                {activeChapterIdx > 0 && (
+                                    <button
+                                        onClick={() => setViewedChapterIdx((i) => Math.min(chapters.length - 1, i + 1))}
+                                        disabled={viewedChapterIdx >= chapters.length - 1 || viewedChapterIdx >= activeChapterIdx}
+                                        className="text-foreground hover:bg-muted focus-visible:ring-ring flex size-11 shrink-0 items-center justify-center rounded-full transition focus-visible:ring-2 focus-visible:outline-none disabled:opacity-30"
+                                        aria-label={t('Chapitre suivant')}
+                                    >
+                                        <ChevronRight size={24} strokeWidth={2.5} aria-hidden="true" />
+                                    </button>
+                                )}
                             </div>
 
                             <details

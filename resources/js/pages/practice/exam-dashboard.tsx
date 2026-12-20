@@ -2,8 +2,9 @@ import { MontrealBanner } from '@/components/montreal-banner';
 import { ArtIcon } from '@/components/art-icon';
 import { Illustration } from '@/components/illustration';
 import { instanceCourante } from '@/lib/instance';
+import { libelleDuType } from '@/lib/createur-exercices';
 import AppLayout from '@/layouts/app-layout';
-import type { ExamRecord, ExamSection, SharedData } from '@/types';
+import type { ExamRecord, ExamSection, ExerciseTypeRecord, SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 import * as Flags from 'country-flag-icons/react/3x2';
 import { ArrowRight, CheckCircle2, ChevronDown, ChevronRight, Clock3, Info } from 'lucide-react';
@@ -26,7 +27,7 @@ interface Props {
     exam: ExamRecord & { sections: ExamSection[] };
     sectionProgress: Record<number, number>;
     /** Ce qu'on propose de faire maintenant, et pourquoi. */
-    prochain?: { pourquoi: string };
+    prochain?: { pourquoi: string; format?: Pick<ExerciseTypeRecord, 'slug' | 'component_key' | 'name'> | null };
     /** Les parties de l'épreuve, dans l'ordre, telles que l'examen les nomme. */
     examParts?: ExamPart[];
     /** Le document qui atteste la structure de ce palier, et sa date de lecture. */
@@ -66,6 +67,13 @@ const skillScenes: Record<string, string> = {
     speaking: '/illustrations/competences/oral.webp',
 };
 
+const skillColors = {
+    blue: 'border-blue-200/80 bg-blue-50/70 dark:border-blue-400/25 dark:bg-blue-400/10',
+    mint: 'border-teal-200/80 bg-teal-50/70 dark:border-teal-400/25 dark:bg-teal-400/10',
+    rose: 'border-rose-200/80 bg-rose-50/70 dark:border-rose-400/25 dark:bg-rose-400/10',
+    amber: 'border-amber-200/80 bg-amber-50/70 dark:border-amber-400/25 dark:bg-amber-400/10',
+};
+
 const skills: Record<string, { icon: string; tone: 'blue' | 'mint' | 'amber' | 'rose'; description: string }> = {
     reading: { icon: 'book', tone: 'blue', description: 'Comprends les textes, repère les idées essentielles.' },
     listening: { icon: 'listening', tone: 'mint', description: 'Entraîne ton oreille et repère les informations utiles.' },
@@ -92,6 +100,11 @@ export default function ExamDashboard({
     const availableSections = exam.sections.filter(section => (section.exercise_types?.length ?? 0) > 0);
     const { t } = useTranslation();
     const { t: tr } = useT();
+    // Le catalogue donne parfois la traduction anglaise après le nom officiel.
+    const traductions: Record<string, string> = { Reading: tr('Lecture'), Listening: tr('Écoute'), Writing: tr('Écrit'), Speaking: tr('Oral') };
+    const nomSection = (name: string) => name.replace(/ \((Reading|Listening|Writing|Speaking)\)$/, (_, key: string) =>
+        name.startsWith(traductions[key] + ' (') ? '' : ' (' + traductions[key] + ')',
+    );
     const { flash } = usePage<SharedData & { flash?: { error?: string; success?: string } }>().props;
     // La durée du niveau quand l'examen la publie : un examen peut annoncer un
     // temps COMMUN à deux modules — telc donne 90 minutes pour la lecture et les
@@ -116,23 +129,12 @@ export default function ExamDashboard({
     // Un module de l'épreuve tient en une ligne repliée : ses parties s'ouvrent
     // sur demande, la page ne fait plus quatre écrans.
     const ligne = 'hover:bg-muted/50 focus-visible:ring-ring flex min-h-14 items-center gap-3 px-3 py-2 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset';
-    const titreSection = 'text-muted-foreground mb-2 px-1 text-xs font-bold tracking-wider uppercase';
+    const titreSection = 'text-foreground mb-2 px-1 text-[15px] leading-tight font-bold sm:text-base';
 
     return (
         <AppLayout>
             <Head title={`${exam.name} - ${t('page_titles.practice')}`} />
-            <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pt-3 pb-6 sm:space-y-7 sm:px-6 sm:py-8">
-                <MontrealBanner page="practice" pose="ecoute">
-                    <h1>{exam.name} · {learnerLevel}</h1>
-                    <div className="mt-2 flex items-center gap-2 text-sm font-semibold">
-                        {exam.language?.flag && <FlagImg flag={exam.language.flag} />}
-                        {attempts > 0 && <>
-                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            {t('practice.section_attempts', { count: attempts, defaultValue: '{{count}} tentatives' })}
-                        </>}
-                    </div>
-                </MontrealBanner>
-
+            <div className="mx-auto w-full max-w-3xl space-y-3 px-4 pt-3 pb-4 sm:space-y-4 sm:px-6 sm:py-5">
                 {flash?.error && (
                     <div
                         role="alert"
@@ -159,27 +161,39 @@ export default function ExamDashboard({
                     </p>
                 )}
 
-                {/* CE QU'ON FAIT MAINTENANT : une action, motivée, en haut. */}
-                {prochain && (
-                    <section aria-labelledby="practice-continuer" className="border-primary/25 bg-primary/5 rounded-2xl border p-3 sm:p-5">
-                        <div className="flex items-center gap-3">
-                            <div className="min-w-0 flex-1">
-                                <h2 id="practice-continuer" className="text-primary-texte text-xs font-bold tracking-wider uppercase">
-                                    {tr('On continue')}
-                                </h2>
-                                <p className="text-foreground mt-0.5 text-[15px] leading-snug font-bold">{tr(prochain.pourquoi)}</p>
-                            </div>
+                <div className="bg-card rounded-[20px] ring-1 ring-border">
+                    <MontrealBanner page="practice" pose="ecoute">
+                        <h1 className="text-xl font-extrabold">{exam.name}</h1>
+                        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-semibold">
+                            {exam.language?.flag && <FlagImg flag={exam.language.flag} />}
+                            <span>{tr('Niveau {niveau}', { niveau: learnerLevel })}</span>
+                            {attempts > 0 && (
+                                <span className="inline-flex items-center gap-1">
+                                    <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                                    {t('practice.section_attempts', { count: attempts, defaultValue: '{{count}} tentatives' })}
+                                </span>
+                            )}
                         </div>
-                        <Link
-                            href={route('practice.continuer', exam.id)}
-                            data-action-principale
-                            className="bg-primary text-primary-foreground focus-visible:ring-ring mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-base font-extrabold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none sm:w-auto"
-                        >
-                            {tr('Commencer')}
-                            <ArrowRight className="h-5 w-5" aria-hidden="true" />
-                        </Link>
-                    </section>
-                )}
+                    </MontrealBanner>
+                    {prochain && (
+                        <section aria-labelledby="practice-continuer" className="flex flex-col gap-2 px-3 pt-2 pb-3 sm:flex-row sm:items-center sm:gap-4 sm:p-4">
+                            <div className="min-w-0 flex-1">
+                                <h2 id="practice-continuer" className="text-primary-texte text-xs font-bold tracking-wide uppercase">
+                                    {prochain.format ? tr(libelleDuType(prochain.format)) : tr('On continue')}
+                                </h2>
+                                <p className="text-foreground mt-0.5 text-sm leading-snug">{tr(prochain.pourquoi)}</p>
+                            </div>
+                            <Link
+                                href={route('practice.continuer', exam.id)}
+                                data-action-principale
+                                className="bg-primary text-primary-foreground focus-visible:ring-ring inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-2 text-base font-bold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none"
+                            >
+                                {tr('Commencer')}
+                                <ArrowRight className="size-5" aria-hidden="true" />
+                            </Link>
+                        </section>
+                    )}
+                </div>
 
                 <section aria-labelledby="practice-skills-title">
                     <h2 id="practice-skills-title" className={titreSection}>
@@ -195,16 +209,16 @@ export default function ExamDashboard({
                                     <Link
                                         key={section.id}
                                         href={route('practice.section', [exam.id, section.id])}
-                                        className="group border-border bg-card hover:border-primary/50 focus-visible:ring-ring flex min-h-[72px] items-center gap-2.5 rounded-2xl border p-2.5 transition-colors focus-visible:ring-2 focus-visible:outline-none sm:gap-4 sm:p-4"
+                                        className={`${skillColors[skill.tone]} hover:border-primary/60 focus-visible:ring-ring grid grid-cols-[auto_minmax(0,1fr)] content-center items-center gap-x-1.5 gap-y-1 rounded-2xl border px-2 py-2.5 transition-colors focus-visible:ring-2 focus-visible:outline-none min-[375px]:gap-x-2 min-[375px]:px-3 sm:gap-x-3 sm:p-4`}
                                     >
                                         {instanceCourante().mascotte && skillScenes[section.skill_type] ? (
-                                            <Illustration src={skillScenes[section.skill_type]} alt="" size={44} className="mx-0 size-9 shrink-0 drop-shadow-none min-[400px]:size-11" />
+                                            <Illustration src={skillScenes[section.skill_type]} alt="" size={56} className="mx-0 size-9 drop-shadow-none min-[375px]:size-11 sm:row-span-2 sm:size-14" />
                                         ) : (
-                                            <ArtIcon name={skill.icon} size={40} tone={skill.tone} />
+                                            <ArtIcon name={skill.icon} size={36} tone={skill.tone} className="sm:row-span-2" />
                                         )}
-                                        <div className="min-w-0 flex-1">
-                                            <h3 lang="fr" className="text-foreground line-clamp-2 text-sm leading-tight font-extrabold break-words hyphens-auto sm:text-base">{section.name}</h3>
-                                            <p className="text-muted-foreground mt-0.5 truncate text-xs font-semibold">
+                                        <h3 className="text-foreground text-[13px] leading-tight font-bold hyphens-auto [overflow-wrap:anywhere] min-[375px]:text-sm sm:text-base">{nomSection(section.name)}</h3>
+                                        <div className="col-span-2 min-w-0 sm:col-span-1">
+                                            <p className="text-muted-foreground text-xs font-semibold">
                                                 {count > 0 ? (
                                                     <span className="text-emerald-700 dark:text-emerald-300">
                                                         {t('practice.section_attempts', { count, defaultValue: '{{count}} tentatives' })}
@@ -238,56 +252,56 @@ export default function ExamDashboard({
                 </section>
 
                 {/* L'ÉPREUVE BLANCHE, en une ligne ; pour un débutant, le rappel du parcours. */}
-                <section aria-labelledby="practice-exam-title">
-                    <h2 id="practice-exam-title" className={titreSection}>
-                        {levelIsOfficial ? tr('Épreuve blanche') : tr('Entraînement au format')}
-                    </h2>
-                    <div className="border-border bg-card overflow-hidden rounded-2xl border">
-                        {canSimulate ? (
-                            <Link href={route('practice.simulate', exam.id)} className={`group ${ligne}`}>
-                                <ArtIcon name="clock" size={36} tone="amber" />
-                                <div className="min-w-0 flex-1">
-                                    <p className="text-foreground text-[15px] leading-tight font-bold">
-                                        {isBeginner ? tr('Entraînement préparé au niveau {niveau}', { niveau: learnerLevel }) : t('practice.exam_mode_title')}
-                                    </p>
-                                    <p className="text-muted-foreground mt-0.5 line-clamp-2 text-xs">
-                                        {isBeginner
-                                            ? tr('Sujets publiés pour ton niveau, sans résultat officiel.')
-                                            : tr('Durée de référence : {n} min. Le contenu disponible peut ne pas couvrir une épreuve complète.', { n: totalExamMinutes })}
-                                    </p>
-                                </div>
-                                <span className="text-primary-texte hidden shrink-0 text-sm font-bold min-[400px]:inline">{t('practice.exam_mode_start')}</span>
-                                <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0 min-[400px]:hidden" aria-hidden="true" />
-                            </Link>
-                        ) : (
-                            <Link href={route('dashboard')} className={`group ${ligne}`}>
-                                <ArtIcon name="clock" size={36} tone="amber" />
-                                <div className="min-w-0 flex-1">
-                                    <p className="text-foreground text-[15px] leading-tight font-bold">{tr('D’abord les bases · niveau {niveau}', { niveau: learnerLevel })}</p>
-                                    <p className="text-muted-foreground mt-0.5 line-clamp-2 text-xs">
-                                        {tr('L’examen complet n’est pas la prochaine étape : ton parcours alterne leçon, pratique et validation.')}
-                                    </p>
-                                </div>
-                                <span className="text-primary-texte hidden shrink-0 text-sm font-bold min-[400px]:inline">{tr('Mon parcours')}</span>
-                                <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0 min-[400px]:hidden" aria-hidden="true" />
-                            </Link>
-                        )}
-                    </div>
+                <section aria-labelledby="practice-exam-title" className="border-border bg-card overflow-hidden rounded-2xl border">
+                    <Link href={canSimulate ? route('practice.simulate', exam.id) : route('dashboard')} className={ligne}>
+                        <ArtIcon name="clock" size={32} tone="amber" />
+                        <div className="min-w-0 flex-1">
+                            <h2 id="practice-exam-title" className="text-foreground text-[15px] leading-tight font-bold">
+                                {levelIsOfficial ? tr('Épreuve blanche') : tr('Entraînement au format')}
+                            </h2>
+                            {canSimulate ? (
+                                <p className="text-muted-foreground mt-0.5 text-xs">
+                                    <span className="hidden sm:inline">
+                                        {isBeginner ? tr('Entraînement préparé au niveau {niveau}', { niveau: learnerLevel }) : t('practice.exam_mode_title')} ·{' '}
+                                    </span>
+                                    {isBeginner
+                                        ? tr('Sujets publiés pour ton niveau, sans résultat officiel.')
+                                        : tr('Durée de référence : {n} min. Le contenu disponible peut ne pas couvrir une épreuve complète.', { n: totalExamMinutes })}
+                                </p>
+                            ) : (
+                                <p className="text-muted-foreground mt-0.5 text-xs">
+                                    {tr('D’abord les bases · niveau {niveau}', { niveau: learnerLevel })}
+                                    <span className="sr-only sm:not-sr-only">
+                                        {' · '}{tr('L’examen complet n’est pas la prochaine étape : ton parcours alterne leçon, pratique et validation.')}
+                                    </span>
+                                </p>
+                            )}
+                        </div>
+                        <span className="text-primary-texte hidden text-[13px] font-bold min-[375px]:inline">
+                            {canSimulate ? t('practice.exam_mode_start') : tr('Mon parcours')}
+                        </span>
+                        <ChevronRight className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
+                    </Link>
                 </section>
 
                 {partsBySection.length > 0 && (
-                    <section aria-labelledby="practice-exam-parts-title">
-                        <h2 id="practice-exam-parts-title" className={titreSection}>
-                            {tr('Partie par partie')}
-                        </h2>
-                        <div className="border-border bg-card divide-border divide-y overflow-hidden rounded-2xl border">
+                    <details className="group/parts border-border bg-card overflow-hidden rounded-2xl border">
+                        <summary className={`${ligne} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+                            <ArtIcon name="tasks" size={32} tone="blue" />
+                            <span id="practice-exam-parts-title" className="min-w-0 flex-1 text-[15px] leading-tight font-bold">{tr('Partie par partie')}</span>
+                            <span className="text-muted-foreground text-xs font-semibold">
+                                {examParts.length === 1 ? tr('1 partie') : tr('{n} parties', { n: examParts.length })}
+                            </span>
+                            <ChevronDown className="text-muted-foreground size-4 shrink-0 transition-transform group-open/parts:rotate-180" aria-hidden="true" />
+                        </summary>
+                        <div className="border-border divide-border divide-y border-t">
                             {partsBySection.map((group) => {
                                 const skill = skills[group.skill ?? 'reading'] ?? skills.reading;
                                 return (
                                     <details key={group.slug} className="group/module">
                                         <summary className={`${ligne} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
                                             <ArtIcon name={skill.icon} size={32} tone={skill.tone} />
-                                            <span className="text-foreground min-w-0 flex-1 text-[15px] leading-tight font-bold">{group.name}</span>
+                                            <span className="text-foreground min-w-0 flex-1 text-[15px] leading-tight font-bold">{nomSection(group.name)}</span>
                                             <span className="text-muted-foreground shrink-0 text-xs font-semibold">
                                                 {group.parts.length === 1 ? tr('1 partie') : tr('{n} parties', { n: group.parts.length })}
                                             </span>
@@ -354,7 +368,7 @@ export default function ExamDashboard({
                         </div>
                         {/* D'où vient ce qu'on affirme : quel document l'atteste, et quand il a été lu.
                             Replié : la source reste à un geste, sans pousser la page. */}
-                        <details className="text-muted-foreground mt-1 px-1 text-xs leading-snug">
+                        <details className="text-muted-foreground px-3 text-xs leading-snug open:pb-3">
                             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 font-semibold [&::-webkit-details-marker]:hidden">
                                 <Info className="h-3.5 w-3.5" aria-hidden="true" />
                                 {allPartsOfficial ? tr('Détail officiel : d’où il vient') : tr('D’où viennent ces parties ?')}
@@ -375,33 +389,39 @@ export default function ExamDashboard({
                                 </p>
                             )}
                         </details>
-                    </section>
+                    </details>
                 )}
 
                 <section aria-labelledby="practice-personal-title">
-                    <h2 id="practice-personal-title" className={titreSection}>
+                    <h2 id="practice-personal-title" className="sr-only">
                         {t('practice.personalized_title', 'Ton espace personnel')}
                     </h2>
-                    <div className="border-border bg-card divide-border grid grid-cols-1 divide-y overflow-hidden rounded-2xl border sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-                        <Link href={route('errors.practice')} className={`group ${ligne}`}>
+                    <div className="border-border bg-card divide-border grid grid-cols-2 divide-x overflow-hidden rounded-2xl border">
+                        <Link href={route('errors.practice')} className={ligne}>
                             <ArtIcon name="review" size={32} tone="rose" />
                             <div className="min-w-0 flex-1">
-                                <p className="text-foreground text-[15px] leading-tight font-bold">{t('practice.mistakes_review_title', 'Rebondir après une erreur')}</p>
-                                <p className="text-muted-foreground mt-0.5 truncate text-xs">
+                                <p className="text-foreground text-sm leading-tight font-bold">
+                                    <span className="sm:hidden">{tr('Mes erreurs')}</span>
+                                    <span className="hidden sm:inline">{t('practice.mistakes_review_title', 'Rebondir après une erreur')}</span>
+                                </p>
+                                <p className="text-muted-foreground mt-0.5 text-xs sr-only sm:not-sr-only">
                                     {t('practice.mistakes_review_desc', 'Reprends ce qui t’a posé problème et consolide tes acquis.')}
                                 </p>
                             </div>
-                            <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden="true" />
+                            <ChevronRight className="text-muted-foreground hidden size-4 shrink-0 sm:block" aria-hidden="true" />
                         </Link>
-                        <Link href={route('dictionary.index')} className={`group ${ligne}`}>
+                        <Link href={route('dictionary.index')} className={ligne}>
                             <ArtIcon name="vocabulary" size={32} tone="mint" />
                             <div className="min-w-0 flex-1">
-                                <p className="text-foreground text-[15px] leading-tight font-bold">{t('practice.dictionary_title', 'Mon dictionnaire')}</p>
-                                <p className="text-muted-foreground mt-0.5 truncate text-xs">
+                                <p className="text-foreground text-sm leading-tight font-bold">
+                                    <span className="sm:hidden">{tr('Mes mots')}</span>
+                                    <span className="hidden sm:inline">{t('practice.dictionary_title', 'Mon dictionnaire')}</span>
+                                </p>
+                                <p className="text-muted-foreground mt-0.5 text-xs sr-only sm:not-sr-only">
                                     {t('practice.dictionary_desc', 'Retrouve tes mots sauvegardés et révise-les régulièrement.')}
                                 </p>
                             </div>
-                            <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden="true" />
+                            <ChevronRight className="text-muted-foreground hidden size-4 shrink-0 sm:block" aria-hidden="true" />
                         </Link>
                     </div>
                 </section>

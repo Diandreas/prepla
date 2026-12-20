@@ -13,8 +13,6 @@ import { Menu, Settings } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-const GOLD = '#F5A623';
-
 // Path → i18n key under "page_titles". Order matters: more specific paths must
 // come before their parent prefix so the first match wins (e.g.
 // /ai-tools/writing-corrector before /ai-tools).
@@ -198,7 +196,7 @@ export function AppSidebarHeader() {
     }, [streak]);
 
     return (
-        <header className="app-topbar border-border/60 bg-background/80 sticky top-0 z-40 flex h-12 shrink-0 items-center justify-between border-b px-4 backdrop-blur-md md:static md:h-14">
+        <header className="app-topbar border-border/60 bg-background/80 sticky top-0 z-40 flex h-12 shrink-0 items-center justify-between border-b px-2 min-[375px]:px-4 backdrop-blur-md md:static md:h-14">
             {/* Left: sidebar toggle + page title */}
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                 {/* Sur telephone, c'est le seul chemin vers les destinations que
@@ -226,7 +224,7 @@ export function AppSidebarHeader() {
             </div>
 
             {/* Right: a single discreet stat group + theme toggle */}
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1 min-[375px]:gap-2">
                 {offre ? (
                     // Apprenant gratuit de PrePla : le compteur se voit aussi sur
                     // telephone, et mene a « Choisis ta formule ».
@@ -258,10 +256,9 @@ export function AppSidebarHeader() {
                         </Link>
                     ))}
                 {!isCenterStaff && !isSuperAdmin && (
-                    <div className="border-border/60 bg-card/60 flex items-center gap-3 rounded-full border px-3 py-1">
+                    <div className="border-border/60 bg-card/60 flex items-center gap-1.5 rounded-full border px-1.5 py-1 min-[375px]:gap-2.5 min-[375px]:px-3">
                         <span
-                            className={`flex items-center gap-1 text-xs font-black tabular-nums ${streakBump ? 'value-bump' : ''}`}
-                            style={{ color: '#F97316' }}
+                            className={`flex items-center gap-1 text-xs font-extrabold text-orange-700 dark:text-orange-300 tabular-nums ${streakBump ? 'value-bump' : ''}`}
                         >
                             <img src="/animation/Fire.gif" alt={tc('Série de jours')} className="h-4 w-4 object-contain" />
                             {streak}
@@ -269,8 +266,7 @@ export function AppSidebarHeader() {
                         <span className="bg-border h-3 w-px" />
                         <span
                             data-compteur-xp
-                            className={`flex items-center gap-1 text-xs font-black tabular-nums ${xpBump ? 'value-bump' : ''}`}
-                            style={{ color: GOLD }}
+                            className={`flex items-center gap-1 text-xs font-extrabold text-amber-800 dark:text-amber-300 tabular-nums ${xpBump ? 'value-bump' : ''}`}
                         >
                             <CustomIcon name="trophy" className="h-3.5 w-3.5" style={{}} />
                             {xp}

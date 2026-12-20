@@ -8,11 +8,11 @@ import { Renard, type PoseRenard } from './renard';
 
 const weather = { sunset: Sunset, snow: Snowflake, night: Moon };
 type Weather = keyof typeof weather;
-type Page = 'home' | 'practice' | 'tools' | 'words' | 'results';
-const defaults: Record<Page, Weather> = { home: 'sunset', practice: 'snow', tools: 'night', words: 'snow', results: 'sunset' };
+export type MontrealPage = 'home' | 'practice' | 'tools' | 'words' | 'results';
+const defaults: Record<MontrealPage, Weather> = { home: 'sunset', practice: 'snow', tools: 'night', words: 'sunset', results: 'sunset' };
 
 interface Props {
-    page: Page;
+    page: MontrealPage;
     children: ReactNode;
     pose?: PoseRenard;
     levelLink?: ReactNode;
@@ -39,7 +39,7 @@ export function MontrealBanner({ page, children, pose, levelLink }: Props) {
         );
     return (
         <header className="montreal" data-page={page} data-sky={sky}>
-            <MontrealSky />
+            <MontrealSky page={page} />
             <div className="mt-copy">
                 {children}
                 {home && (

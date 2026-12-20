@@ -36,7 +36,7 @@ function niveaux(exam: ExamRecord, t: (fr: string, vars?: Vars) => string): stri
     return `${liste[0]} → ${liste[liste.length - 1]}`;
 }
 
-const titreSection = 'text-muted-foreground mb-2 px-1 text-xs font-bold tracking-wider uppercase';
+const titreSection = 'text-foreground mb-2 px-1 text-[15px] leading-tight font-bold sm:text-base';
 const groupe = 'border-border bg-card divide-border divide-y overflow-hidden rounded-2xl border';
 const ligne =
     'hover:bg-muted/50 focus-visible:ring-ring flex min-h-14 items-center gap-3 px-4 py-2 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset';
@@ -63,40 +63,19 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
     return (
         <AppLayout>
             <Head title={t('Pratiquer')} />
-            <div className="mx-auto max-w-2xl space-y-5 px-4 pt-3 pb-6 sm:py-8">
-                {personnel ? (<div>
-                    <h1 className="text-foreground text-xl font-black tracking-tight sm:text-2xl">{t('Examens')}</h1>
-                    <p className="text-muted-foreground mt-0.5 text-sm">
-                        {t('Choisissez un examen à essayer, comme vos élèves le voient.')}
-                    </p>
-                </div>) : (
+            <div className="mx-auto max-w-3xl space-y-3 px-4 pt-3 pb-4 sm:space-y-5 sm:px-6 sm:py-5">
+                {personnel ? (
+                    <div>
+                        <h1 className="text-foreground text-xl font-black tracking-tight sm:text-2xl">{t('Examens')}</h1>
+                        <p className="text-muted-foreground mt-0.5 text-sm">
+                            {t('Choisissez un examen à essayer, comme vos élèves le voient.')}
+                        </p>
+                    </div>
+                ) : (
                     <MontrealBanner page="practice" pose="ecoute">
                         <h1>{t('Pratiquer')}</h1>
                         <p>{t('Choisis ton examen pour t’entraîner.')}</p>
                     </MontrealBanner>
-                )}
-
-                {!personnel && (
-                    <section aria-label={t('Outils')}>
-                        <div className={groupe}>
-                            <Link href={route('dictionary.index')} className={ligne}>
-                                <img src="/icons/book.png" alt="" width={24} height={24} className="h-6 w-6 shrink-0 object-contain" />
-                                <span className="min-w-0 flex-1">
-                                    <span className="text-foreground block text-[15px] font-semibold">{t('Dictionnaire')}</span>
-                                    <span className="text-muted-foreground block truncate text-[13px]">{t('Réviser ton vocabulaire')}</span>
-                                </span>
-                                <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
-                            </Link>
-                            <Link href={route('practice.simulate', targetExamId || exams[0]?.id || 1)} className={ligne}>
-                                <img src="/icons/sparkles.png" alt="" width={24} height={24} className="h-6 w-6 shrink-0 object-contain" />
-                                <span className="min-w-0 flex-1">
-                                    <span className="text-foreground block text-[15px] font-semibold">{t('Test de niveau')}</span>
-                                    <span className="text-muted-foreground block truncate text-[13px]">{t('Une évaluation complète, corrigée par l’IA')}</span>
-                                </span>
-                                <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
-                            </Link>
-                        </div>
-                    </section>
                 )}
 
                 {/* Une ligne de 56 px par langue, qui s'ouvre sur ses examens. La langue de
@@ -116,7 +95,7 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
                                         </span>
                                         <span className="min-w-0 flex-1">
                                             <span className="text-foreground block text-[15px] font-bold">{t(langue)}</span>
-                                            <span className="text-muted-foreground block truncate text-[13px]">{examsDeLaLangue.map((e) => e.name).join(', ')}</span>
+                                            <span className="text-muted-foreground block truncate text-[13px] group-open:hidden">{examsDeLaLangue.map((e) => e.name).join(', ')}</span>
                                         </span>
                                         <ChevronDown className="text-muted-foreground size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
                                     </summary>
@@ -146,6 +125,29 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
                         })}
                     </div>
                 </section>
+
+                {!personnel && (
+                    <section aria-label={t('Outils')}>
+                        <div className={groupe}>
+                            <Link href={route('dictionary.index')} className={ligne}>
+                                <img src="/icons/book.png" alt="" width={24} height={24} className="h-6 w-6 shrink-0 object-contain" />
+                                <span className="min-w-0 flex-1">
+                                    <span className="text-foreground block text-[15px] font-semibold">{t('Dictionnaire')}</span>
+                                    <span className="text-muted-foreground block truncate text-[13px]">{t('Réviser ton vocabulaire')}</span>
+                                </span>
+                                <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
+                            </Link>
+                            <Link href={route('practice.simulate', targetExamId || exams[0]?.id || 1)} className={ligne}>
+                                <img src="/icons/sparkles.png" alt="" width={24} height={24} className="h-6 w-6 shrink-0 object-contain" />
+                                <span className="min-w-0 flex-1">
+                                    <span className="text-foreground block text-[15px] font-semibold">{t('Test de niveau')}</span>
+                                    <span className="text-muted-foreground block truncate text-[13px]">{t('Une évaluation complète, corrigée par l’IA')}</span>
+                                </span>
+                                <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
+                            </Link>
+                        </div>
+                    </section>
+                )}
             </div>
         </AppLayout>
     );

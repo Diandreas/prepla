@@ -238,6 +238,8 @@
    fin, fond opaque sans flou. Plus d'arrondi ni d'ombre portee : avec la barre d'onglets
    elles prenaient 131 px d'habillage. */
 @media (max-width: 767px) {
+    .app-topbar-title::before { display: none; }
+
     .app-topbar {
         height: calc(var(--app-header-h) + env(safe-area-inset-top, 0px));
         margin: 0;
