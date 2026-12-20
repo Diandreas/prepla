@@ -1,5 +1,7 @@
 {
     "Coucher de soleil": "Tramonto",
     "Neige": "Neve",
-    "Nuit": "Notte"
+    "Nuit": "Notte",
+    "Changer le décor": "Cambia scenario",
+    "Obtiens au moins {seuil} % pour passer au niveau {niveau}.": "Ottieni almeno il {seuil}% per passare al livello {niveau}."
 }

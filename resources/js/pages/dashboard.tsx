@@ -310,7 +310,6 @@ export default function Dashboard() {
     const isViewingActive = viewedChapterIdx === activeChapterIdx;
     const completedInChapter = viewedChapter ? viewedChapter.nodes.filter((n) => n.status === 'completed').length : 0;
     const totalInChapter = viewedChapter ? viewedChapter.nodes.length : 0;
-    const chapterPct = totalInChapter > 0 ? Math.round((completedInChapter / totalInChapter) * 100) : 0;
     const journeyComplete = Boolean(curriculum?.journey_complete);
 
     /* Le devoir déjà mis en avant par la mission du haut : on ne le répète pas
@@ -337,6 +336,9 @@ export default function Dashboard() {
             {nextAction && (
                 <DailyMission
                     action={nextAction}
+                    examGoal={nextAction.kind === 'exam' && bilanNiveau?.regle === 'examen' && bilanNiveau.niveau_suivant && nextAction.url === route('level.exam', { level: bilanNiveau.niveau })
+                        ? t('Obtiens au moins {seuil} % pour passer au niveau {niveau}.', { seuil: bilanNiveau.examen_seuil, niveau: bilanNiveau.niveau_suivant })
+                        : undefined}
                     reviewCount={wordReviewCount ?? 0}
                     name={auth.user?.name}
                     level={profile?.current_level ?? undefined}
@@ -361,7 +363,7 @@ export default function Dashboard() {
             )}
 
             <div className="mx-auto max-w-lg px-4 pt-2 pb-4 lg:grid lg:max-w-5xl lg:grid-cols-3 lg:items-start lg:gap-6 lg:pt-4">
-                <div className="space-y-3 lg:col-span-2">
+                <div className="space-y-2 lg:col-span-2">
                     {/* Apprenant gratuit de PrePla : la limite du jour, toujours en vue. */}
                     <CarteOffreGratuite />
                     {/* Cours en direct : une ligne sous l'action principale, jamais au-dessus. */}
@@ -396,7 +398,7 @@ export default function Dashboard() {
                         d'être déclaré), rien ne s'affiche. */}
                     {viewedChapter && (
                         <section aria-labelledby="mon-parcours" className="border-border/70 bg-card rounded-2xl border">
-                            <div className="flex items-center gap-1 p-2">
+                            <div className="flex items-center gap-1 px-2 py-1">
                                 <button
                                     onClick={() => setViewedChapterIdx((i) => Math.max(0, i - 1))}
                                     disabled={viewedChapterIdx === 0}
@@ -423,11 +425,10 @@ export default function Dashboard() {
                                     <h2 id="mon-parcours" className="text-foreground truncate text-[15px] font-bold">
                                         {viewedChapter.name}
                                     </h2>
-                                    <div className="bg-muted mt-1.5 h-1.5 w-full overflow-hidden rounded-full">
-                                        <div
-                                            className="bg-primary h-full rounded-full transition-all duration-700"
-                                            style={{ width: `${chapterPct}%` }}
-                                        />
+                                    <div aria-hidden="true" className="mt-1.5 flex h-1.5 gap-0.5 overflow-hidden rounded-full">
+                                        {viewedChapter.nodes.map(node => (
+                                            <span key={node.id} className={`flex-1 rounded-full ${node.status === 'completed' ? 'bg-primary' : 'bg-muted'}`} />
+                                        ))}
                                     </div>
                                     {/* La progression globale tient sur la même ligne : plus de carte à part. */}
                                     <p className="text-muted-foreground mt-1 text-xs font-semibold">
@@ -539,7 +540,7 @@ export default function Dashboard() {
                 </div>
 
                 {/* ─── Colonne de droite sur ordinateur ; à la suite sur téléphone ─── */}
-                <aside className="mt-3 space-y-3 lg:sticky lg:top-20 lg:col-span-1 lg:mt-0">
+                <aside className="mt-2 space-y-2 lg:sticky lg:top-20 lg:col-span-1 lg:mt-0">
                     {bilanNiveau && <BilanNiveauCarte bilan={bilanNiveau} />}
                     {nextAction && (
                         <MissionExtras reviewCount={wordReviewCount ?? 0} dueErrorsCount={dueErrorsCount ?? 0} centreSeul={!!contenuCentre} />

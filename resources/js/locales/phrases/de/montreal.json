@@ -1,5 +1,7 @@
 {
     "Coucher de soleil": "Sonnenuntergang",
     "Neige": "Schnee",
-    "Nuit": "Nacht"
+    "Nuit": "Nacht",
+    "Changer le décor": "Szenerie wechseln",
+    "Obtiens au moins {seuil} % pour passer au niveau {niveau}.": "Erreiche mindestens {seuil} %, um auf Niveau {niveau} aufzusteigen."
 }

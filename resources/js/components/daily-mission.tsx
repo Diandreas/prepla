@@ -12,7 +12,7 @@ function titreDeMission(titre: string, t: (fr: string, vars?: Record<string, str
     return palier ? t('Valider mon palier {niveau}', { niveau: palier[1] }) : t(titre);
 }
 import { LearningModePicker } from './learning-mode-picker';
-import { ArrowRight, AudioLines, BookOpen, ChevronRight, Headphones, Loader2, Mic, RotateCcw, Route as RouteIcon, Sparkles } from 'lucide-react';
+import { ArrowRight, AudioLines, BookOpen, ChevronRight, Headphones, Loader2, Mic, RotateCcw, Route as RouteIcon } from 'lucide-react';
 
 export interface JourneyAction {
     kind: string;
@@ -30,7 +30,7 @@ export interface JourneyAction {
  * action dans une seule grande carte dont le bouton est visible sans défiler
  * sur mobile.
  */
-export function DailyMission({ action, name, level, serie = 0, seriePerdue = false }: { action: JourneyAction; reviewCount: number; name?: string; level?: string; serie?: number; seriePerdue?: boolean }) {
+export function DailyMission({ action, examGoal, name, level, serie = 0, seriePerdue = false }: { action: JourneyAction; examGoal?: string; reviewCount: number; name?: string; level?: string; serie?: number; seriePerdue?: boolean }) {
     const { t } = useT();
     const missionLabel = action.kind === 'exam' ? t('Ton prochain palier') : action.kind === 'remedial' ? t('Un point à consolider') : action.kind === 'practice' ? t('À toi de jouer')
         : action.kind === 'devoir' ? t('Ton prochain devoir') : action.kind === 'devoirs_finis' ? t('Tes devoirs') : action.kind === 'sans_classe' ? t('Ton centre') : action.kind === 'entrainement' ? t('En attendant ton prochain devoir')
@@ -52,36 +52,36 @@ export function DailyMission({ action, name, level, serie = 0, seriePerdue = fal
     // quand il n'y a pas ces repères.
     const aDesReperes = Boolean(devoir || etape);
     return <section className="mx-auto max-w-5xl px-4 pt-3 sm:pt-5" aria-labelledby="daily-mission-title">
-        <MontrealBanner page="home" pose={preparing ? 'reflechit' : serie === 0 && seriePerdue ? 'serie-perdue' : undefined}>
-            <p className="mt-hello truncate">{name ? t('Bonjour, {prenom}', { prenom: name.split(' ')[0] }) : t('Bonjour')} !</p>
+        <MontrealBanner page="home" levelLink={level && <Link href={`${route('niveaux')}#${level}`} className="inline-flex min-h-11 items-center rounded-full px-2 text-[13px] font-bold underline underline-offset-4" aria-label={t('Niveau {niveau} : voir ce que ce niveau veut dire', { niveau: level })}>{t('Niveau {niveau}', { niveau: level })}</Link>} pose={preparing ? 'reflechit' : serie === 0 && seriePerdue ? 'serie-perdue' : undefined}>
+            <p className="mt-hello truncate">
+                {name ? t('Bonjour, {prenom}', { prenom: name.split(' ')[0] }) + ' !' : missionLabel}
+            </p>
+            <h1 id="daily-mission-title" className="text-xl font-extrabold tracking-tight">
+                {name && <span className="sr-only">{missionLabel} · </span>}
+                {titreDeMission(action.title, t)}
+            </h1>
         </MontrealBanner>
-        <div className="relative -mt-4 rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-6">
-            <div className="flex items-start gap-3 sm:gap-7">
-                <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                        <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-primary-texte"><Sparkles size={14} aria-hidden="true" />{missionLabel}</p>
-                        {level && <Link href={`${route('niveaux')}#${level}`} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-primary/25 bg-primary/5 px-3.5 text-sm font-bold text-primary-texte hover:bg-primary/10" aria-label={t('Niveau {niveau} : voir ce que ce niveau veut dire', { niveau: level })}>{t('Niveau {niveau}', { niveau: level })}</Link>}
-                    </div>
-                    <h1 id="daily-mission-title" className="mt-1 text-xl font-extrabold leading-snug tracking-tight sm:text-3xl">{titreDeMission(action.title, t)}</h1>
-                    {action.description && (
-                        <p className={`mt-1 text-sm leading-snug text-muted-foreground ${aDesReperes ? 'hidden sm:block' : ''}`}>{t(action.description)}</p>
-                    )}
-                    {devoir && (
-                        <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] font-semibold text-foreground">
-                            {devoir.echeance && (
-                                <span className={devoir.en_retard ? 'rounded-full bg-rose-500/15 px-2 text-rose-800 dark:text-rose-200' : ''}>{devoir.echeance}</span>
-                            )}
-                            <span>{devoir.echeance && <span aria-hidden="true" className="mr-1.5">·</span>}{devoir.total > 1 ? t('{fait}/{total} exercices', { fait: devoir.fait, total: devoir.total }) : t('{fait}/{total} exercice', { fait: devoir.fait, total: devoir.total })}</span>
-                            {devoir.classe && <span className="w-full truncate font-medium text-muted-foreground">{t('Classe « {classe} »', { classe: devoir.classe })}</span>}
-                        </p>
-                    )}
-                    {etape && (
-                        <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] font-semibold text-foreground">
-                            <span>{etape.libelle}</span>
-                            {etape.classe && <span className="w-full truncate font-medium text-muted-foreground">{t('Classe « {classe} »', { classe: etape.classe })}</span>}
-                        </p>
-                    )}
-                </div>
+        <div className="relative -mt-2 rounded-b-2xl border border-t-0 border-border bg-card px-3 pb-3 pt-2 text-card-foreground sm:px-5 sm:pb-4">
+            <div className="min-w-0">
+                {(devoir || etape) && <p className="text-primary-texte text-sm font-bold">{missionLabel}</p>}
+                {(examGoal || action.description) && (
+                    <p className={`mt-1 text-sm leading-snug text-muted-foreground ${aDesReperes ? 'hidden sm:block' : ''}`}>{examGoal ?? t(action.description)}</p>
+                )}
+                {devoir && (
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] font-semibold text-foreground">
+                        {devoir.echeance && (
+                            <span className={devoir.en_retard ? 'rounded-full bg-rose-500/15 px-2 text-rose-800 dark:text-rose-200' : ''}>{devoir.echeance}</span>
+                        )}
+                        <span>{devoir.echeance && <span aria-hidden="true" className="mr-1.5">·</span>}{devoir.total > 1 ? t('{fait}/{total} exercices', { fait: devoir.fait, total: devoir.total }) : t('{fait}/{total} exercice', { fait: devoir.fait, total: devoir.total })}</span>
+                        {devoir.classe && <span className="w-full truncate font-medium text-muted-foreground">{t('Classe « {classe} »', { classe: devoir.classe })}</span>}
+                    </p>
+                )}
+                {etape && (
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] font-semibold text-foreground">
+                        <span>{etape.libelle}</span>
+                        {etape.classe && <span className="w-full truncate font-medium text-muted-foreground">{t('Classe « {classe} »', { classe: etape.classe })}</span>}
+                    </p>
+                )}
             </div>
             <Link
                 href={action.url}
@@ -90,7 +90,7 @@ export function DailyMission({ action, name, level, serie = 0, seriePerdue = fal
                 aria-busy={preparing}
                 aria-live="polite"
                 data-action-principale
-                className="mt-3 flex min-h-12 py-2 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-base font-bold text-primary-foreground transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary aria-busy:pointer-events-none aria-busy:opacity-80 sm:inline-flex sm:w-auto sm:px-6"
+                className="mt-2 flex min-h-12 py-2 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-base font-bold text-primary-foreground transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary aria-busy:pointer-events-none aria-busy:opacity-80 sm:px-6 lg:w-auto"
             >
                 {preparing
                     ? <>{t('Préparation de ta séance…')} <Loader2 size={18} aria-hidden="true" className="animate-spin" /></>
@@ -121,9 +121,13 @@ export function LigneAccueil({ href, icone, teinte, titre, detail, fin }: { href
 export function MissionExtras({ reviewCount, dueErrorsCount = 0, centreSeul = false }: { reviewCount: number; dueErrorsCount?: number; centreSeul?: boolean }) {
     const { t } = useT();
     const available = usePage().props.practiceAvailability as { speaking: boolean; listening: boolean } | undefined;
-    return <section aria-labelledby="a-ton-rythme" className="space-y-2">
-        <div className="flex items-baseline justify-between px-1"><h2 id="a-ton-rythme" className="text-sm font-bold">{t('À ton rythme')}</h2><span className="text-xs text-muted-foreground">{t('Facultatif')}</span></div>
-        <ul className="divide-y divide-border/70 overflow-hidden rounded-2xl border border-border/70 bg-card">
+    return <details className="group/extras rounded-2xl border border-border/70 bg-card">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-3 [&::-webkit-details-marker]:hidden">
+            <span className="flex-1 text-[15px] font-bold">{t('À ton rythme')}</span>
+            <span className="text-xs text-muted-foreground">{dueErrorsCount > 0 ? t('{n} à revoir', {n: dueErrorsCount}) : reviewCount > 0 ? t('{n} mots à retrouver', {n: Math.min(reviewCount, 5)}) : t('Facultatif')}</span>
+            <ChevronRight size={18} aria-hidden="true" className="text-muted-foreground transition group-open/extras:rotate-90"/>
+        </summary>
+        <ul className="divide-y divide-border/70 border-t border-border/70">
             {/* Reprendre ses erreurs est le geste qui fait le plus progresser,
                 et celui qu'on saute le plus souvent. */}
             <LigneAccueil
@@ -154,5 +158,5 @@ export function MissionExtras({ reviewCount, dueErrorsCount = 0, centreSeul = fa
             {/* Le choix « Dans mon parcours, autoriser » ne règle rien pour le centre seul. */}
             {!centreSeul && <li><LearningModePicker /></li>}
         </ul>
-    </section>;
+    </details>;
 }

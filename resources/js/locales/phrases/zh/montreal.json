@@ -1,5 +1,7 @@
 {
     "Coucher de soleil": "日落",
     "Neige": "雪",
-    "Nuit": "夜晚"
+    "Nuit": "夜晚",
+    "Changer le décor": "切换场景",
+    "Obtiens au moins {seuil} % pour passer au niveau {niveau}.": "至少获得 {seuil}% 即可升至 {niveau} 级。"
 }

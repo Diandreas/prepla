@@ -15,19 +15,25 @@ interface Props {
     page: Page;
     children: ReactNode;
     pose?: PoseRenard;
+    levelLink?: ReactNode;
 }
 
-export function MontrealBanner({ page, children, pose }: Props) {
+export function MontrealBanner({ page, children, pose, levelLink }: Props) {
     const { t } = useT();
     const brand = useInstance();
     const [sky, setSky] = useState<Weather>(defaults[page]);
+    const nextWeather: Record<Weather, Weather> = { sunset: 'snow', snow: 'night', night: 'sunset' };
+    const WeatherIcon = weather[sky];
     const home = page === 'home';
     const labels = { sunset: t('Coucher de soleil'), snow: t('Neige'), night: t('Nuit') };
     const scene = home && !pose ? { sunset: 'lecture', snow: 'ecoute', night: 'ecrit' }[sky] : page === 'words' ? 'ecrit' : null;
     if (brand.personnalisee)
         return (
             <header className="bg-primary/10 text-foreground flex items-center gap-3 rounded-2xl p-4">
-                <div className="min-w-0 flex-1">{children}</div>
+                <div className="min-w-0 flex-1">
+                    {children}
+                    {levelLink}
+                </div>
                 <Renard pose={pose ?? 'welcome'} size={76} decoratif />
             </header>
         );
@@ -36,30 +42,23 @@ export function MontrealBanner({ page, children, pose }: Props) {
             <MontrealSky />
             <div className="mt-copy">
                 {children}
-                {home && <div className="mt-city">Montréal</div>}
-            </div>
-            {home && (
-                <>
-                    <CanadaStamp />
-                    <div className="mt-weather">
-                        {(Object.keys(weather) as Weather[]).map((key) => {
-                            const Icon = weather[key];
-                            return (
-                                <button
-                                    type="button"
-                                    key={key}
-                                    aria-label={labels[key]}
-                                    title={labels[key]}
-                                    aria-pressed={key === sky}
-                                    onClick={() => setSky(key)}
-                                >
-                                    <Icon size={18} aria-hidden />
-                                </button>
-                            );
-                        })}
+                {home && (
+                    <div className="mt-settings">
+                        <button
+                            type="button"
+                            className="mt-weather"
+                            aria-label={t('Changer le décor') + ' · ' + labels[nextWeather[sky]]}
+                            title={labels[nextWeather[sky]]}
+                            onClick={() => setSky(nextWeather[sky])}
+                        >
+                            <WeatherIcon size={16} aria-hidden />
+                            Montréal
+                        </button>
+                        {levelLink}
                     </div>
-                </>
-            )}
+                )}
+            </div>
+            {home && <CanadaStamp />}
             {brand.mascotte && (
                 <div className="mt-fox" aria-hidden="true">
                     {scene ? (

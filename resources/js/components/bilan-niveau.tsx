@@ -61,7 +61,7 @@ export function BilanNiveauCarte({ bilan }: { bilan: BilanNiveau }) {
     // les quatre competences en 2x2 sur une ligne chacune, et le detail replie.
     return (
         <section aria-label={t('bilan.titre', { niveau: bilan.niveau_suivant })} className="rounded-2xl border border-border/70 bg-card">
-            <details className="group">
+            <details className="group peer">
                 {/* La ligne de titre ouvre le detail : pas de rangee « voir plus » en plus. */}
                 <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-3 pt-2.5 pb-2 [&::-webkit-details-marker]:hidden" aria-label={`${t('bilan.titre', { niveau: bilan.niveau_suivant })} : ${t('bilan.pretes', { count: pretes })}. ${t('bilan.detail')}`}>
                     <span className="min-w-0 flex-1">
@@ -101,7 +101,7 @@ export function BilanNiveauCarte({ bilan }: { bilan: BilanNiveau }) {
                     </Link>
                 </div>
             </details>
-            <ul className="grid grid-cols-2 gap-1.5 px-3 pb-3 lg:grid-cols-1">
+            <ul className="hidden grid-cols-2 gap-1.5 px-3 pb-3 peer-open:grid [@media(min-height:810px)_and_(min-width:375px)]:grid lg:grid lg:grid-cols-1">
                 {lignes.map(({ cle, ok }) => (
                     <li key={cle} className="flex min-h-10 items-center gap-2 rounded-lg bg-muted/60 px-2.5 text-sm">
                         {ok
