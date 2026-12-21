@@ -4,7 +4,7 @@ import { useState } from 'react';
 import '../../css/lesson-trail.css';
 import { type JourneyAction, titreDeMission } from './daily-mission';
 import { MontrealBanner } from './montreal-banner';
-import { ChevronRight, ClipboardList, LoaderCircle, LockKeyhole, PreplaIcon } from './prepla-icons';
+import { ClipboardList, LoaderCircle, LockKeyhole, PreplaIcon } from './prepla-icons';
 import { Renard } from './renard';
 import { DialogTrigger } from './ui/dialog';
 
@@ -13,8 +13,6 @@ interface Props {
     level?: string;
     goal?: string;
     following: { id: string | number; icon: string; title: string; level: string }[];
-    reviewCount: number;
-    dueErrors: number;
     progress: string;
     lostStreak: boolean;
     started: boolean;
@@ -22,7 +20,7 @@ interface Props {
 
 // Le chemin est une fenêtre sur le chapitre. La destination de la séance
 // reste celle du serveur, y compris en rattrapage ou à un changement de palier.
-export function LessonTrail({ action, level, goal, following, reviewCount, dueErrors, progress, lostStreak, started }: Props) {
+export function LessonTrail({ action, level, goal, following, progress, lostStreak, started }: Props) {
     const { t } = useT();
     const [busy, setBusy] = useState(false);
     const exam = action.kind === 'exam';
@@ -37,7 +35,6 @@ export function LessonTrail({ action, level, goal, following, reviewCount, dueEr
             : started
               ? t('Continuer ma séance')
               : t('Commencer la leçon');
-    const review = dueErrors > 0 || reviewCount > 0;
     const links = following.length;
     return (
         <section aria-labelledby="daily-mission-title" className="lesson-trail">
@@ -127,16 +124,6 @@ export function LessonTrail({ action, level, goal, following, reviewCount, dueEr
                 <p role="status" className="text-muted-foreground px-2 text-center text-sm">
                     {t('Tes exercices sont en cours d’écriture, cela peut prendre une trentaine de secondes.')}
                 </p>
-            )}
-            {review && (
-                <Link
-                    href={dueErrors > 0 ? route('errors.practice') : route('dictionary.review_page')}
-                    className="trail-review text-primary-texte hover:bg-primary/5"
-                >
-                    <PreplaIcon name={dueErrors > 0 ? 'review' : 'vocabulary'} size={24} />
-                    {dueErrors > 0 ? t('Revoir mes erreurs ({n})', { n: dueErrors }) : t('Réviser mes mots') + ' (' + Math.min(reviewCount, 5) + ')'}
-                    <ChevronRight size={16} />
-                </Link>
             )}
         </section>
     );

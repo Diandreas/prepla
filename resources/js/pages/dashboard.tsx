@@ -5,6 +5,7 @@ import BandeauLive from '@/components/live/bandeau-live';
 import { LoadingAnimation } from '@/components/loading-animation';
 import { CarteOffreGratuite } from '@/components/offre-gratuite';
 import { Check, ChevronLeft, ChevronRight, CircleCheck, ClipboardList, LockKeyhole, PreplaIcon } from '@/components/prepla-icons';
+import { StudyShortcuts } from '@/components/study-shortcuts';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
@@ -55,6 +56,8 @@ interface ErrorDiag {
 }
 
 interface PageProps {
+    writingUrl?: string | null;
+    practiceAvailability?: { speaking: boolean };
     nextAction?: JourneyAction;
     /** Ce que l'apprenant a fait aujourd'hui, mesuré. */
     aujourdhui?: { exercices: number; minutes: number; reussite: number | null };
@@ -248,6 +251,8 @@ export default function Dashboard() {
         centerAssignments,
         contenuCentre,
         nextAction,
+        writingUrl,
+        practiceAvailability,
         wordReviewCount,
         aujourdhui,
         bilanNiveau,
@@ -344,6 +349,14 @@ export default function Dashboard() {
         ((nextAction.kind === 'exam' && current.skill_type === 'exam' && current.action_url === nextAction.url) ||
             (nextAction.kind === 'practice' && current.type === 'practice' && current.action_url === nextAction.url) ||
             (['lesson', 'remedial'].includes(nextAction.kind) && current.type === 'lesson'));
+    const shortcuts = nextAction && nextAction.kind !== 'onboarding' && !contenuCentre && (
+        <StudyShortcuts
+            words={wordReviewCount ?? 0}
+            errors={dueErrorsCount ?? 0}
+            oral={!centerMode && practiceAvailability?.speaking ? route('practice.skill', 'speaking') : undefined}
+            writing={writingUrl ?? undefined}
+        />
+    );
     const wideTrail = guided && large;
     const today = aujourdhui && (
         <p className="text-muted-foreground px-1 py-0.5 text-[13px] font-medium" aria-live="polite">
@@ -587,6 +600,8 @@ export default function Dashboard() {
                 />
             )}
 
+            {!guided && shortcuts && <div className="mx-auto w-full max-w-lg px-4">{shortcuts}</div>}
+
             {/* Loading overlay — marked data-page-loader so the global NavigationOverlay
                 stays hidden and we never stack two hourglasses. */}
             {loadingNode && (
@@ -625,10 +640,9 @@ export default function Dashboard() {
                                         title: stepLabel(node, t),
                                         level: node.level,
                                     }))}
-                                dueErrors={dueErrorsCount ?? 0}
-                                reviewCount={wordReviewCount ?? 0}
                                 lostStreak={!profile?.serie_effective && Boolean(profile?.serie_perdue)}
                             />
+                            {shortcuts}
                             {!large && (
                                 <div className="mt-2">
                                     <CarteOffreGratuite />

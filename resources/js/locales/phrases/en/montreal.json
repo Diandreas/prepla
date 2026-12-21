@@ -6,5 +6,12 @@
     "Obtiens au moins {seuil} % pour passer au niveau {niveau}.": "Score at least {seuil}% to reach level {niveau}.",
     "Chercher un mot": "Search for a word",
     "Audio indisponible.": "Audio unavailable.",
-    "Ce mot ne figure pas dans ton carnet. Touche « Chercher » pour voir sa définition.": "This word isn’t in your list. Tap “Search” to look it up."
+    "Ce mot ne figure pas dans ton carnet. Touche « Chercher » pour voir sa définition.": "This word isn’t in your list. Tap “Search” to look it up.",
+    "Londres": "London",
+    "Pékin": "Beijing",
+    "Madrid": "Madrid",
+    "Rome": "Rome",
+    "Paris": "Paris",
+    "Montréal": "Montreal",
+    "Berlin": "Berlin"
 }

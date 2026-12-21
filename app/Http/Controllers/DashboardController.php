@@ -279,7 +279,14 @@ class DashboardController extends Controller
         $eleveDeCentre = app(ParcoursEleveDeCentre::class);
         $centreSeul = $eleveDeCentre->contenuReserveAuCentre($user);
 
+        // Ne pas proposer le programme personnel à la place des devoirs du centre.
+        $writing = $examId && ! $eleveDeCentre->appartenance($user)
+            ? \App\Models\ExamSection::where('exam_id', $examId)->where('skill_type', 'writing')
+                ->where('slug', '!=', 'level-assessment')->whereHas('exerciseTypes')->first()
+            : null;
+
         return Inertia::render('dashboard', [
+            'writingUrl' => $writing ? route('practice.section', [$examId, $writing]) : null,
             'aujourdhui' => [
                 'exercices' => $duJour->count(),
                 'minutes' => (int) round($duJour->sum('time_spent') / 60),

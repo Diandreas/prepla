@@ -1,10 +1,13 @@
+import { Moon, Snowflake, Sunset } from '@/components/prepla-icons';
 import { useT } from '@/lib/i18n/traduire';
 import { useInstance } from '@/lib/instance';
-import { Moon, Snowflake, Sunset } from '@/components/prepla-icons';
+import type { UserProfile } from '@/types';
+import { usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 import '../../css/montreal.css';
 import { CanadaStamp, MontrealSky } from './montreal-sky';
 import { Renard, type PoseRenard } from './renard';
+import { studyCity } from './study-city';
 
 const weather = { sunset: Sunset, snow: Snowflake, night: Moon };
 type Weather = keyof typeof weather;
@@ -22,6 +25,8 @@ interface Props {
 export function MontrealBanner({ page, children, pose, levelLink, guide }: Props) {
     const { t } = useT();
     const brand = useInstance();
+    const exam = (usePage().props.profile as UserProfile | undefined)?.target_exam;
+    const city = studyCity(exam?.language?.slug, exam?.slug);
     const [sky, setSky] = useState<Weather>(defaults[page]);
     const nextWeather: Record<Weather, Weather> = { sunset: 'snow', snow: 'night', night: 'sunset' };
     const WeatherIcon = weather[sky];
@@ -40,7 +45,7 @@ export function MontrealBanner({ page, children, pose, levelLink, guide }: Props
         );
     return (
         <header className="montreal" data-page={page} data-sky={sky}>
-            <MontrealSky page={page} panorama={!!guide} />
+            <MontrealSky city={city} page={page} panorama={!!guide} />
             <div className="mt-copy">
                 {children}
                 {home && (
@@ -48,18 +53,18 @@ export function MontrealBanner({ page, children, pose, levelLink, guide }: Props
                         <button
                             type="button"
                             className="mt-weather"
-                            aria-label={t('Changer le décor') + ' · ' + labels[nextWeather[sky]]}
+                            aria-label={(city ? t(city) + ' · ' : '') + t('Changer le décor') + ' · ' + labels[nextWeather[sky]]}
                             title={labels[nextWeather[sky]]}
                             onClick={() => setSky(nextWeather[sky])}
                         >
                             <WeatherIcon size={16} aria-hidden />
-                            Montréal
+                            {city ? t(city) : t('Changer le décor')}
                         </button>
                         {levelLink}
                     </div>
                 )}
             </div>
-            {guide ?? (home && <CanadaStamp />)}
+            {guide ?? (home && city === 'Montréal' && <CanadaStamp />)}
             {!guide && brand.mascotte && (
                 <div className="mt-fox" aria-hidden="true">
                     {scene ? (

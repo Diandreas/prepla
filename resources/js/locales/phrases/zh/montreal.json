@@ -6,5 +6,12 @@
     "Obtiens au moins {seuil} % pour passer au niveau {niveau}.": "至少获得 {seuil}% 即可升至 {niveau} 级。",
     "Chercher un mot": "查找单词",
     "Audio indisponible.": "暂时无法播放音频。",
-    "Ce mot ne figure pas dans ton carnet. Touche « Chercher » pour voir sa définition.": "单词本里没有这个词。点击“搜索”查看释义。"
+    "Ce mot ne figure pas dans ton carnet. Touche « Chercher » pour voir sa définition.": "单词本里没有这个词。点击“搜索”查看释义。",
+    "Londres": "伦敦",
+    "Pékin": "北京",
+    "Madrid": "马德里",
+    "Rome": "罗马",
+    "Paris": "巴黎",
+    "Montréal": "蒙特利尔",
+    "Berlin": "柏林"
 }

@@ -1,4 +1,5 @@
 import type { MontrealPage } from './montreal-banner';
+import { CityLandmark } from './study-city';
 const roofs = [218, 193, 207, 225, 231, 235, 238, 226, 188, 209, 165, 181, 151, 185, 201, 176, 198, 161, 143, 177, 162, 171, 149];
 const pines = [
     [0, 194, 1.6],
@@ -94,13 +95,13 @@ function Landscape({ page }: { page: MontrealPage }) {
     );
 }
 
-export function MontrealSky({ page, panorama = false }: { page: MontrealPage; panorama?: boolean }) {
+export function MontrealSky({ page, panorama = false, city }: { page: MontrealPage; panorama?: boolean; city?: string }) {
     return (
         <svg
             aria-hidden="true"
             className="montreal-sky"
             preserveAspectRatio={page === 'home' && !panorama ? 'xMidYMax slice' : 'none'}
-            viewBox={panorama ? "0 138 412 137" : "0 135 412 182"}
+            viewBox={panorama ? '0 138 412 137' : '0 135 412 182'}
             xmlns="http://www.w3.org/2000/svg"
         >
             <defs>
@@ -138,6 +139,7 @@ export function MontrealSky({ page, panorama = false }: { page: MontrealPage; pa
                 <path d="M-10 172h98M174 187h53M324 134h104" stroke="white" strokeWidth="2" strokeLinecap="round" />
             </g>
             <Landscape page={page} />
+            {page === 'home' && <CityLandmark city={city} />}
             {pines
                 .filter(([x]) => x !== 239 || (page !== 'words' && page !== 'practice'))
                 .map(([x, y, k]) => (

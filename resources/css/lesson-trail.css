@@ -221,17 +221,107 @@
     padding: 1px 3px;
     overflow-wrap: anywhere;
 }
-.trail-review {
-    display: flex;
-    min-height: 48px;
-    align-items: center;
-    justify-content: center;
+.study-shortcuts {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 8px;
-    margin: 16px auto 0;
-    border-radius: 16px;
+    margin-top: 16px;
+}
+.study-key {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    line-height: 1.2;
+    padding: 10px 3px 6px;
+    border-radius: 15px;
+    background: linear-gradient(to bottom, var(--card), color-mix(in srgb, var(--primary) 4%, var(--card)));
     border: 1px solid var(--border);
-    font-size: 14px;
+    box-shadow: 0 3px 0 var(--border);
+    font-size: 13px;
     font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.study-key:hover {
+    border-color: var(--primary);
+}
+.study-key:active {
+    translate: 0 2px;
+    box-shadow: 0 1px 0 var(--border);
+}
+.study-count {
+    position: absolute;
+    top: -5px;
+    left: 85%;
+    padding: 2px 4px;
+    font-size: 11px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+@media (max-height: 760px) {
+    .trail-bend {
+        height: 215px;
+    }
+    .trail-line {
+        height: 160px;
+    }
+    .stop-0 {
+        top: 47px;
+    }
+    .stop-1 {
+        top: 126px;
+    }
+    .trail-friend {
+        top: 25px;
+        width: 37%;
+    }
+    .trail-focus {
+        margin: 13px auto 10px;
+    }
+    .trail-stop .trail-disc {
+        width: 52px;
+        height: 45px;
+    }
+}
+@media (max-height: 660px) and (max-width: 767px) {
+    .lesson-trail .trail-bend {
+        height: 100px;
+    }
+    .trail-line,
+    .trail-stop {
+        display: none;
+    }
+    .trail-friend,
+    .trail-map[data-links] .trail-friend {
+        width: 92px;
+        top: 4px;
+        right: 4%;
+    }
+    .trail-map {
+        display: grid;
+        grid-template-columns: 62% 38%;
+        align-items: center;
+    }
+    .trail-focus {
+        font-size: 13px;
+    }
+    .study-shortcuts {
+        margin-top: 24px;
+    }
+    .trail-start .trail-disc {
+        width: 65px;
+        height: 57px;
+    }
+    .trail-start .pp-icon {
+        width: 32px;
+    }
+    .trail-bubble {
+        padding: 8px 10px;
+        font-size: 14px;
+    }
 }
 @media (prefers-reduced-motion: no-preference) {
     .trail-start:hover .trail-disc {

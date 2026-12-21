@@ -315,3 +315,16 @@
         transform: scale(0.98);
     }
 }
+
+/* Le même relief pour les boutons de validation et les liens d’action. */
+:where(button, a, [role='button']).bg-primary.text-primary-foreground:not(:disabled,[aria-disabled='true'],.rounded-full,[aria-pressed],[role='tab']) {
+    background-image: linear-gradient(170deg, #ffffff16, transparent 56%, #0000000a);
+    box-shadow: inset 0 1px 0 #ffffff40, inset 0 -3px 0 color-mix(in srgb, var(--primary) 68%, black);
+}
+:where(button, a, [role='button']).bg-primary.text-primary-foreground:not(:disabled,[aria-disabled='true'],.rounded-full,[aria-pressed],[role='tab']):active {
+    background-image:linear-gradient(#0000000c,#0000000c);
+    box-shadow:inset 0 2px 0 #0002;
+}
+@media(prefers-reduced-motion:no-preference){
+    :where(button, a, [role='button']).bg-primary.text-primary-foreground:not(:disabled,[aria-disabled='true'],.rounded-full,[aria-pressed],[role='tab']):active {translate:0 2px;}
+}

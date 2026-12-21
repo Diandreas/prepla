@@ -6,5 +6,12 @@
     "Obtiens au moins {seuil} % pour passer au niveau {niveau}.": "Consigue al menos un {seuil} % para pasar al nivel {niveau}.",
     "Chercher un mot": "Buscar una palabra",
     "Audio indisponible.": "Audio no disponible.",
-    "Ce mot ne figure pas dans ton carnet. Touche « Chercher » pour voir sa définition.": "Esta palabra no está en tu lista. Pulsa «Buscar» para ver su definición."
+    "Ce mot ne figure pas dans ton carnet. Touche « Chercher » pour voir sa définition.": "Esta palabra no está en tu lista. Pulsa «Buscar» para ver su definición.",
+    "Londres": "Londres",
+    "Pékin": "Pekín",
+    "Madrid": "Madrid",
+    "Rome": "Roma",
+    "Paris": "París",
+    "Montréal": "Montreal",
+    "Berlin": "Berlín"
 }
