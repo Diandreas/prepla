@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, Gift, KeyRound, LayoutGrid, Palette } from 'lucide-react';
+import { ArrowLeft, Gift, KeyRound, LayoutGrid, Palette } from '@/components/prepla-icons';
 import type { MenusDisponibles } from '@/types';
 import { useT } from '@/lib/i18n/traduire';
 

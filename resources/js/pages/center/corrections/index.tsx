@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { ClipboardCheck, Search, SlidersHorizontal } from 'lucide-react';
+import { ClipboardCheck, Search, SlidersHorizontal } from '@/components/prepla-icons';
 import { useMemo, useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { AvatarInitiales, EtatVide } from '@/components/center/liste-centre';

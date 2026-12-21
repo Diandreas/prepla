@@ -4,7 +4,7 @@ import AppLayout from '@/layouts/app-layout';
 import { appel } from '@/lib/cours-api';
 import { instanceCourante } from '@/lib/instance';
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Download, ExternalLink, Eye, EyeOff, Lock, Mic, RotateCw, Square, Video, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Download, ExternalLink, Eye, EyeOff, Lock, Mic, RotateCw, Square, Video, X } from '@/components/prepla-icons';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

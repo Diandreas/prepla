@@ -3,8 +3,8 @@ import AppLayout from '@/layouts/app-layout';
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
     ArrowLeft, BookA, CheckCircle2, ChevronRight, Circle, CircleDot, Clock, File, FileText, Headphones, Link2, ListChecks, Lock, Mic, PenLine, Play, PlayCircle, StickyNote, Target, Video,
-    type LucideIcon,
-} from 'lucide-react';
+    type IconComponent as IconComponentType,
+} from '@/components/prepla-icons';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { LIBELLES } from './seance';
@@ -37,7 +37,7 @@ export interface ParcoursEleve {
 }
 
 /** Une icone par type de bloc, pour resumer une seance sans phrase. */
-export const ICONES: Record<string, LucideIcon> = {
+export const ICONES: Record<string, IconComponentType> = {
     consigne: StickyNote, texte: FileText, vocabulaire: BookA, video: PlayCircle, audio: Headphones, audio_texte: Headphones, document: File,
     exercice: Target, quiz: ListChecks, ecrit: PenLine, oral: Mic, lien: Link2, live: Video,
 };

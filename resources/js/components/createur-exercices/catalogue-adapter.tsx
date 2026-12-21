@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Copy } from 'lucide-react';
+import { Copy } from '@/components/prepla-icons';
 import { useEffect, useMemo, useState } from 'react';
 import { libelleDuType, libelleExercice, NIVEAUX, type LigneExercice } from '@/lib/createur-exercices';
 import { useT } from '@/lib/i18n/traduire';

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
 import { Head, useForm } from '@inertiajs/react';
-import { Plus, Route } from 'lucide-react';
+import { Plus, Route } from '@/components/prepla-icons';
 import { useState } from 'react';
 
 interface Ligne { id: number; titre: string; statut: 'brouillon' | 'publie'; classe: string | null; classroom_id: number | null; seances: number; modifie_le: string | null }

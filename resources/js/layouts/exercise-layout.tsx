@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { X } from 'lucide-react';
+import { X } from '@/components/prepla-icons';
 import { createContext, PropsWithChildren, useContext, useMemo, useState } from 'react';
 import { useApparenceEnregistree } from '@/hooks/use-appearance';
 

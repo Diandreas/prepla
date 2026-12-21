@@ -4,7 +4,7 @@ import { MiseEnPageReleves, selectFiltre } from '@/components/onglets-releves';
 import { Button } from '@/components/ui/button';
 import { dateHeure } from '@/lib/suivi';
 import { Link, router } from '@inertiajs/react';
-import { ChevronRight, Download } from 'lucide-react';
+import { ChevronRight, Download } from '@/components/prepla-icons';
 
 interface LigneActifs {
     centre_id: number;

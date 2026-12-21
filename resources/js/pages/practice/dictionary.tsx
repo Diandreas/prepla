@@ -3,13 +3,10 @@ import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
 import { Head, router } from '@inertiajs/react';
 import axios from 'axios';
-import { ChevronDown, Headphones, Search, Sparkles } from 'lucide-react';
+import { PreplaIcon, ChevronDown, Headphones, Search, Sparkles } from '@/components/prepla-icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-function Icon({ name, size = 20, className }: { name: string; size?: number; className?: string }) {
-    return <img src={`/icons/${name}.png`} alt="" width={size} height={size} className={className} style={{ objectFit: 'contain' }} />;
-}
 
 interface Word {
     id: number;
@@ -201,7 +198,7 @@ export default function Dictionary({ words, reviewableCount, language }: Props) 
                 {masteredWords.length > 0 && (
                     <details open={!!searchTerm || learningWords.length === 0} className="group mt-2">
                         <summary className="hover:bg-muted/50 focus-visible:ring-ring flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-2 focus-visible:ring-2 [&::-webkit-details-marker]:hidden">
-                            <Icon name="check-circle" size={16} />
+                            <PreplaIcon name="check-circle" size={16} />
                             <h2 className="text-xs font-bold tracking-wider text-green-700 uppercase dark:text-green-300">
                                 {tr('Retenus après révision ({n})', { n: masteredWords.length })}
                             </h2>

@@ -1,3 +1,4 @@
+import * as PP from '@/components/prepla-icons';
 import { instanceCourante } from '@/lib/instance';
 import { Link, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
@@ -44,10 +45,7 @@ function LangSwitcher({ id }: { id: string }) {
                 }}
             >
                 {current.label}
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-                    style={{ transition: 'transform 0.2s ease', transform: open ? 'rotate(180deg)' : 'none' }} aria-hidden="true">
-                    <path d="M6 9l6 6 6-6" />
-                </svg>
+                <PP.ChevronDown size={10} style={{ transition: 'transform 0.2s ease', transform: open ? 'rotate(180deg)' : 'none' }} />
             </button>
 
             {open && (
@@ -102,13 +100,9 @@ function BoutonTheme() {
             }}
         >
             {sombre ? (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={T.gold} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" />
-                </svg>
+                <PP.Sun size={16} variant="brand" />
             ) : (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={T.ink} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                </svg>
+                <PP.Moon size={16} variant="brand" />
             )}
         </button>
     );

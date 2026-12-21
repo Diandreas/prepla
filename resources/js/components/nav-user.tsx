@@ -1,3 +1,4 @@
+import { PreplaIcon } from '@/components/prepla-icons';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar';
 import { UserInfo } from '@/components/user-info';
@@ -18,7 +19,7 @@ export function NavUser() {
                     <DropdownMenuTrigger asChild>
                         <SidebarMenuButton size="lg" aria-label={auth.user.name} tooltip={auth.user.name} className="text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent group">
                             <UserInfo user={auth.user} />
-                            <img src="/icons/chevron-down.png" alt="" width={16} height={16} style={{ objectFit: 'contain' }} className="ml-auto" />
+                            <PreplaIcon name="chevron-down" size={16} className="ml-auto" />
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent

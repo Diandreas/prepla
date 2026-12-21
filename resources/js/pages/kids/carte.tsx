@@ -1,6 +1,6 @@
 import { instanceCourante } from '@/lib/instance';
 import { Link } from '@inertiajs/react';
-import { Lock, Star } from 'lucide-react';
+import { Lock, Star } from '@/components/prepla-icons';
 import { useState } from 'react';
 import KidsLayout, { Drapeau, type ProfilEnfant, Renard, TXT, Visuel } from '@/layouts/kids-layout';
 

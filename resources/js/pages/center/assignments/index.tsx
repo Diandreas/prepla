@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { AlarmClock, CalendarClock, CheckCircle2, ClipboardList, Plus, Users } from 'lucide-react';
+import { AlarmClock, CalendarClock, CheckCircle2, ClipboardList, Plus, Users } from '@/components/prepla-icons';
 import { useMemo } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';

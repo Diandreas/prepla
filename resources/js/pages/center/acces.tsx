@@ -6,7 +6,7 @@ import { AvatarInitiales } from '@/components/center/liste-centre';
 import { champ, FeuilleBas, Ligne as LigneListe, LigneVide, Liste, MenuActions, Section, Tuile, Tuiles } from '@/components/center/mobile-ui';
 import { supportWhatsappUrl } from '@/lib/contact';
 import { Button } from '@/components/ui/button';
-import { KeyRound } from 'lucide-react';
+import { KeyRound } from '@/components/prepla-icons';
 import { useT, type Vars } from '@/lib/i18n/traduire';
 
 interface Acces { id: number; du: string; au: string; en_cours: boolean }

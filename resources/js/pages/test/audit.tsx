@@ -2,7 +2,7 @@ import { AiChatFeedback } from '@/components/exercises/ai-chat-feedback';
 import type { composantDuLecteur } from '@/components/exercises/exercise-player';
 import AppLayout from '@/layouts/app-layout';
 import { Head } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight, CheckCircle2, Code2, MessageCircle, RotateCcw, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Code2, MessageCircle, RotateCcw, XCircle } from '@/components/prepla-icons';
 import { useState } from 'react';
 
 // --- Import all exercise components ---

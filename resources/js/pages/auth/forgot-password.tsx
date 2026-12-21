@@ -1,3 +1,4 @@
+import { PreplaIcon } from '@/components/prepla-icons';
 // Components
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
@@ -46,7 +47,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 </div>
 
                 <Button className={AUTH_BUTTON} disabled={processing} data-cta>
-                    {processing && <img src="/icons/loader.png" alt="" className="animate-spin" width={16} height={16} style={{ objectFit: 'contain' }} />}
+                    {processing && <PreplaIcon name="loader" size={16} className="animate-spin" variant="ink" />}
                     Envoyer le lien
                 </Button>
 

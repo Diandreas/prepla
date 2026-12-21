@@ -1,3 +1,4 @@
+import AppLogoIcon from './app-logo-icon';
 import { usePage } from '@inertiajs/react';
 import type { Instance, Marque } from '@/types';
 import { useT } from '@/lib/i18n/traduire';
@@ -67,12 +68,7 @@ function LogoPrePla() {
         <>
             <div className="flex aspect-square size-9 items-center justify-center rounded-lg overflow-hidden shrink-0"
                 style={{ background: 'linear-gradient(135deg, #ffffff, #e7f2ff)' }}>
-                <img
-                    src="/icons/logo.png?v=4"
-                    alt="PrePla Logo"
-                    className="h-7 w-7"
-                    style={{ objectFit: 'contain' }}
-                />
+                <AppLogoIcon className="size-7" />
             </div>
             <div className="ml-1 grid flex-1 text-left leading-tight">
                 <span className="truncate font-bold tracking-tight" style={{ fontSize: '0.95rem', letterSpacing: '-0.01em' }}>

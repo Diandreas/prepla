@@ -1,6 +1,6 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import axios from 'axios';
-import { Plus, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Plus, Search, SlidersHorizontal, X } from '@/components/prepla-icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { BarreActionBas, champ, FeuilleBas, libelle, LienRetour, Liste, LigneVide, Onglets, Section, zoneTexte } from '@/components/center/mobile-ui';

@@ -2,7 +2,7 @@ import { traduire, useT } from '@/lib/i18n/traduire';
 import { ilYA } from '@/lib/suivi';
 import { cheminCourbe, libelleSemaine, pointsCourbe, type Variation } from '@/lib/tableau-de-classe';
 import { cn } from '@/lib/utils';
-import { TrendingDown, TrendingUp, type LucideIcon } from 'lucide-react';
+import { TrendingDown, TrendingUp, type IconComponent as IconComponentType } from '@/components/prepla-icons';
 import type { ReactNode } from 'react';
 
 /*
@@ -89,7 +89,7 @@ export function Kpi({
     detail,
     tendance,
 }: {
-    icone: LucideIcon;
+    icone: IconComponentType;
     libelle: string;
     valeur: ReactNode;
     detail?: ReactNode;

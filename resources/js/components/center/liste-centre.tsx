@@ -1,7 +1,7 @@
 import { Illustration } from '@/components/illustration';
 import { instanceCourante } from '@/lib/instance';
 import { Link, router } from '@inertiajs/react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '@/components/prepla-icons';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { Drapeau } from '@/components/center/barre-classement';
 import { useT } from '@/lib/i18n/traduire';

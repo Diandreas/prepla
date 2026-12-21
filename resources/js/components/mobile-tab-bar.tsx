@@ -1,6 +1,6 @@
+import { PreplaIcon } from '@/components/prepla-icons';
 import { playSound } from '@/hooks/use-sound';
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, ChartNoAxesColumn, House, Puzzle, Sparkles, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 // `aussi` : d'autres adresses qui allument l'onglet (ex. les cours du centre
@@ -13,14 +13,6 @@ interface Tab {
     isCenter?: boolean;
     aussi?: string[];
 }
-
-const learnerIcons: Partial<Record<string, LucideIcon>> = {
-    home: House,
-    puzzle: Puzzle,
-    sparkles: Sparkles,
-    book: BookOpen,
-    statistics: ChartNoAxesColumn,
-};
 
 const LEARNER_TABS: Tab[] = [
     { labelKey: 'sidebar.home', href: '/dashboard', icon: 'home' },
@@ -48,13 +40,13 @@ const STUDENT_BASE_TABS: Tab[] = [
 // les seances) n'etaient joignables que par le menu lateral. Ils prennent la
 // place de « Résultats », qui reste dans le menu et a un geste depuis l'accueil.
 const STUDENT_TABS: Tab[] = STUDENT_BASE_TABS.map((tab) =>
-    tab.href === '/results' ? { labelKey: 'sidebar.my_courses', label: 'Mes cours', href: '/mes-cours', icon: 'book' } : tab,
+    tab.href === '/results' ? { labelKey: 'sidebar.my_courses', label: 'Mes cours', href: '/mes-cours', icon: 'courses' } : tab,
 );
 // Parcours créé par le centre : « Mon parcours » à la place de « Pratiquer », et
 // « Mes mots » à la place des Outils IA, qui lui sont fermés.
 const STUDENT_CENTRE_TABS: Tab[] = STUDENT_BASE_TABS.map((tab) =>
     tab.href === '/practice'
-        ? { labelKey: 'sidebar.my_path', label: 'Mon parcours', href: '/mon-parcours', icon: 'puzzle', aussi: ['/mes-cours'] }
+        ? { labelKey: 'sidebar.my_path', label: 'Mon parcours', href: '/mon-parcours', icon: 'route', aussi: ['/mes-cours'] }
         : tab.href === '/ai-tools'
           ? { labelKey: 'sidebar.my_words', label: 'Mes mots', href: '/dictionary', icon: 'book' }
           : tab,
@@ -132,7 +124,6 @@ export function MobileTabBar() {
             <div className="flex h-[var(--app-tabbar-h)] items-stretch justify-around px-0.5">
                 {tabs.map((tab) => {
                     const isActive = tab.href === actif;
-                    const Icon = tabs === LEARNER_TABS ? learnerIcons[tab.icon] : undefined;
 
                     return (
                         <Link
@@ -146,15 +137,7 @@ export function MobileTabBar() {
                         >
                             {/* L'icone seule, sans tuile : la pastille de l'onglet actif suffit. */}
                             <span className="app-mobile-icon" aria-hidden="true">
-                                {Icon ? (
-                                    <Icon
-                                        size={21}
-                                        strokeWidth={isActive ? 2.4 : 1.9}
-                                        className={isActive ? 'text-primary' : 'text-muted-foreground'}
-                                    />
-                                ) : (
-                                    <img src={`/icons/${tab.icon}.png`} alt="" width={24} height={24} className="h-6 w-6 object-contain" />
-                                )}
+                                <PreplaIcon name={tab.icon} size={25} />
                             </span>
                             <span className="app-mobile-label text-muted-foreground max-w-full truncate text-xs leading-tight font-semibold tracking-tight">
                                 {t(tab.labelKey, tab.label ?? tab.labelKey)}

@@ -5,7 +5,7 @@ import { AvatarInitiales } from '@/components/center/liste-centre';
 import { champ, FeuilleBas, Liste, Ligne, LigneInterrupteur, Section, TitrePage, TitreSection } from '@/components/center/mobile-ui';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { UserPlus } from 'lucide-react';
+import { UserPlus } from '@/components/prepla-icons';
 import { dateHeure, ilYA } from '@/lib/suivi';
 import { useT, type Vars } from '@/lib/i18n/traduire';
 

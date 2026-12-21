@@ -1,3 +1,4 @@
+import { PreplaIcon } from '@/components/prepla-icons';
 import { Head, Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { useT } from '@/lib/i18n/traduire';
@@ -76,7 +77,7 @@ export default function Achievements({ achievements, earnedIds }: Props) {
                                     <Illustration src={MEDAILLES[achievement.slug]} alt="" size={44} className={`mx-0 h-11 w-11 shrink-0 ${earned ? '' : 'opacity-60 grayscale'}`} />
                                 ) : (
                                     <div className={`flex size-11 shrink-0 items-center justify-center rounded-full ${earned ? 'bg-primary/10' : 'bg-muted'}`}>
-                                        <img src={earned ? '/icons/check-circle.png' : '/icons/shield.png'} alt="" width={20} height={20} style={{ objectFit: 'contain' }} className={earned ? '' : 'opacity-60 grayscale'} />
+                                        <PreplaIcon name={earned ? 'check-circle' : 'shield'} size={20} className={earned ? '' : 'opacity-60 grayscale'} />
                                     </div>
                                 )}
                                 <div className="min-w-0 flex-1">

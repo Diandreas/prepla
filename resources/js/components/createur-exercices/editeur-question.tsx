@@ -1,4 +1,4 @@
-import { AlertCircle, ArrowUp, CheckCircle2, ChevronDown, Plus, X } from 'lucide-react';
+import { AlertCircle, ArrowUp, CheckCircle2, ChevronDown, Plus, X } from '@/components/prepla-icons';
 import { useId, useState } from 'react';
 import {
     AlertDialog,

@@ -1,3 +1,4 @@
+import * as PP from '@/components/prepla-icons';
 import { useState } from 'react';
 import { useTts } from '@/hooks/use-tts';
 import { useT } from '@/lib/i18n/traduire';
@@ -136,9 +137,7 @@ export function IntegratedTask({ question, onAnswer, selectedAnswer, disabled, l
                                         isSpeaking ? 'bg-primary animate-pulse' : 'bg-muted'
                                     }`}
                                 >
-                                    <svg className="h-8 w-8 text-primary-foreground" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 8.5v7a4.49 4.49 0 002.5-3.5zM14 3.23v2.06a6.51 6.51 0 010 13.42v2.06A8.5 8.5 0 0014 3.23z" />
-                                    </svg>
+                                    <PP.Volume2 size={16} className="h-8 w-8 text-primary-foreground" />
                                 </div>
                                 <button
                                     onClick={isSpeaking ? stop : handlePlayAudio}

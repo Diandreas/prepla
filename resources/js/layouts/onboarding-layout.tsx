@@ -1,3 +1,4 @@
+import * as PP from '@/components/prepla-icons';
 import { instanceCourante } from '@/lib/instance';
 import { cn } from '@/lib/utils';
 import { Head, Link, usePage } from '@inertiajs/react';
@@ -42,9 +43,7 @@ const BACK_CLASS =
 
 function BackIcon() {
     return (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M15 18l-6-6 6-6" />
-        </svg>
+        <PP.ChevronLeft size={22} />
     );
 }
 

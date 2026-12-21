@@ -4,7 +4,7 @@ import { useT } from '@/lib/i18n/traduire';
 import { type BreadcrumbItem } from '@/types';
 import { Transition } from '@headlessui/react';
 import { Head, useForm } from '@inertiajs/react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from '@/components/prepla-icons';
 import { FormEventHandler, forwardRef, useRef, useState } from 'react';
 
 import { EnTeteRetour } from '@/components/entete-retour';

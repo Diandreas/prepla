@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import axios from 'axios';
-import { Download, FileUp, Upload } from 'lucide-react';
+import { Download, FileUp, Upload } from '@/components/prepla-icons';
 import { useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { Badge } from '@/components/ui/badge';

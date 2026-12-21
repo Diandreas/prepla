@@ -1,3 +1,5 @@
+import * as PP from '@/components/prepla-icons';
+import { PreplaIcon } from '@/components/prepla-icons';
 import { router } from '@inertiajs/react';
 import OnboardingLayout, { OnboardingCta } from '@/layouts/onboarding-layout';
 import PushNotificationToggle from '@/components/push-notification-toggle';
@@ -23,17 +25,6 @@ function FlagImg({ flag, size = 20 }: { flag: string; size?: number }) {
     return <span>{flag}</span>;
 }
 
-// Custom icon component using icons from /public/icons
-function CustomIcon({ name, className, style }: { name: string; className?: string; style?: React.CSSProperties }) {
-    return (
-        <img
-            src={`/icons/${name}.png`}
-            alt=""
-            className={className || 'h-5 w-5'}
-            style={{ objectFit: 'contain', ...style }}
-        />
-    );
-}
 
 interface FocusArea {
     skill: string;
@@ -203,7 +194,7 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                 ) : (
                     <div className={`flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-2xl text-white animate-in zoom-in-75 duration-500 ${color}`}>
                         {level === 'A0' ? (
-                            <CustomIcon name="rocket" className="h-9 w-9" style={{ filter: 'brightness(0) invert(1)' }} />
+                            <PreplaIcon name="rocket" className="h-9 w-9 text-white" variant="ink" />
                         ) : (
                             <span className="text-3xl font-bold tracking-tight">{level}</span>
                         )}
@@ -252,7 +243,7 @@ export default function Result({ profile, exam, program: initialProgram }: Props
             )}
 
             <div className="mt-2 flex items-center gap-2 rounded-xl bg-muted px-3.5 py-3">
-                <CustomIcon name="flame" className="h-5 w-5 shrink-0" />
+                <PreplaIcon name="flame" className="h-5 w-5 shrink-0" />
                 <p className="text-[15px] font-semibold">
                     {level === 'A0' ? t('Objectif : premiers pas vers A1') : t('Objectif : niveau {niveau}', { niveau: targetLevel })}
                 </p>
@@ -282,9 +273,7 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                         className="flex min-h-11 w-full items-center justify-between rounded-xl px-1 text-[15px] font-semibold text-primary"
                     >
                         {detail ? t('Masquer le détail') : t('Voir le détail de ton programme')}
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`transition-transform duration-200 ${detail ? 'rotate-180' : ''}`}>
-                            <path d="M6 9l6 6 6-6" />
-                        </svg>
+                        <PP.ChevronDown size={18} className={`transition-transform duration-200 ${detail ? 'rotate-180' : ''}`} />
                     </button>
 
                     {detail && program && (
@@ -295,7 +284,7 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                                     <ul className="space-y-1.5">
                                         {program.strengths.map((st, i) => (
                                             <li key={i} className="flex items-start gap-2 text-[15px]">
-                                                <CustomIcon name="check-circle" className="mt-0.5 h-4 w-4 shrink-0" />
+                                                <PreplaIcon name="check-circle" className="mt-0.5 h-4 w-4 shrink-0" />
                                                 {st}
                                             </li>
                                         ))}
@@ -311,7 +300,7 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                                             <li key={area.skill} className="px-3.5 py-2.5">
                                                 <div className="flex items-center justify-between gap-2">
                                                     <span className="flex items-center gap-2 text-[15px] font-semibold">
-                                                        <CustomIcon name={skillIcons[area.skill] ?? 'book'} className="h-4 w-4 dark:invert" />
+                                                        <PreplaIcon name={skillIcons[area.skill] ?? 'book'} className="h-4 w-4" />
                                                         {skillLabels[area.skill] ? t(skillLabels[area.skill]) : area.skill}
                                                     </span>
                                                     <span className={`rounded-full px-2 py-0.5 text-[12px] font-medium ${priorityBadge[area.priority] ?? ''}`}>{t(area.priority)}</span>
@@ -329,7 +318,7 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                                         {Object.entries(program.weekly_plan).map(([skill, count]) => (
                                             <div key={skill} className="flex items-center gap-2.5 rounded-xl bg-muted px-3 py-2.5">
-                                                <CustomIcon name={skillIcons[skill] ?? 'book'} className="h-5 w-5 shrink-0 dark:invert" />
+                                                <PreplaIcon name={skillIcons[skill] ?? 'book'} className="h-5 w-5 shrink-0" />
                                                 <span className="min-w-0">
                                                     <span className="block text-lg leading-none font-bold">{count}</span>
                                                     <span className="block text-[12px] text-muted-foreground">{skillLabels[skill] ? t(skillLabels[skill]) : skill}</span>

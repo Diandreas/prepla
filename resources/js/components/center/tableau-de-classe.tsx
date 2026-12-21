@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import axios from 'axios';
-import { CalendarCheck, ClipboardCheck, Flame, RefreshCw, TrendingDown, TrendingUp, Trophy } from 'lucide-react';
+import { CalendarCheck, ClipboardCheck, Flame, RefreshCw, TrendingDown, TrendingUp, Trophy } from '@/components/prepla-icons';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Section, Tuile } from '@/components/center/mobile-ui';

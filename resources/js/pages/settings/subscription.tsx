@@ -1,3 +1,5 @@
+import * as PP from '@/components/prepla-icons';
+import { PreplaIcon } from '@/components/prepla-icons';
 import { Illustration } from '@/components/illustration';
 import { EtatOffreGratuite } from '@/components/offre-gratuite';
 import type { SharedData } from '@/types';
@@ -169,7 +171,7 @@ export default function Subscription({
 
             <CardHeader>
                 <div className="mb-1 flex items-center gap-1.5 text-xs font-bold tracking-wide text-amber-800 uppercase dark:text-amber-300">
-                    <img src="/icons/star.png" alt="" width={12} height={12} style={{ objectFit: 'contain' }} />
+                    <PreplaIcon name="star" size={12} />
                     {t('Recommandé')}
                 </div>
                 <CardTitle className="text-2xl font-black">{instanceCourante().nom} Plus</CardTitle>
@@ -204,14 +206,7 @@ export default function Subscription({
                 <div className="bg-border mb-2 h-px" />
                 {features.map((f, i) => (
                     <div key={i} className="flex gap-2 text-sm font-medium">
-                        <img
-                            src="/icons/check-circle.png"
-                            alt=""
-                            width={16}
-                            height={16}
-                            style={{ objectFit: 'contain' }}
-                            className="mt-0.5 shrink-0"
-                        />
+                        <PreplaIcon name="check-circle" size={16} className="mt-0.5 shrink-0" />
                         <span>{t(f)}</span>
                     </div>
                 ))}
@@ -440,9 +435,7 @@ export default function Subscription({
                         <ul className="mt-2 space-y-2">
                             {features.map((f) => (
                                 <li key={f} className="flex gap-2.5 text-[15px]">
-                                    <svg className="text-primary mt-0.5 h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                                        <path d="M5 12.5l4.5 4.5L19 7.5" />
-                                    </svg>
+                                    <PP.Check size={16} className="text-primary mt-0.5 h-5 w-5 shrink-0" />
                                     <span>{t(f)}</span>
                                 </li>
                             ))}

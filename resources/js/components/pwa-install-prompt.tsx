@@ -1,6 +1,6 @@
 import { avecMarque, instanceCourante } from '@/lib/instance';
 import { usePwaInstall } from '@/hooks/use-pwa-install';
-import { Download, Share, X } from 'lucide-react';
+import { Download, Share, X } from '@/components/prepla-icons';
 
 export function PwaInstallPrompt() {
     const { shouldShow, showIosPrompt, install, dismiss } = usePwaInstall();

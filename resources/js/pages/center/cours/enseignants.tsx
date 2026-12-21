@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
 import { Head } from '@inertiajs/react';
-import { AlertTriangle, CheckCircle2, Minus } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Minus } from '@/components/prepla-icons';
 import { LienRetour, Liste, Ligne, LigneVide, Section } from '@/components/center/mobile-ui';
 
 interface Seance { id: number; parcours: string; titre: string; prevue: string | null; faite_le: string | null; faite_par: string | null; en_retard: boolean }

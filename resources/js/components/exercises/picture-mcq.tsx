@@ -1,4 +1,4 @@
-import { Check, X } from 'lucide-react';
+import { Check, X } from '@/components/prepla-icons';
 import { useState } from 'react';
 import { ChoiceOption, lettreDuChoix, verdictDuChoix } from './choice-option';
 import { normalizeOptions } from './normalize-options';

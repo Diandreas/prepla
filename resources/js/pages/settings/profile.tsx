@@ -45,7 +45,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useInitials } from '@/hooks/use-initials';
 import AppLayout from '@/layouts/app-layout';
-import { ChevronRight, LockKeyhole, LogOut, Moon, Star, User } from 'lucide-react';
+import { PreplaIcon, ChevronRight, LockKeyhole, LogOut, Moon, Star, User } from '@/components/prepla-icons';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -460,13 +460,7 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
                             {liensPlus.map((l) => {
                                 const contenu = (
                                     <>
-                                        <img
-                                            src={`/icons/${l.icone}.png`}
-                                            alt=""
-                                            width={22}
-                                            height={22}
-                                            className="size-[22px] shrink-0 object-contain"
-                                        />
+                                        <PreplaIcon name={l.icone} size={22} className="size-[22px] shrink-0" />
                                         <span className="text-foreground min-w-0 flex-1 text-[15px] font-medium">{l.titre}</span>
                                         <ChevronRight className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
                                     </>

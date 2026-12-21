@@ -1,0 +1,40 @@
+/* Palette du P plié et de son cube. Une seule grille, deux usages. */
+.pp-icon {
+    --pp-navy: currentColor;
+    --pp-blue: currentColor;
+    --pp-sky: currentColor;
+    --pp-ice: var(--pp-cut, var(--background));
+    --pp-gold: currentColor;
+    --pp-honey: currentColor;
+    flex-shrink: 0;
+}
+:where(.bg-primary, .bg-destructive, .text-primary-foreground, .text-white, .montreal) .pp-icon--ink,
+.pp-icon--ink:where(.text-primary-foreground, .text-white) {
+    --pp-ice: var(--primary);
+}
+.pp-icon--brand {
+    --pp-navy: #0a397c;
+    --pp-blue: #1467cc;
+    --pp-sky: #40b6f7;
+    --pp-ice: #effaff;
+    --pp-gold: #f59200;
+    --pp-honey: #ffcb4c;
+}
+.dark .pp-icon--brand {
+    --pp-navy: #368ae4;
+    --pp-blue: #69b6ff;
+    --pp-sky: #b2e6ff;
+    --pp-ice: #0d3056;
+    --pp-gold: #ffa51c;
+    --pp-honey: #ffdd77;
+}
+@media (forced-colors: active) {
+    .pp-icon.pp-icon {
+        --pp-navy: currentColor;
+        --pp-blue: currentColor;
+        --pp-sky: currentColor;
+        --pp-ice: Canvas;
+        --pp-gold: currentColor;
+        --pp-honey: currentColor;
+    }
+}

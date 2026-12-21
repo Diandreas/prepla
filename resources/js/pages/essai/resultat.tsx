@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { CheckCircle2, ChevronDown, X, XCircle } from 'lucide-react';
+import { CheckCircle2, ChevronDown, X, XCircle } from '@/components/prepla-icons';
 import { Fragment, type ReactNode } from 'react';
 import { Renard } from '@/components/renard';
 import { useApparenceEnregistree } from '@/hooks/use-appearance';

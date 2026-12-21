@@ -17,12 +17,12 @@ import {
     Sparkles,
     Upload,
     X,
-    type LucideIcon,
-} from 'lucide-react';
+    type IconComponent as IconComponentType,
+} from '@/components/prepla-icons';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '@/lib/i18n/traduire';
 
-const actionIcons: Record<string, LucideIcon> = {
+const actionIcons: Record<string, IconComponentType> = {
     'alert-circle': AlertCircle,
     'arrow-right': ArrowRight,
     'check-circle': CheckCircle2,

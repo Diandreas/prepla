@@ -1,6 +1,6 @@
 import { instanceCourante } from '@/lib/instance';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowLeft, Lock, Star } from 'lucide-react';
+import { ArrowLeft, Lock, Star } from '@/components/prepla-icons';
 import * as Flags from 'country-flag-icons/react/3x2';
 import { type ReactNode, useMemo, useState } from 'react';
 

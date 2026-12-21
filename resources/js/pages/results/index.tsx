@@ -7,7 +7,7 @@ import { useT } from '@/lib/i18n/traduire';
 import { instanceCourante } from '@/lib/instance';
 import type { ExerciseAttempt, UserProfile } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowRight, ChevronRight, History, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronRight, History, Sparkles } from '@/components/prepla-icons';
 
 interface SkillStat {
     count: number;

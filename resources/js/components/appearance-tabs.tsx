@@ -1,7 +1,7 @@
 import { Appearance, useAppearance } from '@/hooks/use-appearance';
 import { useT } from '@/lib/i18n/traduire';
 import { cn } from '@/lib/utils';
-import { Check } from 'lucide-react';
+import { PreplaIcon, Check } from '@/components/prepla-icons';
 
 const CHOIX: { value: Appearance; icon: string; label: string }[] = [
     { value: 'light', icon: 'sun', label: 'Clair' },
@@ -30,7 +30,7 @@ export default function AppearanceToggleTab({ className = '' }: { className?: st
                         onClick={() => updateAppearance(value)}
                         className="hover:bg-muted/50 focus-visible:ring-ring flex min-h-14 w-full items-center gap-3 px-4 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
                     >
-                        <img src={`/icons/${icon}.png`} alt="" width={22} height={22} className="h-[22px] w-[22px] shrink-0 object-contain" />
+                        <PreplaIcon name={icon} size={22} className="h-[22px] w-[22px] shrink-0" />
                         <span className={cn('min-w-0 flex-1 text-[15px]', actif ? 'text-foreground font-bold' : 'text-foreground font-medium')}>{t(label)}</span>
                         <span
                             aria-hidden="true"

@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { FileCheck2, Plus } from 'lucide-react';
+import { FileCheck2, Plus } from '@/components/prepla-icons';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import { EnTetePage, EtatVide } from '@/components/center/liste-centre';

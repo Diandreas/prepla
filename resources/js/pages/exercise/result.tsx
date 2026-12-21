@@ -10,7 +10,7 @@ import type { ExerciseAttempt } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { libelleDuType } from '@/lib/createur-exercices';
 import { useT } from '@/lib/i18n/traduire';
-import { ArrowLeft, ArrowRight, CheckCircle2, X, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, X, XCircle } from '@/components/prepla-icons';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -401,6 +401,9 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
         actionPrincipale = { label: tr('Retour au parcours'), href: '/dashboard' };
     }
     const reussies = feedback.filter((item) => item.correct).length;
+    const [filtreTentative, setFiltreTentative] = useState<number | null>(null);
+    const mixte = reussies > 0 && reussies < feedback.length;
+    const erreursSeules = mixte && filtreTentative === attempt.id;
     const fermer = nodeProgress ? '/dashboard' : exercise?.exam_id ? `/practice/${exercise.exam_id}` : '/practice';
 
     return (
@@ -512,11 +515,20 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
 
                 {/* Question review */}
                 <section className="space-y-2" aria-labelledby="revoir-reponses" style={stagger(3)}>
-                    <h2 id="revoir-reponses" className="text-muted-foreground px-1 pt-1 text-xs font-bold tracking-wider uppercase">
-                        {tr('Comprendre tes réponses')}
-                    </h2>
+                    <div className="flex flex-wrap items-center justify-between gap-1">
+                        <h2 id="revoir-reponses" className="text-muted-foreground px-1 text-xs font-bold tracking-wider uppercase">
+                            {tr('Comprendre tes réponses')}
+                        </h2>
+                        {mixte && (
+                            <button type="button" className="text-primary-texte hover:bg-primary/5 min-h-11 rounded-xl px-2 text-sm font-bold"
+                                onClick={() => setFiltreTentative(erreursSeules ? null : attempt.id)}>
+                                {erreursSeules ? tr('Tout voir') : tr('À revoir') + ' (' + (feedback.length - reussies) + ')'}
+                            </button>
+                        )}
+                    </div>
                     {ttsError && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">{ttsError}</p>}
                     {feedback.map((item, i) => {
+                        if (erreursSeules && item.correct) return null;
                         const question = questions.find((q) => q.id === item.question_id) ?? questions[i];
                         const expectedAnswer = readableAnswer(item.correct_answer, question?.options);
                         const givenAnswer = readableAnswer(attempt.answers?.[item.question_id], question?.options);

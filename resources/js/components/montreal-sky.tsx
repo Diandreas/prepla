@@ -94,13 +94,13 @@ function Landscape({ page }: { page: MontrealPage }) {
     );
 }
 
-export function MontrealSky({ page }: { page: MontrealPage }) {
+export function MontrealSky({ page, panorama = false }: { page: MontrealPage; panorama?: boolean }) {
     return (
         <svg
             aria-hidden="true"
             className="montreal-sky"
-            preserveAspectRatio={page === 'home' ? 'xMidYMax slice' : 'none'}
-            viewBox="0 135 412 182"
+            preserveAspectRatio={page === 'home' && !panorama ? 'xMidYMax slice' : 'none'}
+            viewBox={panorama ? "0 138 412 137" : "0 135 412 182"}
             xmlns="http://www.w3.org/2000/svg"
         >
             <defs>
@@ -130,8 +130,8 @@ export function MontrealSky({ page }: { page: MontrealPage }) {
             </g>
             <g className="orb">
                 <circle cx="245" cy="188" r="105" fill="url(#mt-g)" />
-                <ellipse cx="245" cy="188" rx={page === 'home' ? 22 : 17} ry="22" fill="var(--mt-sun)" />
-                <ellipse className="mooncut" cx="253" cy="181" rx={page === 'home' ? 21 : 17} ry="21" fill="#34357c" />
+                <ellipse cx="245" cy="188" rx={page === 'home' && !panorama ? 22 : 17} ry="22" fill="var(--mt-sun)" />
+                <ellipse className="mooncut" cx="253" cy="181" rx={page === 'home' && !panorama ? 21 : 17} ry="21" fill="#34357c" />
             </g>
             <g className="cloud" fill="#fff" opacity=".43">
                 <path d="M-35 161q25-6 40-5q17-24 40-2q15-1 30 7zM168 181q10-9 30-7q14-21 33-2q29 2 36 9zM293 128q15-9 26-7q22-32 44-7q22-7 36 9l34 5z" />

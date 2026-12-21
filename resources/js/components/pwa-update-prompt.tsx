@@ -1,4 +1,4 @@
-import { RefreshCw, X } from 'lucide-react';
+import { RefreshCw, X } from '@/components/prepla-icons';
 import { useEffect, useState } from 'react';
 import { useT } from '@/lib/i18n/traduire';
 

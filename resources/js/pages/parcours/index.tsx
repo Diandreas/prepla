@@ -2,7 +2,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { Illustration } from '@/components/illustration';
 import BandeauLive from '@/components/live/bandeau-live';
-import { ArrowRight, CheckCircle2, ChevronRight, Circle, Lock } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ChevronRight, Circle, Lock } from '@/components/prepla-icons';
 import { useT } from '@/lib/i18n/traduire';
 
 interface EtapeDeLEleve {

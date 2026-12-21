@@ -3,7 +3,7 @@ import { composantDuLecteur } from '@/components/exercises/exercise-player';
 import { SpeakButton } from '@/components/exercises/speak-button';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/lib/i18n/traduire';
-import { ChevronLeft, ChevronRight, Eye, EyeOff, RotateCcw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Eye, EyeOff, RotateCcw } from '@/components/prepla-icons';
 import { useEffect, useMemo, useState } from 'react';
 
 /**

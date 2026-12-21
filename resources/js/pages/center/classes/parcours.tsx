@@ -7,7 +7,7 @@ import { instanceCourante } from '@/lib/instance';
 import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { Check, Plus, Search } from 'lucide-react';
+import { Check, Plus, Search } from '@/components/prepla-icons';
 import { useRef, useState } from 'react';
 
 interface Etape {

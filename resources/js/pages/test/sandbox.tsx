@@ -36,7 +36,7 @@ import { VocabularyCard } from '@/components/exercises/vocabulary-card';
 import { WordFormation } from '@/components/exercises/word-formation';
 import AppLayout from '@/layouts/app-layout';
 import { Head } from '@inertiajs/react';
-import { ChevronUp } from 'lucide-react';
+import { ChevronUp } from '@/components/prepla-icons';
 import type { ElementType } from 'react';
 import { useMemo, useState } from 'react';
 

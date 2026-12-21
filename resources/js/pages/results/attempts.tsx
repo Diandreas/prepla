@@ -4,7 +4,7 @@ import AppLayout from '@/layouts/app-layout';
 import { Illustration } from '@/components/illustration';
 import { instanceCourante } from '@/lib/instance';
 import { useT, type Vars } from '@/lib/i18n/traduire';
-import { ArrowLeft } from 'lucide-react';
+import { PreplaIcon, ArrowLeft } from '@/components/prepla-icons';
 import { AttemptRow } from './index';
 import * as Flags from 'country-flag-icons/react/3x2';
 import type { ExerciseAttempt } from '@/types';
@@ -101,7 +101,7 @@ export default function Attempts({ attempts }: Props) {
                         {instanceCourante().mascotte ? (
                             <Illustration src="/illustrations/etats/carnet-vide.webp" alt="" size={112} className="mb-3" />
                         ) : (
-                            <img src="/icons/tasks.png" alt="" width={48} height={48} className="mb-4 opacity-40" style={{ objectFit: 'contain' }} />
+                            <PreplaIcon name="tasks" size={48} className="mb-4 opacity-40" />
                         )}
                         <p className="text-foreground text-lg font-black">{t('Aucune tentative pour le moment')}</p>
                         <p className="text-muted-foreground mt-1 text-[15px]">{t('Fais des exercices pour voir tes résultats ici.')}</p>

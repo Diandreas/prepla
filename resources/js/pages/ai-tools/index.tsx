@@ -4,7 +4,7 @@ import AppLayout from '@/layouts/app-layout';
 import { coachStarters } from '@/lib/coach-starters';
 import { useT } from '@/lib/i18n/traduire';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowRight, ArrowUpRight, ChevronRight, MessageCircle } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronRight, MessageCircle } from '@/components/prepla-icons';
 
 type Outil = {
     nom: string;

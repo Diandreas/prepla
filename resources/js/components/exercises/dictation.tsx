@@ -1,3 +1,4 @@
+import { PreplaIcon } from '@/components/prepla-icons';
 import { useState } from 'react';
 import { useT } from '@/lib/i18n/traduire';
 
@@ -59,7 +60,7 @@ export function Dictation({ question, onAnswer, selectedAnswer, disabled }: Dict
                     disabled={playing || disabled}
                     className="border-primary bg-primary/5 text-primary hover:bg-primary/10 flex items-center gap-3 rounded-xl border-2 px-6 py-4 transition disabled:opacity-50"
                 >
-                    <img src="/icons/listening.png" alt="" width={24} height={24} style={{ objectFit: 'contain' }} />
+                    <PreplaIcon name="listening" size={24} />
                     <span className="font-medium">
                         {playing ? t('Lecture…') : playCount === 0 ? t('Écouter') : t('Réécouter ({n})', { n: playCount })}
                     </span>

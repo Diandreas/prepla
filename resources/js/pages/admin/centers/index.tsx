@@ -3,7 +3,7 @@ import { AvatarInitiales, BadgeStatut, EtatVide } from '@/components/center/list
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
-import { Building2, ChevronRight, Plus } from 'lucide-react';
+import { Building2, ChevronRight, Plus } from '@/components/prepla-icons';
 
 interface CenterRow {
     id: number;

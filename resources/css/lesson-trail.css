@@ -1,0 +1,254 @@
+.lesson-trail {
+    width: 100%;
+    min-width: 0;
+}
+.lesson-trail .montreal[data-page='home'] {
+    min-height: 102px;
+    border-radius: 20px;
+    box-shadow: 0 5px 0 #0b285a;
+    --pp-ice: #113768;
+}
+.lesson-trail .montreal[data-page='home'] .mt-copy {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 5px 4px 16px 5%;
+    width: calc(100% - 80px);
+}
+.lesson-trail .montreal[data-page='home'] .montreal-sky {
+    max-width: 380px;
+    height: 100%;
+}
+.lesson-trail .montreal[data-page='home']:after {
+    background: linear-gradient(95deg, var(--wash) max(12%, 100% - 370px), color-mix(in srgb, var(--wash) 70%, transparent) 46%, #0e2f622b);
+}
+.lesson-trail .montreal[data-page='home'] h1 {
+    font-size: clamp(19px, 5.6cqw, 26px);
+    text-shadow: 0 1px 4px #0b2456;
+}
+.lesson-trail .mt-settings {
+    margin-top: 0;
+}
+.trail-guide {
+    position: relative;
+    margin-left: auto;
+    width: 80px;
+    flex-shrink: 0;
+    overflow-wrap: anywhere;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 800;
+    border-left: 1px solid #ffffff3b;
+    background: #06214d5c;
+    color: white;
+}
+.trail-guide .pp-icon {
+    --pp-ice: #154787;
+}
+.trail-guide:hover {
+    background: #06214d8c;
+}
+.trail-guide:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -5px;
+}
+.trail-focus {
+    max-width: 440px;
+    text-align: center;
+    margin: 18px auto 16px;
+    font-size: 14px;
+    line-height: 1.4;
+    text-wrap: balance;
+}
+.trail-map {
+    max-width: 360px;
+    margin: auto;
+    text-align: center;
+}
+.trail-start {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    z-index: 1;
+    border-radius: 24px;
+    outline-offset: 6px;
+}
+.trail-start[aria-busy='true'] {
+    pointer-events: none;
+}
+.trail-bubble {
+    position: relative;
+    font-weight: 800;
+    color: var(--primary-texte);
+    font-size: 15px;
+    padding: 10px 16px;
+    border: 1.5px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--primary) 12%, var(--background));
+}
+.trail-bubble:after {
+    position: absolute;
+    bottom: -7px;
+    left: calc(50% - 7px);
+    content: '';
+    width: 14px;
+    height: 14px;
+    transform: rotate(45deg);
+    background: inherit;
+    border: inherit;
+    border-top: 0;
+    border-left: 0;
+    box-shadow: 2px 2px 0 color-mix(in srgb, var(--primary) 12%, var(--background));
+}
+.trail-disc {
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 56px;
+    position: relative;
+    color: color-mix(in srgb, var(--muted-foreground) 76%, var(--muted));
+    background: color-mix(in srgb, var(--muted) 94%, var(--foreground));
+    box-shadow: 0 6px 0 color-mix(in srgb, var(--muted) 78%, var(--foreground));
+}
+.trail-start .trail-disc {
+    width: 86px;
+    height: 75px;
+    background: linear-gradient(150deg, #479ded 0%, var(--primary) 68%);
+    color: var(--primary-foreground);
+    box-shadow:
+        inset 0 3px 0 #ffffff30,
+        0 8px 0 #0b4096,
+        0 5px 0 10px var(--background),
+        0 5px 0 16px color-mix(in srgb, var(--primary) 15%, var(--background));
+}
+.trail-start .pp-icon--brand {
+    --pp-navy: #d8eeff;
+    --pp-blue: #fff;
+    --pp-sky: #9fd5ff;
+    --pp-ice: #154996;
+    --pp-gold: #ffaf09;
+    --pp-honey: #ffdd59;
+}
+.trail-start:active .trail-disc {
+    transform: translateY(4px);
+    box-shadow: 0 4px 0 #0b4096;
+}
+.trail-bend {
+    height: 270px;
+    position: relative;
+    margin-top: -2px;
+}
+.trail-map[data-links='1'] .trail-bend,
+.trail-map[data-links='0'] .trail-bend {
+    height: 184px;
+}
+.trail-line {
+    width: 100%;
+    height: 212px;
+    position: absolute;
+    inset: 0;
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 4 12;
+}
+.trail-friend {
+    position: absolute;
+    top: 48px;
+    right: 3%;
+    width: 42%;
+    pointer-events: none;
+}
+.trail-map[data-links='0'] .trail-friend {
+    right: 29%;
+    top: 24px;
+}
+.trail-map[data-links='1'] .trail-friend {
+    top: 22px;
+}
+.trail-friend img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 7px 5px #2041701c);
+}
+.trail-stop {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+    transform: translateX(-50%);
+    width: 50%;
+}
+.stop-0 {
+    top: 74px;
+    left: 26%;
+}
+.stop-1 {
+    top: 180px;
+    left: 50%;
+}
+.trail-lock {
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--background);
+    color: var(--background);
+    background: var(--muted-foreground);
+}
+.trail-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted-foreground);
+    background: var(--background);
+    line-height: 1.25;
+    max-width: 100%;
+    padding: 1px 3px;
+    overflow-wrap: anywhere;
+}
+.trail-review {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 16px auto 0;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 700;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .trail-start:hover .trail-disc {
+        filter: brightness(1.08);
+    }
+    .trail-bubble {
+        animation: trail-in 500ms ease-out;
+    }
+    @keyframes trail-in {
+        0% {
+            transform: translateY(-6px);
+        }
+        65% {
+            transform: translateY(3px);
+        }
+        100% {
+            transform: translateY(0);
+        }
+    }
+}

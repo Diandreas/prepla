@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { ImagePlus, Mic, Square } from 'lucide-react';
+import { ImagePlus, Mic, Square } from '@/components/prepla-icons';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '@/lib/i18n/traduire';
 

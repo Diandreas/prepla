@@ -7,7 +7,7 @@ import { useT } from '@/lib/i18n/traduire';
 import { Head, Link, router } from '@inertiajs/react';
 import {
     ArrowDown, ArrowUp, Bold, ChevronDown, ChevronLeft, Copy, Eye, GripVertical, MoreHorizontal, Heading2, Heading3, ImageIcon, Italic, Link2, List, ListOrdered, Plus, Trash2, Underline, Upload,
-} from 'lucide-react';
+} from '@/components/prepla-icons';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */

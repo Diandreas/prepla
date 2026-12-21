@@ -2,7 +2,7 @@ import { Illustration } from '@/components/illustration';
 import { Head } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import type { LeaderboardEntry } from '@/types';
-import { Trophy } from 'lucide-react';
+import { Trophy } from '@/components/prepla-icons';
 import { useT } from '@/lib/i18n/traduire';
 
 interface Props {

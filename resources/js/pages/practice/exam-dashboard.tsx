@@ -7,7 +7,7 @@ import AppLayout from '@/layouts/app-layout';
 import type { ExamRecord, ExamSection, ExerciseTypeRecord, SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 import * as Flags from 'country-flag-icons/react/3x2';
-import { ArrowRight, CheckCircle2, ChevronDown, ChevronRight, Clock3, Info } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ChevronDown, ChevronRight, Clock3, Info } from '@/components/prepla-icons';
 import { useTranslation } from 'react-i18next';
 import { useT } from '@/lib/i18n/traduire';
 

@@ -1,3 +1,4 @@
+import { PreplaIcon } from '@/components/prepla-icons';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '@/lib/i18n/traduire';
 
@@ -98,20 +99,7 @@ export function ExerciseTimer({ onTimeUpdate, onExpire, timeLimit, decalage = 0,
                     : 'text-muted-foreground'
             }`}
         >
-            <img
-                src="/icons/clock.png"
-                alt=""
-                width={15}
-                height={15}
-                style={{
-                    objectFit: 'contain',
-                    filter: isExpired || isCritical
-                        ? 'brightness(0) saturate(100%) invert(30%) sepia(80%) saturate(600%) hue-rotate(330deg)'
-                        : isWarning
-                        ? 'brightness(0) saturate(100%) invert(55%) sepia(60%) saturate(500%) hue-rotate(15deg)'
-                        : undefined,
-                }}
-            />
+            <PreplaIcon name="clock" size={16} variant={isExpired || isCritical || isWarning ? 'ink' : 'brand'} />
             <span>
                 {avecLimite && restant <= 0 && <span className="mr-1 text-xs">{t('Temps écoulé')} +</span>}
                 {(isCountdown || (avecLimite && restant > 0)) && <span className="mr-0.5 text-xs opacity-60">−</span>}

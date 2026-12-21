@@ -8,7 +8,7 @@ import { useT } from '@/lib/i18n/traduire';
 import { dateHeure, duree, ilYA } from '@/lib/suivi';
 import type { MenusDisponibles } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { Archive, ClipboardList, Download } from 'lucide-react';
+import { Archive, ClipboardList, Download } from '@/components/prepla-icons';
 import { useState } from 'react';
 
 interface Classroom {

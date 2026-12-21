@@ -1,8 +1,8 @@
 import { cn } from '@/lib/utils';
-import { type LucideProps } from 'lucide-react';
+import { type IconProps as GlyphProps } from '@/components/prepla-icons';
 
-interface IconProps extends Omit<LucideProps, 'ref'> {
-    iconNode: React.ComponentType<LucideProps>;
+interface IconProps extends Omit<GlyphProps, 'ref'> {
+    iconNode: React.ComponentType<GlyphProps>;
 }
 
 export function Icon({ iconNode: IconComponent, className, ...props }: IconProps) {

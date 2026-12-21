@@ -1,3 +1,4 @@
+import { PreplaIcon } from '@/components/prepla-icons';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -14,17 +15,6 @@ import AppLogo from './app-logo';
 import AppLogoIcon from './app-logo-icon';
 import { LanguageSwitcher } from './language-switcher';
 
-// Custom icon component using icons from /public/icons
-function CustomIcon({ name, className, style }: { name: string; className?: string; style?: React.CSSProperties }) {
-    return (
-        <img
-            src={`/icons/${name}.png`}
-            alt={name}
-            className={className || 'h-5 w-5'}
-            style={{ objectFit: 'contain', ...style }}
-        />
-    );
-}
 
 type HeaderNavItem = Omit<NavItem, 'icon'> & { icon?: string | null };
 
@@ -57,7 +47,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                         <Sheet>
                             <SheetTrigger asChild>
                                 <Button variant="ghost" size="icon" className="mr-2 h-[34px] w-[34px]">
-                                    <CustomIcon name="menu" className="h-5 w-5" />
+                                    <PreplaIcon name="menu" className="h-5 w-5" />
                                 </Button>
                             </SheetTrigger>
                             <SheetContent side="left" className="flex h-full w-64 flex-col items-stretch justify-between bg-sidebar">
@@ -70,7 +60,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                                         <div className="flex flex-col space-y-4">
                                             {mainNavItems.map((item) => (
                                                 <Link key={item.title} href={item.url} className="flex items-center space-x-2 font-medium">
-                                                    {item.icon && <CustomIcon name={item.icon} className="h-5 w-5" />}
+                                                    {item.icon && <PreplaIcon name={item.icon} className="h-5 w-5" />}
                                                     <span>{item.title}</span>
                                                 </Link>
                                             ))}
@@ -85,7 +75,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                                                     rel="noopener noreferrer"
                                                     className="flex items-center space-x-2 font-medium"
                                                 >
-                                                    {item.icon && <CustomIcon name={item.icon} className="h-5 w-5" />}
+                                                    {item.icon && <PreplaIcon name={item.icon} className="h-5 w-5" />}
                                                     <span>{item.title}</span>
                                                 </a>
                                             ))}
@@ -116,7 +106,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                                                 'h-9 cursor-pointer px-3',
                                             )}
                                         >
-                                            {item.icon && <CustomIcon name={item.icon} className="mr-2 h-4 w-4" />}
+                                            {item.icon && <PreplaIcon name={item.icon} className="mr-2 h-4 w-4" />}
                                             {item.title}
                                         </Link>
                                         {page.url === item.url && (
@@ -132,7 +122,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                         <div className="relative flex items-center space-x-1">
                             <LanguageSwitcher />
                             <Button variant="ghost" size="icon" className="group h-9 w-9 cursor-pointer">
-                                <CustomIcon name="search" className="h-5 w-5 opacity-80 group-hover:opacity-100" />
+                                <PreplaIcon name="search" className="h-5 w-5 opacity-80 group-hover:opacity-100" />
                             </Button>
                             <div className="hidden lg:flex">
                                 {rightNavItems.map((item) => (
@@ -146,7 +136,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                                                     className="group text-accent-foreground ring-offset-background hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring ml-1 inline-flex h-9 w-9 items-center justify-center rounded-md bg-transparent p-0 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
                                                 >
                                                     <span className="sr-only">{item.title}</span>
-                                                    {item.icon && <CustomIcon name={item.icon} className="h-5 w-5 opacity-80 group-hover:opacity-100" />}
+                                                    {item.icon && <PreplaIcon name={item.icon} className="h-5 w-5 opacity-80 group-hover:opacity-100" />}
                                                 </a>
                                             </TooltipTrigger>
                                             <TooltipContent>

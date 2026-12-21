@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { ConfettiBurst } from '@/components/confetti-burst';
 import { playSound } from '@/hooks/use-sound';
 import { motion } from 'framer-motion';
-import { ArrowRight, Check, CheckCircle2, Clock, RotateCcw, Sparkles, TrendingUp, TriangleAlert, X } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, Clock, RotateCcw, Sparkles, TrendingUp, TriangleAlert, X } from '@/components/prepla-icons';
 import { CeQuilFautRetenir } from '@/components/exercises/ce-quil-faut-retenir';
 import { cn } from '@/lib/utils';
 import { Renard } from '@/components/renard';

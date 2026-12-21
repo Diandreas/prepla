@@ -1,7 +1,7 @@
 import { Head } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { LienRetour, Repli, Tuile, Tuiles } from '@/components/center/mobile-ui';
-import { Check, Minus, X } from 'lucide-react';
+import { Check, Minus, X } from '@/components/prepla-icons';
 import { useT } from '@/lib/i18n/traduire';
 import { competence, dateHeure, duree } from '@/lib/suivi';
 

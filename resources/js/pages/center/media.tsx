@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import axios from 'axios';
-import { Check, Upload, X } from 'lucide-react';
+import { Check, Upload, X } from '@/components/prepla-icons';
 import { LienRetour, LigneVide, MenuActions, TitreSection } from '@/components/center/mobile-ui';
 import { useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';

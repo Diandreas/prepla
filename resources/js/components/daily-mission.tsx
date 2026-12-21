@@ -7,12 +7,12 @@ import { useT } from '@/lib/i18n/traduire';
  * Le titre de la mission, ecrit en francais par le serveur (LearningJourneyService) :
  * les titres fixes se traduisent, le titre d'une lecon (son contenu) reste tel quel.
  */
-function titreDeMission(titre: string, t: (fr: string, vars?: Record<string, string>) => string): string {
+export function titreDeMission(titre: string, t: (fr: string, vars?: Record<string, string>) => string): string {
     const palier = titre.match(/^Valider mon palier (.+)$/);
     return palier ? t('Valider mon palier {niveau}', { niveau: palier[1] }) : t(titre);
 }
 import { LearningModePicker } from './learning-mode-picker';
-import { ArrowRight, AudioLines, BookOpen, ChevronRight, Headphones, Loader2, Mic, RotateCcw, Route as RouteIcon } from 'lucide-react';
+import { ArrowRight, AudioLines, BookOpen, ChevronRight, Headphones, Loader2, Mic, RotateCcw, Route as RouteIcon } from '@/components/prepla-icons';
 
 export interface JourneyAction {
     kind: string;

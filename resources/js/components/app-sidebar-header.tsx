@@ -9,7 +9,7 @@ import { useT } from '@/lib/i18n/traduire';
 import { instanceCourante } from '@/lib/instance';
 import type { Auth, Marque, MenusDisponibles, SharedData, UserProfile } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Menu, Settings } from 'lucide-react';
+import { PreplaIcon, Menu, Settings } from '@/components/prepla-icons';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -53,10 +53,6 @@ const TITRES_ADMIN: [string, string][] = [
     ['/admin/delegues', 'Délégués'],
 ];
 
-// Custom icon component using icons from /public/icons
-function CustomIcon({ name, className, style }: { name: string; className?: string; style?: React.CSSProperties }) {
-    return <img src={`/icons/${name}.png`} alt={name} className={className || 'h-5 w-5'} style={{ objectFit: 'contain', ...style }} />;
-}
 
 export function ThemeToggleButton() {
     const { appearance, updateAppearance } = useAppearance();
@@ -83,27 +79,7 @@ export function ThemeToggleButton() {
                 cursor: 'pointer',
             }}
         >
-            {isDark ? (
-                <img
-                    src="/icons/sun.png"
-                    alt={t('Mode clair')}
-                    width={18}
-                    height={18}
-                    style={{
-                        objectFit: 'contain',
-                    }}
-                />
-            ) : (
-                <img
-                    src="/icons/moon.png"
-                    alt={t('Mode sombre')}
-                    width={18}
-                    height={18}
-                    style={{
-                        objectFit: 'contain',
-                    }}
-                />
-            )}
+            <PreplaIcon name={isDark ? 'sun' : 'moon'} size={19} aria-label={isDark ? t('Mode clair') : t('Mode sombre')} />
         </button>
     );
 }
@@ -260,7 +236,7 @@ export function AppSidebarHeader() {
                         <span
                             className={`flex items-center gap-1 text-xs font-extrabold text-orange-700 dark:text-orange-300 tabular-nums ${streakBump ? 'value-bump' : ''}`}
                         >
-                            <img src="/animation/Fire.gif" alt={tc('Série de jours')} className="h-4 w-4 object-contain" />
+                            <PreplaIcon name="flame" size={18} aria-label={tc('Série de jours')} />
                             {streak}
                         </span>
                         <span className="bg-border h-3 w-px" />
@@ -268,7 +244,7 @@ export function AppSidebarHeader() {
                             data-compteur-xp
                             className={`flex items-center gap-1 text-xs font-extrabold text-amber-800 dark:text-amber-300 tabular-nums ${xpBump ? 'value-bump' : ''}`}
                         >
-                            <CustomIcon name="trophy" className="h-3.5 w-3.5" style={{}} />
+                            <PreplaIcon name="trophy" size={18} aria-label="XP" />
                             {xp}
                         </span>
                     </div>

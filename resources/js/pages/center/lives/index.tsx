@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { X } from 'lucide-react';
+import { X } from '@/components/prepla-icons';
 import { useState } from 'react';
 
 interface Classe {

@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { AT, CH, DE, FR, GB } from 'country-flag-icons/react/3x2';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { Search, SlidersHorizontal, X } from '@/components/prepla-icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ecrireEtat, entreeHistorique, lireEtat, type Option } from '@/lib/classement-centre';
 import { useT } from '@/lib/i18n/traduire';

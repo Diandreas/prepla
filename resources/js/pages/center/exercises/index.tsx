@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { BookOpen, ClipboardList, Headphones, Mic, PenLine, Plus, Puzzle, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { BookOpen, ClipboardList, Headphones, Mic, PenLine, Plus, Puzzle, Search, SlidersHorizontal, Sparkles } from '@/components/prepla-icons';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';

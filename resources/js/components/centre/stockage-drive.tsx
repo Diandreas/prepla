@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Cloud, FileText, FolderOpen, Trash2, Upload, Video } from 'lucide-react';
+import { Cloud, FileText, FolderOpen, Trash2, Upload, Video } from '@/components/prepla-icons';
 import { useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { choisirDansDrive, enregistrerDepuisDrive, envoyerVersDrive, type EtatDrive } from '@/lib/drive';

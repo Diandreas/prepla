@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import axios from 'axios';
-import { AlertTriangle, CalendarClock, ChevronDown, Lightbulb, RefreshCw, Sparkles, Star, Target, TrendingUp } from 'lucide-react';
+import { AlertTriangle, CalendarClock, ChevronDown, Lightbulb, RefreshCw, Sparkles, Star, Target, TrendingUp } from '@/components/prepla-icons';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';

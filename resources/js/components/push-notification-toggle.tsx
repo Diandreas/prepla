@@ -1,7 +1,7 @@
 import { usePushNotifications } from '@/hooks/use-push-notifications';
 import { usePage } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
-import { Bell, BellOff } from 'lucide-react';
+import { Bell, BellOff } from '@/components/prepla-icons';
 import { Button } from '@/components/ui/button';
 import type { SharedData } from '@/types';
 

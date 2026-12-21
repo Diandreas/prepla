@@ -1,3 +1,4 @@
+import { PreplaIcon } from '@/components/prepla-icons';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -8,10 +9,10 @@ import { useTranslation } from 'react-i18next';
  * exercices « illimites » et une analyse « en quelques secondes » de tout.
  */
 const EPREUVES = [
-    { cle: 'redaction', icone: '/icons/writing.png' },
-    { cle: 'ecoute', icone: '/icons/listening.png' },
-    { cle: 'oral', icone: '/icons/speaking.png' },
-    { cle: 'maison', icone: '/icons/home.png' },
+    { cle: 'redaction', icone: 'writing' },
+    { cle: 'ecoute', icone: 'listening' },
+    { cle: 'oral', icone: 'speaking' },
+    { cle: 'maison', icone: 'home' },
 ] as const;
 
 export function FeaturesSection() {
@@ -29,7 +30,7 @@ export function FeaturesSection() {
                 <ul className="accueil-grille quatre lignes">
                     {EPREUVES.map((epreuve) => (
                         <li key={epreuve.cle} className="accueil-carte p-5">
-                            <img src={epreuve.icone} alt="" width={44} height={44} loading="lazy" decoding="async" className="h-11 w-11 shrink-0 object-contain" />
+                            <PreplaIcon name={epreuve.icone} size={44} />
                             <div className="min-w-0">
                                 <h3 className="text-base font-bold sm:mt-4" style={{ color: 'var(--texte)' }}>
                                     {t(`landing.epreuve_${epreuve.cle}_titre`)}

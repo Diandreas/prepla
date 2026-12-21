@@ -3,7 +3,7 @@ import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
 import { instanceCourante } from '@/lib/instance';
 import { Head, Link } from '@inertiajs/react';
-import { CheckCircle2, ChevronRight } from 'lucide-react';
+import { CheckCircle2, ChevronRight } from '@/components/prepla-icons';
 import { useTranslation } from 'react-i18next';
 import { ProchainCours, type ParcoursEleve } from './parcours';
 

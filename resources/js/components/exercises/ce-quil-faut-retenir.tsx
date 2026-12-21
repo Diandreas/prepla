@@ -1,4 +1,4 @@
-import { Lightbulb } from 'lucide-react';
+import { Lightbulb } from '@/components/prepla-icons';
 import { useT } from '@/lib/i18n/traduire';
 
 /**

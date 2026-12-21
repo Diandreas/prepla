@@ -3,7 +3,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy } from '@/components/prepla-icons';
 import { useState } from 'react';
 
 interface InvitationRow {

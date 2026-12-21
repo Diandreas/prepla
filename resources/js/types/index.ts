@@ -1,4 +1,4 @@
-import type { LucideProps } from 'lucide-react';
+import type { IconProps as GlyphProps } from '@/components/prepla-icons';
 import type { ComponentType } from 'react';
 import type { Language, Exam } from '@/data/languages';
 
@@ -21,7 +21,7 @@ export interface NavGroup {
 export interface NavItem {
     title: string;
     url: string;
-    icon?: ComponentType<LucideProps> | null;
+    icon?: ComponentType<GlyphProps> | null;
     isActive?: boolean;
     // Lien hors application (WhatsApp, tel:, mailto:) — rendu en <a> et non en Link Inertia
     external?: boolean;

@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ChevronRight, Star } from 'lucide-react';
+import { ChevronRight, Star } from '@/components/prepla-icons';
 import KidsLayout, { type ProfilEnfant, TXT, Visuel } from '@/layouts/kids-layout';
 
 interface Activite { slug: string; nom: string; icone: string; etoiles: number }

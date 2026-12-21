@@ -1,5 +1,5 @@
 import { Head } from '@inertiajs/react';
-import { Search } from 'lucide-react';
+import { Search } from '@/components/prepla-icons';
 import { useMemo, useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { champ, LienRetour, Liste, Ligne, LigneVide, Section, Tuile, Tuiles } from '@/components/center/mobile-ui';

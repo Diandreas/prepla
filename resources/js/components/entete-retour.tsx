@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from '@/components/prepla-icons';
 import { useT } from '@/lib/i18n/traduire';
 
 /**

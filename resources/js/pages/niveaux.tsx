@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { BookOpen, ChevronDown, MessageCircle, PenLine } from 'lucide-react';
+import { BookOpen, ChevronDown, MessageCircle, PenLine } from '@/components/prepla-icons';
 import { useEffect } from 'react';
 import { EssaiEntete } from '@/components/essai/essai-entete';
 import { useApparenceEnregistree } from '@/hooks/use-appearance';

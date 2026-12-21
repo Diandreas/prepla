@@ -1,3 +1,4 @@
+import { PreplaIcon } from '@/components/prepla-icons';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
@@ -92,7 +93,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                 </div>
 
                 <Button type="submit" className={cn('mt-2', AUTH_BUTTON)} disabled={processing} data-cta>
-                    {processing && <img src="/icons/loader.png" alt="" className="animate-spin" width={16} height={16} style={{ objectFit: 'contain' }} />}
+                    {processing && <PreplaIcon name="loader" size={16} className="animate-spin" variant="ink" />}
                     Enregistrer
                 </Button>
             </form>

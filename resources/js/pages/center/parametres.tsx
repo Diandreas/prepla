@@ -1,7 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { ArrowRight, BookOpen, Check, ChevronDown, ChevronRight, Cloud, Copy, Gift, Globe, KeyRound, Palette, Users, Wallet } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, ChevronRight, Cloud, Copy, Gift, Globe, KeyRound, Palette, Users, Wallet } from '@/components/prepla-icons';
 import AppLayout from '@/layouts/app-layout';
 import { LogoDeCentre } from '@/components/app-logo';
 import OngletsParametresCentre from '@/components/onglets-parametres-centre';

@@ -70,7 +70,7 @@
 .studio-icon--amber { --icon-tint: #fff0cd; }
 .studio-icon--rose { --icon-tint: #fce3e9; }
 .studio-icon--neutral { --icon-tint: #e9edf3; }
-.studio-icon img { object-fit: contain; filter: none !important; max-width: 68%; max-height: 68%; }
+.studio-icon .pp-icon { max-width: 72%; max-height: 72%; }
 
 .dark .profile-icon-surface {
     background: linear-gradient(145deg, #fff, #e7f2ff) !important;

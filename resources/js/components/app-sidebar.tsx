@@ -1,3 +1,4 @@
+import { PreplaIcon } from '@/components/prepla-icons';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -15,11 +16,6 @@ import { ThemeToggleButton } from './app-sidebar-header';
 import { CentreCourant } from './centre-courant';
 import ChoixLangue from './choix-langue';
 
-// Custom icon component using icons from /public/icons
-// Uses CSS filter to colorize PNGs based on active state and dark/light mode
-function SidebarIcon({ name }: { name: string }) {
-    return <img src={`/icons/${name}.png`} alt={name} width={32} height={32} style={{ objectFit: 'contain' }} />;
-}
 
 export function AppSidebar() {
     const { t } = useTranslation();
@@ -50,28 +46,28 @@ export function AppSidebar() {
 
     if (role === 'super_admin') {
         mainNavItems = [
-            { title: tc('Centres'), url: '/admin/centers', icon: () => <SidebarIcon name="layout-grid" /> },
+            { title: tc('Centres'), url: '/admin/centers', icon: () => <PreplaIcon name="layout-grid" /> },
             // Comptes payes par Orange Money / MTN MoMo, a activer a la main.
-            { title: tc('Activations'), url: '/admin/activations', icon: () => <SidebarIcon name="sparkles" /> },
+            { title: tc('Activations'), url: '/admin/activations', icon: () => <PreplaIcon name="sparkles" /> },
             // Codes promo des delegues : inscrits, paiements, commissions a verser.
-            { title: tc('Délégués'), url: '/admin/delegues', icon: () => <SidebarIcon name="share" /> },
-            ...(menus?.releves ? [{ title: tc('Relevés'), url: '/admin/releves', icon: () => <SidebarIcon name="statistics" /> }] : []),
+            { title: tc('Délégués'), url: '/admin/delegues', icon: () => <PreplaIcon name="share" /> },
+            ...(menus?.releves ? [{ title: tc('Relevés'), url: '/admin/releves', icon: () => <PreplaIcon name="statistics" /> }] : []),
         ];
     } else if (centerRole === 'center_admin' || centerRole === 'teacher') {
         mainNavItems = [
-            { title: tc('Tableau de bord'), url: '/center', icon: () => <SidebarIcon name="home" /> },
-            { title: tc('Classes'), url: '/center/classes', icon: () => <SidebarIcon name="layout-grid" /> },
-            ...(menus?.live ? [{ title: tc('Live class'), url: '/center/lives', icon: () => <SidebarIcon name="video" /> }] : []),
-            { title: tc('Élèves'), url: '/center/students', icon: () => <SidebarIcon name="profile" /> },
+            { title: tc('Tableau de bord'), url: '/center', icon: () => <PreplaIcon name="home" /> },
+            { title: tc('Classes'), url: '/center/classes', icon: () => <PreplaIcon name="layout-grid" /> },
+            ...(menus?.live ? [{ title: tc('Live class'), url: '/center/lives', icon: () => <PreplaIcon name="video" /> }] : []),
+            { title: tc('Élèves'), url: '/center/students', icon: () => <PreplaIcon name="profile" /> },
             // L'equipe du centre — qui enseigne quelles classes, et l'invitation
             // d'un collegue — pour son responsable, comme l'autorisation.
-            ...(centerRole === 'center_admin' ? [{ title: tc('Équipe'), url: '/center/equipe', icon: () => <SidebarIcon name="profile" /> }] : []),
-            { title: tc('Contenu'), url: '/center/exercises', icon: () => <SidebarIcon name="puzzle" /> },
+            ...(centerRole === 'center_admin' ? [{ title: tc('Équipe'), url: '/center/equipe', icon: () => <PreplaIcon name="profile" /> }] : []),
+            { title: tc('Contenu'), url: '/center/exercises', icon: () => <PreplaIcon name="puzzle" /> },
             // Createur de parcours : modules, seances, blocs (texte, video, audio...).
-            { title: tc('Parcours et cours'), url: '/center/cours', icon: () => <SidebarIcon name="book" /> },
-            { title: tc('Devoirs'), url: '/center/assignments', icon: () => <SidebarIcon name="tasks" /> },
-            { title: tc('Examens blancs'), url: '/center/examens-blancs', icon: () => <SidebarIcon name="tasks" /> },
-            { title: tc('À corriger'), url: '/center/corrections', icon: () => <SidebarIcon name="file-edit" /> },
+            { title: tc('Parcours et cours'), url: '/center/cours', icon: () => <PreplaIcon name="book" /> },
+            { title: tc('Devoirs'), url: '/center/assignments', icon: () => <PreplaIcon name="tasks" /> },
+            { title: tc('Examens blancs'), url: '/center/examens-blancs', icon: () => <PreplaIcon name="tasks" /> },
+            { title: tc('À corriger'), url: '/center/corrections', icon: () => <PreplaIcon name="file-edit" /> },
             // Les reglages du centre (marque, examens, adresse, formule, acces
             // vendus, parrainage) sous une seule entree : le responsable ne
             // trouvait pas « les parametres de son centre » parmi trois entrees
@@ -81,7 +77,7 @@ export function AppSidebar() {
                       {
                           title: tc('Paramètres du centre'),
                           url: '/center/parametres',
-                          icon: () => <SidebarIcon name="settings" />,
+                          icon: () => <PreplaIcon name="settings" />,
                           // Les pages de reglage ont leur propre adresse : l'entree reste
                           // en surbrillance quand on en ouvre une.
                           aussiActifSur: ['/center/personnalisation', '/center/acces', '/center/parrainage'],
@@ -89,17 +85,17 @@ export function AppSidebar() {
                   ]
                 : [
                       ...(centerRole === 'center_admin' && menus?.personnalisation
-                          ? [{ title: tc('Personnalisation'), url: '/center/personnalisation', icon: () => <SidebarIcon name="settings" /> }]
+                          ? [{ title: tc('Personnalisation'), url: '/center/personnalisation', icon: () => <PreplaIcon name="settings" /> }]
                           : []),
                       // Le responsable suit ses enseignants : séances faites et non faites.
                       ...(centerRole === 'center_admin'
-                          ? [{ title: tc('Suivi des enseignants'), url: '/center/cours/enseignants', icon: () => <SidebarIcon name="statistics" /> }]
+                          ? [{ title: tc('Suivi des enseignants'), url: '/center/cours/enseignants', icon: () => <PreplaIcon name="statistics" /> }]
                           : []),
                       ...(centerRole === 'center_admin' && menus?.acces
-                          ? [{ title: tc('Accès vendus'), url: '/center/acces', icon: () => <SidebarIcon name="tasks" /> }]
+                          ? [{ title: tc('Accès vendus'), url: '/center/acces', icon: () => <PreplaIcon name="tasks" /> }]
                           : []),
                       ...(centerRole === 'center_admin' && menus?.parrainage
-                          ? [{ title: tc('Parrainage'), url: '/center/parrainage', icon: () => <SidebarIcon name="share" /> }]
+                          ? [{ title: tc('Parrainage'), url: '/center/parrainage', icon: () => <PreplaIcon name="share" /> }]
                           : []),
                   ]),
         ];
@@ -115,7 +111,7 @@ export function AppSidebar() {
             nomInstance: instance.nom,
             masquerKids: Boolean(instance.masquer_kids),
             monCode: Boolean(menus?.monCode),
-        }).map((l) => ({ title: l.titre, url: l.url, icon: () => <SidebarIcon name={l.icone} /> }));
+        }).map((l) => ({ title: l.titre, url: l.url, icon: () => <PreplaIcon name={l.icone} /> }));
     }
 
     const footerNavItems: NavItem[] = [
@@ -128,7 +124,7 @@ export function AppSidebar() {
                   {
                       title: t('sidebar.teach', 'Suivre mes élèves'),
                       url: '/enseigner',
-                      icon: () => <SidebarIcon name="profile" />,
+                      icon: () => <PreplaIcon name="profile" />,
                   },
               ]
             : []),
@@ -139,14 +135,14 @@ export function AppSidebar() {
                   {
                       title: tc('Ouvrir un autre espace'),
                       url: '/enseigner',
-                      icon: () => <SidebarIcon name="layout-grid" />,
+                      icon: () => <PreplaIcon name="layout-grid" />,
                   },
               ]
             : []),
         {
             title: t('sidebar.support', 'Aide & support'),
             url: supportWhatsappUrl(),
-            icon: () => <SidebarIcon name="help" />,
+            icon: () => <PreplaIcon name="help" />,
             external: true,
         },
         {
@@ -156,7 +152,7 @@ export function AppSidebar() {
             // Un apprenant de centre (role student) garde le libelle traduit.
             title: centerRole === 'center_admin' || centerRole === 'teacher' ? tc('Mon compte') : t('sidebar.settings', 'Paramètres'),
             url: '/settings/profile',
-            icon: () => <SidebarIcon name="settings" />,
+            icon: () => <PreplaIcon name="settings" />,
         },
     ];
 

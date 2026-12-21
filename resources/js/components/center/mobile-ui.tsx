@@ -1,7 +1,7 @@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Link } from '@inertiajs/react';
-import { ArrowLeft, ChevronDown, ChevronRight, MoreHorizontal } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronRight, MoreHorizontal } from '@/components/prepla-icons';
 
 /**
  * Briques mobiles des pages du centre (mobile d'abord) : sections a plat

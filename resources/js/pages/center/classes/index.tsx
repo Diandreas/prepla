@@ -1,5 +1,5 @@
 import { Head, useForm } from '@inertiajs/react';
-import { Armchair, Check, Clock, Copy, DoorOpen, Plus, School, UserX, Users, X } from 'lucide-react';
+import { Armchair, Check, Clock, Copy, DoorOpen, Plus, School, UserX, Users, X } from '@/components/prepla-icons';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';

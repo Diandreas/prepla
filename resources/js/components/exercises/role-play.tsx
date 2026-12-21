@@ -1,3 +1,4 @@
+import * as PP from '@/components/prepla-icons';
 import { useAudioRecorder } from '@/hooks/use-audio-recorder';
 import { useTts } from '@/hooks/use-tts';
 import { nomFichierAudio } from '@/lib/format-audio';
@@ -192,20 +193,14 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
                 (isMyTurn ? (
                     <div className="flex items-center gap-2 rounded-xl border-2 border-emerald-300 bg-emerald-50 px-4 py-2.5">
                         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                                <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4" />
-                            </svg>
+                            <PP.Mic size={15} />
                         </span>
                         <p className="text-sm font-black text-emerald-700">{tr('À toi de parler')}</p>
                     </div>
                 ) : (
                     <div className="border-border bg-muted/50 flex items-center gap-2 rounded-xl border px-4 py-2.5">
                         <span className="bg-muted text-muted-foreground flex h-7 w-7 shrink-0 items-center justify-center rounded-full">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                                <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
-                                <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
-                            </svg>
+                            <PP.Headphones size={15} />
                         </span>
                         <p className="text-muted-foreground text-sm font-bold">{tr("L'examinateur parle — écoute puis « Continuer »")}</p>
                     </div>
@@ -262,13 +257,9 @@ export function RolePlay({ question, onAnswer, selectedAnswer, disabled, lang = 
                                                     className={`text-primary hover:bg-primary/10 inline-flex shrink-0 items-center justify-center rounded-full p-1.5 transition ${isSpeaking ? 'animate-pulse' : ''}`}
                                                 >
                                                     {isSpeaking ? (
-                                                        <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
-                                                            <path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" />
-                                                        </svg>
+                                                        <PP.Pause size={16} className="h-4 w-4" />
                                                     ) : (
-                                                        <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
-                                                            <path d="M10 3.75a.75.75 0 00-1.264-.546L5.203 6.5H3.667A1.667 1.667 0 002 8.167v3.666A1.667 1.667 0 003.667 13.5h1.536l3.533 3.296A.75.75 0 0010 16.25V3.75zM13.78 7.22a.75.75 0 10-1.06 1.06 2.5 2.5 0 010 3.54.75.75 0 101.06 1.06 4 4 0 000-5.66zM15.9 5.1a.75.75 0 10-1.06 1.06 5.5 5.5 0 010 7.78.75.75 0 101.06 1.06 7 7 0 000-9.9z" />
-                                                        </svg>
+                                                        <PP.Volume2 size={16} className="h-4 w-4" />
                                                     )}
                                                 </button>
                                             )}

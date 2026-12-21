@@ -1,4 +1,4 @@
-import { Check, Lock, X } from 'lucide-react';
+import { Check, Lock, X } from '@/components/prepla-icons';
 import type { ReactNode } from 'react';
 import { useT } from '@/lib/i18n/traduire';
 import { cn } from '@/lib/utils';

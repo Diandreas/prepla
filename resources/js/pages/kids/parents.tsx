@@ -1,6 +1,6 @@
 import { instanceCourante } from '@/lib/instance';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
-import { BookOpen, Clock, Flame, Gamepad2, Pencil, Play, Plus, Star } from 'lucide-react';
+import { BookOpen, Clock, Flame, Gamepad2, Pencil, Play, Plus, Star } from '@/components/prepla-icons';
 import { useState } from 'react';
 import KidsLayout, { Drapeau } from '@/layouts/kids-layout';
 

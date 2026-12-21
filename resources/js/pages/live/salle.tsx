@@ -3,7 +3,7 @@ import axios from 'axios';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import AppLayout from '@/layouts/app-layout';
-import { ChevronDown, Send } from 'lucide-react';
+import { ChevronDown, Send } from '@/components/prepla-icons';
 import Compteur from '@/components/live/compteur';
 import SalleVideo from '@/components/live/salle-video';
 

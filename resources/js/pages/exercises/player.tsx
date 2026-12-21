@@ -13,7 +13,7 @@ import { playSound } from '@/hooks/use-sound';
 import { jouerSonReponse, memoriserSonReponse, sonReponseActif } from '@/lib/bip-reponse';
 import { getCachedTtsUrl, rememberTtsUrl, prefetchExercisesAudio } from '@/lib/tts-cache';
 import { evaluateAnswer, expectedAnswerText, isBlankAnswer, isSkippedAnswer, needsServerEvaluation, optionList } from '@/lib/scoring';
-import { AlertCircle, BookOpen, Check, ChevronDown, ChevronRight, Headphones, Info, Loader2, MessageSquare, Mic, PenLine, Play, Plus, Puzzle, Search, Volume1, Volume2, VolumeX, X } from 'lucide-react';
+import { AlertCircle, BookOpen, Check, ChevronDown, ChevronRight, Headphones, Info, Loader2, MessageSquare, Mic, PenLine, Play, Plus, Puzzle, Search, Volume1, Volume2, VolumeX, X } from '@/components/prepla-icons';
 import { cn } from '@/lib/utils';
 import { amplifier, memeOrigine } from '@/lib/audio-fort';
 

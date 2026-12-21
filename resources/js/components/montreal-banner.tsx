@@ -1,6 +1,6 @@
 import { useT } from '@/lib/i18n/traduire';
 import { useInstance } from '@/lib/instance';
-import { Moon, Snowflake, Sunset } from 'lucide-react';
+import { Moon, Snowflake, Sunset } from '@/components/prepla-icons';
 import { useState, type ReactNode } from 'react';
 import '../../css/montreal.css';
 import { CanadaStamp, MontrealSky } from './montreal-sky';
@@ -16,9 +16,10 @@ interface Props {
     children: ReactNode;
     pose?: PoseRenard;
     levelLink?: ReactNode;
+    guide?: ReactNode;
 }
 
-export function MontrealBanner({ page, children, pose, levelLink }: Props) {
+export function MontrealBanner({ page, children, pose, levelLink, guide }: Props) {
     const { t } = useT();
     const brand = useInstance();
     const [sky, setSky] = useState<Weather>(defaults[page]);
@@ -34,12 +35,12 @@ export function MontrealBanner({ page, children, pose, levelLink }: Props) {
                     {children}
                     {levelLink}
                 </div>
-                <Renard pose={pose ?? 'welcome'} size={76} decoratif />
+                {guide ?? <Renard pose={pose ?? 'welcome'} size={76} decoratif />}
             </header>
         );
     return (
         <header className="montreal" data-page={page} data-sky={sky}>
-            <MontrealSky page={page} />
+            <MontrealSky page={page} panorama={!!guide} />
             <div className="mt-copy">
                 {children}
                 {home && (
@@ -58,8 +59,8 @@ export function MontrealBanner({ page, children, pose, levelLink }: Props) {
                     </div>
                 )}
             </div>
-            {home && <CanadaStamp />}
-            {brand.mascotte && (
+            {guide ?? (home && <CanadaStamp />)}
+            {!guide && brand.mascotte && (
                 <div className="mt-fox" aria-hidden="true">
                     {scene ? (
                         <img key={scene} src={`/illustrations/competences/${scene}.webp`} alt="" className="renard-entree" />

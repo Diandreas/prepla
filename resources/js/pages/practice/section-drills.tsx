@@ -4,7 +4,7 @@ import AppLayout from '@/layouts/app-layout';
 import { rememberOwner, savePack } from '@/lib/offline/db';
 import type { ExamRecord, ExamSection, SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Download, Info, LoaderCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Download, Info, LoaderCircle } from '@/components/prepla-icons';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useT } from '@/lib/i18n/traduire';

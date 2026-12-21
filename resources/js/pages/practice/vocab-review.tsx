@@ -4,7 +4,7 @@ import { VocabReviewSession, type ReviewResult } from '@/components/vocab-review
 import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { X } from 'lucide-react';
+import { X } from '@/components/prepla-icons';
 import { useEffect, useState, type ComponentProps } from 'react';
 
 type SessionProps = ComponentProps<typeof VocabReviewSession>;

@@ -3,7 +3,7 @@ import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowRight, CheckCircle2, ChevronDown, ChevronRight } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ChevronDown, ChevronRight } from '@/components/prepla-icons';
 
 export interface DevoirDeLEleve {
     id: number;

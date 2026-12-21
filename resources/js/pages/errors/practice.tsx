@@ -5,7 +5,7 @@ import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
 import { instanceCourante } from '@/lib/instance';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowRight, CheckCircle2, Lightbulb, Shuffle, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Lightbulb, Shuffle, X } from '@/components/prepla-icons';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

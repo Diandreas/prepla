@@ -1,6 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import axios from 'axios';
-import { AlertCircle, ArrowLeft, ArrowRight, BookOpen, Check, ClipboardList, Headphones, Mic, PenLine, Plus, Puzzle, RefreshCw, Sparkles, X } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, BookOpen, Check, ClipboardList, Headphones, Mic, PenLine, Plus, Puzzle, RefreshCw, Sparkles, X } from '@/components/prepla-icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Apercu } from '@/components/createur-exercices/apercu';
 import { champ, EditeurQuestion } from '@/components/createur-exercices/editeur-question';

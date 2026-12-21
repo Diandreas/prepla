@@ -3,7 +3,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ChevronDown, ClipboardList, Clock, TrendingDown, TrendingUp } from 'lucide-react';
+import { ChevronDown, ClipboardList, Clock, TrendingDown, TrendingUp } from '@/components/prepla-icons';
 import { AvatarInitiales } from '@/components/center/liste-centre';
 import { Liste, Ligne, LigneVide, MenuActions, Section, TitrePage, Tuile, Tuiles } from '@/components/center/mobile-ui';
 import { dateHeure, duree } from '@/lib/suivi';

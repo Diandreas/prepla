@@ -116,7 +116,7 @@
     animation: learning-float 5s ease-in-out 2;
 }
 
-.learning-scene__icon-shell img {
+.learning-scene__icon-shell .pp-icon {
     width: 2.55rem;
     height: 2.55rem;
     object-fit: contain;
@@ -199,7 +199,7 @@
     height: 3.65rem;
     border-radius: 1.2rem;
 }
-.learning-scene--compact .learning-scene__icon-shell img {
+.learning-scene--compact .learning-scene__icon-shell .pp-icon {
     width: 2rem;
     height: 2rem;
 }
@@ -288,7 +288,7 @@
         height: 3.55rem;
         border-radius: 1.15rem;
     }
-    .learning-scene__icon-shell img {
+    .learning-scene__icon-shell .pp-icon {
         width: 1.9rem;
         height: 1.9rem;
     }

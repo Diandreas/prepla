@@ -4,7 +4,7 @@ import AppLayout from '@/layouts/app-layout';
 import AnalyseIa from '@/components/center/analyse-ia';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ChevronDown, ClipboardList, MessageCircle } from 'lucide-react';
+import { ChevronDown, ClipboardList, MessageCircle } from '@/components/prepla-icons';
 import { LienRetour, Ligne, Liste, MenuActions, Onglets, Section, TitrePage, Tuile, Tuiles, pourcent } from '@/components/center/mobile-ui';
 import { lienWhatsApp } from '@/lib/whatsapp-eleve';
 import { useT } from '@/lib/i18n/traduire';

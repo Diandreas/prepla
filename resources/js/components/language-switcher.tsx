@@ -7,7 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Globe } from "lucide-react"
+import { Globe } from "@/components/prepla-icons"
 
 export function LanguageSwitcher() {
   const { i18n } = useTranslation();

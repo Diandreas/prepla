@@ -5,7 +5,7 @@ import { competence } from '@/lib/suivi';
 import { nomDuType } from '@/lib/types-exercice';
 import type { ExamRecord, ExerciseRecord } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowRight, ChevronRight, X } from 'lucide-react';
+import { ArrowRight, ChevronRight, X } from '@/components/prepla-icons';
 import { useT } from '@/lib/i18n/traduire';
 
 interface Props {

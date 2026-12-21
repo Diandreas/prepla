@@ -3,7 +3,7 @@ import { BadgeStatut } from '@/components/center/liste-centre';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { CheckCircle2, ChevronDown, Copy, Plus, X } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Copy, Plus, X } from '@/components/prepla-icons';
 import { useState } from 'react';
 
 interface Bilan {

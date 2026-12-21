@@ -1,3 +1,4 @@
+import { PreplaIcon } from '@/components/prepla-icons';
 import { cn } from '@/lib/utils';
 import { useT } from '@/lib/i18n/traduire';
 
@@ -94,7 +95,7 @@ export function LearningScene({ variant = 'lesson', title, subtitle, compact = f
                 <span className="learning-scene__bubble learning-scene__bubble--one" />
                 <span className="learning-scene__bubble learning-scene__bubble--two" />
                 <div className="learning-scene__icon-shell">
-                    <img src={`/icons/${scene.icon}.png`} alt="" />
+                    <PreplaIcon name={scene.icon} size={42} />
                 </div>
             </div>
         </section>

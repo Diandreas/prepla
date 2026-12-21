@@ -1,18 +1,16 @@
 import { BilanNiveauCarte, type BilanNiveau } from '@/components/bilan-niveau';
 import { DailyMission, LigneAccueil, MissionExtras, type JourneyAction } from '@/components/daily-mission';
-import { CarteOffreGratuite } from '@/components/offre-gratuite';
+import { LessonTrail } from '@/components/lesson-trail';
 import BandeauLive from '@/components/live/bandeau-live';
 import { LoadingAnimation } from '@/components/loading-animation';
+import { CarteOffreGratuite } from '@/components/offre-gratuite';
+import { Check, ChevronLeft, ChevronRight, CircleCheck, ClipboardList, LockKeyhole, PreplaIcon } from '@/components/prepla-icons';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
 import type { SharedData, UserProfile } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { Check, ChevronLeft, ChevronRight, ClipboardList, CircleCheck, LockKeyhole } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-
-function Icon({ name, size = 20, style, className }: { name: string; size?: number; style?: React.CSSProperties; className?: string }) {
-    return <img src={`/icons/${name}.png`} alt="" width={size} height={size} className={className} style={{ objectFit: 'contain', ...style }} />;
-}
 
 /* ─── Types ─── */
 interface RoadmapNode {
@@ -111,22 +109,13 @@ function StepCircleIcon({ icon, status, size = 48 }: { icon: string; status: Roa
                 position: 'relative',
             }}
         >
-            {isLocked ? (
-                <svg width={size * 0.38} height={size * 0.38} viewBox="0 0 24 24" fill="none">
-                    <rect x="6" y="11" width="12" height="9" rx="2" fill="#6b7280" />
-                    <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#6b7280" strokeWidth="2" />
-                </svg>
-            ) : (
-                <img src={`/icons/${iconName}.png`} alt="" width={size * 0.56} height={size * 0.56} style={{ objectFit: 'contain' }} />
-            )}
+            {isLocked ? <LockKeyhole size={size * 0.46} className="text-muted-foreground" /> : <PreplaIcon name={iconName} size={size * 0.56} />}
             {isCompleted && (
                 <div
                     className="absolute -right-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white"
                     style={{ background: GOLD }}
                 >
-                    <svg width="10" height="10" viewBox="0 0 10 10">
-                        <path d="M2 5l2.5 2.5L8 3" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                    </svg>
+                    <Check size={12} className="text-white" />
                 </div>
             )}
         </div>
@@ -269,10 +258,11 @@ export default function Dashboard() {
 
     const handleStartNode = (node: RoadmapNode) => {
         setLoadingNode({ id: node.id, title: node.title });
+        const onFinish = () => setLoadingNode(null);
         if (node.action_url) {
-            router.visit(node.action_url);
+            router.visit(node.action_url, { onFinish });
         } else {
-            router.visit(route('node.start', node.id));
+            router.visit(route('node.start', node.id), { onFinish });
         }
     };
 
@@ -302,8 +292,14 @@ export default function Dashboard() {
     // Les etapes sont repliees sur telephone (la prochaine est deja la grande
     // carte du haut) et ouvertes sur ordinateur, ou la place ne manque pas.
     const [etapesOuvertes, setEtapesOuvertes] = useState(false);
+    const [large, setLarge] = useState(false);
     useEffect(() => {
-        if (window.matchMedia('(min-width: 1024px)').matches) setEtapesOuvertes(true);
+        const screen = window.matchMedia('(min-width: 1120px)');
+        const resize = () => setLarge(screen.matches);
+        resize();
+        if (screen.matches) setEtapesOuvertes(true);
+        screen.addEventListener('change', resize);
+        return () => screen.removeEventListener('change', resize);
     }, []);
 
     const viewedChapter = chapters[viewedChapterIdx];
@@ -328,17 +324,261 @@ export default function Dashboard() {
         ? viewedChapter.nodes.findIndex((n) => n.status === 'available' || n.status === 'in_progress' || n.status === 'attempted')
         : -1;
 
+    const examGoal =
+        nextAction?.kind === 'exam' &&
+        bilanNiveau?.regle === 'examen' &&
+        bilanNiveau.niveau_suivant &&
+        nextAction.url === route('level.exam', { level: bilanNiveau.niveau })
+            ? t('Obtiens au moins {seuil} % pour passer au niveau {niveau}.', { seuil: bilanNiveau.examen_seuil, niveau: bilanNiveau.niveau_suivant })
+            : undefined;
+    // Un devoir ou une action sans étape correspondante garde sa propre carte.
+    // Ne jamais déduire la destination de la seule position dans le chapitre.
+    const activeNodes = chapters[activeChapterIdx]?.nodes ?? [];
+    const currentStep = activeNodes.findIndex((node) => node.status !== 'locked' && node.status !== 'completed');
+    const current = activeNodes[currentStep];
+    const guided =
+        !!nextAction &&
+        !centerMode &&
+        !journeyComplete &&
+        !!current &&
+        ((nextAction.kind === 'exam' && current.skill_type === 'exam' && current.action_url === nextAction.url) ||
+            (nextAction.kind === 'practice' && current.type === 'practice' && current.action_url === nextAction.url) ||
+            (['lesson', 'remedial'].includes(nextAction.kind) && current.type === 'lesson'));
+    const wideTrail = guided && large;
+    const today = aujourdhui && (
+        <p className="text-muted-foreground px-1 py-0.5 text-[13px] font-medium" aria-live="polite">
+            {aujourdhui.exercices === 0 ? (
+                t('Aujourd’hui : rien encore. Un exercice suffit pour commencer.')
+            ) : (
+                <>
+                    <CircleCheck className="mr-1 inline-block text-emerald-600 dark:text-emerald-400" size={16} aria-hidden />
+                    {t('Aujourd’hui :')}{' '}
+                    <span className="text-foreground">
+                        {aujourdhui.exercices > 1 ? t('{n} exercices', { n: aujourdhui.exercices }) : t('{n} exercice', { n: aujourdhui.exercices })}
+                    </span>
+                    {aujourdhui.minutes > 0 && <> · {t('{n} min', { n: aujourdhui.minutes })}</>}
+                    {aujourdhui.reussite !== null && <> · {t('{n} % de réussite', { n: aujourdhui.reussite })}</>}
+                </>
+            )}
+        </p>
+    );
+    const tools = (
+        <>
+            {bilanNiveau && <BilanNiveauCarte bilan={bilanNiveau} />}
+            {nextAction && <MissionExtras reviewCount={wordReviewCount ?? 0} dueErrorsCount={dueErrorsCount ?? 0} centreSeul={!!contenuCentre} />}
+        </>
+    );
+    const overview = (
+        <div className={guided ? 'min-w-0' : 'mx-auto max-w-lg px-4 pt-2 pb-4 lg:grid lg:max-w-5xl lg:grid-cols-3 lg:items-start lg:gap-6 lg:pt-4'}>
+            <div className="space-y-2 lg:col-span-2">
+                {/* Apprenant gratuit de PrePla : la limite du jour, toujours en vue. */}
+                {!guided && <CarteOffreGratuite />}
+                {/* Cours en direct : une ligne sous l'action principale, jamais au-dessus. */}
+                {centerMode && <BandeauLive ligne />}
+
+                {/* La place de cette ligne ne change jamais, meme a zero : c'est ce
+                        qui permet d'y jeter un oeil sans la chercher. */}
+                {!wideTrail && today}
+
+                {/* Élève d'un centre : ses autres devoirs, en lignes denses. */}
+                {centerMode && autresDevoirs.length > 0 && <CenterAssignmentsList assignments={autresDevoirs} />}
+
+                {/* Le parcours : une carte compacte (chapitre, barre, avancée) ;
+                        la liste des étapes se déplie. Sans parcours (niveau qui vient
+                        d'être déclaré), rien ne s'affiche. */}
+                {viewedChapter && (
+                    <section aria-labelledby="mon-parcours" className="border-border/70 bg-card rounded-2xl border">
+                        <div className="flex items-center gap-1 px-2 py-1">
+                            {activeChapterIdx > 0 && (
+                                <button
+                                    onClick={() => setViewedChapterIdx((i) => Math.max(0, i - 1))}
+                                    disabled={viewedChapterIdx === 0}
+                                    className="text-foreground hover:bg-muted focus-visible:ring-ring flex size-11 shrink-0 items-center justify-center rounded-full transition focus-visible:ring-2 focus-visible:outline-none disabled:opacity-30"
+                                    aria-label={t('Chapitre précédent')}
+                                >
+                                    <ChevronLeft size={24} strokeWidth={2.5} aria-hidden="true" />
+                                </button>
+                            )}
+                            <div className="min-w-0 flex-1 px-1 py-1.5">
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                    <h2 id="mon-parcours" className="text-foreground mr-auto text-[15px] font-bold [overflow-wrap:anywhere]">
+                                        {viewedChapter.name}
+                                    </h2>
+                                    <span className="text-muted-foreground truncate text-[13px] font-semibold">
+                                        {t('Chapitre {n}/{total}', { n: viewedChapterIdx + 1, total: chapters.length })}
+                                    </span>
+                                    {isViewingActive && (
+                                        <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.vert}`}>
+                                            {t('En cours@@progression')}
+                                        </span>
+                                    )}
+                                    {!isViewingActive && viewedChapterIdx < activeChapterIdx && (
+                                        <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.vert}`}>{t('Terminé')}</span>
+                                    )}
+                                    {!isViewingActive && viewedChapterIdx > activeChapterIdx && (
+                                        <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.gris}`}>{t('Verrouillé')}</span>
+                                    )}
+                                </div>
+                                {totalInChapter > 0 && totalInChapter <= 6 && activeChapterIdx === 0 ? (
+                                    <div className="my-2 flex items-center" aria-hidden="true">
+                                        {viewedChapter.nodes.map((node, index) => {
+                                            const done = node.status === 'completed';
+                                            const current = index === firstActionableIdx;
+                                            return (
+                                                <div key={node.id} className="flex flex-1 items-center last:flex-none">
+                                                    <span
+                                                        className={`grid size-6 place-items-center rounded-full ${done ? 'bg-emerald-600 text-white' : current ? 'bg-primary text-primary-foreground ring-primary/15 ring-4' : 'bg-muted text-muted-foreground'}`}
+                                                    >
+                                                        {done ? (
+                                                            <Check size={15} strokeWidth={3} />
+                                                        ) : current ? (
+                                                            <span className="text-sm font-bold">{index + 1}</span>
+                                                        ) : (
+                                                            <LockKeyhole size={12} />
+                                                        )}
+                                                    </span>
+                                                    {index < totalInChapter - 1 && (
+                                                        <span
+                                                            className={`mx-1 h-0.5 flex-1 rounded-full ${done ? 'bg-emerald-500/60' : 'bg-border'}`}
+                                                        />
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                ) : (
+                                    <div aria-hidden="true" className="mt-1.5 flex h-1.5 gap-0.5 overflow-hidden rounded-full">
+                                        {viewedChapter.nodes.map((node) => (
+                                            <span
+                                                key={node.id}
+                                                className={`flex-1 rounded-full ${node.status === 'completed' ? 'bg-primary' : 'bg-muted'}`}
+                                            />
+                                        ))}
+                                    </div>
+                                )}
+                                {/* La progression globale tient sur la même ligne : plus de carte à part. */}
+                                <p className="text-muted-foreground mt-1 text-xs font-semibold">
+                                    {t('{fait}/{total} étapes', { fait: completedInChapter, total: totalInChapter })}
+                                    {!contenuCentre && stats.total_nodes > 0 && <> · {t('{n} % du parcours', { n: stats.progress_percent })}</>}
+                                </p>
+                            </div>
+                            {activeChapterIdx > 0 && (
+                                <button
+                                    onClick={() => setViewedChapterIdx((i) => Math.min(chapters.length - 1, i + 1))}
+                                    disabled={viewedChapterIdx >= chapters.length - 1 || viewedChapterIdx >= activeChapterIdx}
+                                    className="text-foreground hover:bg-muted focus-visible:ring-ring flex size-11 shrink-0 items-center justify-center rounded-full transition focus-visible:ring-2 focus-visible:outline-none disabled:opacity-30"
+                                    aria-label={t('Chapitre suivant')}
+                                >
+                                    <ChevronRight size={24} strokeWidth={2.5} aria-hidden="true" />
+                                </button>
+                            )}
+                        </div>
+
+                        <details
+                            open={etapesOuvertes}
+                            onToggle={(e) => setEtapesOuvertes((e.currentTarget as HTMLDetailsElement).open)}
+                            className="group border-border/70 border-t"
+                        >
+                            <summary className="text-primary-texte flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-[13px] font-semibold [&::-webkit-details-marker]:hidden">
+                                <span>{etapesOuvertes ? t('Masquer les étapes') : t('Voir les {n} étapes', { n: totalInChapter })}</span>
+                                <ChevronRight size={16} aria-hidden="true" className="transition group-open:rotate-90" />
+                            </summary>
+                            <ol className="divide-border/60 border-border/60 divide-y border-t">
+                                {viewedChapter.nodes.map((node, idx) => {
+                                    const rawActive = node.status === 'available' || node.status === 'in_progress' || node.status === 'attempted';
+                                    const isActive = rawActive && idx === firstActionableIdx;
+                                    const isWaiting = rawActive && idx !== firstActionableIdx;
+                                    const isCompleted = node.status === 'completed';
+                                    const isLocked = node.status === 'locked' || isWaiting;
+                                    const canClick = isActive || isCompleted;
+                                    return (
+                                        <li key={node.id}>
+                                            <button
+                                                disabled={isLocked}
+                                                onClick={() => canClick && handleStartNode(node)}
+                                                className={`flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left transition ${isLocked ? 'cursor-not-allowed' : 'hover:bg-accent'} ${isActive ? 'bg-primary/5' : ''}`}
+                                                aria-current={isActive ? 'step' : undefined}
+                                            >
+                                                <StepCircleIcon icon={node.icon} status={isWaiting ? 'locked' : node.status} size={32} />
+                                                <span className="min-w-0 flex-1">
+                                                    <span
+                                                        className={`block truncate text-[15px] font-semibold ${isLocked ? 'text-muted-foreground' : 'text-foreground'}`}
+                                                    >
+                                                        <span className={isActive ? 'text-primary-texte' : 'text-muted-foreground'}>{idx + 1}.</span>{' '}
+                                                        {stepLabel(node, t)}
+                                                    </span>
+                                                    <span className="text-muted-foreground block truncate text-[13px]">
+                                                        {stepDescription(node, idx, t)}
+                                                    </span>
+                                                </span>
+                                                <StatusBadge status={isWaiting ? 'locked' : node.status} />
+                                            </button>
+                                        </li>
+                                    );
+                                })}
+                            </ol>
+                            <Link
+                                href="/lessons"
+                                className="border-border/60 text-muted-foreground hover:bg-accent flex min-h-11 items-center justify-center border-t text-[13px] font-semibold"
+                            >
+                                {t('Toutes mes leçons')}
+                            </Link>
+                        </details>
+
+                        {/* Chapter boss */}
+                        {completedInChapter === totalInChapter && totalInChapter > 0 && (
+                            <Link
+                                href={route('chapter.synthesis', { chapterOrder: viewedChapter.order })}
+                                className="border-border/70 flex min-h-14 items-center gap-3 border-t bg-amber-50 px-3 py-2 transition hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/15"
+                            >
+                                <PreplaIcon name="trophy" size={28} className="shrink-0" />
+                                <span className="min-w-0 flex-1">
+                                    <span className="block text-[15px] font-bold text-amber-900 dark:text-amber-100">
+                                        {t('Boss du chapitre : la synthèse')}
+                                    </span>
+                                    <span className="block text-[13px] text-amber-800 dark:text-amber-200">
+                                        {t('Au moins 60 % pour valider le chapitre')}
+                                    </span>
+                                </span>
+                                <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-amber-800 dark:text-amber-200" />
+                            </Link>
+                        )}
+                    </section>
+                )}
+
+                {/* Parcours terminé */}
+                {journeyComplete && (
+                    <Link
+                        href="/dictionary/review"
+                        className="flex min-h-14 items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-2 dark:border-emerald-500/30 dark:bg-emerald-500/10"
+                    >
+                        <span className="min-w-0 flex-1">
+                            <span className="block text-[15px] font-bold text-emerald-900 dark:text-emerald-100">
+                                {t('Bravo, ton parcours est terminé !')}
+                            </span>
+                            <span className="block text-[13px] text-emerald-800 dark:text-emerald-200">
+                                {t('Continue en mode entretien : révise ton vocabulaire et tes erreurs.')}
+                            </span>
+                        </span>
+                        <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-emerald-800 dark:text-emerald-200" />
+                    </Link>
+                )}
+            </div>
+
+            {/* ─── Colonne de droite sur ordinateur ; à la suite sur téléphone ─── */}
+            {!wideTrail && <aside className={guided ? 'mt-2 space-y-2' : 'mt-2 space-y-2 lg:sticky lg:top-20 lg:col-span-1 lg:mt-0'}>{tools}</aside>}
+        </div>
+    );
+
     return (
         <AppLayout>
             <Head title={t('Accueil')} />
 
             {/* Le salut, le niveau et LA prochaine action (devoir, étape ou leçon). */}
-            {nextAction && (
+            {!guided && nextAction && (
                 <DailyMission
                     action={nextAction}
-                    examGoal={nextAction.kind === 'exam' && bilanNiveau?.regle === 'examen' && bilanNiveau.niveau_suivant && nextAction.url === route('level.exam', { level: bilanNiveau.niveau })
-                        ? t('Obtiens au moins {seuil} % pour passer au niveau {niveau}.', { seuil: bilanNiveau.examen_seuil, niveau: bilanNiveau.niveau_suivant })
-                        : undefined}
+                    examGoal={examGoal}
                     reviewCount={wordReviewCount ?? 0}
                     name={auth.user?.name}
                     level={profile?.current_level ?? undefined}
@@ -362,210 +602,63 @@ export default function Dashboard() {
                 </div>
             )}
 
-            <div className="mx-auto max-w-lg px-4 pt-2 pb-4 lg:grid lg:max-w-5xl lg:grid-cols-3 lg:items-start lg:gap-6 lg:pt-4">
-                <div className="space-y-2 lg:col-span-2">
-                    {/* Apprenant gratuit de PrePla : la limite du jour, toujours en vue. */}
-                    <CarteOffreGratuite />
-                    {/* Cours en direct : une ligne sous l'action principale, jamais au-dessus. */}
-                    {centerMode && <BandeauLive ligne />}
-
-                    {/* La place de cette ligne ne change jamais, meme a zero : c'est ce
-                        qui permet d'y jeter un oeil sans la chercher. */}
-                    {aujourdhui && (
-                        <p className="text-muted-foreground px-1 py-0.5 text-[13px] font-medium" aria-live="polite">
-                            {aujourdhui.exercices === 0 ? (
-                                t('Aujourd’hui : rien encore. Un exercice suffit pour commencer.')
-                            ) : (
-                                <>
-                                    <CircleCheck className="mr-1 inline-block text-emerald-600 dark:text-emerald-400" size={16} aria-hidden />{t('Aujourd’hui :')}{' '}
-                                    <span className="text-foreground">
-                                        {aujourdhui.exercices > 1
-                                            ? t('{n} exercices', { n: aujourdhui.exercices })
-                                            : t('{n} exercice', { n: aujourdhui.exercices })}
-                                    </span>
-                                    {aujourdhui.minutes > 0 && <> · {t('{n} min', { n: aujourdhui.minutes })}</>}
-                                    {aujourdhui.reussite !== null && <> · {t('{n} % de réussite', { n: aujourdhui.reussite })}</>}
-                                </>
-                            )}
-                        </p>
-                    )}
-
-                    {/* Élève d'un centre : ses autres devoirs, en lignes denses. */}
-                    {centerMode && autresDevoirs.length > 0 && <CenterAssignmentsList assignments={autresDevoirs} />}
-
-                    {/* Le parcours : une carte compacte (chapitre, barre, avancée) ;
-                        la liste des étapes se déplie. Sans parcours (niveau qui vient
-                        d'être déclaré), rien ne s'affiche. */}
-                    {viewedChapter && (
-                        <section aria-labelledby="mon-parcours" className="border-border/70 bg-card rounded-2xl border">
-                            <div className="flex items-center gap-1 px-2 py-1">
-                                {activeChapterIdx > 0 && (
-                                    <button
-                                        onClick={() => setViewedChapterIdx((i) => Math.max(0, i - 1))}
-                                        disabled={viewedChapterIdx === 0}
-                                        className="text-foreground hover:bg-muted focus-visible:ring-ring flex size-11 shrink-0 items-center justify-center rounded-full transition focus-visible:ring-2 focus-visible:outline-none disabled:opacity-30"
-                                        aria-label={t('Chapitre précédent')}
-                                    >
-                                        <ChevronLeft size={24} strokeWidth={2.5} aria-hidden="true" />
-                                    </button>
-                                )}
-                                <div className="min-w-0 flex-1 px-1 py-1.5">
-                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                        <h2 id="mon-parcours" className="text-foreground mr-auto text-[15px] font-bold [overflow-wrap:anywhere]">{viewedChapter.name}</h2>
-                                        <span className="text-muted-foreground truncate text-[13px] font-semibold">
-                                            {t('Chapitre {n}/{total}', { n: viewedChapterIdx + 1, total: chapters.length })}
-                                        </span>
-                                        {isViewingActive && (
-                                            <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.vert}`}>{t('En cours@@progression')}</span>
-                                        )}
-                                        {!isViewingActive && viewedChapterIdx < activeChapterIdx && (
-                                            <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.vert}`}>{t('Terminé')}</span>
-                                        )}
-                                        {!isViewingActive && viewedChapterIdx > activeChapterIdx && (
-                                            <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${PASTILLE.gris}`}>{t('Verrouillé')}</span>
-                                        )}
-                                    </div>
-                                    {totalInChapter > 0 && totalInChapter <= 6 && activeChapterIdx === 0 ? (
-                                        <div className="my-2 flex items-center" aria-hidden="true">
-                                            {viewedChapter.nodes.map((node, index) => {
-                                                const done = node.status === 'completed';
-                                                const current = index === firstActionableIdx;
-                                                return (
-                                                    <div key={node.id} className="flex flex-1 items-center last:flex-none">
-                                                        <span className={`grid size-6 place-items-center rounded-full ${done ? 'bg-emerald-600 text-white' : current ? 'bg-primary text-primary-foreground ring-primary/15 ring-4' : 'bg-muted text-muted-foreground'}`}>
-                                                            {done ? <Check size={15} strokeWidth={3}/> : current ? <span className="text-sm font-bold">{index + 1}</span> : <LockKeyhole size={12}/>}
-                                                        </span>
-                                                        {index < totalInChapter - 1 && <span className={`mx-1 h-0.5 flex-1 rounded-full ${done ? 'bg-emerald-500/60' : 'bg-border'}`} />}
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    ) : (
-                                        <div aria-hidden="true" className="mt-1.5 flex h-1.5 gap-0.5 overflow-hidden rounded-full">
-                                            {viewedChapter.nodes.map(node => (
-                                                <span key={node.id} className={`flex-1 rounded-full ${node.status === 'completed' ? 'bg-primary' : 'bg-muted'}`} />
-                                            ))}
-                                        </div>
-                                    )}
-                                    {/* La progression globale tient sur la même ligne : plus de carte à part. */}
-                                    <p className="text-muted-foreground mt-1 text-xs font-semibold">
-                                        {t('{fait}/{total} étapes', { fait: completedInChapter, total: totalInChapter })}
-                                        {!contenuCentre && stats.total_nodes > 0 && <> · {t('{n} % du parcours', { n: stats.progress_percent })}</>}
-                                    </p>
+            {guided && nextAction ? (
+                <Dialog>
+                    <div className="mx-auto w-full max-w-lg px-4 pt-3 pb-4 min-[1120px]:grid min-[1120px]:max-w-4xl min-[1120px]:grid-cols-[1fr_320px] min-[1120px]:items-start min-[1120px]:gap-10 min-[1120px]:pt-6">
+                        <div className="min-w-0">
+                            <LessonTrail
+                                action={nextAction}
+                                goal={examGoal}
+                                started={current.status !== 'available'}
+                                level={profile?.current_level ?? undefined}
+                                progress={t('{fait}/{total} étapes', {
+                                    fait: activeNodes.filter((n) => n.status === 'completed').length,
+                                    total: activeNodes.length,
+                                })}
+                                following={activeNodes
+                                    .slice(currentStep + 1)
+                                    .filter((n) => n.status !== 'completed')
+                                    .slice(0, 2)
+                                    .map((node) => ({
+                                        id: node.id,
+                                        icon: node.icon,
+                                        title: stepLabel(node, t),
+                                        level: node.level,
+                                    }))}
+                                dueErrors={dueErrorsCount ?? 0}
+                                reviewCount={wordReviewCount ?? 0}
+                                lostStreak={!profile?.serie_effective && Boolean(profile?.serie_perdue)}
+                            />
+                            {!large && (
+                                <div className="mt-2">
+                                    <CarteOffreGratuite />
                                 </div>
-                                {activeChapterIdx > 0 && (
-                                    <button
-                                        onClick={() => setViewedChapterIdx((i) => Math.min(chapters.length - 1, i + 1))}
-                                        disabled={viewedChapterIdx >= chapters.length - 1 || viewedChapterIdx >= activeChapterIdx}
-                                        className="text-foreground hover:bg-muted focus-visible:ring-ring flex size-11 shrink-0 items-center justify-center rounded-full transition focus-visible:ring-2 focus-visible:outline-none disabled:opacity-30"
-                                        aria-label={t('Chapitre suivant')}
-                                    >
-                                        <ChevronRight size={24} strokeWidth={2.5} aria-hidden="true" />
-                                    </button>
-                                )}
-                            </div>
-
-                            <details
-                                open={etapesOuvertes}
-                                onToggle={(e) => setEtapesOuvertes((e.currentTarget as HTMLDetailsElement).open)}
-                                className="group border-border/70 border-t"
-                            >
-                                <summary className="text-primary-texte flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-[13px] font-semibold [&::-webkit-details-marker]:hidden">
-                                    <span>{etapesOuvertes ? t('Masquer les étapes') : t('Voir les {n} étapes', { n: totalInChapter })}</span>
-                                    <ChevronRight size={16} aria-hidden="true" className="transition group-open:rotate-90" />
-                                </summary>
-                                <ol className="divide-border/60 border-border/60 divide-y border-t">
-                                    {viewedChapter.nodes.map((node, idx) => {
-                                        const rawActive = node.status === 'available' || node.status === 'in_progress' || node.status === 'attempted';
-                                        const isActive = rawActive && idx === firstActionableIdx;
-                                        const isWaiting = rawActive && idx !== firstActionableIdx;
-                                        const isCompleted = node.status === 'completed';
-                                        const isLocked = node.status === 'locked' || isWaiting;
-                                        const canClick = isActive || isCompleted;
-                                        return (
-                                            <li key={node.id}>
-                                                <button
-                                                    disabled={isLocked}
-                                                    onClick={() => canClick && handleStartNode(node)}
-                                                    className={`flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left transition ${isLocked ? 'cursor-not-allowed' : 'hover:bg-accent'} ${isActive ? 'bg-primary/5' : ''}`}
-                                                    aria-current={isActive ? 'step' : undefined}
-                                                >
-                                                    <StepCircleIcon icon={node.icon} status={isWaiting ? 'locked' : node.status} size={32} />
-                                                    <span className="min-w-0 flex-1">
-                                                        <span
-                                                            className={`block truncate text-[15px] font-semibold ${isLocked ? 'text-muted-foreground' : 'text-foreground'}`}
-                                                        >
-                                                            <span className={isActive ? 'text-primary-texte' : 'text-muted-foreground'}>
-                                                                {idx + 1}.
-                                                            </span>{' '}
-                                                            {stepLabel(node, t)}
-                                                        </span>
-                                                        <span className="text-muted-foreground block truncate text-[13px]">
-                                                            {stepDescription(node, idx, t)}
-                                                        </span>
-                                                    </span>
-                                                    <StatusBadge status={isWaiting ? 'locked' : node.status} />
-                                                </button>
-                                            </li>
-                                        );
-                                    })}
-                                </ol>
-                                <Link
-                                    href="/lessons"
-                                    className="border-border/60 text-muted-foreground hover:bg-accent flex min-h-11 items-center justify-center border-t text-[13px] font-semibold"
-                                >
-                                    {t('Toutes mes leçons')}
-                                </Link>
-                            </details>
-
-                            {/* Chapter boss */}
-                            {completedInChapter === totalInChapter && totalInChapter > 0 && (
-                                <Link
-                                    href={route('chapter.synthesis', { chapterOrder: viewedChapter.order })}
-                                    className="border-border/70 flex min-h-14 items-center gap-3 border-t bg-amber-50 px-3 py-2 transition hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/15"
-                                >
-                                    <Icon name="trophy" size={28} className="shrink-0" />
-                                    <span className="min-w-0 flex-1">
-                                        <span className="block text-[15px] font-bold text-amber-900 dark:text-amber-100">
-                                            {t('Boss du chapitre : la synthèse')}
-                                        </span>
-                                        <span className="block text-[13px] text-amber-800 dark:text-amber-200">
-                                            {t('Au moins 60 % pour valider le chapitre')}
-                                        </span>
-                                    </span>
-                                    <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-amber-800 dark:text-amber-200" />
-                                </Link>
                             )}
-                        </section>
-                    )}
-
-                    {/* Parcours terminé */}
-                    {journeyComplete && (
-                        <Link
-                            href="/dictionary/review"
-                            className="flex min-h-14 items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-2 dark:border-emerald-500/30 dark:bg-emerald-500/10"
-                        >
-                            <span className="min-w-0 flex-1">
-                                <span className="block text-[15px] font-bold text-emerald-900 dark:text-emerald-100">
-                                    {t('Bravo, ton parcours est terminé !')}
-                                </span>
-                                <span className="block text-[13px] text-emerald-800 dark:text-emerald-200">
-                                    {t('Continue en mode entretien : révise ton vocabulaire et tes erreurs.')}
-                                </span>
-                            </span>
-                            <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-emerald-800 dark:text-emerald-200" />
-                        </Link>
-                    )}
-                </div>
-
-                {/* ─── Colonne de droite sur ordinateur ; à la suite sur téléphone ─── */}
-                <aside className="mt-2 space-y-2 lg:sticky lg:top-20 lg:col-span-1 lg:mt-0">
-                    {bilanNiveau && <BilanNiveauCarte bilan={bilanNiveau} />}
-                    {nextAction && (
-                        <MissionExtras reviewCount={wordReviewCount ?? 0} dueErrorsCount={dueErrorsCount ?? 0} centreSeul={!!contenuCentre} />
-                    )}
-                </aside>
-            </div>
+                        </div>
+                        {large && (
+                            <aside className="space-y-3">
+                                <div className="space-y-1">
+                                    {auth.user?.name && (
+                                        <p className="px-1 text-lg font-bold">{t('Bonjour, {prenom}', { prenom: auth.user.name.split(' ')[0] })} !</p>
+                                    )}
+                                    {today}
+                                </div>
+                                <CarteOffreGratuite />
+                                {tools}
+                            </aside>
+                        )}
+                    </div>
+                    <DialogContent
+                        aria-describedby={undefined}
+                        className="max-h-[88dvh] w-[calc(100%-24px)] gap-3 overflow-y-auto rounded-2xl p-4 sm:rounded-2xl"
+                    >
+                        <DialogTitle className="pr-8">{t('Mon parcours')}</DialogTitle>
+                        {overview}
+                    </DialogContent>
+                </Dialog>
+            ) : (
+                overview
+            )}
         </AppLayout>
     );
 }

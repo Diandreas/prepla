@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { ImageIcon, Music, Trash2, Upload, X } from 'lucide-react';
+import { ImageIcon, Music, Trash2, Upload, X } from '@/components/prepla-icons';
 import { useId, useRef, useState } from 'react';
 import { useT } from '@/lib/i18n/traduire';
 import { envoyerAudio, estUnAudio, messageErreur, nomDePiste, SOURCES_PROPOSEES, type FicheMedia } from '@/lib/mediatheque';

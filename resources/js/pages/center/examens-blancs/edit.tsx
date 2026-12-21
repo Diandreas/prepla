@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { Minus, PenLine, Plus, X } from 'lucide-react';
+import { Minus, PenLine, Plus, X } from '@/components/prepla-icons';
 import { useMemo, useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';

@@ -1,3 +1,4 @@
+import * as PP from '@/components/prepla-icons';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { instanceCourante } from '@/lib/instance';
@@ -28,13 +29,9 @@ interface Props {
 
 function Coche({ oui }: { oui: boolean }) {
     return oui ? (
-        <svg className="mt-0.5 h-5 w-5 shrink-0 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
-        </svg>
+        <PP.Check size={16} className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
     ) : (
-        <svg className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
-            <path d="M7 7l10 10M17 7L7 17" />
-        </svg>
+        <PP.X size={16} className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground/60" />
     );
 }
 

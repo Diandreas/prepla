@@ -7,7 +7,7 @@ import { ExerciseTimer } from './exercise-timer';
 import { ExerciseProgress } from './exercise-progress';
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Headphones, Mic, Pause, PenLine, Play, Puzzle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Headphones, Mic, Pause, PenLine, Play, Puzzle } from '@/components/prepla-icons';
 import type { ExerciseRecord } from '@/types';
 import { prefetchExercisesAudio } from '@/lib/tts-cache';
 import { useEmplacementOutilsDeLEntete, useProgressionDansLEntete } from '@/layouts/exercise-layout';

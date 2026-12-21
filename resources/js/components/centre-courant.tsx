@@ -1,5 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { Building2 } from 'lucide-react';
+import { Building2 } from '@/components/prepla-icons';
 import { useT } from '@/lib/i18n/traduire';
 
 interface CentreGere { id: number; name: string; role: string }

@@ -1,3 +1,4 @@
+import { PreplaIcon } from '@/components/prepla-icons';
 import { instanceCourante } from '@/lib/instance';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
@@ -119,7 +120,7 @@ export default function Register() {
                 </div>
 
                 <Button type="submit" className={AUTH_BUTTON} tabIndex={5} disabled={processing} data-cta>
-                    {processing && <img src="/icons/loader.png" alt="" className="animate-spin" width={16} height={16} style={{ objectFit: 'contain' }} />}
+                    {processing && <PreplaIcon name="loader" size={16} className="animate-spin" variant="ink" />}
                     Créer mon compte
                 </Button>
 

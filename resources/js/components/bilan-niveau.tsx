@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from '@inertiajs/react';
-import { ChevronRight, CircleCheck, CircleDashed } from 'lucide-react';
+import { ChevronRight, CircleCheck, CircleDashed } from '@/components/prepla-icons';
 import { instanceCourante } from '@/lib/instance';
 
 interface Competence { seances: number; moyenne: number | null; exige: boolean }
@@ -101,13 +101,13 @@ export function BilanNiveauCarte({ bilan }: { bilan: BilanNiveau }) {
                     </Link>
                 </div>
             </details>
-            <ul className="hidden grid-cols-2 gap-1.5 px-3 pb-3 peer-open:grid [@media(min-height:810px)_and_(min-width:375px)]:grid lg:grid lg:grid-cols-1">
+            <ul className="hidden grid-cols-1 min-[445px]:grid-cols-2 gap-1.5 px-3 pb-3 peer-open:grid [@media(min-height:810px)_and_(min-width:375px)]:grid lg:grid lg:grid-cols-1">
                 {lignes.map(({ cle, ok }) => (
-                    <li key={cle} className="flex min-h-10 items-center gap-2 rounded-lg bg-muted/60 px-2.5 text-sm">
+                    <li key={cle} className="flex min-h-10 flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg bg-muted/60 px-2.5 py-1 text-sm">
                         {ok
                             ? <CircleCheck size={16} aria-hidden="true" className="shrink-0 text-emerald-700 dark:text-emerald-300" />
                             : <CircleDashed size={16} aria-hidden="true" className="shrink-0 text-amber-700 dark:text-amber-300" />}
-                        <span className="min-w-0 truncate font-semibold text-foreground">{t(`bilan.competence.${cle}`)}</span>
+                        <span className="min-w-0 font-semibold text-foreground">{t(`bilan.competence.${cle}`)}</span>
                         <span className={`ml-auto shrink-0 text-xs font-semibold ${ok ? 'text-emerald-800 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300'}`}>{ok ? t('bilan.ok') : t('bilan.a_faire')}</span>
                     </li>
                 ))}

@@ -4,7 +4,7 @@ import AppLayout from '@/layouts/app-layout';
 import OngletsParametresCentre from '@/components/onglets-parametres-centre';
 import { Ligne as LigneListe, LigneVide, Liste, Section, Tuile, Tuiles } from '@/components/center/mobile-ui';
 import { Button } from '@/components/ui/button';
-import { Check, Copy, Share2 } from 'lucide-react';
+import { Check, Copy, Share2 } from '@/components/prepla-icons';
 import { formaterMontant } from '@/lib/montant-stripe';
 import { useT } from '@/lib/i18n/traduire';
 

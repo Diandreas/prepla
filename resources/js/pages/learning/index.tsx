@@ -4,7 +4,7 @@ import AppLayout from '@/layouts/app-layout';
 import { useAttenteLeconSuivante } from "@/components/generation-en-cours";
 import { useEffect, useState } from 'react';
 import { Renard } from '@/components/renard';
-import { ArrowRight, Check, ChevronRight } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight } from '@/components/prepla-icons';
 import { useT } from '@/lib/i18n/traduire';
 
 interface Objective {

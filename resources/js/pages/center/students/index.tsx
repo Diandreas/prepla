@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { BellRing, CalendarCheck, ChevronDown, Download, Flame, GraduationCap, MoonStar, TrendingUp, Trophy, Upload, UserCheck, Zap } from 'lucide-react';
+import { BellRing, CalendarCheck, ChevronDown, Download, Flame, GraduationCap, MoonStar, TrendingUp, Trophy, Upload, UserCheck, Zap } from '@/components/prepla-icons';
 import { useMemo, useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';

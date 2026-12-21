@@ -1,7 +1,7 @@
 import { Illustration } from '@/components/illustration';
 import { avecMarque, instanceCourante } from '@/lib/instance';
 import { Link, router } from '@inertiajs/react';
-import { Headphones, Plus, Users } from 'lucide-react';
+import { Headphones, Plus, Users } from '@/components/prepla-icons';
 import KidsLayout, { Drapeau, RENARD } from '@/layouts/kids-layout';
 
 interface Enfant { id: number; prenom: string; avatar: string; langue: string; etoiles: number }

@@ -1,3 +1,4 @@
+import * as PP from '@/components/prepla-icons';
 import { Renard } from '@/components/renard';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAudioRecorder } from '@/hooks/use-audio-recorder';
@@ -145,10 +146,7 @@ export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled,
                     className="absolute right-2 top-2 grid size-11 place-items-center rounded-full bg-background text-primary-texte shadow-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     title={t('Écouter avec Deepgram')}
                 >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill={isSpeaking ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                    </svg>
+                    <PP.Volume2 size={18} />
                 </button>
             </div>
 

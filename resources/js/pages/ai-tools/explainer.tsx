@@ -8,7 +8,7 @@ import { instanceCourante } from '@/lib/instance';
 import { nomDeLangue } from '@/lib/types-exercice';
 import { Head, Link, usePage } from '@inertiajs/react';
 import axios from 'axios';
-import { ArrowLeft, Send, Trash2 } from 'lucide-react';
+import { ArrowLeft, Send, Trash2 } from '@/components/prepla-icons';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from '@/lib/i18n/traduire';
 

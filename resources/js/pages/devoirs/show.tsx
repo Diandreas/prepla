@@ -2,7 +2,7 @@ import AppLayout from '@/layouts/app-layout';
 import { libelleDuType } from '@/lib/createur-exercices';
 import { useT } from '@/lib/i18n/traduire';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight, CheckCircle2, Circle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Circle } from '@/components/prepla-icons';
 import type { DevoirDeLEleve } from './index';
 
 interface ExerciceDuDevoir {

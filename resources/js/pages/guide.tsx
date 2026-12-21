@@ -1,7 +1,7 @@
 import { ArtIcon } from '@/components/art-icon';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from '@/components/prepla-icons';
 import { useT } from '@/lib/i18n/traduire';
 
 /**

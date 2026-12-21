@@ -1,3 +1,4 @@
+import { PreplaIcon } from '@/components/prepla-icons';
 import { cn } from '@/lib/utils';
 import type { CSSProperties } from 'react';
 
@@ -16,7 +17,7 @@ export function ArtIcon({ name, size = 48, tone = 'blue', className }: ArtIconPr
             className={cn('studio-icon', `studio-icon--${tone}`, className)}
             style={{ '--icon-size': `${size}px` } as CSSProperties}
         >
-            <img src={`/icons/${name}.png`} alt="" width={Math.round(size * 0.62)} height={Math.round(size * 0.62)} data-color="true" />
+            <PreplaIcon name={name} size={Math.round(size * 0.69)} />
         </span>
     );
 }

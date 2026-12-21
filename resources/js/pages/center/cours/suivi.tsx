@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
 import { Head, router, useForm } from '@inertiajs/react';
-import { CheckCircle2, ChevronDown } from 'lucide-react';
+import { CheckCircle2, ChevronDown } from '@/components/prepla-icons';
 import { useState } from 'react';
 import { AvatarInitiales } from '@/components/center/liste-centre';
 import { champ, FeuilleBas, libelle, LienRetour, Liste, Ligne, LigneInterrupteur, LigneVide, Repli, Section, zoneTexte } from '@/components/center/mobile-ui';

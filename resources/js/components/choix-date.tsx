@@ -1,4 +1,4 @@
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays } from '@/components/prepla-icons';
 import { useRef } from 'react';
 import { useT } from '@/lib/i18n/traduire';
 import { cn } from '@/lib/utils';

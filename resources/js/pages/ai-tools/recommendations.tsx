@@ -5,7 +5,7 @@ import { competence, ilYA } from '@/lib/suivi';
 import { nomDuType } from '@/lib/types-exercice';
 import type { ExerciseAttempt, UserProfile } from '@/types';
 import { Head, Link } from '@inertiajs/react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '@/components/prepla-icons';
 import { useT } from '@/lib/i18n/traduire';
 
 interface Props {

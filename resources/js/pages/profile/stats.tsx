@@ -1,12 +1,10 @@
+import { PreplaIcon } from '@/components/prepla-icons';
 import { Head } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { useT } from '@/lib/i18n/traduire';
 import AppLayout from '@/layouts/app-layout';
 import type { UserProfile } from '@/types';
 
-function Icon({ name, size = 20, className }: { name: string; size?: number; className?: string }) {
-    return <img src={`/icons/${name}.png`} alt="" width={size} height={size} className={className} style={{ objectFit: 'contain' }} />;
-}
 
 interface Props {
     profile: UserProfile | null;
@@ -41,7 +39,7 @@ export default function Stats({ profile, totalAttempts, totalTime, avgAccuracy }
                 <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
                     {tuiles.map((tuile) => (
                         <li key={tuile.icone} className="flex min-h-[72px] items-center gap-3 rounded-2xl border border-border/70 bg-card p-3">
-                            <Icon name={tuile.icone} size={28} className="shrink-0" />
+                            <PreplaIcon name={tuile.icone} size={28} className="shrink-0" />
                             <div className="min-w-0">
                                 <p className="truncate text-xl font-bold leading-tight">{tuile.valeur}</p>
                                 <p className="text-[13px] leading-snug text-muted-foreground">{tuile.libelle}</p>

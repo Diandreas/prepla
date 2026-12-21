@@ -1,3 +1,4 @@
+import { PreplaIcon } from '@/components/prepla-icons';
 // Components
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
@@ -28,7 +29,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
 
             <form onSubmit={submit} className="space-y-6 text-center">
                 <Button disabled={processing} className={AUTH_BUTTON} data-cta>
-                    {processing && <img src="/icons/loader.png" className="animate-spin" width={16} height={16} style={{ objectFit: 'contain' }} />}
+                    {processing && <PreplaIcon name="loader" size={16} className="animate-spin" variant="ink" />}
                     Renvoyer l'e-mail de vérification
                 </Button>
 

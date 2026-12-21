@@ -5,7 +5,7 @@ import { langueEnFrancais } from '@/lib/types-exercice';
 import type { ExamRecord, SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 import * as Flags from 'country-flag-icons/react/3x2';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { PreplaIcon, ChevronDown, ChevronRight } from '@/components/prepla-icons';
 
 interface Props {
     exams: ExamRecord[];
@@ -130,7 +130,7 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
                     <section aria-label={t('Outils')}>
                         <div className={groupe}>
                             <Link href={route('dictionary.index')} className={ligne}>
-                                <img src="/icons/book.png" alt="" width={24} height={24} className="h-6 w-6 shrink-0 object-contain" />
+                                <PreplaIcon name="book" size={24} className="h-6 w-6 shrink-0" />
                                 <span className="min-w-0 flex-1">
                                     <span className="text-foreground block text-[15px] font-semibold">{t('Dictionnaire')}</span>
                                     <span className="text-muted-foreground block truncate text-[13px]">{t('Réviser ton vocabulaire')}</span>
@@ -138,7 +138,7 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
                                 <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
                             </Link>
                             <Link href={route('practice.simulate', targetExamId || exams[0]?.id || 1)} className={ligne}>
-                                <img src="/icons/sparkles.png" alt="" width={24} height={24} className="h-6 w-6 shrink-0 object-contain" />
+                                <PreplaIcon name="sparkles" size={24} className="h-6 w-6 shrink-0" />
                                 <span className="min-w-0 flex-1">
                                     <span className="text-foreground block text-[15px] font-semibold">{t('Test de niveau')}</span>
                                     <span className="text-muted-foreground block truncate text-[13px]">{t('Une évaluation complète, corrigée par l’IA')}</span>

@@ -1,3 +1,4 @@
+import * as PP from '@/components/prepla-icons';
 import { useTts } from '@/hooks/use-tts';
 import { useT } from '@/lib/i18n/traduire';
 import { coerceOption } from './normalize-options';
@@ -43,7 +44,7 @@ export function ListenChooseResponse({ question, onAnswer, selectedAnswer, disab
 
             <button onClick={playPrompt}
                 className="flex w-full items-center justify-center gap-3 rounded-xl border-2 border-primary bg-primary/5 px-4 py-3 text-primary">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                <PP.Volume2 size={20} />
                 <span className="text-sm font-bold">{isSpeaking ? t('Lecture…') : t('Écouter')}</span>
             </button>
 
@@ -65,7 +66,7 @@ export function ListenChooseResponse({ question, onAnswer, selectedAnswer, disab
                                 {opt}
                             </button>
                             <button onClick={() => speak(opt, lang)} className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:text-primary" title={t('Écouter cette réponse')}>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                                <PP.Volume1 size={16} />
                             </button>
                         </div>
                     );

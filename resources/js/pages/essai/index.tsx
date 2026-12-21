@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
-import { BookOpen, ChevronRight, Headphones, PenLine, Puzzle, Sparkles } from 'lucide-react';
+import { BookOpen, ChevronRight, Headphones, PenLine, Puzzle, Sparkles } from '@/components/prepla-icons';
 import { EssaiEntete } from '@/components/essai/essai-entete';
 import { useApparenceEnregistree } from '@/hooks/use-appearance';
 

@@ -2,12 +2,9 @@ import { Illustration } from '@/components/illustration';
 import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { PreplaIcon, ArrowRight, ChevronRight } from '@/components/prepla-icons';
 import { useTranslation } from 'react-i18next';
 
-function Icon({ name, size = 20, className, style }: { name: string; size?: number; className?: string; style?: React.CSSProperties }) {
-    return <img src={`/icons/${name}.png`} alt="" width={size} height={size} className={className} style={{ objectFit: 'contain', ...style }} />;
-}
 
 interface UserError {
     id: number;
@@ -148,7 +145,7 @@ export default function ErrorsIndex({ errors, groups, comprehensionBySkill = {},
                                         <span
                                             className={`grid size-10 shrink-0 place-items-center rounded-xl ${porte.cle === 'ecrit' ? skillColors.writing : skillColors.grammar}`}
                                         >
-                                            <Icon name={porte.icone} size={20} />
+                                            <PreplaIcon name={porte.icone} size={20} />
                                         </span>
                                         <span className="min-w-0 flex-1">
                                             <span className="text-foreground block text-base font-semibold">{porte.titre}</span>

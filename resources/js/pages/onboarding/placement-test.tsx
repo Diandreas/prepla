@@ -1,3 +1,4 @@
+import * as PP from '@/components/prepla-icons';
 import { router } from '@inertiajs/react';
 import OnboardingLayout, { OnboardingCta } from '@/layouts/onboarding-layout';
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -155,9 +156,7 @@ function SectionTransition({ label, next, onDone }: { label: string; next: strin
     return (
         <div className="flex flex-1 flex-col items-center justify-center text-center">
             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-white animate-in zoom-in-50 duration-300">
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M5 12.5l4.5 4.5L19 7.5" />
-                </svg>
+                <PP.Check size={30} />
             </div>
             <p className="text-xl font-bold text-foreground">{tr('{partie} : c’est fait', { partie: label })}</p>
             <p className="mt-1.5 text-[15px] text-muted-foreground">{tr('À suivre : {suite}', { suite: next })}</p>

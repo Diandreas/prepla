@@ -19,7 +19,7 @@ import { TrueFalseNg } from '@/components/exercises/true-false-ng';
 import { WordFormation } from '@/components/exercises/word-formation';
 import AppLayout from '@/layouts/app-layout';
 import { Head } from '@inertiajs/react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown } from '@/components/prepla-icons';
 import { useState } from 'react';
 
 // Mock data generator for different exercise types

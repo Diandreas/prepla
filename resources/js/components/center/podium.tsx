@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Crown, Flame } from 'lucide-react';
+import { Crown, Flame } from '@/components/prepla-icons';
 import { initiales } from '@/components/center/liste-centre';
 import { useT } from '@/lib/i18n/traduire';
 

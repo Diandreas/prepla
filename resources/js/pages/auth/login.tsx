@@ -1,3 +1,4 @@
+import { PreplaIcon } from '@/components/prepla-icons';
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
@@ -104,7 +105,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                 </label>
 
                 <Button type="submit" className={AUTH_BUTTON} tabIndex={4} disabled={processing} data-cta>
-                    {processing && <img src="/icons/loader.png" alt="" className="animate-spin" width={16} height={16} style={{ objectFit: 'contain' }} />}
+                    {processing && <PreplaIcon name="loader" size={16} className="animate-spin" variant="ink" />}
                     Se connecter
                 </Button>
 

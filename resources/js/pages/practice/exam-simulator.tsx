@@ -2,16 +2,13 @@ import type { FormDataConvertible } from '@inertiajs/core';
 import { coerceOption } from '@/components/exercises/normalize-options';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Renard } from '@/components/renard';
-import { X } from 'lucide-react';
+import { PreplaIcon, X } from '@/components/prepla-icons';
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useT } from '@/lib/i18n/traduire';
 import type { ExamRecord, ExamSection } from '@/types';
 
 // Icons & Components
-function Icon({ name, size = 20, className, style }: { name: string; size?: number; className?: string; style?: React.CSSProperties }) {
-    return <img src={`/icons/${name}.png`} alt="" width={size} height={size} className={className} style={{ objectFit: 'contain', ...style }} />;
-}
 
 import { Mcq } from '@/components/exercises/mcq';
 import { TrueFalseNg } from '@/components/exercises/true-false-ng';
@@ -167,7 +164,7 @@ function ExamGlobalBanner({ totalMinutes, started, onExpire }: { totalMinutes: n
                 animation: isCritical ? 'pulse 0.8s ease-in-out infinite' : undefined,
             }}
         >
-            <img src="/icons/clock.png" alt="" width={16} height={16} style={{ filter: 'brightness(0) invert(1)' }} />
+            <PreplaIcon name="clock" size={16} className="text-white" variant="ink" />
             <span className="text-sm font-black tabular-nums text-white">
                 {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}
             </span>
@@ -270,7 +267,7 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
     if (!exercise || !question) {
         return (
             <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-900 text-white">
-                <Icon name="alert-circle" size={48} />
+                <PreplaIcon name="alert-circle" size={48} />
                 <p className="mt-4 text-xl font-medium">{tr('Session non disponible')}</p>
             </div>
         );
@@ -291,7 +288,7 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
                     <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
                         <div className="min-w-0">
                             <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.2em] text-indigo-600">
-                                <Icon name="file-edit" size={12} style={{ }} />
+                                <PreplaIcon name="file-edit" size={12} style={{ }} />
                                 {tr('Mode examen')}
                             </p>
                             <p className="text-sm font-bold truncate" style={{ color: OXFORD }}>{exam.name}</p>
@@ -401,7 +398,7 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
             {examExpired && (
                 <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/70 backdrop-blur-sm">
                     <div className="rounded-3xl bg-white p-8 text-center shadow-2xl max-w-sm mx-4">
-                        <img src="/icons/clock.png" alt="" width={48} height={48} className="mx-auto mb-3" style={{ }} />
+                        <PreplaIcon name="clock" size={48} className="mx-auto mb-3" />
                         <h2 className="text-xl font-black" style={{ color: OXFORD }}>{t('practice.exam_expired_title', 'Temps écoulé !')}</h2>
                         <p className="mt-2 text-sm text-muted-foreground">{t('practice.exam_expired_desc', 'Tu as atteint la limite de temps.')}</p>
                         <button
@@ -493,7 +490,7 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                                 flexShrink: 0,
                             }}>
-                                <Icon name="book" size={18} style={{ opacity: 0.8, }} />
+                                <PreplaIcon name="book" size={18} style={{ opacity: 0.8, }} />
                             </div>
                             <div>
                                 <div style={{ fontWeight: 700, fontSize: '0.9375rem', lineHeight: 1.2 }}>{tr('Examen : {nom}', { nom: exam.name })}</div>
@@ -582,7 +579,7 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
                         ) : (
                             <>
                                 {isLastQuestion ? t('common.submit', 'Soumettre') : t('exercise.next', 'Next')}
-                                <Icon name="chevron-right" size={15} style={{ filter: 'brightness(0) invert(1)' }} />
+                                <PreplaIcon name="chevron-right" size={15} className="text-white" variant="ink" />
                             </>
                         )}
                     </button>

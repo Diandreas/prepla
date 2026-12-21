@@ -29,11 +29,11 @@ export function liensApprenant({ t, eleveDeCentre, nomInstance, masquerKids, mon
         { titre: t('sidebar.home', 'Accueil'), url: '/dashboard', icone: 'home' },
         ...(eleveDeCentre ? [{ titre: t('sidebar.my_assignments', 'Mes devoirs'), url: '/devoirs', icone: 'tasks' }] : []),
         // Les cours publies par le centre (parcours modules / seances / blocs).
-        ...(eleveDeCentre ? [{ titre: t('sidebar.my_courses', 'Mes cours'), url: '/mes-cours', icone: 'book' }] : []),
-        ...(eleveDeCentre && !libre ? [{ titre: t('sidebar.my_path', 'Mon parcours'), url: '/mon-parcours', icone: 'puzzle' }] : []),
+        ...(eleveDeCentre ? [{ titre: t('sidebar.my_courses', 'Mes cours'), url: '/mes-cours', icone: 'courses' }] : []),
+        ...(eleveDeCentre && !libre ? [{ titre: t('sidebar.my_path', 'Mon parcours'), url: '/mon-parcours', icone: 'route' }] : []),
         ...(libre
             ? [
-                  { titre: t('sidebar.guide', 'Comment apprendre'), url: '/guide', icone: 'book' },
+                  { titre: t('sidebar.guide', 'Comment apprendre'), url: '/guide', icone: 'guide' },
                   { titre: t('sidebar.practice', 'Pratiquer'), url: '/practice', icone: 'puzzle' },
               ]
             : []),

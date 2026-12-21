@@ -1,5 +1,5 @@
 /**
- * Warm the cache with the app's static assets (sounds, animations, common icons)
+ * Warm the cache with the app's static assets (sounds and animations)
  * on first launch, so they're ready instantly when needed — no fetch latency mid-
  * exercise (sounds arriving late, GIFs popping in after the page, etc.).
  *
@@ -22,33 +22,13 @@ const ANIMATIONS = [
     '/animation/rocket-launch.gif',
 ];
 
-const ICONS = [
-    '/icons/sparkles.png',
-    '/icons/book.png',
-    '/icons/headphones.png',
-    '/icons/writing.png',
-    '/icons/speaking.png',
-    '/icons/target.png',
-    '/icons/trophy.png',
-    '/icons/flame.png',
-    '/icons/home.png',
-    '/icons/puzzle.png',
-    '/icons/statistics.png',
-    '/icons/profile.png',
-    '/icons/check-circle.png',
-    '/icons/clock.png',
-    '/icons/trending-up.png',
-    '/icons/volume-1.png',
-    '/icons/volume-2.png',
-];
-
 let done = false;
 
 export function preloadAssets() {
     if (done || typeof window === 'undefined') return;
     done = true;
 
-    const all = [...SOUNDS, ...ANIMATIONS, ...ICONS];
+    const all = [...SOUNDS, ...ANIMATIONS];
 
     // 1) Ask the service worker to cache everything (persistent).
     try {
@@ -63,7 +43,7 @@ export function preloadAssets() {
 
     // 2) Warm the browser cache now (this session), idle to not block first paint.
     const warm = () => {
-        for (const src of [...ANIMATIONS, ...ICONS]) {
+        for (const src of ANIMATIONS) {
             const img = new Image();
             img.src = src;
         }

@@ -2,7 +2,7 @@ import { LienRetour, Section } from '@/components/admin/admin-ui';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { Head } from '@inertiajs/react';
-import { Check, Copy, Download } from 'lucide-react';
+import { Check, Copy, Download } from '@/components/prepla-icons';
 import QRCode from 'qrcode';
 import { useEffect, useRef, useState } from 'react';
 
