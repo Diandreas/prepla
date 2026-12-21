@@ -2,6 +2,7 @@ import { ConfettiBurst } from '@/components/confetti-burst';
 import { BuildASentence } from '@/components/exercises/build-a-sentence';
 import { coerceOption, collection } from '@/components/exercises/normalize-options';
 import { useAttenteLeconSuivante } from '@/components/generation-en-cours';
+import { LessonScenes, scenesFor } from '@/components/lesson-scenes';
 import { LessonWords, type LessonWord } from '@/components/lesson-words';
 import { Renard } from '@/components/renard';
 import { Button } from '@/components/ui/button';
@@ -311,7 +312,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
             );
         };
 
-        return blocks.map((block, bi) => {
+        const rendered = blocks.map((block, bi) => {
             switch (block.type) {
                 case 'h1':
                     return (
@@ -441,6 +442,16 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                     return null;
             }
         });
+        if (sectionIndex === 0 && !isDraft) {
+            const scenes = scenesFor(lesson.concept, lesson.theory_markdown);
+            if (scenes) {
+                const table = blocks.findIndex(b => b.type === 'table');
+                const first = blocks.findIndex(b => b.type === 'text' || b.type === 'list');
+                const after = table >= 0 ? table : first;
+                rendered.splice(after < 0 ? rendered.length : after + 1, 0, <LessonScenes key={lesson.id + '-scenes'} scenes={scenes} />);
+            }
+        }
+        return rendered;
     };
 
     // La barre du haut, sur le modele de la seance : une etape par section, puis le quiz.
@@ -455,7 +466,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
               total: skeleton.total_objectives,
           })
         : null;
-    const concept = lesson.concept
+    const concept = lesson.concept && !/^[a-z_]+(?:\.[a-z_]+)+$/.test(lesson.concept)
         ? lesson.concept
               .split('.')
               .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1).replace(/_/g, ' '))

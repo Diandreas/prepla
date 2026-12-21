@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="fur" x2="0" y2="1"><stop stop-color="#ffb243"/><stop offset=".64" stop-color="#fa781e"/><stop offset="1" stop-color="#cc4619"/></linearGradient>
+    <linearGradient id="cream" x2="0" y2="1"><stop stop-color="#fffdf2"/><stop offset="1" stop-color="#ffddad"/></linearGradient>
+    <g id="ear"><path fill="url(#fur)" d="M40 63Q27 37 37 23Q47 18 69 46Z"/><path fill="#903c27" d="M43 53Q36 35 40 29Q48 30 59 46Z"/><path fill="#ffba90" d="M44 53L43 37L54 47Z"/></g>
+    <g id="paw"><path stroke="#ed6518" stroke-width="13" stroke-linecap="round" d="M64 104Q38 111 23 87"/><circle cx="23" cy="85" r="8" fill="#572d28"/><circle cx="22" cy="84" r="4" fill="#ac6653"/></g>
+    <path id="spark" d="M0 -10Q2 -2 9 0Q2 2 0 10Q-2 2 -9 0Q-2 -2 0 -10" fill="#ffbb10"/>
+  </defs>
+  <style>
+  @media(prefers-reduced-motion:no-preference){
+    #fox{transform-origin:80px 143px;animation:jump 1.05s both}
+    #tail{transform-origin:69px 126px;animation:wag 1.2s ease-in-out}
+    .arm{transform-origin:64px 104px;animation:wave 1.05s both}
+    .ear{transform-origin:54px 54px;animation:twitch 1.1s}
+    #eyes{transform-origin:80px 67px;animation:blink 1.2s}
+    .glint{transform-box:fill-box;transform-origin:center;animation:shine .72s .25s both}
+    #shadow{transform-origin:80px 145px;animation:shade 1.05s}
+  }
+  @keyframes jump{0%,100%{transform:none}16%{transform:scale(1.05,.88)}40%{transform:translateY(-15px) rotate(4deg)}68%{transform:scale(1.04,.93)}84%{transform:translateY(-4px)}}
+  @keyframes wag{20%{transform:rotate(-22deg)}52%{transform:rotate(32deg)}80%{transform:rotate(-9deg)}}
+  @keyframes wave{0%,16%{transform:rotate(-55deg)}44%{transform:rotate(14deg)}75%{transform:rotate(-12deg)}}
+  @keyframes twitch{18%,67%{transform:rotate(-17deg)}45%,86%{transform:rotate(6deg)}}
+  @keyframes blink{0%,16%,24%,100%{transform:none}20%{transform:scaleY(.12)}}
+  @keyframes shine{0%{transform:translateY(15px) scale(0)}55%{transform:rotate(55deg) scale(1.25)}100%{transform:rotate(90deg) scale(.75)}}
+  @keyframes shade{40%{transform:scaleX(.58);opacity:.3}}
+  </style>
+  <ellipse id="shadow" cx="80" cy="145" rx="37" ry="5" fill="#172c4c" opacity=".13"/>
+  <g id="fox">
+    <g id="tail"><path fill="url(#fur)" d="M75 110Q52 121 40 103Q30 87 9 99C23 103 12 144 67 134Z"/><path fill="url(#cream)" d="M9 99Q28 87 40 103L31 104L35 111L27 109L25 123C17 114 21 103 9 99"/></g>
+    <g fill="#532a25"><ellipse cx="66" cy="137" rx="11" ry="7"/><ellipse cx="94" cy="137" rx="11" ry="7"/></g>
+    <rect x="57" y="84" width="46" height="52" rx="21" fill="url(#fur)"/>
+    <ellipse cx="80" cy="115" rx="14" ry="17" fill="url(#cream)"/>
+    <use class="arm" href="#paw"/><g transform="translate(160) scale(-1 1)"><use class="arm" href="#paw"/></g>
+    <path fill="#20509f" d="M62 94Q48 110 40 106L46 116L42 121Q61 120 70 97"/>
+    <path fill="#246ada" stroke="#193e88" stroke-width="3" d="M56 88Q80 95 104 88L100 100Q80 112 60 100Z"/>
+    <use href="#ear" class="ear"/><g transform="translate(160) scale(-1 1)"><use href="#ear" class="ear"/></g>
+    <path fill="url(#fur)" d="M33 72Q38 37 73 38L68 32Q80 32 86 38L92 34L91 39Q123 42 127 72L132 76Q117 99 80 99Q43 99 28 76Z"/>
+    <path fill="url(#cream)" d="M29 72Q53 64 80 80Q107 64 131 72Q119 97 80 98Q41 96 29 72"/>
+    <g id="eyes" stroke="#3b2221" stroke-width="5" stroke-linecap="round" fill="none"><path d="M51 68Q58 56 66 67M94 67Q102 56 109 68"/></g>
+    <path fill="#552324" d="M68 80Q80 83 92 80Q89 94 80 94Q71 94 68 80"/>
+    <path fill="#fb8080" d="M73 90Q80 84 87 90Q80 98 73 90"/>
+    <path fill="#352329" d="M73 74C73 70 87 70 87 74Q80 86 73 74"/>
+  </g>
+  <g transform="translate(19 46)"><use href="#spark" class="glint"/></g><g transform="translate(141 65)"><use href="#spark" class="glint"/></g><g transform="translate(123 114)"><use href="#spark" class="glint"/></g>
+</svg>
