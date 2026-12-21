@@ -9,7 +9,7 @@ const REPLI = '/illustrations/prepla-guide/welcome.png';
 
 /** Le texte lu par les lecteurs d'ecran : la pose dit quelque chose. */
 const DESCRIPTIONS: Record<PoseRenard, string> = {
-    bravo: 'Le renard PrePla fête ta réussite',
+    bravo: 'Le renard PrePla applaudit',
     encourage: 'Le renard PrePla t’encourage',
     reflechit: 'Le renard PrePla réfléchit',
     ecoute: 'Le renard PrePla écoute',
@@ -21,7 +21,6 @@ const DESCRIPTIONS: Record<PoseRenard, string> = {
 };
 
 export function cheminDeLaPose(pose: PoseRenard): string {
-    if (pose === 'bravo') return '/illustrations/prepla-guide/elan.svg';
     return `/illustrations/prepla-guide/${pose}.webp`;
 }
 
@@ -63,7 +62,7 @@ function RenardPose({ pose, size = 120, decoratif = false, className }: RenardPr
             decoding="async"
             data-pose={pose}
             onError={() => (repli ? setAbsent(true) : setRepli(true))}
-            className={cn('mx-auto h-auto object-contain drop-shadow-lg', pose !== 'bravo' && 'renard-entree', className)}
+            className={cn('renard-entree mx-auto h-auto object-contain drop-shadow-lg', className)}
             style={{ maxWidth: size }}
         />
     );
