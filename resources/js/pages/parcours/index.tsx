@@ -1,3 +1,4 @@
+import { StudyHeading } from '@/components/study-heading';
 import { Head, Link, usePage } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { Illustration } from '@/components/illustration';
@@ -39,10 +40,18 @@ export default function MonParcours({ classe, parcours, devoirsEnAttente }: { cl
             <Head title={t('Mon parcours')} />
             <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pt-3 pb-6 sm:py-8">
                 <div>
-                    <h1 className="text-foreground text-xl font-black tracking-tight sm:text-2xl">{t('Mon parcours')}</h1>
-                    <p className="text-muted-foreground mt-0.5 text-sm">
-                        {classe ? t('Préparé par ton centre pour ta classe « {classe} ».', { classe }) : t('Préparé par ton centre pour ta classe.')}
-                    </p>
+                    <StudyHeading
+                        page="practice"
+                        title={t('Mon parcours')}
+                        subtitle={
+                            <>
+                                {' '}
+                                {classe
+                                    ? t('Préparé par ton centre pour ta classe « {classe} ».', { classe })
+                                    : t('Préparé par ton centre pour ta classe.')}{' '}
+                            </>
+                        }
+                    />
                 </div>
 
                 {flash?.success && (

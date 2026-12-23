@@ -1078,3 +1078,26 @@
     .xp-vers-compteur { display: none !important; }
     html { scroll-behavior: auto !important; }
 }
+
+/* Rappel du ciel de la rubrique dans les lecteurs, sans agrandir leur barre fixe. */
+.prepla-original .study-bar {
+    --study-accent: #2176db;
+    --study-end: #24b2c2;
+    background-image: linear-gradient(110deg, color-mix(in srgb, var(--study-accent) 9%, transparent), transparent 60%, color-mix(in srgb, var(--study-end) 10%, transparent));
+    border-bottom-color: color-mix(in srgb, var(--study-accent) 22%, var(--border));
+}
+.prepla-original .study-bar-tools {
+    --study-accent: #865ada;
+    --study-end: #ed87a7;
+}
+.prepla-original .study-bar-words {
+    --study-accent: #087c90;
+    --study-end: #21b794;
+}
+.prepla-original .study-bar-results {
+    --study-accent: #8054b0;
+    --study-end: #ff9562;
+}
+.prepla-original .study-bar [role='progressbar'] > .bg-primary {
+    background-image: linear-gradient(90deg, var(--study-accent), var(--study-end));
+}

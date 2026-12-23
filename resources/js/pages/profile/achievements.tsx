@@ -1,3 +1,4 @@
+import { StudyHeading } from '@/components/study-heading';
 import { PreplaIcon } from '@/components/prepla-icons';
 import { Head, Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
@@ -45,15 +46,14 @@ export default function Achievements({ achievements, earnedIds }: Props) {
         <AppLayout>
             <Head title={t('achievements.title', 'Mes badges')} />
             <div className="mx-auto max-w-3xl space-y-4 px-4 pt-4 pb-6 md:p-6">
-                <div>
-                    <h1 className="text-xl font-bold tracking-tight md:text-2xl">{t('achievements.title', 'Mes badges')}</h1>
-                    {/* « 0 sur 0 débloqués » ne disait rien : le compteur n'apparaît qu'avec des badges. */}
-                    {achievements.length > 0 && (
-                        <p className="text-sm text-muted-foreground">
-                            {t('achievements.unlocked', '{{earned}} sur {{total}} débloqués', { earned: earnedIds.length, total: achievements.length })}
-                        </p>
-                    )}
-                </div>
+                <StudyHeading
+                    page="results"
+                    title={t('achievements.title', 'Mes badges')}
+                    subtitle={
+                        achievements.length > 0 &&
+                        t('achievements.unlocked', '{{earned}} sur {{total}} débloqués', { earned: earnedIds.length, total: achievements.length })
+                    }
+                />
 
                 {achievements.length === 0 ? (
                     <div className="flex flex-col items-center gap-2 py-6 text-center">

@@ -3,7 +3,7 @@ import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { useAttenteLeconSuivante } from "@/components/generation-en-cours";
 import { useEffect, useState } from 'react';
-import { Renard } from '@/components/renard';
+import { MontrealBanner } from '@/components/montreal-banner';
 import { ArrowRight, Check, ChevronRight } from '@/components/prepla-icons';
 import { useT } from '@/lib/i18n/traduire';
 
@@ -159,30 +159,27 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
                     <p className="text-sm text-muted-foreground">{t('Chaque leçon s’adapte à tes progrès.')}</p>
                 </div>
 
-                {/* Prochaine leçon : le même bandeau que l'accueil (bleu nuit, renard, bouton blanc). */}
-                <div className="mb-5 overflow-hidden rounded-2xl bg-gradient-to-br from-[#193b67] via-[#173458] to-[#14243e] p-4 text-white sm:p-6" style={stagger(1)}>
-                    <div className="flex items-start gap-3">
-                        <div className="min-w-0 flex-1">
-                            <p className="text-[13px] font-semibold text-blue-100">{t('Prochaine leçon')}</p>
-                            <p className="mt-0.5 text-xl leading-snug font-extrabold tracking-tight break-words text-white">
-                                {skeleton?.current_objective?.title || t('Commencer mon apprentissage')}
-                            </p>
-                            {/* La notion, si elle dit autre chose que le titre (« Examen de niveau B1 » deux fois sinon). */}
-                            {skeleton?.current_objective?.concept &&
-                                memeTexte(getCategoryLabel(skeleton.current_objective.concept), skeleton.current_objective.title) === false && (
-                                    <p className="mt-1 text-sm text-blue-100/90">{getCategoryLabel(skeleton.current_objective.concept, t)}</p>
-                                )}
-                        </div>
-                        <Renard pose="encourage" size={120} decoratif className="mx-0 h-20 w-16 shrink-0" />
-                    </div>
-                    <Link
-                        href="/lessons/next"
-                        onClick={attendreLecon}
-                        data-action-principale
-                        className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 text-base font-bold text-[#193b67] transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:inline-flex sm:w-auto sm:px-6"
-                    >
-                        {skeleton?.current_objective ? t('Commencer la leçon') : t('C’est parti')} <ArrowRight className="size-5" aria-hidden="true" />
-                    </Link>
+                <div className="mb-5" style={stagger(1)}>
+                    <MontrealBanner page="practice" pose="encourage">
+                        <p className="text-[13px] font-semibold text-blue-100">{t('Prochaine leçon')}</p>
+                        <p className="mt-0.5 text-xl leading-snug font-extrabold tracking-tight break-words text-white">
+                            {skeleton?.current_objective?.title || t('Commencer mon apprentissage')}
+                        </p>
+                        {/* La notion, si elle dit autre chose que le titre (« Examen de niveau B1 » deux fois sinon). */}
+                        {skeleton?.current_objective?.concept &&
+                            memeTexte(getCategoryLabel(skeleton.current_objective.concept), skeleton.current_objective.title) === false && (
+                                <p className="mt-1 text-sm text-blue-100/90">{getCategoryLabel(skeleton.current_objective.concept, t)}</p>
+                            )}
+                        <Link
+                            href="/lessons/next"
+                            onClick={attendreLecon}
+                            data-action-principale
+                            className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-2 py-2 text-center text-sm font-bold text-[#193b67] transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:inline-flex sm:w-auto sm:px-6"
+                        >
+                            {skeleton?.current_objective ? t('Commencer la leçon') : t('C’est parti')}{' '}
+                            <ArrowRight className="size-5" aria-hidden="true" />
+                        </Link>
+                    </MontrealBanner>
                 </div>
 
                 {/* Progression du programme : une ligne dense par objectif */}

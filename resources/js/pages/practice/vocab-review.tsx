@@ -93,7 +93,7 @@ export default function VocabReviewPage() {
             <Head title={t('Révision du vocabulaire')} />
             <div className="flex min-h-[100dvh] flex-col">
                 {/* Barre fine de tâche, comme la séance : fermer + titre */}
-                <div className="mx-auto flex h-12 w-full max-w-2xl items-center gap-1 px-1 pt-[env(safe-area-inset-top)]">
+                <header className="study-bar study-bar-words mx-auto flex h-12 w-full max-w-2xl items-center gap-1 px-1 pt-[env(safe-area-inset-top)]">
                     <Link
                         href="/dictionary"
                         aria-label={t('Quitter la révision')}
@@ -102,7 +102,7 @@ export default function VocabReviewPage() {
                         <X className="size-5" aria-hidden="true" />
                     </Link>
                     <h1 className="min-w-0 flex-1 truncate text-[15px] font-semibold">{t('Révision du vocabulaire')}</h1>
-                </div>
+                </header>
 
                 <div className="flex flex-1 items-center justify-center">
                     {loading && (

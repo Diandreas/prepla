@@ -1,3 +1,4 @@
+import { StudyHeading } from '@/components/study-heading';
 import { Illustration } from '@/components/illustration';
 import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
@@ -14,7 +15,7 @@ export default function MesCours({ parcours }: { parcours: ParcoursEleve[] }) {
         <AppLayout>
             <Head title={t('courses.my_courses', 'Mes cours')} />
             <div className="mx-auto w-full max-w-3xl space-y-3 p-4 md:p-6">
-                <h1 className="text-xl font-bold tracking-tight">{t('courses.my_courses', 'Mes cours')}</h1>
+                <StudyHeading page="practice" title={t('courses.my_courses', 'Mes cours')} />
                 {parcours.length === 0 && (
                     <div className="flex flex-col items-center px-4 py-8 text-center">
                         <Illustration src="/illustrations/etats/premiere-lecon.webp" alt="" size={140} className="mb-3" />

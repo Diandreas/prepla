@@ -1,3 +1,4 @@
+import { StudyHeading } from '@/components/study-heading';
 import * as PP from '@/components/prepla-icons';
 import { PreplaIcon } from '@/components/prepla-icons';
 import { Illustration } from '@/components/illustration';
@@ -361,18 +362,12 @@ export default function Subscription({
                     </Link>
                 </div>
 
-                {/* En-tete sur une ligne : l'illustration a cote du titre, pas au-dessus. */}
-                <div className="flex items-center gap-3">
-                    <Illustration src="/illustrations/abonnement/premium.webp" alt="" size={64} className="mx-0 h-16 w-16 shrink-0" />
-                    <div className="min-w-0">
-                        <h1 className="text-2xl font-bold tracking-tight">
-                            {gratuit ? t('Passe à {marque} Plus', { marque: instanceCourante().nom }) : t('Ton abonnement')}
-                        </h1>
-                        <p className="text-muted-foreground text-sm">
-                            {gratuit ? t('Exercices illimités, épreuves blanches et correction IA.') : t('Booste ta préparation et réussis ton examen')}
-                        </p>
-                    </div>
-                </div>
+                <StudyHeading
+                    page="results"
+                    title={gratuit ? t('Passe à {marque} Plus', { marque: instanceCourante().nom }) : t('Ton abonnement')}
+                    subtitle={gratuit ? t('Exercices illimités, épreuves blanches et correction IA.') : t('Booste ta préparation et réussis ton examen')}
+                    guide={<Illustration src="/illustrations/abonnement/premium.webp" alt="" size={64} className="mx-0 size-16 shrink-0" />}
+                />
 
                 {fapshiRetour && <RetourFapshi retour={fapshiRetour} message={flash?.success ?? flash?.error} />}
 

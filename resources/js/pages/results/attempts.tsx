@@ -1,3 +1,4 @@
+import { StudyHeading } from '@/components/study-heading';
 import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
@@ -93,7 +94,7 @@ export default function Attempts({ attempts }: Props) {
                     >
                         <ArrowLeft className="h-5 w-5" aria-hidden="true" />
                     </Link>
-                    <h1 className="text-foreground min-w-0 flex-1 text-xl font-black tracking-tight">{t('Mes tentatives')}</h1>
+                    <StudyHeading page="results" className="min-w-0 flex-1" title={t('Mes tentatives')} />
                 </div>
 
                 {liste.length === 0 ? (

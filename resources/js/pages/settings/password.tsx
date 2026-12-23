@@ -100,6 +100,7 @@ export default function Password() {
 
             <div className="mx-auto max-w-2xl space-y-4 px-4 pt-1 pb-6 md:py-10">
                 <EnTeteRetour
+                    page="results"
                     href={route('profile.edit')}
                     libelleRetour={t('Retour au profil')}
                     flecheMobileSeule

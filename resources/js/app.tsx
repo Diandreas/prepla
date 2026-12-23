@@ -68,6 +68,7 @@ createInertiaApp({
         // Marque de l'instance (config/marque.php) : nom par defaut du titre et des textes.
         const instance = (props.initialPage.props as { instance?: Instance }).instance;
         definirInstance(instance);
+        document.documentElement.classList.toggle('prepla-original', !instance?.personnalisee);
         suivreLaMarque(props.initialPage, instance?.nom ?? appName);
         visiteurConnecte = !!(props.initialPage.props as InitialPageProps).auth?.user;
 

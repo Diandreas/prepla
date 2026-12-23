@@ -1,3 +1,4 @@
+import { StudyHeading } from '@/components/study-heading';
 import AppLayout from '@/layouts/app-layout';
 import { libelleDuType } from '@/lib/createur-exercices';
 import { useT } from '@/lib/i18n/traduire';
@@ -65,7 +66,7 @@ export default function Devoir({ devoir, exercices }: { devoir: DevoirDeLEleve; 
                         <ArrowLeft className="size-5" aria-hidden="true" />
                     </Link>
                     <div className="min-w-0 flex-1 pt-1.5">
-                        <h1 className="text-foreground text-xl leading-tight font-black tracking-tight">{devoir.title}</h1>
+                        <StudyHeading page="practice" title={devoir.title} />
                         <p className="text-muted-foreground mt-0.5 text-sm">
                             {devoir.classe && <>{t('Classe « {classe} »', { classe: devoir.classe })}</>}
                             {devoir.classe && devoir.echeance && ' · '}

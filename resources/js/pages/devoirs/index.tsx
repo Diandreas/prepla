@@ -1,3 +1,4 @@
+import { StudyHeading } from '@/components/study-heading';
 import { Illustration } from '@/components/illustration';
 import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
@@ -137,8 +138,11 @@ export default function MesDevoirs({
             <Head title={t('Mes devoirs')} />
             <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pt-3 pb-6 sm:py-8">
                 <div>
-                    <h1 className="text-foreground text-xl font-black tracking-tight sm:text-2xl">{t('Mes devoirs')}</h1>
-                    {uneSeuleClasse && classes[0] && <p className="text-muted-foreground mt-0.5 text-sm">{t('Classe « {classe} »', { classe: classes[0] })}</p>}
+                    <StudyHeading
+                        page="practice"
+                        title={t('Mes devoirs')}
+                        subtitle={uneSeuleClasse && classes[0] && t('Classe « {classe} »', { classe: classes[0] })}
+                    />
                 </div>
 
                 {aFaire.length === 0 ? (

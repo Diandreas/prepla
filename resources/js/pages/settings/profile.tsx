@@ -1,3 +1,4 @@
+import { StudyHeading } from '@/components/study-heading';
 import { ChoixDate } from '@/components/choix-date';
 import { ongletsPour } from '@/components/mobile-tab-bar';
 import { avecMarque, instanceCourante } from '@/lib/instance';
@@ -237,19 +238,19 @@ export default function Profile({ profile, exams, offrePrePlaMasquee = false }: 
             <Head title={t('profile.title', 'Profil')} />
 
             <div className="mx-auto max-w-2xl space-y-5 px-4 pt-4 pb-6 md:py-8">
-                {/* 1. En-tête : une ligne (l'XP et la série sont déjà dans la barre du haut). */}
-                <div className="flex items-center gap-3 px-1">
-                    <Avatar className="h-12 w-12 shrink-0">
-                        <AvatarImage src={auth.user.avatar} />
-                        <AvatarFallback className="bg-primary text-primary-foreground text-base font-bold">
-                            {getInitials(auth.user.name)}
-                        </AvatarFallback>
-                    </Avatar>
-                    <div className="min-w-0">
-                        <h1 className="truncate text-xl font-black tracking-tight">{auth.user.name}</h1>
-                        <p className="text-muted-foreground truncate text-sm">{auth.user.email}</p>
-                    </div>
-                </div>
+                <StudyHeading
+                    page="results"
+                    title={<span className="block truncate" title={auth.user.name}>{auth.user.name}</span>}
+                    subtitle={<span className="block truncate" title={auth.user.email}>{auth.user.email}</span>}
+                    guide={
+                        <Avatar className="size-12 shrink-0 ring-2 ring-white/70">
+                            <AvatarImage src={auth.user.avatar} />
+                            <AvatarFallback className="bg-primary text-primary-foreground text-base font-bold">
+                                {getInitials(auth.user.name)}
+                            </AvatarFallback>
+                        </Avatar>
+                    }
+                />
 
                 {/* 2. Paramètres d'étude : des champs nets de 48 px, libellé au-dessus. */}
                 <section aria-labelledby="titre-etude">

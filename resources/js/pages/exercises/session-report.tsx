@@ -191,7 +191,7 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
             {passed && accuracy >= 80 && <ConfettiBurst />}
 
             {/* Barre haute fine : fermer, titre, bilan */}
-            <header className="fixed inset-x-0 top-0 z-40 border-b border-border/70 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+            <header className="study-bar study-bar-results fixed inset-x-0 top-0 z-40 border-b border-border/70 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
                 <div className="mx-auto flex h-12 max-w-4xl items-center gap-1 px-1">
                     <Link
                         href="/dashboard"

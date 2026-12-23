@@ -1,3 +1,4 @@
+import { StudyHeading } from '@/components/study-heading';
 import { ArtIcon } from '@/components/art-icon';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
@@ -66,9 +67,10 @@ export default function Guide({ portrait }: { portrait: Portrait | null }) {
         <AppLayout>
             <Head title={t('Comment apprendre ici')} />
             <div className="mx-auto w-full max-w-2xl px-4 pt-4 pb-6 md:py-8">
-                <h1 className="text-foreground text-xl leading-tight font-extrabold md:text-2xl">
-                    {prenom ? t('{prenom}, voilà comment on avance ici.', { prenom }) : t('Voilà comment on avance ici.')}
-                </h1>
+                <StudyHeading
+                    page="tools"
+                    title={prenom ? t('{prenom}, voilà comment on avance ici.', { prenom }) : t('Voilà comment on avance ici.')}
+                />
                 <p className="text-muted-foreground mt-1.5 text-[15px] leading-snug">
                     {debutant ? t('Quatre gestes, pas un de plus. Lis-les une fois, puis commence.') : t('Quatre gestes. Si tu tournes en rond, il en manque souvent un.')}
                 </p>

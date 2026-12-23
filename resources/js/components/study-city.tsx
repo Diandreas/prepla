@@ -1,3 +1,15 @@
+import type { ExamRecord, SharedData, UserProfile } from '@/types';
+import { usePage } from '@inertiajs/react';
+
+const languages = { fr: 'french', en: 'english', de: 'german', zh: 'chinese', es: 'spanish', it: 'italian' };
+
+export function useStudyCity() {
+    const { profile, userProfile, languesInterface, exam: activeExam } = usePage<SharedData>().props;
+    const exam = (activeExam as ExamRecord | undefined) ?? (profile as UserProfile | undefined)?.target_exam ?? userProfile?.target_exam;
+    const language = languesInterface?.apprise;
+    return studyCity(exam?.language?.slug ?? (language ? languages[language] : undefined), exam?.slug);
+}
+
 const cities: Record<string, string> = {
     french: 'Montréal',
     english: 'Londres',

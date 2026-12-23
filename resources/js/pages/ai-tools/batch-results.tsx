@@ -1,3 +1,4 @@
+import { StudyHeading } from '@/components/study-heading';
 import { ArtIcon } from '@/components/art-icon';
 import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
@@ -32,7 +33,7 @@ export default function BatchResults({ exercises, exam, difficulty }: Props) {
             <Head title={t('Tes exercices sont prêts')} />
 
             {/* Barre haute fine : fermer, titre. */}
-            <header className="border-border/70 bg-background/90 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+            <header className="study-bar study-bar-tools border-border/70 bg-background/90 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
                 <div className="mx-auto flex h-12 max-w-2xl items-center gap-1 px-1">
                     <Link
                         href={route('ai-tools.generator')}
@@ -47,15 +48,12 @@ export default function BatchResults({ exercises, exam, difficulty }: Props) {
             </header>
 
             <main className="text-foreground mx-auto max-w-2xl space-y-4 px-4 pt-[calc(3.75rem+env(safe-area-inset-top))] pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
-                <section className="flex items-center gap-3">
-                    <Renard pose={total > 0 ? 'bravo' : 'encourage'} size={72} decoratif className="mx-0 h-[72px] w-[72px] shrink-0" />
-                    <div className="min-w-0">
-                        <h1 className="text-xl leading-tight font-bold">{total > 0 ? t('Tes exercices sont prêts') : t('Aucun exercice créé')}</h1>
-                        <p className="text-muted-foreground mt-1 text-sm leading-snug">
-                            {total > 0 ? resume : t('La création n’a pas abouti. Réessaie dans quelques instants.')}
-                        </p>
-                    </div>
-                </section>
+                <StudyHeading
+                    page="tools"
+                    title={total > 0 ? t('Tes exercices sont prêts') : t('Aucun exercice créé')}
+                    subtitle={total > 0 ? resume : t('La création n’a pas abouti. Réessaie dans quelques instants.')}
+                    guide={<Renard pose={total > 0 ? 'bravo' : 'encourage'} size={68} decoratif className="mx-0 size-[68px] shrink-0" />}
+                />
 
                 {total > 0 && (
                     <ul className="border-border divide-border bg-card divide-y overflow-hidden rounded-2xl border" aria-label={t('Tes exercices')}>

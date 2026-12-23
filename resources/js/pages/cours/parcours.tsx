@@ -1,3 +1,4 @@
+import { StudyHeading } from '@/components/study-heading';
 import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, usePage } from '@inertiajs/react';
@@ -172,7 +173,7 @@ export default function Parcours({ parcours }: { parcours: ParcoursEleve }) {
                         >
                             <ArrowLeft className="size-5" />
                         </Link>
-                        <h1 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight">{parcours.titre}</h1>
+                        <StudyHeading page="practice" title={parcours.titre} />
                     </div>
                     {parcours.description && <p className="line-clamp-2 text-sm text-muted-foreground">{parcours.description}</p>}
                     <div className="mt-2 flex items-center gap-3">

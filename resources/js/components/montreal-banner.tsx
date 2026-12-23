@@ -1,18 +1,16 @@
 import { Moon, Snowflake, Sunset } from '@/components/prepla-icons';
 import { useT } from '@/lib/i18n/traduire';
 import { useInstance } from '@/lib/instance';
-import type { UserProfile } from '@/types';
-import { usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 import '../../css/montreal.css';
 import { CanadaStamp, MontrealSky } from './montreal-sky';
 import { Renard, type PoseRenard } from './renard';
-import { studyCity } from './study-city';
+import { useStudyCity } from './study-city';
 
 const weather = { sunset: Sunset, snow: Snowflake, night: Moon };
 type Weather = keyof typeof weather;
 export type MontrealPage = 'home' | 'practice' | 'tools' | 'words' | 'results';
-const defaults: Record<MontrealPage, Weather> = { home: 'sunset', practice: 'snow', tools: 'night', words: 'sunset', results: 'sunset' };
+export const defaultSky: Record<MontrealPage, Weather> = { home: 'sunset', practice: 'snow', tools: 'night', words: 'sunset', results: 'sunset' };
 
 interface Props {
     page: MontrealPage;
@@ -25,9 +23,8 @@ interface Props {
 export function MontrealBanner({ page, children, pose, levelLink, guide }: Props) {
     const { t } = useT();
     const brand = useInstance();
-    const exam = (usePage().props.profile as UserProfile | undefined)?.target_exam;
-    const city = studyCity(exam?.language?.slug, exam?.slug);
-    const [sky, setSky] = useState<Weather>(defaults[page]);
+    const city = useStudyCity();
+    const [sky, setSky] = useState<Weather>(defaultSky[page]);
     const nextWeather: Record<Weather, Weather> = { sunset: 'snow', snow: 'night', night: 'sunset' };
     const WeatherIcon = weather[sky];
     const home = page === 'home';

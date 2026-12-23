@@ -1,3 +1,4 @@
+import { StudyHeading } from '@/components/study-heading';
 import { Illustration } from '@/components/illustration';
 import { Head } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
@@ -25,8 +26,7 @@ export default function Leaderboard({ entries, currentUserId }: Props) {
         <AppLayout>
             <Head title={t('Classement')} />
             <div className="mx-auto max-w-2xl space-y-3 px-4 pt-3 pb-6 md:py-8">
-                {/* « Classement » est deja dans l'en-tete : le titre reste pour les lecteurs d'ecran. */}
-                <h1 className="sr-only">{t('Classement')}</h1>
+                <StudyHeading page="results" title={t('Classement')} />
                 <div className="flex min-h-11 items-center justify-between gap-3 px-1">
                     <p className="text-muted-foreground text-[15px]">{t('XP gagnés cette semaine')}</p>
                     {monRang >= 0 && <p className="text-primary-texte text-[15px] font-bold">{t('Tu es n° {rang}', { rang: monRang + 1 })}</p>}

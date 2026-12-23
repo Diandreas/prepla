@@ -26,7 +26,7 @@ export default function Appearance() {
             <Head title={t('Apparence')} />
 
             <div className="mx-auto max-w-2xl space-y-4 px-4 pt-1 pb-6 md:py-10">
-                <EnTeteRetour href={route('profile.edit')} libelleRetour={t('Retour au profil')} flecheMobileSeule titre={t('Apparence')} />
+                <EnTeteRetour page="results" href={route('profile.edit')} libelleRetour={t('Retour au profil')} flecheMobileSeule titre={t('Apparence')} />
 
                 {/* Une seule liste groupée : le thème (3 choix), puis les sons. */}
                 <section aria-labelledby="titre-theme" className="space-y-2">

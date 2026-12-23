@@ -1,3 +1,4 @@
+import { StudyHeading } from '@/components/study-heading';
 import { ArtIcon } from '@/components/art-icon';
 import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
@@ -65,10 +66,7 @@ export default function Recommendations({ profile, recentAttempts }: Props) {
         <AppLayout>
             <Head title={t('Mes conseils')} />
             <div className="mx-auto w-full max-w-2xl space-y-5 px-4 pt-4 pb-6 sm:py-8">
-                <div>
-                    <h1 className="text-foreground text-xl leading-tight font-bold">{t('Mes conseils')}</h1>
-                    <p className="text-muted-foreground mt-0.5 text-sm">{t('D’après tes derniers exercices.')}</p>
-                </div>
+                <StudyHeading page="tools" title={t('Mes conseils')} subtitle={t('D’après tes derniers exercices.')} />
 
                 {/* Les chiffres en une bande, comme sur la page Résultats. */}
                 <section aria-label={t('En bref')} className="border-border divide-border grid grid-cols-3 divide-x rounded-2xl border">

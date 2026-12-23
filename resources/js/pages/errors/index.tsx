@@ -1,3 +1,4 @@
+import { StudyHeading } from '@/components/study-heading';
 import { Illustration } from '@/components/illustration';
 import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
@@ -94,16 +95,22 @@ export default function ErrorsIndex({ errors, groups, comprehensionBySkill = {},
                 {/* En-tête : le compte, puis l'action principale, visible tout de suite */}
                 <div className="space-y-3">
                     <div>
-                        <h1 className="text-foreground text-xl leading-tight font-bold md:text-2xl">{tr('Mes erreurs')}</h1>
-                        <p className="text-muted-foreground text-[15px]">
-                            {totalErrors === 0
-                                ? tr('Rien à revoir pour l’instant')
-                                : dueForReviewCount > 0
-                                  ? tr('{n} à revoir aujourd’hui', { n: dueForReviewCount })
-                                  : totalErrors !== 1
-                                    ? tr('{n} erreurs pas encore maîtrisées', { n: totalErrors })
-                                    : tr('{n} erreur pas encore maîtrisée', { n: totalErrors })}
-                        </p>
+                        <StudyHeading
+                            page="results"
+                            title={tr('Mes erreurs')}
+                            subtitle={
+                                <>
+                                    {' '}
+                                    {totalErrors === 0
+                                        ? tr('Rien à revoir pour l’instant')
+                                        : dueForReviewCount > 0
+                                          ? tr('{n} à revoir aujourd’hui', { n: dueForReviewCount })
+                                          : totalErrors !== 1
+                                            ? tr('{n} erreurs pas encore maîtrisées', { n: totalErrors })
+                                            : tr('{n} erreur pas encore maîtrisée', { n: totalErrors })}{' '}
+                                </>
+                            }
+                        />
                     </div>
                     {totalErrors > 0 && (
                         <Link

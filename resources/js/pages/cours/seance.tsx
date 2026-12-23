@@ -131,7 +131,7 @@ export default function Seance({ apercu, parcours, seance, blocs, retourUrl, sui
             <Head title={seance.titre} />
 
             {/* ── Barre de seance : fermer, titre, « 3/8 », progression segmentee ── */}
-            <header className="fixed inset-x-0 top-0 z-40 border-b border-border/70 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+            <header className="study-bar fixed inset-x-0 top-0 z-40 border-b border-border/70 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
                 {apercu && (
                     <p className="flex h-6 items-center justify-center gap-1.5 bg-amber-100 px-3 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">
                         <Eye className="size-3.5 shrink-0" /> <span className="truncate">{t('courses.preview_short', 'Aperçu élève : rien n’est enregistré')}</span>

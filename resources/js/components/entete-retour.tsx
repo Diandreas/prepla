@@ -1,6 +1,7 @@
-import { Link } from '@inertiajs/react';
 import { ArrowLeft } from '@/components/prepla-icons';
+import { StudyHeading, type StudySection } from '@/components/study-heading';
 import { useT } from '@/lib/i18n/traduire';
+import { Link } from '@inertiajs/react';
 
 /**
  * En-tête de page avec retour : une flèche de 44 px puis le titre (20 px).
@@ -9,6 +10,7 @@ import { useT } from '@/lib/i18n/traduire';
  */
 export function EnTeteRetour({
     href,
+    page,
     titre,
     sousTitre,
     libelleRetour,
@@ -16,6 +18,7 @@ export function EnTeteRetour({
     fin,
 }: {
     href: string;
+    page?: StudySection;
     titre: React.ReactNode;
     sousTitre?: React.ReactNode;
     libelleRetour?: string;
@@ -32,10 +35,14 @@ export function EnTeteRetour({
             >
                 <ArrowLeft className="size-5" aria-hidden="true" />
             </Link>
-            <div className={`min-w-0 flex-1 pt-1.5 ${flecheMobileSeule ? 'md:pl-2' : ''}`}>
-                <h1 className="text-foreground text-xl leading-tight font-black tracking-tight sm:text-2xl">{titre}</h1>
-                {sousTitre && <p className="text-muted-foreground mt-0.5 text-sm">{sousTitre}</p>}
-            </div>
+            {page ? (
+                <StudyHeading page={page} title={titre} subtitle={sousTitre} />
+            ) : (
+                <div className={`min-w-0 flex-1 pt-1.5 ${flecheMobileSeule ? 'md:pl-2' : ''}`}>
+                    <h1 className="text-foreground text-xl leading-tight font-black tracking-tight sm:text-2xl">{titre}</h1>
+                    {sousTitre && <p className="text-muted-foreground mt-0.5 text-sm">{sousTitre}</p>}
+                </div>
+            )}
             {fin && <div className="flex shrink-0 items-center">{fin}</div>}
         </div>
     );

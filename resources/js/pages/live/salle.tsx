@@ -1,3 +1,4 @@
+import { StudyHeading } from '@/components/study-heading';
 import { Head, router } from '@inertiajs/react';
 import axios from 'axios';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -200,12 +201,16 @@ export default function LiveSalle({
             <Head title={live.title} />
             <div className={`mx-auto w-full max-w-5xl space-y-4 px-4 pt-3 sm:py-6 ${action ? 'pb-24 md:pb-6' : 'pb-6'}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                         <p className="text-sm font-bold text-rose-700 dark:text-rose-300">
                             <span aria-hidden="true">● </span>
                             {enCours ? L('en_cours', 'En direct') : L('titre', 'Cours en direct')} · {live.classe}
                         </p>
-                        <h1 className="text-foreground text-xl leading-tight font-black tracking-tight sm:text-2xl">{live.title}</h1>
+                        {prof ? (
+                            <h1 className="text-foreground text-xl leading-tight font-black tracking-tight sm:text-2xl">{live.title}</h1>
+                        ) : (
+                            <StudyHeading page="practice" title={live.title} />
+                        )}
                         {!enCours && !termine && (
                             <p className="mt-0.5">
                                 <Compteur debut={live.starts_at} />

@@ -1,3 +1,4 @@
+import { StudyHeading } from '@/components/study-heading';
 import { PreplaIcon } from '@/components/prepla-icons';
 import { Head } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
@@ -32,10 +33,7 @@ export default function Stats({ profile, totalAttempts, totalTime, avgAccuracy }
         <AppLayout>
             <Head title={t('mes_stats.title')} />
             <div className="mx-auto max-w-3xl space-y-4 px-4 pt-4 pb-6 md:p-6">
-                <div>
-                    <h1 className="text-xl font-bold tracking-tight md:text-2xl">{t('mes_stats.title')}</h1>
-                    <p className="text-sm text-muted-foreground">{t('mes_stats.subtitle')}</p>
-                </div>
+                <StudyHeading page="results" title={t('mes_stats.title')} subtitle={t('mes_stats.subtitle')} />
                 <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
                     {tuiles.map((tuile) => (
                         <li key={tuile.icone} className="flex min-h-[72px] items-center gap-3 rounded-2xl border border-border/70 bg-card p-3">

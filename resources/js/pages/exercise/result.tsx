@@ -411,7 +411,7 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
             <Head title={tr('Résultats')} />
 
             {/* ── Barre haute fine : fermer, titre, bilan ── */}
-            <header className="border-border/70 bg-background/90 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+            <header className="study-bar study-bar-results border-border/70 bg-background/90 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
                 <div className="mx-auto flex h-12 max-w-2xl items-center gap-1 px-1">
                     <Link
                         href={historique ? historique.retour : fermer}

@@ -77,7 +77,7 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
         <AppLayout focusMode>
             <Head title={t('Créer des exercices')} />
 
-            <header className="border-border/70 bg-background/90 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+            <header className="study-bar study-bar-tools border-border/70 bg-background/90 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
                 <div className="mx-auto flex h-12 max-w-2xl items-center gap-1 px-1">
                     <Link
                         href="/ai-tools"

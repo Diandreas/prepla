@@ -59,7 +59,7 @@ export default function ExerciseLayout({
             {/* Hauteur d'ecran en style en ligne : la barre d'actions du lecteur se
                 pose en bas de l'ecran meme quand la question est courte. */}
             <div className="palette-lecteur flex flex-col bg-background" style={{ minHeight: '100dvh' }}>
-                <header className="sticky top-0 z-30 border-b border-border/70 bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+                <header className="study-bar sticky top-0 z-30 border-b border-border/70 bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
                     <div className="mx-auto flex h-11 max-w-6xl items-center gap-1 px-1 sm:h-14 sm:gap-2 sm:px-4">
                         <button
                             type="button"

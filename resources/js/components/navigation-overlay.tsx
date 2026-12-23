@@ -18,7 +18,9 @@ export function NavigationOverlay() {
             if (timer.current) { clearTimeout(timer.current); timer.current = null; }
         };
 
-        const offStart = router.on('start', () => {
+        const offStart = router.on('start', ({ detail: { visit } }) => {
+            // Loading the other tabs in the background must never hide the current one.
+            if (visit.prefetch || !visit.showProgress) return;
             clear();
             timer.current = setTimeout(() => {
                 // Don't stack on top of a page that already shows its own loader
@@ -28,7 +30,9 @@ export function NavigationOverlay() {
             }, 220);
         });
         const stop = () => { clear(); setActive(false); };
-        const offFinish = router.on('finish', stop);
+        const offFinish = router.on('finish', ({ detail: { visit } }) => {
+            if (!visit.prefetch && visit.showProgress) stop();
+        });
         const offCancel = router.on('cancel', stop);
 
         return () => { clear(); offStart(); offFinish(); offCancel(); };

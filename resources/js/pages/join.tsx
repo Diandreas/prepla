@@ -1,3 +1,4 @@
+import { StudyHeading } from '@/components/study-heading';
 import { LogoDeCentre } from '@/components/app-logo';
 import { Renard } from '@/components/renard';
 import AppLayout from '@/layouts/app-layout';
@@ -40,9 +41,19 @@ export default function Join({
 
                 <div className="flex items-center gap-3">
                     <div className="min-w-0 flex-1">
-                        <h1 className="text-foreground text-xl leading-tight font-extrabold">
-                            {alreadyInCenter ? t('Rejoindre un centre') : centreInvitant ? t('Rejoindre « {nom} »', { nom: centreInvitant.nom }) : t('Rejoindre ton centre')}
-                        </h1>
+                        <StudyHeading
+                            page="practice"
+                            title={
+                                alreadyInCenter
+                                    ? t('Rejoindre un centre')
+                                    : centreInvitant
+                                      ? t('Rejoindre « {nom} »', { nom: centreInvitant.nom })
+                                      : t('Rejoindre ton centre')
+                            }
+                            guide={
+                                <Renard pose={alreadyInCenter ? 'reflechit' : 'welcome'} size={60} decoratif className="mx-0 size-[60px] shrink-0" />
+                            }
+                        />
                         <p className="text-muted-foreground mt-1 text-[15px] leading-snug">
                             {alreadyInCenter
                                 ? t('Ce code est réservé aux élèves.')
@@ -53,7 +64,6 @@ export default function Join({
                                     : t('Ton centre te donne un code de 8 caractères.')}
                         </p>
                     </div>
-                    <Renard pose={alreadyInCenter ? 'reflechit' : 'welcome'} size={88} decoratif className="mx-0 h-22 w-22 shrink-0" />
                 </div>
 
                 {alreadyInCenter ? (

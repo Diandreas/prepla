@@ -1,3 +1,4 @@
+import { StudyHeading } from '@/components/study-heading';
 import { instanceCourante } from '@/lib/instance';
 import { Head } from '@inertiajs/react';
 import { useState } from 'react';
@@ -31,8 +32,8 @@ export default function MonCode({ delegue, bilan, etudiants }: Props) {
             <Head title="Mon code promo" />
             <div className="mx-auto w-full max-w-3xl space-y-5 p-4 md:p-6">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Mon code promo</h1>
-                    <p className="text-sm text-muted-foreground">
+                    <StudyHeading page="tools" title="Mon code promo" />
+                    <p className="mt-2 text-sm text-muted-foreground">
                         Partage ton code : tes camarades ont {delegue.reduction} % de réduction, et tu touches {delegue.taux} % de chacun de leurs paiements.
                     </p>
                 </div>

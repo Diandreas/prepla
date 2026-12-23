@@ -479,7 +479,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
             {attenteLecon}
 
             {/* ── Barre de lecon : fermer, titre, « 2/4 », progression segmentee ── */}
-            <header className="border-border/70 bg-background/95 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+            <header className="study-bar border-border/70 bg-background/95 fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] backdrop-blur-xl">
                 <div className="mx-auto flex h-11 max-w-2xl items-center gap-1 px-1 sm:px-2">
                     <Link
                         href="/dashboard"
