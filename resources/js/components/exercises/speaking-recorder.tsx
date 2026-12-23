@@ -22,11 +22,12 @@ interface SpeakingRecorderProps {
     selectedAnswer?: string | Blob;
     disabled?: boolean;
     lang?: string;
+    sceneInstructions?: string;
 }
 
 type Phase = 'prep' | 'recording' | 'done';
 
-export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled, lang = 'en' }: SpeakingRecorderProps) {
+export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled, sceneInstructions, lang = 'en' }: SpeakingRecorderProps) {
     const { t } = useT();
     const prepTime = question.prep_time ?? 30;
     const speakTime = question.speak_time ?? 60;
@@ -150,6 +151,19 @@ export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled,
                 </button>
             </div>
 
+            {/* La tache de description d'image (Bildbesprechung OSD B2) montre son
+                visuel : une image deja preparee, ou une illustration fabriquee a
+                partir de la description de la scene. */}
+            {(question.image_url || question.image_prompt) && (
+                <img
+                    src={question.image_url ?? illustrationUrl(question.image_prompt ?? '')}
+                    alt=""
+                    className="mx-auto max-h-64 rounded-xl object-contain"
+                />
+            )}
+
+            {sceneInstructions && <p className="max-w-[70ch] whitespace-pre-line text-[0.9375rem] leading-relaxed text-muted-foreground">{sceneInstructions}</p>}
+
             {/* LA CARTE DE L'EXAMINATEUR. A la Vorstellung, telc remet au candidat
                 des mots-cles — nom, origine, profession — et coche ce qu'il a dit.
                 Sans eux a l'ecran, l'apprenant parle au hasard et decouvre apres
@@ -171,17 +185,6 @@ export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled,
                         ))}
                     </ul>
                 </div>
-            )}
-
-            {/* La tache de description d'image (Bildbesprechung OSD B2) montre son
-                visuel : une image deja preparee, ou une illustration fabriquee a
-                partir de la description de la scene. */}
-            {(question.image_url || question.image_prompt) && (
-                <img
-                    src={question.image_url ?? illustrationUrl(question.image_prompt ?? '')}
-                    alt=""
-                    className="mx-auto max-h-64 rounded-xl object-contain"
-                />
             )}
 
             {error && (

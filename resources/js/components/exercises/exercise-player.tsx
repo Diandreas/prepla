@@ -532,6 +532,8 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
     const avecPassage = skillType !== 'listening' && typeof passage === 'string' && passage.trim() !== '';
     const competence = COMPETENCES[skillType ?? ''];
     const instructions = typeof exercise.content?.instructions === 'string' ? exercise.content.instructions : '';
+    // Sur mobile, une longue consigne peut repousser les photos hors écran pendant la préparation.
+    const instructionsSousImage = componentKey === 'speaking-recorder' && !!(question.image_url || question.image_prompt);
     const description = typeof exercise.content?.description === 'string' ? exercise.content.description : t('Entraînement général, indépendant des sujets officiels d’examen.');
 
     // Precedent / Suivant, sur le modele de la seance de cours : Precedent en
@@ -606,7 +608,7 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                 </p>
             )}
 
-            {instructions !== '' && <p className="max-w-[70ch] text-[0.9375rem] leading-relaxed text-muted-foreground">{instructions}</p>}
+            {!instructionsSousImage && instructions !== '' && <p className="max-w-[70ch] text-[0.9375rem] leading-relaxed text-muted-foreground">{instructions}</p>}
 
             {repris && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed px-4 py-2 text-[0.875rem] text-muted-foreground">
@@ -680,6 +682,7 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                             s'afficher en vert un instant. */}
                         <Component
                             key={`${question.id}-${generation}`}
+                            sceneInstructions={instructionsSousImage ? instructions : undefined}
                             question={question}
                             onAnswer={handleAnswer}
                             selectedAnswer={answers[question.id]}
