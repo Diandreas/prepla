@@ -293,6 +293,13 @@ class ExerciseGeneratorService
                         $rang = array_search(strtoupper(trim($ca)), $lettres, true);
                         if ($rang !== false) {
                             $q['correct_answer'] = chr(65 + $rang);
+                            if ($this->mentionsChoiceLetter($q)) {
+                                $order = $lettres;
+                                asort($order);
+                                if (array_values($order) === range('A', chr(64 + count($opts)))) {
+                                    return $this->reorderChoices($q, array_keys($order), $rang);
+                                }
+                            }
                         }
                     }
 
@@ -309,6 +316,54 @@ class ExerciseGeneratorService
 
             return $q;
         }, $questions);
+    }
+
+    private function mentionsChoiceLetter(array $question): bool
+    {
+        $last = chr(64 + min(26, count($question['options'])));
+        foreach (['text', 'explanation', 'audio_text'] as $key) {
+            $text = $question[$key] ?? null;
+            if (! is_string($text)) {
+                continue;
+            }
+            // Les étiquettes de dialogue et l'article initial de « A boy… » ne désignent pas un choix.
+            if ($key === 'audio_text') {
+                $text = preg_replace('/(?:^|\s)[A-Z]:\s+/u', ' ', $text);
+            }
+            $text = preg_replace('/^A\s+(?!(?:is|was|matches|shows|means)\b)[a-z]/u', '', $text);
+            // Garder les références accolées aux sinogrammes (« 选项A »).
+            if (preg_match("/(?<![a-zA-Z])[A-{$last}](?![a-zA-Z])/u", $text)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** $order donne pour chaque position le rang du choix avant deplacement. */
+    private function reorderChoices(array $question, array $order, int $correctIdx): array
+    {
+        $fields = ['options', 'image_queries', 'image_prompts', 'image_options', 'image_prompts_urls', 'image_options_urls', 'image_credits'];
+        foreach ($fields as $field) {
+            $values = $question[$field] ?? [];
+            if ($values === []) {
+                continue;
+            }
+            // Un jeu de medias incomplet ne permet pas une permutation fiable.
+            if (! is_array($values) || ! array_is_list($values) || count($values) !== count($order)) {
+                return $question;
+            }
+        }
+
+        foreach ($fields as $field) {
+            if (! empty($question[$field])) {
+                $values = $question[$field];
+                $question[$field] = array_map(fn ($index) => $values[$index], $order);
+            }
+        }
+        $question['correct_answer'] = chr(65 + array_search($correctIdx, $order, true));
+
+        return $question;
     }
 
     /**
@@ -333,26 +388,19 @@ class ExerciseGeneratorService
             if ($correctIdx < 0 || $correctIdx >= count($opts)) {
                 return $q;
             }
-            $order = range(0, count($opts) - 1);
+            // Un commentaire qui cite une lettre devient faux si l'ordre change.
+            // Conserver aussi les cles des choix non sequentiels.
+            if (! array_is_list($opts) || count($opts) > 26 || $this->mentionsChoiceLetter($q)) {
+                return $q;
+            }
+
+            $order = array_keys($opts);
             for ($i = count($order) - 1; $i > 0; $i--) {
                 $j = random_int(0, $i);
                 [$order[$i], $order[$j]] = [$order[$j], $order[$i]];
             }
-            $reorder = fn ($arr) => (is_array($arr) && count($arr) === count($order))
-                ? array_map(fn ($k) => $arr[$k], $order) : $arr;
 
-            $q['options'] = $reorder($opts);
-            if (isset($q['image_prompts'])) {
-                $q['image_prompts'] = $reorder($q['image_prompts']);
-            }
-            if (isset($q['image_options'])) {
-                $q['image_options'] = $reorder($q['image_options']);
-            }
-
-            $newPos = array_search($correctIdx, $order, true);
-            $q['correct_answer'] = chr(65 + ($newPos === false ? 0 : $newPos));
-
-            return $q;
+            return $this->reorderChoices($q, $order, $correctIdx);
         }, $questions);
     }
 
@@ -1864,7 +1912,7 @@ THIS IS A SPEAKING TASK — the student RECORDS their own voice. It is NOT a com
         if ($this->exigeUneExplication($componentKey)) {
             $explanationDirective = ExerciseSchemaRegistry::familyFor($componentKey) === ExerciseSchemaRegistry::FAMILY_MULTI
                 ? "\n\nEXPLANATIONS — mandatory: every question MUST include \"explanations\", an object with EXACTLY the same keys as correct_answers, giving for EACH blank one short sentence in {$langueExplications} that says why this answer is right."
-                : "\n\nEXPLANATIONS — mandatory: every question MUST include \"explanation\", one or two sentences in {$langueExplications} saying why the right answer is right (and, when there are options, why the most tempting wrong one is wrong).";
+                : "\n\nEXPLANATIONS — mandatory: every question MUST include \"explanation\", one or two sentences in {$langueExplications} saying why the right answer is right (and, when there are options, why the most tempting wrong one is wrong). Refer to choices by their content, never by letter or position, because choices are shuffled.";
 
             // Le chinois debutant : Mistral expliquait EN CHINOIS, illisible
             // pour un A1, et le controle refusait tout (HSK A1 a 4 exercices).

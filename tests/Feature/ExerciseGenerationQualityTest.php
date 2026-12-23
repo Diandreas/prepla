@@ -85,6 +85,42 @@ function brokenQuestion(string $id): array
     ];
 }
 
+test('le mélange conserve les images, les recherches et les crédits de chaque choix', function () {
+    $service = app(ExerciseGeneratorService::class);
+    $reorder = new ReflectionMethod($service, 'reorderChoices');
+    $question = goodQuestion('q1');
+    $keys = ['image_prompts', 'image_options', 'image_queries', 'image_prompts_urls', 'image_options_urls', 'image_credits'];
+    foreach ($keys as $key) {
+        $question[$key] = array_map(fn ($city) => $key.'-'.$city, $question['options']);
+    }
+
+    $mixed = $reorder->invoke($service, $question, [3, 2, 0, 1], 0);
+    expect($mixed['correct_answer'])->toBe('C')
+        ->and($mixed['options'][2])->toBe('Bonn');
+    foreach ($keys as $key) {
+        expect($mixed[$key])->toBe(array_map(fn ($city) => $key.'-'.$city, $mixed['options']));
+    }
+
+    array_pop($question['image_credits']);
+    expect($reorder->invoke($service, $question, [3, 2, 0, 1], 0))->toBe($question);
+});
+
+test('une lettre citée reste celle du choix après normalisation et mélange', function (string $explication) {
+    $service = app(ExerciseGeneratorService::class);
+    $question = [
+        'options' => ['B. Berlin', 'A. Bonn'],
+        'image_prompts_urls' => ['/berlin.webp', '/bonn.webp'],
+        'correct_answer' => 'A',
+        'explanation' => $explication,
+    ];
+    $normalized = (new ReflectionMethod($service, 'normalizeOptionLetters'))->invoke($service, [$question]);
+    $shuffled = (new ReflectionMethod($service, 'shuffleOptions'))->invoke($service, $normalized);
+    expect($shuffled[0]['options'])->toBe(['Bonn', 'Berlin'])
+        ->and($shuffled[0]['image_prompts_urls'])->toBe(['/bonn.webp', '/berlin.webp'])
+        ->and($shuffled[0]['correct_answer'])->toBe('A')
+        ->and($shuffled[0]['explanation'])->toBe($explication);
+})->with(['La réponse A montre Bonn.', '选项A是正确的。', 'La opción B muestra Berlín.']);
+
 test('une serie amputee declenche un second essai au lieu d etre servie telle quelle', function () {
     [$exam, $type] = generationFixture();
 
