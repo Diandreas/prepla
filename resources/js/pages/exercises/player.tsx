@@ -702,6 +702,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
         // Le son de l'exercice d'origine : en révision, la question revient seule,
         // et le lecteur jouait le son du DERNIER exercice de la séance, sans aucun
         // rapport avec la question affichée.
+        content_instructions: exercise?.content?.instructions,
         content_audio_text: exercise?.content?.audio_text ?? '',
         content_audio_url: exercise?.content?.audio_url ?? '',
     }), [exercise]);
@@ -1369,8 +1370,12 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
         );
     }
 
-    const avecEcoute = isListening && !!(listeningAudioUrl || listeningAudioText);
-    const avecPassage = !avecEcoute && !!activePassage;
+    const instructions = isReviewMode ? question.content_instructions : exercise?.content?.instructions;
+    const sceneInstructions = activeComponentKey === 'speaking-recorder' && (question.image_url || question.image_prompt) && typeof instructions === 'string'
+        ? instructions : undefined;
+    const ownAudio = ['dictation', 'listen-repeat', 'listen-choose-response', 'integrated-task'].includes(activeComponentKey);
+    const avecEcoute = isListening && !ownAudio && !!(listeningAudioUrl || listeningAudioText);
+    const avecPassage = !isListening && !!activePassage;
     const competence = COMPETENCES[activeSkillType];
     const enLecture = playingTts === 'passage';
     // Un centre regle le nombre d'ecoutes de SA piste (1, 2, ou 0 = illimite) ;
@@ -1430,7 +1435,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                 bleu des boutons et son texte, lisibles dans les deux themes (app.css). */}
             <div className="palette-lecteur flex flex-col bg-background" style={{ minHeight: '100dvh' }}>
                 {/* ── En-tete : une bande fine, la progression sur toute la largeur ── */}
-                <header ref={setEntete} className="fixed inset-x-0 top-0 z-40 border-b border-border/70 bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+                <header ref={setEntete} className="study-bar fixed inset-x-0 top-0 z-40 border-b border-border/70 bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
                     <div className="mx-auto flex h-12 max-w-6xl items-center gap-1 px-1 sm:h-14 sm:gap-2 sm:px-4">
                         <button
                             type="button"
@@ -1649,6 +1654,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                             // questions (AI-generated questions can share/duplicate ids, which
                                             // left the previous answer stuck in the text field).
                                             key={remountKey}
+                                            sceneInstructions={sceneInstructions}
                                             question={{ ...exercise.content, ...question }}
                                             lang={nodeCode}
                                             onAnswer={(_childId: string, ans: FormDataConvertible) => handleAnswer(question.id ?? String(currentQuestionIndex), ans)}

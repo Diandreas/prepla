@@ -1,49 +1,23 @@
-import type { FormDataConvertible } from '@inertiajs/core';
 import { coerceOption } from '@/components/exercises/normalize-options';
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { PreplaIcon, Volume2, X } from '@/components/prepla-icons';
 import { Renard } from '@/components/renard';
-import { PreplaIcon, X } from '@/components/prepla-icons';
-import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
+import { StudyHeading } from '@/components/study-heading';
 import { useT } from '@/lib/i18n/traduire';
 import type { ExamRecord, ExamSection } from '@/types';
+import type { FormDataConvertible } from '@inertiajs/core';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
-// Icons & Components
-
-import { Mcq } from '@/components/exercises/mcq';
-import { TrueFalseNg } from '@/components/exercises/true-false-ng';
-import { GapFill } from '@/components/exercises/gap-fill';
-import { Matching } from '@/components/exercises/matching';
-import { EssayEditor } from '@/components/exercises/essay-editor';
-import { SentenceCompletion } from '@/components/exercises/sentence-completion';
-import { ShortAnswer } from '@/components/exercises/short-answer';
-import { NoteCompletion } from '@/components/exercises/note-completion';
-import { Ordering } from '@/components/exercises/ordering';
-import { Dictation } from '@/components/exercises/dictation';
-import { OpenCloze } from '@/components/exercises/open-cloze';
-import { WordFormation } from '@/components/exercises/word-formation';
-import { KeyWordTransformation } from '@/components/exercises/key-word-transformation';
-import { ShortWriting } from '@/components/exercises/short-writing';
-import { FormCompletion } from '@/components/exercises/form-completion';
-import { SummaryCompletion } from '@/components/exercises/summary-completion';
-import { TableCompletion } from '@/components/exercises/table-completion';
-import { FlowChartCompletion } from '@/components/exercises/flow-chart-completion';
-import { MultipleMatching } from '@/components/exercises/multiple-matching';
-import { InsertText } from '@/components/exercises/insert-text';
-import { GappedText } from '@/components/exercises/gapped-text';
-import { GraphDescription } from '@/components/exercises/graph-description';
-import { AcademicDiscussion } from '@/components/exercises/academic-discussion';
-import { SpeakingRecorder } from '@/components/exercises/speaking-recorder';
-import { RolePlay } from '@/components/exercises/role-play';
-import { DiagramLabeling } from '@/components/exercises/diagram-labeling';
-import { Synthesis } from '@/components/exercises/synthesis';
-import { IntegratedTask } from '@/components/exercises/integrated-task';
-import { VocabularyCard } from '@/components/exercises/vocabulary-card';
+import { composantDuLecteur } from '@/components/exercises/exercise-player';
+import { amplifier, memeOrigine } from '@/lib/audio-fort';
+import { getCachedTtsUrl, normalizeTtsLang, prefetchTts } from '@/lib/tts-cache';
 
 interface Exercise {
     id: number;
     exercise_type: {
         component_key: string;
+        skill_type?: string;
         name: string;
     };
     questions: Array<{ id?: string; [key: string]: unknown }>;
@@ -59,116 +33,89 @@ interface Props {
     submitUrl?: string;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- each renderer declares its own question and answer shape
-const componentMap: Record<string, React.ComponentType<any>> = {
-    'mcq': Mcq,
-    'true-false-ng': TrueFalseNg,
-    'gap-fill': GapFill,
-    'matching': Matching,
-    'essay-editor': EssayEditor,
-    'sentence-completion': SentenceCompletion,
-    'short-answer': ShortAnswer,
-    'note-completion': NoteCompletion,
-    'ordering': Ordering,
-    'dictation': Dictation,
-    'open-cloze': OpenCloze,
-    'word-formation': WordFormation,
-    'key-word-transformation': KeyWordTransformation,
-    'short-writing': ShortWriting,
-    'form-completion': FormCompletion,
-    'summary-completion': SummaryCompletion,
-    'table-completion': TableCompletion,
-    'flow-chart-completion': FlowChartCompletion,
-    'multiple-matching': MultipleMatching,
-    'insert-text': InsertText,
-    'gapped-text': GappedText,
-    'graph-description': GraphDescription,
-    'academic-discussion': AcademicDiscussion,
-    'speaking-recorder': SpeakingRecorder,
-    'role-play': RolePlay,
-    'diagram-labeling': DiagramLabeling,
-    'synthesis': Synthesis,
-    'integrated-task': IntegratedTask,
-    'vocabulary-card': VocabularyCard,
-};
+function texte(value: unknown): string {
+    return typeof value === 'string' ? value.trim() : '';
+}
 
-function ProgressDots({ total, current }: { total: number; current: number }) {
-    const MAX = 40;
-    const capped = Math.min(total, MAX);
-    const ratio = total > MAX ? current / total : current;
-    const filledCount = total > MAX ? Math.round(ratio * capped) : current;
+/** Une piste commune garde son compteur quand on avance dans le même exercice. */
+function EcouteExamen({ url, passage, lang, limit }: { url: string; passage: string; lang: string; limit: number }) {
+    const { t } = useT();
+    const audio = useRef<HTMLAudioElement>(null);
+    const [playing, setPlaying] = useState(false);
+    const [failed, setFailed] = useState(false);
+    const [count, setCount] = useState(0);
+    const reached = count >= limit;
+
+    useEffect(() => {
+        const element = audio.current;
+        return () => element?.pause();
+    }, []);
+
+    async function play() {
+        const el = audio.current;
+        if (!el || playing || reached) return;
+        setPlaying(true);
+        setFailed(false);
+        try {
+            const code = normalizeTtsLang(lang);
+            if (!url) await prefetchTts([{ text: passage, lang: code }]);
+            if (audio.current !== el) return;
+            const src = url || getCachedTtsUrl(passage, code);
+            if (!src) throw new Error('Audio unavailable');
+            if (memeOrigine(src)) amplifier(el);
+            el.src = src;
+            await el.play();
+            setCount((n) => n + 1);
+        } catch {
+            setPlaying(false);
+            setFailed(true);
+        }
+    }
 
     return (
-        <div className="flex items-center gap-[3px] flex-wrap">
-            {Array.from({ length: capped }).map((_, i) => {
-                const filled = i < filledCount;
-                const active = i === filledCount;
-                return (
-                    <span
-                        key={i}
-                        style={{
-                            width: capped > 20 ? 6 : 8,
-                            height: capped > 20 ? 6 : 8,
-                            borderRadius: '50%',
-                            display: 'block',
-                            transition: 'all 0.3s cubic-bezier(.4,0,.2,1)',
-                            background: filled
-                                ? 'var(--player-accent)'
-                                : active
-                                ? 'var(--player-accent-muted)'
-                                : 'var(--player-dot-empty)',
-                            transform: active ? 'scale(1.35)' : 'scale(1)',
-                            boxShadow: active ? '0 0 0 2px var(--player-accent-muted)' : 'none',
-                        }}
-                    />
-                );
-            })}
+        <div>
+            <audio
+                ref={audio}
+                onEnded={() => setPlaying(false)}
+                onError={() => {
+                    setPlaying(false);
+                    setFailed(true);
+                }}
+            />
+            <button
+                type="button"
+                className="bg-primary/5 text-primary-texte border-primary/40 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold"
+                disabled={playing || reached}
+                onClick={play}
+            >
+                <Volume2 size={22} aria-hidden="true" />
+                {playing ? t('Lecture en cours…') : reached ? t('Limite d’écoutes atteinte') : count ? t('Réécouter') : t('Écouter l’enregistrement')}
+                {Number.isFinite(limit) && (
+                    <span className="tabular-nums">
+                        {count}/{limit}
+                    </span>
+                )}
+            </button>
+            {failed && (
+                <p role="alert" className="text-destructive text-sm">
+                    {t('L’audio est indisponible pour le moment.')}
+                </p>
+            )}
         </div>
     );
 }
 
-function ExamGlobalBanner({ totalMinutes, started, onExpire }: { totalMinutes: number; started: boolean; onExpire: () => void }) {
-    const { t } = useTranslation();
+function ExamClock({ totalMinutes, elapsed }: { totalMinutes: number; elapsed: number }) {
     const total = totalMinutes * 60;
-    const [remaining, setRemaining] = useState(total);
-    const calledRef = useRef(false);
-    const OXFORD = '#1A2B48';
-
-    useEffect(() => {
-        if (!started) return; // ne démarre pas le chrono avant que l'utilisateur clique sur "Commencer"
-        const id = setInterval(() => {
-            setRemaining(prev => {
-                const next = prev - 1;
-                if (next <= 0 && !calledRef.current) {
-                    calledRef.current = true;
-                    clearInterval(id);
-                    onExpire();
-                }
-                return Math.max(0, next);
-            });
-        }, 1000);
-        return () => clearInterval(id);
-    }, [onExpire, started]);
-
-    const mins = Math.floor(remaining / 60);
-    const secs = remaining % 60;
-    const ratio = remaining / total;
-    const isCritical = ratio <= 0.1;
+    const remaining = Math.max(0, total - elapsed);
 
     return (
         <div
-            className="fixed top-4 left-1/2 z-50 -translate-x-1/2 flex items-center gap-3 rounded-2xl px-5 py-2.5 shadow-xl"
-            style={{
-                background: isCritical ? '#ef4444' : OXFORD,
-                boxShadow: `0 4px 0 0 ${isCritical ? '#b91c1c' : '#0e1a2e'}`,
-                animation: isCritical ? 'pulse 0.8s ease-in-out infinite' : undefined,
-            }}
+            role="timer"
+            className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-extrabold text-white tabular-nums ${remaining <= total * 0.1 ? 'bg-red-700' : 'bg-[#193b67]'}`}
         >
-            <PreplaIcon name="clock" size={16} className="text-white" variant="ink" />
-            <span className="text-sm font-black tabular-nums text-white">
-                {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}
-            </span>
-            <span className="text-xs font-bold text-white/60">{t('practice.exam_mode_badge', 'Mode Examen')}</span>
+            <PreplaIcon name="clock" size={16} variant="ink" aria-hidden />
+            {String(Math.floor(remaining / 60)).padStart(2, '0')}:{String(remaining % 60).padStart(2, '0')}
         </div>
     );
 }
@@ -184,19 +131,23 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
     const flashError = usePage<{ flash?: { error?: string | null } }>().props.flash?.error;
     const [visible, setVisible] = useState(true);
     const [timeSpent, setTimeSpent] = useState(0);
-    const [examExpired, setExamExpired] = useState(false);
     const [examStarted, setExamStarted] = useState(false);
+    const examExpired = examStarted && timeSpent >= totalExamsTime * 60;
     const OXFORD = '#1A2B48';
 
     const exercise = exercises[currentExerciseIndex];
 
     const questions = exercise?.questions ?? [];
     const question = questions[currentQuestionIndex];
-    const Component = componentMap[exercise?.exercise_type?.component_key ?? 'mcq'] ?? Mcq;
+    const componentKey = exercise?.exercise_type?.component_key ?? 'mcq';
+    const Component = composantDuLecteur(componentKey);
+    const zone = useRef<HTMLDivElement>(null);
 
-    const totalQuestionsInSession = useMemo(() =>
-        exercises.reduce((acc, ex) => acc + (ex.questions?.length ?? 0), 0)
-    , [exercises]);
+    useEffect(() => {
+        zone.current?.scrollTo(0, 0);
+    }, [currentExerciseIndex, currentQuestionIndex]);
+
+    const totalQuestionsInSession = useMemo(() => exercises.reduce((acc, ex) => acc + (ex.questions?.length ?? 0), 0), [exercises]);
 
     const overallProgressCount = useMemo(() => {
         let count = 0;
@@ -208,14 +159,14 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
 
     // Track total time loosely (uniquement quand l'examen est lancé)
     useEffect(() => {
-        if (!examStarted) return;
-        const id = setInterval(() => setTimeSpent(t => t + 1), 1000);
+        if (!examStarted || examExpired) return;
+        const id = setInterval(() => setTimeSpent((t) => t + 1), 1000);
         return () => clearInterval(id);
-    }, [examStarted]);
+    }, [examStarted, examExpired]);
 
     // Exercises may reuse question ids (q1, q2…), so answers are keyed per exercise.
     const handleAnswer = useCallback((exerciseId: number, questionId: string, answer: FormDataConvertible) => {
-        setAnswers(prev => ({ ...prev, [`${exerciseId}::${questionId}`]: answer }));
+        setAnswers((prev) => ({ ...prev, [`${exerciseId}::${questionId}`]: answer }));
     }, []);
 
     const submitExam = useCallback(() => {
@@ -226,21 +177,21 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
         }
         setSubmitError(null);
         setSubmitting(true);
-        router.post(submitUrl ?? route('practice.simulate.store', exam.id), {
-            answers_by_exercise: answersByExercise,
-            time_spent: timeSpent,
-        }, {
-            forceFormData: true,
-            onError: () => {
-                setSubmitting(false);
-                setSubmitError(tr('Aucune réponse n’a pu être envoyée. Réponds à au moins une question, puis réessaie.'));
+        router.post(
+            submitUrl ?? route('practice.simulate.store', exam.id),
+            {
+                answers_by_exercise: answersByExercise,
+                time_spent: timeSpent,
             },
-        });
+            {
+                forceFormData: true,
+                onError: () => {
+                    setSubmitting(false);
+                    setSubmitError(tr('Aucune réponse n’a pu être envoyée. Réponds à au moins une question, puis réessaie.'));
+                },
+            },
+        );
     }, [answers, exam.id, timeSpent, submitUrl, tr]);
-
-    const handleExamExpire = useCallback(() => {
-        setExamExpired(true);
-    }, []);
 
     const nextStep = useCallback(() => {
         const isEndOfSession = currentExerciseIndex === exercises.length - 1 && currentQuestionIndex === questions.length - 1;
@@ -253,9 +204,9 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
         setVisible(false);
         setTimeout(() => {
             if (currentQuestionIndex < questions.length - 1) {
-                setCurrentQuestionIndex(prev => prev + 1);
+                setCurrentQuestionIndex((prev) => prev + 1);
             } else {
-                setCurrentExerciseIndex(prev => prev + 1);
+                setCurrentExerciseIndex((prev) => prev + 1);
                 setCurrentQuestionIndex(0);
             }
             setVisible(true);
@@ -273,36 +224,51 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
         );
     }
 
-    const totalQuestionsAcrossExam = exercises.reduce((acc, ex) => acc + ((ex.questions ?? []).length), 0);
-    const globalQuestionIndex = exercises.slice(0, currentExerciseIndex).reduce((acc, ex) => acc + ((ex.questions ?? []).length), 0) + currentQuestionIndex;
-    const completionPct = totalQuestionsAcrossExam > 0 ? ((globalQuestionIndex + 1) / totalQuestionsAcrossExam) * 100 : 0;
+    const listening = exercise.exercise_type?.skill_type === 'listening';
+    const ownsAudio = ['dictation', 'listen-repeat', 'listen-choose-response', 'integrated-task'].includes(componentKey);
+    const url = texte(question.audio_url) || texte(exercise.content?.audio_url);
+    const passage =
+        texte(question.audio_text) ||
+        texte(question.audio_script) ||
+        texte(exercise.content?.audio_text) ||
+        texte(exercise.content?.transcript) ||
+        texte(exercise.content?.script) ||
+        texte(exercise.content?.dialogue) ||
+        texte(exercise.content?.passage) ||
+        texte(exercise.content?.text);
+    const setting = exercise.content?.max_ecoutes;
+    const limit = setting === 0 || setting === '0' ? Infinity : Number(setting) === 1 ? 1 : 2;
+    const instructions = texte(exercise.content?.instructions);
+    const instructionsSousImage = componentKey === 'speaking-recorder' && !!(question.image_url || question.image_prompt);
+
+    const completionPct = ((overallProgressCount + 1) / totalQuestionsInSession) * 100;
 
     return (
-        <div className="fixed inset-0 z-[100] flex flex-col bg-slate-50 dark:bg-slate-950">
+        <div className="bg-background text-foreground fixed inset-0 z-[100] flex flex-col">
             <Head title={tr('Examen — {nom}', { nom: exam.name })} />
-            <ExamGlobalBanner totalMinutes={totalExamsTime} started={examStarted} onExpire={handleExamExpire} />
-
-            {/* Immersive top bar — exam-only chrome, no app navigation */}
             {examStarted && (
-                <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-                    <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-                        <div className="min-w-0">
-                            <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.2em] text-indigo-600">
-                                <PreplaIcon name="file-edit" size={12} style={{ }} />
-                                {tr('Mode examen')}
-                            </p>
-                            <p className="text-sm font-bold truncate" style={{ color: OXFORD }}>{exam.name}</p>
+                <header className="study-bar border-border/70 bg-background shrink-0 border-b pt-[env(safe-area-inset-top)]">
+                    <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-2">
+                        <div className="min-w-0 flex-1">
+                            <p className="text-primary-texte truncate text-xs font-bold">{tr('Mode examen')}</p>
+                            <h1 className="truncate text-sm font-bold">{exam.name}</h1>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                            <div className="rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1 text-xs font-bold">
-                                {globalQuestionIndex + 1} / {totalQuestionsAcrossExam}
-                            </div>
-                        </div>
+                        <span className="text-muted-foreground text-sm font-semibold tabular-nums">
+                            {overallProgressCount + 1} / {totalQuestionsInSession}
+                        </span>
+                        <ExamClock totalMinutes={totalExamsTime} elapsed={timeSpent} />
                     </div>
-                    <div className="h-1 bg-slate-100 dark:bg-slate-800">
+                    <div
+                        className="bg-muted h-1"
+                        role="progressbar"
+                        aria-label={exam.name}
+                        aria-valuemin={0}
+                        aria-valuemax={totalQuestionsInSession}
+                        aria-valuenow={overallProgressCount + 1}
+                    >
                         <div
-                            className="h-full transition-all duration-300"
-                            style={{ width: `${completionPct}%`, background: 'linear-gradient(90deg, #6366f1, #8b5cf6)' }}
+                            className="bg-primary h-full transition-[width] duration-300 motion-reduce:transition-none"
+                            style={{ width: `${completionPct}%` }}
                         />
                     </div>
                 </header>
@@ -312,7 +278,7 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
                 puis le chrono ne démarre qu'au clic sur le bouton collé en bas. ── */}
             {!examStarted && (
                 <div className="bg-background text-foreground fixed inset-0 z-[60] flex flex-col">
-                    <header className="border-border/70 shrink-0 border-b pt-[env(safe-area-inset-top)]">
+                    <header className="study-bar border-border/70 shrink-0 border-b pt-[env(safe-area-inset-top)]">
                         <div className="mx-auto flex h-12 max-w-2xl items-center gap-1 px-1">
                             <Link
                                 href={submitUrl ? route('devoirs.index') : route('practice.exam', exam.id)}
@@ -328,19 +294,23 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
 
                     <main className="mx-auto w-full max-w-2xl flex-1 space-y-4 overflow-y-auto px-4 pt-4 pb-4">
                         {flashError && (
-                            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[15px] font-medium text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
+                            <p
+                                role="alert"
+                                className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[15px] font-medium text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"
+                            >
                                 {flashError}
                             </p>
                         )}
-                        <div className="flex items-center gap-3">
-                            <Renard pose="encourage" size={96} decoratif className="mx-0 h-20 w-20 shrink-0" />
-                            <div className="min-w-0">
-                                <h1 className="text-foreground text-2xl leading-tight font-black tracking-tight">{t('practice.exam_ready_title', 'Prêt à commencer ?')}</h1>
-                                <p className="text-muted-foreground mt-0.5 text-[15px]">
+                        <StudyHeading
+                            page="practice"
+                            title={t('practice.exam_ready_title', 'Prêt à commencer ?')}
+                            subtitle={
+                                <>
                                     {t('practice.exam_ready_exam', 'Examen')} : {exam.name}
-                                </p>
-                            </div>
-                        </div>
+                                </>
+                            }
+                            guide={<Renard pose="encourage" size={68} decoratif className="mx-0 size-[68px] shrink-0" />}
+                        />
 
                         {/* Les chiffres en une bande */}
                         <div className="border-border divide-border grid grid-cols-2 divide-x rounded-2xl border">
@@ -384,7 +354,6 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
                             <button
                                 type="button"
                                 data-action-principale
-
                                 className="bg-primary text-primary-foreground focus-visible:ring-ring flex h-12 w-full items-center justify-center rounded-xl px-4 text-base font-bold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none"
                                 onClick={() => setExamStarted(true)}
                             >
@@ -397,10 +366,10 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
 
             {examExpired && (
                 <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/70 backdrop-blur-sm">
-                    <div className="rounded-3xl bg-white p-8 text-center shadow-2xl max-w-sm mx-4">
+                    <div className="bg-card mx-4 max-w-sm rounded-3xl p-8 text-center shadow-2xl">
                         <PreplaIcon name="clock" size={48} className="mx-auto mb-3" />
-                        <h2 className="text-xl font-black" style={{ color: OXFORD }}>{t('practice.exam_expired_title', 'Temps écoulé !')}</h2>
-                        <p className="mt-2 text-sm text-muted-foreground">{t('practice.exam_expired_desc', 'Tu as atteint la limite de temps.')}</p>
+                        <h2 className="text-xl font-black">{t('practice.exam_expired_title', 'Temps écoulé !')}</h2>
+                        <p className="text-muted-foreground mt-2 text-sm">{t('practice.exam_expired_desc', 'Tu as atteint la limite de temps.')}</p>
                         <button
                             className="mt-5 w-full rounded-xl py-3 text-sm font-black text-white"
                             style={{ background: OXFORD }}
@@ -412,179 +381,75 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
                 </div>
             )}
 
-            <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap');
-
-                :root {
-                    --player-accent: #6366f1;
-                    --player-accent-rgb: 99,102,241;
-                    --player-accent-muted: rgba(99,102,241,0.3);
-                    --player-dot-empty: rgba(var(--player-accent-rgb),0.12);
-                    --player-text-muted: var(--muted-foreground, #64748b);
-                }
-
-                @keyframes slideInUp {
-                    from { opacity: 0; transform: translateY(20px) scale(0.99); }
-                    to   { opacity: 1; transform: translateY(0) scale(1); }
-                }
-                @keyframes slideOutUp {
-                    from { opacity: 1; transform: translateY(0) scale(1); }
-                    to   { opacity: 0; transform: translateY(-14px) scale(0.99); }
-                }
-
-                .player-font { font-family: 'DM Sans', system-ui, sans-serif; }
-                .question-enter { animation: slideInUp 0.26s cubic-bezier(.22,1,.36,1) forwards; }
-                .question-exit  { animation: slideOutUp 0.18s cubic-bezier(.4,0,.2,1) forwards; }
-
-                .player-card {
-                    border-radius: 16px;
-                    border: 1px solid rgba(var(--player-accent-rgb), 0.12);
-                    background: var(--card, #fff);
-                    box-shadow: 0 2px 16px rgba(0,0,0,0.05), 0 0 0 1px rgba(var(--player-accent-rgb),0.04);
-                }
-
-                .btn-check {
-                    font-family: 'DM Sans', system-ui, sans-serif;
-                    font-weight: 700;
-                    font-size: 0.9375rem;
-                    letter-spacing: 0.01em;
-                    height: 48px;
-                    min-width: 148px;
-                    border-radius: 12px;
-                    border: none;
-                    cursor: pointer;
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-                    gap: 7px;
-                    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
-                    padding: 0 24px;
-                }
-                .btn-check:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
-                .btn-check:not(:disabled):active { transform: translateY(0); }
-                .btn-check:disabled { opacity: 0.42; cursor: not-allowed; }
-
-                .btn-default  { background: var(--player-accent); color: #fff; box-shadow: 0 3px 12px rgba(99,102,241,0.35); }
-                .btn-submitting { background: var(--player-accent); color: #fff; opacity: 0.7; }
-
-                .passage-card {
-                    border-radius: 14px;
-                    border: 1px solid rgba(var(--player-accent-rgb), 0.1);
-                    background: rgba(var(--player-accent-rgb), 0.025);
-                    padding: 20px 24px;
-                    font-size: 0.875rem;
-                    line-height: 1.75;
-                }
-            `}</style>
-
-            <div className="player-font mx-auto max-w-2xl py-6 px-4 pt-16" style={{ paddingBottom: '120px' }}>
-
-                {/* ── Header ── */}
-                <div style={{ marginBottom: 20 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            <div style={{
-                                width: 36, height: 36,
-                                borderRadius: 10,
-                                background: 'rgba(var(--player-accent-rgb),0.1)',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                flexShrink: 0,
-                            }}>
-                                <PreplaIcon name="book" size={18} style={{ opacity: 0.8, }} />
-                            </div>
-                            <div>
-                                <div style={{ fontWeight: 700, fontSize: '0.9375rem', lineHeight: 1.2 }}>{tr('Examen : {nom}', { nom: exam.name })}</div>
-                                <div style={{ fontSize: '0.75rem', opacity: 0.5, marginTop: 2 }}>
-                                    {exercise?.exercise_type?.name}
+            {examStarted && (
+                <>
+                    <div ref={zone} className="mx-auto min-h-0 w-full max-w-2xl flex-1 overflow-y-auto px-4 py-3">
+                        <h2 className="mb-3 flex items-center gap-2 text-base font-bold">
+                            <PreplaIcon name="book" size={20} aria-hidden />
+                            {exercise.exercise_type?.name}
+                        </h2>
+                        <div
+                            className={`flex flex-col gap-3 transition-opacity duration-200 motion-reduce:transition-none ${visible ? 'opacity-100' : 'opacity-0'}`}
+                        >
+                            {instructions && !instructionsSousImage && (
+                                <p className="text-muted-foreground text-[15px] leading-relaxed whitespace-pre-line">{instructions}</p>
+                            )}
+                            {listening && !ownsAudio && !examExpired && (url || passage) && (
+                                <EcouteExamen
+                                    key={`${exercise.id}:${url || passage}`}
+                                    url={url}
+                                    passage={passage}
+                                    limit={limit}
+                                    lang={exam.language?.slug ?? 'en'}
+                                />
+                            )}
+                            {!listening && exercise.content?.passage && (
+                                <div className="border-border bg-card max-w-none rounded-2xl border p-4 text-base leading-relaxed whitespace-pre-line">
+                                    {coerceOption(exercise.content.passage)}
                                 </div>
+                            )}
+
+                            <div className="bg-card border-border rounded-2xl border p-3 shadow-sm sm:p-6">
+                                <Component
+                                    key={`${exercise.id}-${question.id ?? currentQuestionIndex}`}
+                                    question={{ ...exercise.content, ...question }}
+                                    sceneInstructions={instructionsSousImage ? instructions : undefined}
+                                    lang={exam.language?.slug ?? 'en'}
+                                    onAnswer={(childId: string, ans: FormDataConvertible) =>
+                                        handleAnswer(exercise.id, childId ?? String(currentQuestionIndex), ans)
+                                    }
+                                    selectedAnswer={answers[`${exercise.id}::${question.id ?? String(currentQuestionIndex)}`]}
+                                    disabled={false} // Exams don't lock inputs immediately!
+                                />
                             </div>
                         </div>
+                    </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                            {/* Question counter */}
-                            <div style={{
-                                fontSize: '0.8125rem',
-                                fontWeight: 600,
-                                fontVariantNumeric: 'tabular-nums',
-                                opacity: 0.55,
-                            }}>
-                                {overallProgressCount + 1}
-                                <span style={{ opacity: 0.5, margin: '0 3px' }}>/</span>
-                                {totalQuestionsInSession}
-                            </div>
+                    <footer className="border-border/70 bg-background shrink-0 border-t pb-[env(safe-area-inset-bottom)]">
+                        <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-2">
+                            {submitError && (
+                                <p role="alert" className="text-destructive text-sm font-medium">
+                                    {submitError}
+                                </p>
+                            )}
+                            <button
+                                type="button"
+                                data-action-principale
+                                className="bg-primary text-primary-foreground focus-visible:ring-ring ml-auto flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl px-6 text-base font-bold focus-visible:ring-2 disabled:opacity-70"
+                                disabled={submitting || !visible || examExpired}
+                                onClick={nextStep}
+                            >
+                                {submitting
+                                    ? t('exercise.finish', 'Finish')
+                                    : isLastQuestion
+                                      ? t('common.submit', 'Soumettre')
+                                      : t('exercise.next', 'Next')}
+                                <PreplaIcon name="chevron-right" size={16} variant="ink" aria-hidden />
+                            </button>
                         </div>
-                    </div>
-
-                    {/* Segmented progress dots */}
-                    <ProgressDots total={totalQuestionsInSession} current={overallProgressCount} />
-                </div>
-
-                {/* ── Exercise Content ── */}
-                <div
-                    className={visible ? 'question-enter' : 'question-exit'}
-                    style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
-                >
-                    {exercise.content?.passage && (
-                        <div className="passage-card prose prose-slate dark:prose-invert max-w-none">
-                            {coerceOption(exercise.content.passage)}
-                        </div>
-                    )}
-
-                    <div className="player-card" style={{ padding: '24px' }}>
-                        <Component
-                            key={`${exercise.id}-${question.id ?? currentQuestionIndex}`}
-                            question={{ ...exercise.content, ...question }}
-                            lang={exam.language?.slug ?? 'en'}
-                            onAnswer={(childId: string, ans: FormDataConvertible) => handleAnswer(exercise.id, childId ?? String(currentQuestionIndex), ans)}
-                            selectedAnswer={answers[`${exercise.id}::${question.id ?? String(currentQuestionIndex)}`]}
-                            disabled={false} // Exams don't lock inputs immediately!
-                        />
-                    </div>
-                </div>
-            </div>
-
-            {/* ── Bottom Action Bar ── */}
-            <div
-                className={`fixed bottom-0 left-0 right-0 transition-all duration-300`}
-                style={{
-                    borderTop: '1px solid rgba(0,0,0,0.07)',
-                    background: 'var(--background, #fff)',
-                    backdropFilter: 'blur(12px)',
-                    WebkitBackdropFilter: 'blur(12px)',
-                }}
-            >
-                <div
-                    className="player-font mx-auto"
-                    style={{
-                        maxWidth: 672,
-                        padding: '14px 16px 18px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 16,
-                    }}
-                >
-                    <div style={{ flex: 1, minHeight: 48, display: 'flex', alignItems: 'center' }}>
-                        {submitError && <p role="alert" className="text-sm font-medium text-red-600">{submitError}</p>}
-                    </div>
-
-                    {/* CTA button */}
-                    <button
-                        className={`btn-check ${submitting ? 'btn-submitting' : 'btn-default'}`}
-                        disabled={submitting}
-                        onClick={nextStep}
-                    >
-                        {submitting ? (
-                            <span style={{ opacity: 0.8 }}>{t('exercise.finish', 'Finish')}</span>
-                        ) : (
-                            <>
-                                {isLastQuestion ? t('common.submit', 'Soumettre') : t('exercise.next', 'Next')}
-                                <PreplaIcon name="chevron-right" size={15} className="text-white" variant="ink" />
-                            </>
-                        )}
-                    </button>
-                </div>
-            </div>
+                    </footer>
+                </>
+            )}
         </div>
     );
 }

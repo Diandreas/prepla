@@ -268,7 +268,7 @@ class ExerciseGeneratorService
      */
     private function normalizeOptionLetters(array $questions): array
     {
-        return array_map(function ($q) {
+        $normalized = array_map(function ($q) {
             if (! is_array($q)) {
                 return $q;
             }
@@ -296,9 +296,13 @@ class ExerciseGeneratorService
                             if ($this->mentionsChoiceLetter($q)) {
                                 $order = $lettres;
                                 asort($order);
-                                if (array_values($order) === range('A', chr(64 + count($opts)))) {
-                                    return $this->reorderChoices($q, array_keys($order), $rang);
+                                if (array_values($order) !== range('A', chr(64 + count($opts)))) {
+                                    return null;
                                 }
+
+                                // Quand la lettre est citée, une permutation impossible
+                                // rendrait l'explication fausse. Faire régénérer cet item.
+                                return $order === $lettres ? $q : $this->reorderChoices($q, array_keys($order), $rang);
                             }
                         }
                     }
@@ -316,6 +320,8 @@ class ExerciseGeneratorService
 
             return $q;
         }, $questions);
+
+        return array_values(array_filter($normalized, fn ($q) => $q !== null));
     }
 
     private function mentionsChoiceLetter(array $question): bool
@@ -326,12 +332,12 @@ class ExerciseGeneratorService
             if (! is_string($text)) {
                 continue;
             }
-            // Les étiquettes de dialogue et l'article initial de « A boy… » ne désignent pas un choix.
+            // Les étiquettes des dialogues ne désignent pas des choix.
             if ($key === 'audio_text') {
                 $text = preg_replace('/(?:^|\s)[A-Z]:\s+/u', ' ', $text);
             }
-            $text = preg_replace('/^A\s+(?!(?:is|was|matches|shows|means)\b)[a-z]/u', '', $text);
-            // Garder les références accolées aux sinogrammes (« 选项A »).
+            // Un « A » initial peut désigner un choix (« A montre… ») dans
+            // plusieurs langues. Garder aussi les références comme « 选项A ».
             if (preg_match("/(?<![a-zA-Z])[A-{$last}](?![a-zA-Z])/u", $text)) {
                 return true;
             }
@@ -341,7 +347,7 @@ class ExerciseGeneratorService
     }
 
     /** $order donne pour chaque position le rang du choix avant deplacement. */
-    private function reorderChoices(array $question, array $order, int $correctIdx): array
+    private function reorderChoices(array $question, array $order, int $correctIdx): ?array
     {
         $fields = ['options', 'image_queries', 'image_prompts', 'image_options', 'image_prompts_urls', 'image_options_urls', 'image_credits'];
         foreach ($fields as $field) {
@@ -349,17 +355,14 @@ class ExerciseGeneratorService
             if ($values === []) {
                 continue;
             }
-            // Un jeu de medias incomplet ne permet pas une permutation fiable.
+            // Les crédits sont facultatifs, mais chaque attribution doit suivre sa photo.
+            if ($field === 'image_credits' && is_array($values) && ! array_diff_key($values, $order)) {
+                $values = array_replace(array_fill(0, count($order), ''), $values);
+            }
             if (! is_array($values) || ! array_is_list($values) || count($values) !== count($order)) {
-                return $question;
+                return null;
             }
-        }
-
-        foreach ($fields as $field) {
-            if (! empty($question[$field])) {
-                $values = $question[$field];
-                $question[$field] = array_map(fn ($index) => $values[$index], $order);
-            }
+            $question[$field] = array_map(fn ($index) => $values[$index], $order);
         }
         $question['correct_answer'] = chr(65 + array_search($correctIdx, $order, true));
 
@@ -400,7 +403,7 @@ class ExerciseGeneratorService
                 [$order[$i], $order[$j]] = [$order[$j], $order[$i]];
             }
 
-            return $this->reorderChoices($q, $order, $correctIdx);
+            return $this->reorderChoices($q, $order, $correctIdx) ?? $q;
         }, $questions);
     }
 

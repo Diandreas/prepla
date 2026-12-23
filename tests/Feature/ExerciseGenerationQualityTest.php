@@ -102,7 +102,12 @@ test('le mélange conserve les images, les recherches et les crédits de chaque 
     }
 
     array_pop($question['image_credits']);
-    expect($reorder->invoke($service, $question, [3, 2, 0, 1], 0))->toBe($question);
+    $mixed = $reorder->invoke($service, $question, [3, 2, 0, 1], 0);
+    expect($mixed['image_credits'])->toBe(['', 'image_credits-Hamburg', 'image_credits-Bonn', 'image_credits-Berlin']);
+
+    array_pop($question['image_prompts_urls']);
+    $shuffled = (new ReflectionMethod($service, 'shuffleOptions'))->invoke($service, [$question]);
+    expect($shuffled)->toBe([$question]);
 });
 
 test('une lettre citée reste celle du choix après normalisation et mélange', function (string $explication) {
@@ -110,6 +115,7 @@ test('une lettre citée reste celle du choix après normalisation et mélange', 
     $question = [
         'options' => ['B. Berlin', 'A. Bonn'],
         'image_prompts_urls' => ['/berlin.webp', '/bonn.webp'],
+        'image_credits' => ['Berlin'],
         'correct_answer' => 'A',
         'explanation' => $explication,
     ];
@@ -117,9 +123,22 @@ test('une lettre citée reste celle du choix après normalisation et mélange', 
     $shuffled = (new ReflectionMethod($service, 'shuffleOptions'))->invoke($service, $normalized);
     expect($shuffled[0]['options'])->toBe(['Bonn', 'Berlin'])
         ->and($shuffled[0]['image_prompts_urls'])->toBe(['/bonn.webp', '/berlin.webp'])
+        ->and($shuffled[0]['image_credits'])->toBe(['', 'Berlin'])
         ->and($shuffled[0]['correct_answer'])->toBe('A')
         ->and($shuffled[0]['explanation'])->toBe($explication);
-})->with(['La réponse A montre Bonn.', '选项A是正确的。', 'La opción B muestra Berlín.']);
+})->with(['La réponse A montre Bonn.', '选项A是正确的。', 'La opción B muestra Berlín.', 'A montre Bonn.', 'A es la respuesta correcta.', 'A corrisponde alla prima foto.']);
+
+test('une permutation nécessaire mais impossible écarte seulement la question ambiguë', function () {
+    $service = app(ExerciseGeneratorService::class);
+    $question = [
+        'options' => ['B. Berlin', 'A. Bonn'],
+        'image_prompts_urls' => ['/berlin.webp'],
+        'correct_answer' => 'A',
+        'explanation' => 'A montre Bonn.',
+    ];
+    $normalized = (new ReflectionMethod($service, 'normalizeOptionLetters'))->invoke($service, [$question, goodQuestion('q2')]);
+    expect($normalized)->toBe([goodQuestion('q2')]);
+});
 
 test('une serie amputee declenche un second essai au lieu d etre servie telle quelle', function () {
     [$exam, $type] = generationFixture();
