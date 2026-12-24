@@ -18,6 +18,9 @@ class TempsReglementaire
     /** Vitesse de lecture d'un apprenant dans une langue etrangere (mots par minute). */
     public const MOTS_PAR_MINUTE = 90;
 
+    /** Debit d'un enregistrement d'examen, pauses comprises (mots par minute). */
+    public const MOTS_PARLES_PAR_MINUTE = 130;
+
     /** Sans temps officiel connu, selon le format (secondes par question). */
     private const PAR_DEFAUT = [
         'ecriture' => 600,
@@ -58,7 +61,13 @@ class TempsReglementaire
         // reste raisonnable pour un exercice isole.
         $parQuestion = max(45, min($parQuestion, 1800));
 
-        $lecture = self::tempsDeLecture($exercise);
+        // Un tableau ou un formulaire est UNE question a plusieurs reponses : le
+        // temps officiel d'une seule reponse n'y suffit pas.
+        if (in_array($composant, self::LONGS, true)) {
+            $parQuestion = max($parQuestion, self::PAR_DEFAUT['long']);
+        }
+
+        $lecture = max(self::tempsDeLecture($exercise), self::tempsDEcoute($exercise));
 
         return [
             'lecture' => $lecture,
@@ -83,6 +92,22 @@ class TempsReglementaire
         }
 
         return (int) (ceil($mots / self::MOTS_PAR_MINUTE * 60 / 15) * 15);
+    }
+
+    /** Secondes pour entendre deux fois chaque enregistrement different. */
+    public static function tempsDEcoute(Exercise $exercise): int
+    {
+        $textes = [];
+        $sources = is_array($exercise->questions) ? array_values($exercise->questions) : [];
+        $sources[] = is_array($exercise->content) ? $exercise->content : [];
+        foreach ($sources as $source) {
+            $texte = is_array($source) ? ($source['audio_text'] ?? $source['audio_script'] ?? null) : null;
+            if (is_string($texte) && trim($texte) !== '') {
+                $textes[trim($texte)] = Exercise::nombreDeMots($texte);
+            }
+        }
+
+        return (int) (ceil(array_sum($textes) / self::MOTS_PARLES_PAR_MINUTE * 60 * 2 / 15) * 15);
     }
 
     private static function famille(string $composant): string

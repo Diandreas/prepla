@@ -65,3 +65,13 @@ test('sans temps officiel, le chrono garde un temps par defaut et le temps de le
         ->and($chrono['par_question'])->toBe(75)
         ->and($chrono['lecture'])->toBe(240);
 });
+
+test('le chrono laisse entendre deux fois l enregistrement, compte une seule fois', function () {
+    [, , $exercise] = seanceAllemande();
+    $texte = trim(str_repeat('Wort ', 130));
+    $exercise->content = [];
+    $exercise->questions = [['id' => 'q1', 'audio_text' => $texte], ['id' => 'q2', 'audio_text' => $texte]];
+
+    // 130 mots a 130 mots/min : une minute, entendue deux fois.
+    expect(TempsReglementaire::pour($exercise->load('exerciseType.section'))['lecture'])->toBe(120);
+});
