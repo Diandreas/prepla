@@ -546,7 +546,7 @@ class NodeStartController extends Controller
             return false;
         }
 
-        return app(\App\Services\TTS\ElevenLabsTtsService::class)->estUnDialogue($texte);
+        return app(\App\Services\TTS\RepartitionDesVoix::class)->repartir($texte, 'en') !== null;
     }
 
     /** A stored audio link is only worth keeping while its file is still on the public disk. */

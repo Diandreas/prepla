@@ -1,5 +1,7 @@
 import { nomDuSiteCourant } from '@/lib/marque-courante';
 import { ArtIcon } from '@/components/art-icon';
+import { StudyHeading } from '@/components/study-heading';
+import { studyCity } from '@/components/study-city';
 import { LigneOffreGratuite } from '@/components/offre-gratuite';
 import { Renard } from '@/components/renard';
 import { XpEnvol } from '@/components/xp-envol';
@@ -405,6 +407,12 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
     const mixte = reussies > 0 && reussies < feedback.length;
     const erreursSeules = mixte && filtreTentative === attempt.id;
     const fermer = nodeProgress ? '/dashboard' : exercise?.exam_id ? `/practice/${exercise.exam_id}` : '/practice';
+    const contexte = [
+        isStarter
+            ? `${exercise?.exam?.language?.name ?? tr('Langue')} · ${tr('Niveau {niveau}', { niveau: exercise?.difficulty })}`
+            : exercise?.exam?.name,
+        historique && new Date(attempt.created_at).toLocaleDateString(locale, { day: 'numeric', month: 'long' }),
+    ].filter(Boolean).join(' · ');
 
     return (
         <>
@@ -427,55 +435,48 @@ export default function ExerciseResult({ attempt, nodeProgress, correctionEnseig
             </header>
 
             <main className="text-foreground mx-auto max-w-2xl space-y-4 px-4 pt-[calc(3.75rem+env(safe-area-inset-top))] pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
-                {/* Le score et le renard */}
-                <section className="flex items-center gap-4" style={stagger(0)}>
-                    <Renard pose={isSuccess ? 'bravo' : 'encourage'} size={96} className="mx-0 h-24 w-24 shrink-0" />
-                    <div className="min-w-0 flex-1">
-                        <h1 className="text-foreground text-2xl leading-tight font-black tracking-tight">
-                            {historique ? (isSuccess ? tr('Bien réussi') : tr('À retravailler')) : isSuccess ? tr('Excellent !') : tr('Exercice terminé !')}
-                        </h1>
-                        <p className="text-muted-foreground mt-1 text-sm leading-snug">
-                            {isStarter
-                                ? `${exercise?.exam?.language?.name ?? tr('Langue')} · ${tr('Niveau {niveau}', { niveau: exercise?.difficulty })}`
-                                : exercise?.exam?.name}
-                            {historique && ` · ${new Date(attempt.created_at).toLocaleDateString(locale, { day: 'numeric', month: 'long' })}`}
+                <section className="bg-card ring-border rounded-2xl shadow-sm ring-1" style={stagger(0)}>
+                    <StudyHeading
+                        page="results"
+                        city={studyCity(exercise?.exam?.language?.slug, exercise?.exam?.slug)}
+                        className="rounded-b-none! p-3 [.prepla-original_&]:p-0!"
+                        guide={<Renard pose={isSuccess ? 'bravo' : 'encourage'} size={80} decoratif className="mx-0 size-16 shrink-0 sm:size-20" />}
+                        title={historique ? (isSuccess ? tr('Bien réussi') : tr('À retravailler')) : isSuccess ? tr('Excellent !') : tr('Exercice terminé !')}
+                        subtitle={contexte}
+                    />
+                    {isStarter && (
+                        <p className="bg-primary/5 text-primary-texte px-3 py-1.5 text-center text-xs font-bold">
+                            {tr('Bibliothèque {site} · entraînement général', { site: nomDuSiteCourant() })}
                         </p>
-                        {isStarter && (
-                            <p className="bg-primary/10 text-primary-texte mt-1.5 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold">
-                                {tr('Bibliothèque {site} · entraînement général', { site: nomDuSiteCourant() })}
+                    )}
+                    <div className="divide-border grid grid-cols-[1.25fr_1fr_1fr] divide-x text-center" style={stagger(1)}>
+                        <div className="bg-primary/5 flex min-w-0 flex-col items-center justify-center rounded-bl-2xl px-2 py-2.5">
+                            <p className="text-2xl leading-tight font-black text-sky-700 tabular-nums [overflow-wrap:anywhere] dark:text-sky-300">
+                                {correctionEnseignant
+                                    ? (correctionEnseignant.grille?.affichage ?? `${Math.round((correctionEnseignant.note / 9) * 100)} / 100`)
+                                    : `${Number(attempt.accuracy_percent ?? 0).toFixed(0)}%`}
                             </p>
-                        )}
+                            <p className="text-muted-foreground text-xs font-semibold">
+                                {correctionEnseignant
+                                    ? t('correction_enseignant.carte')
+                                    : feedback.length > 0
+                                      ? tr('{n}/{total} justes', { n: reussies, total: feedback.length })
+                                      : tr('Précision')}
+                            </p>
+                        </div>
+                        <div ref={carteXp} className="relative flex flex-col items-center justify-center px-2 py-2.5">
+                            {!historique && <XpEnvol xp={Number(attempt.xp_earned ?? 0)} />}
+                            <p className="text-xl font-black text-amber-700 tabular-nums dark:text-amber-300">+{attempt.xp_earned}</p>
+                            <p className="text-muted-foreground text-xs font-semibold">{tr('XP gagnés')}</p>
+                        </div>
+                        <div className="flex flex-col items-center justify-center px-2 py-2.5">
+                            <p className="text-foreground text-xl font-black tabular-nums">
+                                {mins}:{String(secs).padStart(2, '0')}
+                            </p>
+                            <p className="text-muted-foreground text-xs font-semibold">{tr('Temps')}</p>
+                        </div>
                     </div>
                 </section>
-
-                {/* Les chiffres, en une bande : pas trois cartes */}
-                <div className="border-border divide-border grid grid-cols-3 divide-x rounded-2xl border" style={stagger(1)}>
-                    <div className="flex flex-col items-center justify-center px-2 py-2.5">
-                        <p className="text-xl font-black text-sky-700 tabular-nums dark:text-sky-300">
-                            {correctionEnseignant
-                                ? (correctionEnseignant.grille?.affichage ?? `${Math.round((correctionEnseignant.note / 9) * 100)} / 100`)
-                                : `${Number(attempt.accuracy_percent ?? 0).toFixed(0)}%`}
-                        </p>
-                        <p className="text-muted-foreground text-xs font-semibold">
-                            {correctionEnseignant
-                                ? t('correction_enseignant.carte')
-                                : feedback.length > 0
-                                  ? tr('{n}/{total} justes', { n: reussies, total: feedback.length })
-                                  : tr('Précision')}
-                        </p>
-                    </div>
-                    <div ref={carteXp} className="relative flex flex-col items-center justify-center px-2 py-2.5">
-                        {!historique && <XpEnvol xp={Number(attempt.xp_earned ?? 0)} />}
-                        <p className="text-xl font-black text-amber-700 tabular-nums dark:text-amber-300">+{attempt.xp_earned}</p>
-                        <p className="text-muted-foreground text-xs font-semibold">{tr('XP gagnés')}</p>
-                    </div>
-                    <div className="flex flex-col items-center justify-center px-2 py-2.5">
-                        <p className="text-foreground text-xl font-black tabular-nums">
-                            {mins}:{String(secs).padStart(2, '0')}
-                        </p>
-                        <p className="text-muted-foreground text-xs font-semibold">{tr('Temps')}</p>
-                    </div>
-                </div>
 
                 {/* La progression de l'étape du parcours, en une ligne */}
                 {nodeProgress && (

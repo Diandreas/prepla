@@ -42,14 +42,25 @@
     gap: 4px;
     font-size: 12px;
     font-weight: 800;
-    border-left: 1px solid #ffffff3b;
+    border-left: 1px solid var(--border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--primary) 12%, var(--card));
+    color: var(--primary-texte);
+}
+.trail-guide:hover {
+    background: color-mix(in srgb, var(--primary) 20%, var(--card));
+}
+/* Sur le paysage sombre de PrePla seulement : une marque blanche a un en-tête clair. */
+.montreal .trail-guide {
+    border-left-color: #ffffff3b;
+    border-radius: 0;
     background: #06214d5c;
     color: white;
 }
-.trail-guide .pp-icon {
+.montreal .trail-guide .pp-icon {
     --pp-ice: #154787;
 }
-.trail-guide:hover {
+.montreal .trail-guide:hover {
     background: #06214d8c;
 }
 .trail-guide:focus-visible {
@@ -121,25 +132,25 @@
 .trail-start .trail-disc {
     width: 86px;
     height: 75px;
-    background: linear-gradient(150deg, #479ded 0%, var(--primary) 68%);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--primary) 72%, white) 0%, var(--primary) 68%);
     color: var(--primary-foreground);
     box-shadow:
         inset 0 3px 0 #ffffff30,
-        0 8px 0 #0b4096,
+        0 8px 0 color-mix(in srgb, var(--primary) 65%, black),
         0 5px 0 10px var(--background),
         0 5px 0 16px color-mix(in srgb, var(--primary) 15%, var(--background));
 }
 .trail-start .pp-icon--brand {
-    --pp-navy: #d8eeff;
+    --pp-navy: color-mix(in srgb, var(--primary) 16%, white);
     --pp-blue: #fff;
-    --pp-sky: #9fd5ff;
-    --pp-ice: #154996;
+    --pp-sky: color-mix(in srgb, var(--primary) 40%, white);
+    --pp-ice: color-mix(in srgb, var(--primary) 70%, black);
     --pp-gold: #ffaf09;
     --pp-honey: #ffdd59;
 }
 .trail-start:active .trail-disc {
     transform: translateY(4px);
-    box-shadow: 0 4px 0 #0b4096;
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--primary) 65%, black);
 }
 .trail-bend {
     height: 270px;

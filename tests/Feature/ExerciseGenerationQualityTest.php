@@ -128,6 +128,23 @@ test('une lettre citée reste celle du choix après normalisation et mélange', 
         ->and($shuffled[0]['explanation'])->toBe($explication);
 })->with(['La réponse A montre Bonn.', '选项A是正确的。', 'La opción B muestra Berlín.', 'A montre Bonn.', 'A es la respuesta correcta.', 'A corrisponde alla prima foto.']);
 
+test('un niveau ou l’article anglais « A » ne passe pas pour une lettre de choix', function (string $texte, bool $lettre) {
+    $service = app(ExerciseGeneratorService::class);
+    $question = ['options' => ['un', 'deux', 'trois', 'quatre'], 'text' => $texte];
+    expect((new ReflectionMethod($service, 'mentionsChoiceLetter'))->invoke($service, $question))->toBe($lettre);
+})->with([
+    ['A man is reading in the park.', false], ['Un texte de niveau A1 ou B2.', false],
+    ['Option A is the best answer.', true], ['A is the right answer.', true], ['The answer is B.', true],
+]);
+
+test('une adresse d’image inventée ne compte pas comme une image', function () {
+    $m = new ReflectionMethod(ExerciseGeneratorService::class, 'estUneVraieImage');
+    $service = app(ExerciseGeneratorService::class);
+    expect($m->invoke($service, 'https://example.com/photo.jpg'))->toBeFalse()
+        ->and($m->invoke($service, null))->toBeFalse()
+        ->and($m->invoke($service, '/storage/exercise-images/a.webp'))->toBeTrue();
+});
+
 test('une permutation nécessaire mais impossible écarte seulement la question ambiguë', function () {
     $service = app(ExerciseGeneratorService::class);
     $question = [

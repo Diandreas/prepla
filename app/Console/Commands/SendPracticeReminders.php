@@ -25,7 +25,7 @@ class SendPracticeReminders extends Command
             // marquee faite.
             ->whereDoesntHave('centerMembership', fn ($q) => $q->whereIn('role', ['center_admin', 'teacher']))
             ->whereDoesntHave('exerciseAttempts', fn ($q) => $q->whereDate('created_at', today()))
-            ->get();
+            ->lazyById(100);
 
         $count = 0;
         foreach ($users as $user) {

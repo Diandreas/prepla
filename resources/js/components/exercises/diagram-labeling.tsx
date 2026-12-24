@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useT } from '@/lib/i18n/traduire';
-import { illustrationUrl } from '@/lib/illustration';
+import { ExerciseImage, exerciseImageUrl } from './exercise-image';
 
 interface Label {
     id: string;
@@ -15,7 +15,7 @@ interface DiagramLabelingProps {
         text: string;
         image_url?: string;
         image_prompt?: string;
-        labels: Label[];
+        labels: Label[] | Record<string, Omit<Label, 'id'> & { id?: string }>;
     };
     onAnswer: (questionId: string, answer: Record<string, string>) => void;
     selectedAnswer?: Record<string, string>;
@@ -26,7 +26,10 @@ export function DiagramLabeling({ question, onAnswer, selectedAnswer, disabled }
     const { t } = useT();
     const [values, setValues] = useState<Record<string, string>>(selectedAnswer ?? {});
 
-    const labels = question.labels || [];
+    const image = exerciseImageUrl(question);
+    const labels = Array.isArray(question.labels)
+        ? question.labels
+        : Object.entries(question.labels ?? {}).map(([key, label]) => ({ ...label, id: label.id ?? key }));
 
     const handleChange = (labelId: string, val: string) => {
         // Depuis l'etat precedent : deux saisies dans le meme cycle de rendu
@@ -46,23 +49,24 @@ export function DiagramLabeling({ question, onAnswer, selectedAnswer, disabled }
             <p className="text-sm font-medium">{question.text}</p>
 
             {/* Diagram with markers */}
-            {(question.image_url || question.image_prompt) ? (
+            {image ? (
                 <div className="relative overflow-hidden rounded-xl border bg-white">
-                    <img src={question.image_url ?? illustrationUrl(question.image_prompt ?? '')} alt={t('Diagramme')} className="w-full object-contain" />
-                    {/* Numbered markers positioned on the image */}
-                    {labels.map((label, i) => (
-                        <div
-                            key={label.id}
-                            className="absolute flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-md"
-                            style={{
-                                left: `${label.x}%`,
-                                top: `${label.y}%`,
-                                transform: 'translate(-50%, -50%)',
-                            }}
-                        >
-                            {i + 1}
-                        </div>
-                    ))}
+                    <ExerciseImage src={image} alt={t('Diagramme')} className="w-full object-contain">
+                        {labels.map((label, i) => (
+                            <div
+                                key={label.id}
+                                aria-hidden="true"
+                                className="absolute flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-md"
+                                style={{
+                                    left: `${label.x}%`,
+                                    top: `${label.y}%`,
+                                    transform: 'translate(-50%, -50%)',
+                                }}
+                            >
+                                {i + 1}
+                            </div>
+                        ))}
+                    </ExerciseImage>
                 </div>
             ) : (
                 <div className="flex items-center justify-center rounded-xl border-2 border-dashed border-muted-foreground/30 py-16">
@@ -82,6 +86,7 @@ export function DiagramLabeling({ question, onAnswer, selectedAnswer, disabled }
                             value={values[label.id] ?? ''}
                             onChange={(e) => handleChange(label.id, e.target.value)}
                             disabled={disabled}
+                            aria-label={t('Étiquette {n}...', { n: i + 1 })}
                             className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-base focus:border-primary focus:outline-none disabled:opacity-50"
                             placeholder={t('Étiquette {n}...', { n: i + 1 })}
                         />

@@ -558,7 +558,7 @@ class NettoyerVivier extends Command
     private function sonDuPassage(Exercise $exercice, array $question, string $passage): bool
     {
         $adresse = $question['audio_url'] ?? null;
-        if (! is_string($adresse) || trim($adresse) === '' || str_contains($adresse, '/el-')) {
+        if (! is_string($adresse) || trim($adresse) === '' || str_contains($adresse, '/el-') || str_contains($adresse, '/dg-dialogue-')) {
             return true;
         }
 

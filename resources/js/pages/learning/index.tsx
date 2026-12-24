@@ -161,20 +161,20 @@ export default function LearningIndex({ lessons, skeleton, errorStats }: Props) 
 
                 <div className="mb-5" style={stagger(1)}>
                     <MontrealBanner page="practice" pose="encourage">
-                        <p className="text-[13px] font-semibold text-blue-100">{t('Prochaine leçon')}</p>
-                        <p className="mt-0.5 text-xl leading-snug font-extrabold tracking-tight break-words text-white">
+                        <p className="text-[13px] font-semibold opacity-85">{t('Prochaine leçon')}</p>
+                        <p className="mt-0.5 text-xl leading-snug font-extrabold tracking-tight break-words">
                             {skeleton?.current_objective?.title || t('Commencer mon apprentissage')}
                         </p>
                         {/* La notion, si elle dit autre chose que le titre (« Examen de niveau B1 » deux fois sinon). */}
                         {skeleton?.current_objective?.concept &&
                             memeTexte(getCategoryLabel(skeleton.current_objective.concept), skeleton.current_objective.title) === false && (
-                                <p className="mt-1 text-sm text-blue-100/90">{getCategoryLabel(skeleton.current_objective.concept, t)}</p>
+                                <p className="mt-1 text-sm opacity-85">{getCategoryLabel(skeleton.current_objective.concept, t)}</p>
                             )}
                         <Link
                             href="/lessons/next"
                             onClick={attendreLecon}
                             data-action-principale
-                            className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-2 py-2 text-center text-sm font-bold text-[#193b67] transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:inline-flex sm:w-auto sm:px-6"
+                            className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 mission-bouton rounded-xl px-2 py-2 text-center text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current sm:inline-flex sm:w-auto sm:px-6"
                         >
                             {skeleton?.current_objective ? t('Commencer la leçon') : t('C’est parti')}{' '}
                             <ArrowRight className="size-5" aria-hidden="true" />

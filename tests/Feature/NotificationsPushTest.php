@@ -9,9 +9,13 @@ use App\Notifications\Push\NotificationDeTest;
 use App\Notifications\Push\NotificationPush;
 use App\Services\Billing\ActivationMobileMoney;
 use App\Services\NotificationsPush;
+use GuzzleHttp\Psr7\Request;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use Minishlink\WebPush\MessageSentReport;
+use NotificationChannels\WebPush\ReportHandler;
 use NotificationChannels\WebPush\WebPushChannel;
 
 /**
@@ -32,6 +36,25 @@ function npApprenant(bool $abonne = true, string $email = 'awa@exemple.cm'): Use
 
 beforeEach(fn () => $this->withoutVite());
 
+// Le réseau est remplacé, le traitement des rapports et des expirations reste réel.
+function npRelais(User $attendu, array $codes, string $classe = NotificationDeTest::class): void
+{
+    $canal = Mockery::mock(WebPushChannel::class);
+    $canal->shouldReceive('send')->once()->andReturnUsing(function ($destinataire, $notification) use ($attendu, $codes, $classe) {
+        expect($destinataire->is($attendu))->toBeTrue()
+            ->and($notification)->toBeInstanceOf($classe)
+            ->and($destinataire->pushSubscriptions)->toHaveCount(count($codes));
+        if ($notification instanceof PracticeReminderNotification) {
+            expect($notification->streakDays)->toBe(4);
+        }
+        foreach ($destinataire->pushSubscriptions as $i => $abonnement) {
+            $rapport = new MessageSentReport(new Request('POST', $abonnement->endpoint), new Response($codes[$i]), $codes[$i] < 300);
+            app(ReportHandler::class)->handleReport($rapport, $abonnement, $notification->toWebPush($destinataire, $notification));
+        }
+    });
+    app()->instance(WebPushChannel::class, $canal);
+}
+
 // ── Le reglage du profil : activer ou couper sur cet appareil ──────────
 
 test('activer les notifications enregistre l appareil, les couper le retire', function () {
@@ -49,6 +72,30 @@ test('un abonnement incomplet est refuse, et il faut etre connecte', function ()
     $this->postJson(route('push.subscribe'), ['endpoint' => 'https://x.test'])->assertUnauthorized();
     $this->actingAs(npApprenant(abonne: false))->postJson(route('push.subscribe'), ['endpoint' => 'https://x.test'])
         ->assertUnprocessable()->assertJsonValidationErrors(['keys.auth', 'keys.p256dh']);
+});
+
+test('la consultation sur un appareil partage ne deplace jamais son abonnement', function () {
+    $awa = npApprenant(abonne: false);
+    $zoe = npApprenant(abonne: false, email: 'zoe@exemple.cm');
+    $abonnement = ['endpoint' => 'https://fcm.googleapis.com/fcm/send/partage', 'keys' => ['p256dh' => 'p', 'auth' => 'a']];
+
+    $this->postJson(route('push.status'), $abonnement)->assertUnauthorized();
+    $this->actingAs($awa)->postJson(route('push.subscribe'), $abonnement)->assertOk();
+    $this->actingAs($zoe)->postJson(route('push.status'), $abonnement)->assertExactJson(['subscribed' => false]);
+    $this->deleteJson(route('push.unsubscribe'), $abonnement)->assertJson(['deleted' => false]);
+    $this->actingAs($awa)->postJson(route('push.status'), $abonnement)->assertExactJson(['subscribed' => true]);
+    $this->actingAs($zoe)->postJson(route('push.subscribe'), $abonnement)->assertOk();
+    $this->actingAs($awa)->postJson(route('push.status'), $abonnement)->assertExactJson(['subscribed' => false]);
+    $abonnement['keys']['auth'] = 'renouvele';
+    $this->actingAs($zoe)->postJson(route('push.status'), $abonnement)->assertExactJson(['subscribed' => false]);
+});
+
+test('un endpoint non https ou trop long est refuse', function () {
+    $this->actingAs(npApprenant(abonne: false));
+    foreach (['http://example.org/push', 'https://example.org/'.str_repeat('x', 500)] as $endpoint) {
+        $this->postJson(route('push.subscribe'), ['endpoint' => $endpoint, 'keys' => ['p256dh' => 'p', 'auth' => 'a']])
+            ->assertUnprocessable()->assertJsonValidationErrors(['endpoint']);
+    }
 });
 
 test('rien n est envoye a un compte qui a coupe les notifications', function () {
@@ -119,9 +166,9 @@ test('une panne du service push ne fait pas echouer ce qui l a declenchee', func
 // ── Rappel du soir ─────────────────────────────────────────────────────
 
 test('le rappel du soir ne part qu aux apprenants abonnes qui n ont pas pratique, et jamais par e-mail', function () {
-    Notification::fake();
     $abonne = npApprenant();
-    $sansNotif = npApprenant(abonne: false, email: 'zoe@exemple.cm');
+    npRelais($abonne, [201], PracticeReminderNotification::class);
+    npApprenant(abonne: false, email: 'zoe@exemple.cm');
     $dejaPratique = npApprenant(email: 'ali@exemple.cm');
     $langue = App\Models\Language::create(['slug' => 'french', 'name' => 'French', 'native_name' => 'Français', 'flag' => 'fr']);
     $examen = App\Models\Exam::create(['language_id' => $langue->id, 'slug' => 'delf-b1', 'name' => 'DELF B1']);
@@ -132,9 +179,7 @@ test('le rappel du soir ne part qu aux apprenants abonnes qui n ont pas pratique
 
     $this->artisan('reminders:send')->expectsOutput('Sent 1 practice reminders.')->assertSuccessful();
 
-    Notification::assertSentTo($abonne, PracticeReminderNotification::class, fn ($n, $canaux) => $n->streakDays === 4 && $canaux === [WebPushChannel::class]);
-    Notification::assertNotSentTo([$sansNotif, $dejaPratique], PracticeReminderNotification::class);
-    Notification::assertSentTimes(PracticeReminderNotification::class, 1);
+    expect((new PracticeReminderNotification(4))->via($abonne))->toBe([WebPushChannel::class]);
 });
 
 // ── Acces PrePla Plus active ───────────────────────────────────────────
@@ -173,12 +218,20 @@ test('une activation annulee avec sa transaction ne previent personne', function
 
 // ── Notification de test (php artisan push:test) ───────────────────────
 
-test('push:test envoie une notification de test aux appareils du compte', function () {
-    Notification::fake();
+test('push:test ne compte que les appareils acceptes par le relais', function () {
     $awa = npApprenant();
+    $awa->updatePushSubscription('https://fcm.googleapis.com/fcm/send/second', 'p', 'a');
+    npRelais($awa, [201, 403]);
 
-    $this->artisan('push:test', ['email' => $awa->email])->expectsOutput('Notification envoyee a 1 appareil(s).')->assertSuccessful();
-    Notification::assertSentTo($awa, NotificationDeTest::class);
+    $this->artisan('push:test', ['email' => $awa->email])->expectsOutput('Envoi accepte par le relais pour 1 appareil(s) sur 2.')->assertSuccessful();
+});
+
+test('push:test echoue si le seul appareil a expire et retire son abonnement', function () {
+    $awa = npApprenant();
+    npRelais($awa, [410]);
+
+    $this->artisan('push:test', ['email' => $awa->email])->assertFailed();
+    expect($awa->pushSubscriptions()->count())->toBe(0);
 });
 
 test('push:test explique pourquoi rien ne part', function () {

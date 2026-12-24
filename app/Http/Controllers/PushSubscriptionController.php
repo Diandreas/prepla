@@ -6,13 +6,30 @@ use Illuminate\Http\Request;
 
 class PushSubscriptionController extends Controller
 {
+    private const SUBSCRIPTION_RULES = [
+        'endpoint' => 'required|string|url:https|max:500',
+        'keys.auth' => 'required|string|max:255',
+        'keys.p256dh' => 'required|string|max:255',
+    ];
+
+    public function status(Request $request)
+    {
+        $validated = $request->validate(self::SUBSCRIPTION_RULES);
+
+        // Un navigateur partagé peut déjà être abonné pour un autre compte.
+        // Cette lecture ne doit jamais transférer l'abonnement.
+        $subscribed = $request->user()->pushSubscriptions()
+            ->where('endpoint', $validated['endpoint'])
+            ->where('public_key', $validated['keys']['p256dh'])
+            ->where('auth_token', $validated['keys']['auth'])
+            ->exists();
+
+        return response()->json(['subscribed' => $subscribed]);
+    }
+
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'endpoint'    => 'required|string',
-            'keys.auth'   => 'required|string',
-            'keys.p256dh' => 'required|string',
-        ]);
+        $validated = $request->validate(self::SUBSCRIPTION_RULES);
 
         $request->user()->updatePushSubscription(
             $validated['endpoint'],
@@ -25,10 +42,11 @@ class PushSubscriptionController extends Controller
 
     public function destroy(Request $request)
     {
-        $request->validate(['endpoint' => 'required|string']);
+        $validated = $request->validate(['endpoint' => self::SUBSCRIPTION_RULES['endpoint']]);
+        $deleted = $request->user()->pushSubscriptions()
+            ->where('endpoint', $validated['endpoint'])
+            ->delete();
 
-        $request->user()->deletePushSubscription($request->endpoint);
-
-        return response()->json(['status' => 'unsubscribed']);
+        return response()->json(['status' => 'unsubscribed', 'deleted' => $deleted > 0]);
     }
 }

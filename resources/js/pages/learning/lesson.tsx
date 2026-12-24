@@ -1,5 +1,6 @@
 import { ConfettiBurst } from '@/components/confetti-burst';
 import { BuildASentence } from '@/components/exercises/build-a-sentence';
+import { QuestionImage } from '@/components/exercises/exercise-image';
 import { coerceOption, collection } from '@/components/exercises/normalize-options';
 import { useAttenteLeconSuivante } from '@/components/generation-en-cours';
 import { LessonScenes, scenesFor } from '@/components/lesson-scenes';
@@ -17,6 +18,8 @@ import { useT } from '@/lib/i18n/traduire';
 
 interface QuizQuestion {
     question: string;
+    image_url?: string | null;
+    image_credits?: unknown;
     options?: string[];
     type?: 'mcq' | 'recall' | 'sentence-order';
     words?: string[];
@@ -635,6 +638,7 @@ export default function LessonPage({ lesson, skeleton, lessonWords = [] }: Props
                                         </span>
                                         <span dangerouslySetInnerHTML={{ __html: inlineMd(q.question) }} />
                                     </p>
+                                    <QuestionImage src={q.image_url} credit={q.image_credits} />
                                     <div className="space-y-2">
                                         {q.type === 'sentence-order' && (
                                             <BuildASentence

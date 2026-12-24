@@ -63,6 +63,7 @@ import { BuildASentence } from '@/components/exercises/build-a-sentence';
 import { ListenChooseResponse } from '@/components/exercises/listen-choose-response';
 import { GuidedWriting } from '@/components/exercises/guided-writing';
 import { ExerciseTimer } from '@/components/exercises/exercise-timer';
+import { QuestionImage, questionImageFields } from '@/components/exercises/exercise-image';
 import { AiChatFeedback } from '@/components/exercises/ai-chat-feedback';
 import { nomFichierAudio } from '@/lib/format-audio';
 
@@ -703,6 +704,9 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
         // et le lecteur jouait le son du DERNIER exercice de la séance, sans aucun
         // rapport avec la question affichée.
         content_instructions: exercise?.content?.instructions,
+        content_image_url: exercise?.content?.image_url,
+        content_image_prompt: exercise?.content?.image_prompt,
+        content_image_credits: exercise?.content?.image_credits,
         content_audio_text: exercise?.content?.audio_text ?? '',
         content_audio_url: exercise?.content?.audio_url ?? '',
     }), [exercise]);
@@ -1371,7 +1375,10 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
     }
 
     const instructions = isReviewMode ? question.content_instructions : exercise?.content?.instructions;
-    const sceneInstructions = activeComponentKey === 'speaking-recorder' && (question.image_url || question.image_prompt) && typeof instructions === 'string'
+    const visual = questionImageFields(question, isReviewMode
+        ? { image_url: question.content_image_url, image_prompt: question.content_image_prompt, image_credits: question.content_image_credits }
+        : exercise.content);
+    const sceneInstructions = activeComponentKey === 'speaking-recorder' && (visual.image_url || visual.image_prompt) && typeof instructions === 'string'
         ? instructions : undefined;
     const ownAudio = ['dictation', 'listen-repeat', 'listen-choose-response', 'integrated-task'].includes(activeComponentKey);
     const avecEcoute = isListening && !ownAudio && !!(listeningAudioUrl || listeningAudioText);
@@ -1643,6 +1650,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                         resetKey={remountKey}
                                         onSkip={() => handleAnswer(question.id ?? String(currentQuestionIndex), '__skipped__')}
                                     >
+                                        <QuestionImage componentKey={activeComponentKey} src={visual.image_url} credit={visual.image_credits} />
                                         {/* Ici la correction s'affiche question par question :
                                             `revealed` la montre des que la reponse est verifiee.
                                             `disabled` verrouille aussi pendant la verification par
@@ -1655,7 +1663,7 @@ export default function SessionPlayer({ node, exercises, sessionToken }: Props) 
                                             // left the previous answer stuck in the text field).
                                             key={remountKey}
                                             sceneInstructions={sceneInstructions}
-                                            question={{ ...exercise.content, ...question }}
+                                            question={{ ...exercise.content, ...question, ...visual }}
                                             lang={nodeCode}
                                             onAnswer={(_childId: string, ans: FormDataConvertible) => handleAnswer(question.id ?? String(currentQuestionIndex), ans)}
                                             selectedAnswer={answers[answerKey(question.id ?? String(currentQuestionIndex))]}

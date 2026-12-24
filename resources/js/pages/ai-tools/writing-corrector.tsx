@@ -1,10 +1,4 @@
 import { ArtIcon } from '@/components/art-icon';
-import { Renard } from '@/components/renard';
-import AppLayout from '@/layouts/app-layout';
-import { instanceCourante } from '@/lib/instance';
-import { nomDuSiteCourant } from '@/lib/marque-courante';
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import axios from 'axios';
 import {
     AlertCircle,
     ArrowLeft,
@@ -19,8 +13,16 @@ import {
     X,
     type IconComponent as IconComponentType,
 } from '@/components/prepla-icons';
-import { useEffect, useRef, useState } from 'react';
+import { Renard } from '@/components/renard';
+import { useStudyCity } from '@/components/study-city';
+import { ToolsSheet } from '@/components/tools-sheet';
+import AppLayout from '@/layouts/app-layout';
 import { useT } from '@/lib/i18n/traduire';
+import { instanceCourante } from '@/lib/instance';
+import { nomDuSiteCourant } from '@/lib/marque-courante';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import axios from 'axios';
+import { useEffect, useRef, useState } from 'react';
 
 const actionIcons: Record<string, IconComponentType> = {
     'alert-circle': AlertCircle,
@@ -89,7 +91,7 @@ function scoreColor(value: number): string {
 
 /**
  * Renders the learner's text with each corrected span highlighted in place.
- * We locate every `original` substring and wrap it; hovering shows the fix.
+ * We locate every `original` substring and wrap it; each link leads to its full correction, including on touchscreens.
  */
 function HighlightedText({ text, corrections }: { text: string; corrections: Correction[] }) {
     // Build a list of {start, end, correction} matches, longest first so nested
@@ -123,16 +125,14 @@ function HighlightedText({ text, corrections }: { text: string; corrections: Cor
     matches.forEach((m, i) => {
         if (m.start > cursor) nodes.push(<span key={`t${i}`}>{text.slice(cursor, m.start)}</span>);
         nodes.push(
-            <span
+            <a
+                href={`#wc-correction-${corrections.indexOf(m.correction)}`}
                 key={`h${i}`}
                 title={`${m.correction.corrected}${m.correction.explanation ? ` — ${m.correction.explanation}` : ''}`}
-                className="group/hl relative cursor-help rounded bg-rose-100 px-0.5 text-rose-700 underline decoration-rose-400 decoration-wavy underline-offset-2 dark:bg-rose-950/40 dark:text-rose-300"
+                className="focus-visible:ring-ring rounded bg-rose-100 px-0.5 text-rose-700 underline decoration-rose-400 decoration-wavy underline-offset-2 focus-visible:ring-2 dark:bg-rose-950/40 dark:text-rose-300"
             >
                 {text.slice(m.start, m.end)}
-                <span className="bg-foreground text-background pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden w-max max-w-xs -translate-x-1/2 rounded-md px-2 py-1 text-xs shadow-lg group-hover/hl:block">
-                    ✓ {m.correction.corrected}
-                </span>
-            </span>,
+            </a>,
         );
         cursor = m.end;
     });
@@ -143,6 +143,7 @@ function HighlightedText({ text, corrections }: { text: string; corrections: Cor
 
 export default function WritingCorrector() {
     const { t, locale } = useT();
+    const city = useStudyCity();
     const { flash } = usePage().props as { flash?: { correction?: CorrectionResult } };
     const correction = flash?.correction as CorrectionResult | undefined;
 
@@ -256,6 +257,7 @@ export default function WritingCorrector() {
         'text-foreground hover:bg-muted focus-visible:ring-ring grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none';
     const secondaire =
         'border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring inline-flex h-11 items-center justify-center gap-2 rounded-xl border px-3 text-[15px] font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50';
+    const importer = `${secondaire} appui [.prepla-original_&]:border-violet-500/20 [.prepla-original_&]:bg-violet-500/10 [.prepla-original_&]:hover:bg-violet-500/15`;
     const principal =
         'bg-primary text-primary-foreground focus-visible:ring-ring inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-base font-bold transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
 
@@ -264,7 +266,7 @@ export default function WritingCorrector() {
         const criteres = Object.entries(correction.band_scores ?? {}).filter(([, v]) => typeof v === 'number');
         const corrections = (correction.corrections ?? []).filter((c) => c.original || c.corrected);
         const score = typeof correction.score === 'number' ? correction.score : null;
-        const titreSection = 'text-muted-foreground mb-2 px-1 text-[13px] font-bold tracking-wider uppercase';
+        const titreSection = 'text-foreground mb-2 px-1 text-[15px] font-extrabold';
         return (
             <AppLayout focusMode>
                 <Head title={t('Ta correction')} />
@@ -275,64 +277,75 @@ export default function WritingCorrector() {
                     </button>,
                 )}
 
-                <main className="text-foreground mx-auto max-w-2xl space-y-5 px-4 pt-[calc(3.75rem+env(safe-area-inset-top))] pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
-                    {/* La note et le renard */}
-                    <section className="flex items-center gap-4">
-                        {instanceCourante().mascotte ? (
-                            <Renard
-                                pose={score !== null && score >= 6 ? 'bravo' : 'encourage'}
-                                size={88}
-                                decoratif
-                                className="mx-0 h-[88px] w-[88px] shrink-0"
-                            />
-                        ) : (
-                            <ArtIcon name="writing" size={56} tone="blue" className="shrink-0" />
-                        )}
-                        <div className="min-w-0">
-                            {score !== null ? (
-                                <p className="text-3xl leading-none font-black tabular-nums">
-                                    <span className={scoreColor(score)}>{note(score, locale)}</span>
-                                    <span className="text-muted-foreground text-lg font-bold"> / 9</span>
-                                </p>
+                <main className="text-foreground mx-auto max-w-2xl space-y-4 px-4 pt-[calc(3.75rem+env(safe-area-inset-top))] pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
+                    <ToolsSheet
+                        city={city}
+                        guide={
+                            instanceCourante().mascotte ? (
+                                <Renard
+                                    pose={score !== null && score >= 6 ? 'bravo' : 'encourage'}
+                                    size={68}
+                                    decoratif
+                                    className="mx-0 size-[68px] shrink-0"
+                                />
                             ) : (
-                                <p className="text-xl font-bold">{t('Ton texte est corrigé')}</p>
-                            )}
-                            <p className="text-muted-foreground mt-1.5 text-sm leading-snug">
-                                {t('Note indicative {site}, pas une note officielle', { site: nomDuSiteCourant() })}
-                                {typeof correction.word_count === 'number' ? ` · ${correction.word_count > 1 ? t('{n} mots', { n: correction.word_count }) : t('{n} mot', { n: correction.word_count })}` : ''}
-                            </p>
-                        </div>
-                    </section>
-
-                    {criteres.length > 0 && (
-                        <section aria-labelledby="wc-criteres">
-                            <h2 id="wc-criteres" className={titreSection}>
-                                {t('Critères')}
-                            </h2>
-                            <ul className="border-border divide-border divide-y rounded-2xl border">
-                                {criteres.map(([cle, valeur]) => (
-                                    <li key={cle} className="px-3 py-2.5">
-                                        <div className="flex items-baseline justify-between gap-2">
-                                            <span className="text-[15px] font-semibold">{t(nomCritere(cle))}</span>
-                                            <span className={`shrink-0 text-[15px] font-bold tabular-nums ${scoreColor(valeur)}`}>
-                                                {note(valeur, locale)} / 9
-                                            </span>
-                                        </div>
-                                        <div className="bg-muted mt-1.5 h-1.5 overflow-hidden rounded-full" aria-hidden="true">
-                                            <div
-                                                className={`h-full rounded-full ${barColor(valeur)}`}
-                                                style={{ width: `${Math.max(0, Math.min(100, (valeur / 9) * 100))}%` }}
-                                            />
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
-                    )}
+                                <ArtIcon name="writing" size={44} tone="blue" className="shrink-0" />
+                            )
+                        }
+                        heading={
+                            <>
+                                {score !== null ? (
+                                    <div className="text-3xl leading-none font-black tabular-nums">
+                                        {note(score, locale)}
+                                        <span className="text-lg font-bold opacity-90"> / 9</span>
+                                    </div>
+                                ) : (
+                                    <div className="text-lg font-bold">{t('Ton texte est corrigé')}</div>
+                                )}
+                                {typeof correction.word_count === 'number' && (
+                                    <p>
+                                        {correction.word_count > 1
+                                            ? t('{n} mots', { n: correction.word_count })
+                                            : t('{n} mot', { n: correction.word_count })}
+                                    </p>
+                                )}
+                            </>
+                        }
+                    >
+                        <p className="text-muted-foreground px-3 pt-2.5 pb-2 text-[13px] leading-snug">
+                            {t('Note indicative {site}, pas une note officielle', { site: nomDuSiteCourant() })}
+                        </p>
+                        {criteres.length > 0 && (
+                            <section aria-labelledby="wc-criteres">
+                                <h2 id="wc-criteres" className="sr-only">
+                                    {t('Critères')}
+                                </h2>
+                                <ul className="grid gap-x-5 gap-y-3 px-3 pt-1 pb-3 sm:grid-cols-2">
+                                    {criteres.map(([cle, valeur]) => (
+                                        <li key={cle}>
+                                            <div className="flex items-baseline justify-between gap-2">
+                                                <span className="text-[15px] font-semibold">{t(nomCritere(cle))}</span>
+                                                <span className={`shrink-0 text-[15px] font-bold tabular-nums ${scoreColor(valeur)}`}>
+                                                    {note(valeur, locale)} / 9
+                                                </span>
+                                            </div>
+                                            <div className="bg-muted mt-1.5 h-2 overflow-hidden rounded-full" aria-hidden="true">
+                                                <div
+                                                    className={`h-full rounded-full ${barColor(valeur)}`}
+                                                    style={{ width: `${Math.max(0, Math.min(100, (valeur / 9) * 100))}%` }}
+                                                />
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </section>
+                        )}
+                    </ToolsSheet>
 
                     {correction.feedback && (
-                        <section aria-labelledby="wc-commentaire">
-                            <h2 id="wc-commentaire" className={titreSection}>
+                        <section aria-labelledby="wc-commentaire" className="bg-primary/5 rounded-2xl p-3 [.prepla-original_&]:bg-violet-500/10">
+                            <h2 id="wc-commentaire" className="mb-1.5 flex items-center gap-2 px-1 text-[15px] font-extrabold">
+                                <ArtIcon name="lightbulb" size={28} tone="amber" />
                                 {t('Commentaire')}
                             </h2>
                             <p className="px-1 text-[15px] leading-relaxed">{correction.feedback}</p>
@@ -344,7 +357,7 @@ export default function WritingCorrector() {
                             <h2 id="wc-annote" className={titreSection}>
                                 {t('Ton texte annoté')}
                             </h2>
-                            <div className="border-border rounded-2xl border px-3 py-2.5">
+                            <div className="border-border bg-card rounded-2xl border px-3 py-2.5">
                                 <HighlightedText text={correction.submitted_text} corrections={corrections} />
                             </div>
                         </section>
@@ -353,17 +366,26 @@ export default function WritingCorrector() {
                     {corrections.length > 0 && (
                         <section aria-labelledby="wc-corrections">
                             <h2 id="wc-corrections" className={titreSection}>
-                                {corrections.length > 1 ? t('{n} corrections', { n: corrections.length }) : t('{n} correction', { n: corrections.length })}
+                                {corrections.length > 1
+                                    ? t('{n} corrections', { n: corrections.length })
+                                    : t('{n} correction', { n: corrections.length })}
                             </h2>
-                            <ul className="border-border divide-border divide-y rounded-2xl border">
+                            <ul className="border-border divide-border bg-card divide-y overflow-hidden rounded-2xl border">
                                 {corrections.map((c, i) => (
-                                    <li key={i} className="px-3 py-2.5">
+                                    <li
+                                        key={i}
+                                        id={`wc-correction-${i}`}
+                                        tabIndex={-1}
+                                        className="target:bg-primary/10 target:ring-primary/40 scroll-mt-[calc(4rem+env(safe-area-inset-top))] px-3 py-3 target:ring-2 target:ring-inset"
+                                    >
                                         <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[15px] leading-snug">
-                                            <span className="break-words text-rose-700 line-through decoration-rose-400/70 dark:text-rose-300">
+                                            <span className="[overflow-wrap:anywhere] text-rose-700 line-through decoration-rose-400/70 dark:text-rose-300">
                                                 {c.original}
                                             </span>
                                             <Icon name="arrow-right" size={16} className="text-muted-foreground shrink-0" />
-                                            <span className="font-semibold break-words text-emerald-700 dark:text-emerald-300">{c.corrected}</span>
+                                            <span className="font-semibold [overflow-wrap:anywhere] text-emerald-700 dark:text-emerald-300">
+                                                {c.corrected}
+                                            </span>
                                         </p>
                                         {c.explanation && (
                                             <p className="text-muted-foreground mt-1 text-sm leading-snug break-words">{c.explanation}</p>
@@ -419,58 +441,64 @@ export default function WritingCorrector() {
             )}
 
             <main className="text-foreground mx-auto flex min-h-[100dvh] max-w-2xl flex-col gap-3 px-4 pt-[calc(3.75rem+env(safe-area-inset-top))] pb-[calc(5.25rem+env(safe-area-inset-bottom))]">
-                <div>
-                    <label htmlFor="writing-task" className="sr-only">
-                        {t('Sujet (facultatif)')}
-                    </label>
-                    <input
-                        id="writing-task"
-                        disabled={submitting}
-                        className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 h-12 w-full rounded-xl border px-4 text-base focus:ring-2 focus:outline-none"
-                        placeholder={t('Sujet (facultatif)')}
-                        value={task}
-                        onChange={(e) => setTask(e.target.value)}
-                    />
-                </div>
-
-                <div className="flex min-h-0 flex-1 flex-col">
-                    <label htmlFor="writing-text" className="sr-only">
-                        {t('Ton texte')}
-                    </label>
-                    <textarea
-                        id="writing-text"
-                        disabled={submitting}
-                        aria-describedby="writing-word-count"
-                        className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 min-h-[180px] w-full flex-1 resize-none rounded-xl border p-4 text-base leading-relaxed focus:ring-2 focus:outline-none"
-                        placeholder={t('Écris ou colle ton texte ici…')}
-                        value={text}
-                        onChange={(e) => setText(e.target.value)}
-                    />
-                    <div className="mt-1 flex min-h-11 items-center justify-between gap-2 px-1">
-                        <p id="writing-word-count" className="text-muted-foreground text-[13px] tabular-nums">
-                            {wordCount > 1 ? t('{n} mots', { n: wordCount }) : t('{n} mot', { n: wordCount })}
-                        </p>
+                <ToolsSheet
+                    city={city}
+                    className="flex min-h-72 flex-1 flex-col"
+                    guide={<ArtIcon name="writing" size={40} tone="blue" />}
+                    heading={
+                        <>
+                            <label htmlFor="writing-text" className="block text-lg leading-tight font-extrabold">
+                                {t('Ton texte')}
+                            </label>
+                            <p id="writing-word-count" className="text-sm tabular-nums">
+                                {wordCount > 1 ? t('{n} mots', { n: wordCount }) : t('{n} mot', { n: wordCount })}
+                            </p>
+                        </>
+                    }
+                >
+                    <div className="border-border flex shrink-0 items-center border-b px-1">
+                        <label htmlFor="writing-task" className="sr-only">
+                            {t('Sujet (facultatif)')}
+                        </label>
+                        <input
+                            id="writing-task"
+                            disabled={submitting}
+                            className="text-foreground placeholder:text-muted-foreground focus-visible:ring-ring h-12 min-w-0 flex-1 rounded-lg px-3 text-base font-semibold focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                            placeholder={t('Sujet (facultatif)')}
+                            value={task}
+                            onChange={(e) => setTask(e.target.value)}
+                        />
                         {text.trim() && (
                             <button
                                 type="button"
                                 disabled={submitting || extracting}
                                 onClick={() => setText('')}
-                                className="text-muted-foreground hover:text-foreground min-h-11 px-2 text-[13px] font-semibold"
+                                className="text-muted-foreground hover:text-foreground min-h-11 px-3 text-[13px] font-semibold"
                             >
                                 {t('Effacer')}
                             </button>
                         )}
                     </div>
-                </div>
+                    <textarea
+                        id="writing-text"
+                        disabled={submitting}
+                        aria-describedby="writing-word-count"
+                        className="text-foreground placeholder:text-muted-foreground focus-visible:ring-ring min-h-40 w-full flex-1 resize-none bg-local bg-origin-content px-4 py-2 text-base leading-8 focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                        style={{ backgroundImage: 'repeating-linear-gradient(transparent 0 calc(2rem - 1px), var(--border) calc(2rem - 1px) 2rem)' }}
+                        placeholder={t('Écris ou colle ton texte ici…')}
+                        value={text}
+                        onChange={(e) => setText(e.target.value)}
+                    />
+                </ToolsSheet>
 
                 {/* La photo du cahier : deux boutons secondaires, sans encadré. */}
                 <div className="grid grid-cols-2 gap-2">
-                    <button type="button" onClick={() => cameraInputRef.current?.click()} disabled={extracting || submitting} className={secondaire}>
+                    <button type="button" onClick={() => cameraInputRef.current?.click()} disabled={extracting || submitting} className={importer}>
                         <Camera className="size-5 shrink-0" aria-hidden="true" />
                         <span className="truncate min-[400px]:hidden">{t('Photo')}</span>
                         <span className="hidden truncate min-[400px]:inline">{t('Prendre en photo')}</span>
                     </button>
-                    <button type="button" onClick={() => fileInputRef.current?.click()} disabled={extracting || submitting} className={secondaire}>
+                    <button type="button" onClick={() => fileInputRef.current?.click()} disabled={extracting || submitting} className={importer}>
                         <Icon name="download" size={20} className="shrink-0" />
                         <span className="truncate">{t('Importer')}</span>
                     </button>
@@ -489,7 +517,11 @@ export default function WritingCorrector() {
                 {(imagePreview || extracting || ocrError) && (
                     <div className="flex items-center gap-3 px-1 text-sm">
                         {imagePreview && (
-                            <img src={imagePreview} alt={t('Aperçu de la rédaction photographiée')} className="size-11 shrink-0 rounded-lg object-cover" />
+                            <img
+                                src={imagePreview}
+                                alt={t('Aperçu de la rédaction photographiée')}
+                                className="size-11 shrink-0 rounded-lg object-cover"
+                            />
                         )}
                         {extracting && (
                             <p className="text-muted-foreground flex items-center gap-2">

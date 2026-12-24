@@ -1,11 +1,13 @@
+import { ArrowLeft, Check, ChevronDown, LoaderCircle } from '@/components/prepla-icons';
+import { studyCity } from '@/components/study-city';
+import { ToolSkillIcon, ToolsSheet } from '@/components/tools-sheet';
 import AppLayout from '@/layouts/app-layout';
+import { useT } from '@/lib/i18n/traduire';
 import { competence } from '@/lib/suivi';
 import { nomDuType } from '@/lib/types-exercice';
 import type { ExamRecord, ExamSection, ExerciseTypeRecord } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowLeft, Check, LoaderCircle } from '@/components/prepla-icons';
 import { useMemo, useState } from 'react';
-import { useT } from '@/lib/i18n/traduire';
 
 interface Props {
     exams: (ExamRecord & { sections: (ExamSection & { exercise_types: ExerciseTypeRecord[] })[] })[];
@@ -71,7 +73,8 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
     }
 
     const n = selectedTypeIds.length;
-    const titreSection = 'text-muted-foreground mb-1.5 px-1 text-[13px] font-bold tracking-wider uppercase';
+    const titreSection = 'text-foreground mb-2 px-1 text-[15px] leading-tight font-extrabold';
+    const city = studyCity(exam?.language?.slug, exam?.slug);
 
     return (
         <AppLayout focusMode>
@@ -99,34 +102,44 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
                     <p className="text-muted-foreground px-1 text-[15px]">{t('Aucun examen n’est disponible pour le moment.')}</p>
                 ) : (
                     <>
-                        {/* 1. Examen et niveau */}
-                        <section className="space-y-3">
-                            {exams.length > 1 && (
-                                <div>
-                                    <p id="gen-examen-titre" className={titreSection}>
+                        <ToolsSheet
+                            city={city}
+                            heading={
+                                <>
+                                    <label htmlFor={exams.length > 1 ? 'gen-examen' : undefined} className="block text-xs font-semibold opacity-90">
                                         {t('Examen')}
-                                    </p>
-                                    <select
-                                        id="gen-examen"
-                                        aria-labelledby="gen-examen-titre"
-                                        value={examId ?? ''}
-                                        onChange={(e) => changerExamen(Number(e.target.value))}
-                                        disabled={generating}
-                                        className="border-border bg-background text-foreground focus-visible:ring-ring h-12 w-full rounded-xl border px-3 text-base focus-visible:ring-2 focus-visible:outline-none"
-                                    >
-                                        {exams.map((e) => (
-                                            <option key={e.id} value={e.id}>
-                                                {e.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                            )}
-                            <div>
+                                    </label>
+                                    {exams.length > 1 ? (
+                                        <div className="relative -ms-1">
+                                            <select
+                                                id="gen-examen"
+                                                value={examId ?? ''}
+                                                onChange={(e) => changerExamen(Number(e.target.value))}
+                                                disabled={generating}
+                                                className="h-11 w-full cursor-pointer appearance-none truncate rounded-lg bg-transparent ps-1 pe-7 text-lg font-extrabold focus-visible:ring-2 focus-visible:outline-none sm:text-xl"
+                                            >
+                                                {exams.map((e) => (
+                                                    <option key={e.id} value={e.id} className="bg-background text-foreground">
+                                                        {e.name}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            <ChevronDown
+                                                className="pointer-events-none absolute end-1 top-1/2 size-5 -translate-y-1/2"
+                                                aria-hidden="true"
+                                            />
+                                        </div>
+                                    ) : (
+                                        <p className="text-lg! font-extrabold">{exam?.name}</p>
+                                    )}
+                                </>
+                            }
+                        >
+                            <div className="p-2.5">
                                 <p id="gen-niveau" className={titreSection}>
                                     {t('Niveau')}
                                 </p>
-                                <div role="radiogroup" aria-labelledby="gen-niveau" className="bg-muted grid grid-cols-6 gap-1 rounded-xl p-1">
+                                <div role="radiogroup" aria-labelledby="gen-niveau" className="grid grid-cols-6 gap-1">
                                     {NIVEAUX.map((d) => (
                                         <button
                                             key={d}
@@ -135,10 +148,10 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
                                             aria-checked={difficulty === d}
                                             onClick={() => setDifficulty(d)}
                                             disabled={generating}
-                                            className={`focus-visible:ring-ring h-11 rounded-lg text-[15px] font-bold transition-colors focus-visible:ring-2 focus-visible:outline-none ${
+                                            className={`appui focus-visible:ring-ring h-11 rounded-xl border-b-2 text-[15px] font-extrabold transition-colors focus-visible:ring-2 focus-visible:outline-none ${
                                                 difficulty === d
-                                                    ? 'bg-background text-foreground shadow-sm'
-                                                    : 'text-muted-foreground hover:text-foreground'
+                                                    ? 'bg-primary text-primary-foreground border-black/20 [.prepla-original_&]:bg-violet-700 [.prepla-original_&]:text-white'
+                                                    : 'bg-muted text-foreground border-border hover:bg-primary/10'
                                             }`}
                                         >
                                             {d}
@@ -146,14 +159,14 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
                                     ))}
                                 </div>
                             </div>
-                        </section>
+                        </ToolsSheet>
 
                         {/* 2. Compétence */}
                         <section>
                             <p id="gen-competence" className={titreSection}>
                                 {t('Compétence')}
                             </p>
-                            <div role="tablist" aria-labelledby="gen-competence" className="flex flex-wrap gap-2">
+                            <div role="tablist" aria-labelledby="gen-competence" className="flex flex-wrap gap-1.5">
                                 {parCompetence.map(([s, g]) => {
                                     const actif = s === skillActive;
                                     const choisis = g.types.filter((t) => selectedTypeIds.includes(t.id)).length;
@@ -165,17 +178,17 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
                                             aria-selected={actif}
                                             aria-controls="gen-types"
                                             onClick={() => setSkill(s)}
-                                            className={`focus-visible:ring-ring inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-[15px] font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none ${
+                                            disabled={generating}
+                                            className={`focus-visible:ring-ring inline-flex min-h-11 flex-auto items-center justify-center gap-1.5 rounded-xl border px-2 py-1 text-sm font-bold transition-colors focus-visible:ring-2 focus-visible:outline-none ${
                                                 actif
-                                                    ? 'border-primary bg-primary text-primary-foreground'
+                                                    ? 'border-primary bg-primary/10 ring-primary ring-1 [.prepla-original_&]:border-violet-500 [.prepla-original_&]:bg-violet-500/10 [.prepla-original_&]:ring-violet-500'
                                                     : 'border-border bg-background text-foreground hover:bg-muted'
                                             }`}
                                         >
+                                            <ToolSkillIcon skill={s} size={28} />
                                             {t(competence(s) ?? s)}
                                             {choisis > 0 && (
-                                                <span
-                                                    className={`grid min-w-5 place-items-center rounded-full px-1 text-xs font-bold tabular-nums ${actif ? 'bg-primary-foreground text-primary' : 'bg-primary text-primary-foreground'}`}
-                                                >
+                                                <span className="bg-primary text-primary-foreground grid size-5 place-items-center rounded-full text-xs font-bold tabular-nums">
                                                     {choisis}
                                                 </span>
                                             )}
@@ -187,7 +200,11 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
 
                         {/* 3. Types de la compétence choisie */}
                         {groupe && (
-                            <section id="gen-types" role="tabpanel" aria-label={t('Types d’exercice : {competence}', { competence: t(competence(skillActive) ?? '') })}>
+                            <section
+                                id="gen-types"
+                                role="tabpanel"
+                                aria-label={t('Types d’exercice : {competence}', { competence: t(competence(skillActive) ?? '') })}
+                            >
                                 <p className={titreSection}>{t('Types d’exercice')}</p>
                                 <ul className="border-border divide-border bg-card divide-y overflow-hidden rounded-2xl border">
                                     {groupe.types.map((type) => {
@@ -200,16 +217,16 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
                                                     aria-checked={coche}
                                                     onClick={() => toggleType(type.id)}
                                                     disabled={generating}
-                                                    className="hover:bg-muted/50 focus-visible:ring-ring flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                                                    className="hover:bg-muted/50 aria-checked:bg-primary/10 focus-visible:ring-ring flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset [.prepla-original_&]:aria-checked:bg-violet-500/10"
                                                 >
                                                     <span
                                                         aria-hidden="true"
-                                                        className={`grid size-6 shrink-0 place-items-center rounded-md border-2 transition-colors ${coche ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/40'}`}
+                                                        className={`grid size-6 shrink-0 place-items-center rounded-md border-2 transition-colors ${coche ? 'border-primary bg-primary text-primary-foreground [.prepla-original_&]:border-violet-700 [.prepla-original_&]:bg-violet-700 [.prepla-original_&]:text-white' : 'border-muted-foreground/40'}`}
                                                     >
-                                                        {coche && <Check className="size-4" strokeWidth={3} />}
+                                                        {coche && <Check className="coche-pop size-4" strokeWidth={3} />}
                                                     </span>
                                                     <span className="min-w-0 flex-1">
-                                                        <span className="block text-[15px] leading-snug font-medium">{t(nomDuType(type))}</span>
+                                                        <span className="block text-[15px] leading-snug font-semibold">{t(nomDuType(type))}</span>
                                                         {groupe.sections.size > 1 && (
                                                             <span className="text-muted-foreground block truncate text-[13px]">{type.section}</span>
                                                         )}
@@ -242,8 +259,10 @@ export default function Generator({ exams, targetExamId, userLevel }: Props) {
                             </>
                         ) : n === 0 ? (
                             t('Choisis au moins un type')
+                        ) : n > 1 ? (
+                            t('Générer {n} exercices', { n })
                         ) : (
-                            n > 1 ? t('Générer {n} exercices', { n }) : t('Générer {n} exercice', { n })
+                            t('Générer {n} exercice', { n })
                         )}
                     </button>
                 </div>

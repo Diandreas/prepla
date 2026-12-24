@@ -1,21 +1,24 @@
 import { Check, X } from '@/components/prepla-icons';
-import { useState } from 'react';
 import { ChoiceOption, lettreDuChoix, verdictDuChoix } from './choice-option';
-import { normalizeOptions } from './normalize-options';
+import { ExerciseImage } from './exercise-image';
+import { imageOptionList, normalizeOptions } from './normalize-options';
 import { illustrationUrl } from '@/lib/illustration';
 import { useT } from '@/lib/i18n/traduire';
+import { useState } from 'react';
+
+type ImageList = (string | null)[] | Record<string, string | null>;
 
 interface PictureMcqProps {
     question: {
         id: string;
         text?: string;
         // Either ready image URLs, or short prompts we turn into images.
-        image_options?: string[];     // direct URLs
-        image_prompts?: string[];     // descriptions → Pollinations
+        image_options?: ImageList;     // direct URLs
+        image_prompts?: ImageList;     // descriptions → Pollinations
         // Les images deja fabriquees et rangees chez nous par
         // `prepla:fabriquer-medias`. Ce sont elles qu'il faut servir.
-        image_options_urls?: string[];
-        image_prompts_urls?: string[];
+        image_options_urls?: ImageList;
+        image_prompts_urls?: ImageList;
         /** Le credit a afficher sous chaque image, quand sa licence l'exige. */
         image_credits?: unknown;
         options?: unknown;            // fallback text labels under each image
@@ -28,12 +31,13 @@ interface PictureMcqProps {
     revealed?: boolean;
 }
 
-const liste = (v: unknown): string[] =>
-    Array.isArray(v) ? v.filter((u): u is string => typeof u === 'string' && u.trim() !== '') : [];
-
 export function PictureMcq({ question, onAnswer, selectedAnswer, disabled, revealed = disabled }: PictureMcqProps) {
     const { t } = useT();
     const labels = normalizeOptions(question.options);
+    // Écrits sous les images, les mots donnaient la réponse d'une épreuve d'écoute.
+    // Ils viennent à la correction, ou tout de suite si une image ne charge pas.
+    const [enPanne, setEnPanne] = useState<string | null>(null);
+    const montrerMots = !!revealed || enPanne === question.id;
 
     // UNE source, pas un melange. `prepla:fabriquer-medias` range les images sur
     // notre disque et inscrit leurs adresses dans `*_urls` — ce composant ne les
@@ -46,28 +50,14 @@ export function PictureMcq({ question, onAnswer, selectedAnswer, disabled, revea
     // nouvelles adresses : le compte ne tombait plus juste, et l'exercice
     // repassait aux mots alors que ses images etaient la.
     const sources: string[][] = [
-        liste(question.image_options_urls),
-        liste(question.image_prompts_urls),
-        liste(question.image_options),
-        liste(question.image_prompts).map((p) => illustrationUrl(p, { largeur: 400, hauteur: 300 })),
+        imageOptionList(question.image_options_urls),
+        imageOptionList(question.image_prompts_urls),
+        imageOptionList(question.image_options),
+        imageOptionList(question.image_prompts).map((p) => p ? illustrationUrl(p, { largeur: 400, hauteur: 300 }) : ''),
     ];
-    const candidates: string[] = sources.find((s) => s.length === labels.length && labels.length > 0) ?? [];
-    const credits = Array.isArray(question.image_credits)
-        ? question.image_credits.map((c) => (typeof c === 'string' ? c : ''))
-        : [];
+    const urls = sources.find((s) => s.length >= 2 && (!labels.length || s.length === labels.length) && s.every(Boolean)) ?? [];
+    const credits = imageOptionList(question.image_credits);
     const correct = String(question.correct_answer ?? '').trim().toUpperCase();
-
-    // Une image qui ne se charge pas laisse une carte vide : l'apprenant doit
-    // alors choisir entre trois rectangles gris. Des qu'une seule echoue, on
-    // repasse a la liste de mots, qui reste jouable.
-    //
-    // On retient QUELLE question a echoue, pas un simple oui/non : le lecteur
-    // garde le meme composant d'une question a l'autre, et un echec au premier
-    // item aurait prive de leurs images toutes les suivantes.
-    const [questionEnEchec, setQuestionEnEchec] = useState<string | null>(null);
-    const echecImage = questionEnEchec === question.id;
-
-    const urls = echecImage ? [] : candidates;
 
     if (urls.length === 0) {
         // Pas d'images : la liste de mots, avec le MEME choix que le QCM. Avant, ces
@@ -113,25 +103,35 @@ export function PictureMcq({ question, onAnswer, selectedAnswer, disabled, revea
                     const isCorrect = verdict === 'juste';
                     const isWrong = verdict === 'faux';
                     return (
-                        <button
-                            key={i}
-                            type="button"
-                            data-choix={i}
-                            aria-pressed={sel}
-                            onClick={() => !disabled && onAnswer(question.id, letter)}
-                            disabled={disabled}
-                            className={`relative overflow-hidden rounded-2xl border-[3px] bg-card text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                        <div
+                            key={`${question.id}-${i}`}
+                            className={`relative isolate overflow-hidden rounded-2xl border-[3px] bg-card text-left transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background ${
                                 isCorrect ? 'border-emerald-600 dark:border-emerald-400'
                                 : isWrong ? 'border-red-600 dark:border-red-400'
-                                : sel ? 'border-primary' : 'border-border enabled:hover:border-primary/60'}`}
+                                : sel ? 'border-primary' : disabled ? 'border-border' : 'border-border hover:border-primary/60'}`}
                         >
-                            <img
+                            <ExerciseImage
                                 src={url}
-                                alt={labels[i] ? t('Option {lettre} : {libelle}', { lettre: letter, libelle: labels[i] }) : t('Option {lettre}', { lettre: letter })}
-                                loading="lazy"
-                                onError={() => setQuestionEnEchec(question.id)}
+                                alt={t('Option {lettre}', { lettre: letter })}
+                                compact
+                                onFailure={() => setEnPanne(question.id)}
                                 className="aspect-[4/3] max-h-48 w-full bg-muted object-cover"
                             />
+                            {/* Deux boutons frères : une relance ne doit jamais choisir la carte. */}
+                            <button
+                                type="button"
+                                data-choix={i}
+                                aria-pressed={sel}
+                                onClick={() => !disabled && onAnswer(question.id, letter)}
+                                disabled={disabled}
+                                className="absolute inset-0 z-[1] rounded-xl focus-visible:outline-none"
+                            >
+                                <span className="sr-only">
+                                    {montrerMots && labels[i] ? t('Option {lettre} : {libelle}', { lettre: letter, libelle: labels[i] }) : t('Option {lettre}', { lettre: letter })}
+                                </span>
+                                {isCorrect && <span className="sr-only">{t('Bonne réponse')}</span>}
+                                {isWrong && <span className="sr-only">{t('Réponse incorrecte')}</span>}
+                            </button>
                             {/* Pastille lisible dans les deux themes : fond et texte fixes.
                                 « bg-white/90 text-foreground » donnait blanc sur blanc en sombre. */}
                             <span
@@ -145,16 +145,14 @@ export function PictureMcq({ question, onAnswer, selectedAnswer, disabled, revea
                             {isCorrect && (
                                 <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-emerald-700 text-white shadow">
                                     <Check aria-hidden="true" className="h-4 w-4" />
-                                    <span className="sr-only">{t('Bonne réponse')}</span>
                                 </span>
                             )}
                             {isWrong && (
                                 <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-red-700 text-white shadow">
                                     <X aria-hidden="true" className="h-4 w-4" />
-                                    <span className="sr-only">{t('Réponse incorrecte')}</span>
                                 </span>
                             )}
-                            {labels[i] && <span className="block px-2 py-1.5 text-center text-[0.8125rem] font-medium">{labels[i]}</span>}
+                            {montrerMots && labels[i] && <span className="block px-2 py-1.5 text-center text-[0.8125rem] font-medium">{labels[i]}</span>}
                             {/* Les photographies de Wikimedia Commons sont souvent sous CC BY ou
                                 CC BY-SA : citer l'auteur et la licence n'est pas une politesse,
                                 c'est la condition pour s'en servir. Vide quand rien n'est du. */}
@@ -163,7 +161,7 @@ export function PictureMcq({ question, onAnswer, selectedAnswer, disabled, revea
                                     {credits[i]}
                                 </span>
                             )}
-                        </button>
+                        </div>
                     );
                 })}
             </div>

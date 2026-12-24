@@ -7,9 +7,9 @@ import type { SharedData } from '@/types';
 
 export default function PushNotificationToggle({ compact = false, ligne = false }: { compact?: boolean; ligne?: boolean }) {
     const { t } = useTranslation();
-    const { vapidPublicKey } = usePage<SharedData & { vapidPublicKey?: string }>().props;
+    const { auth, vapidPublicKey } = usePage<SharedData & { vapidPublicKey?: string }>().props;
 
-    const { permission, isSubscribed, isLoading, isSupported, error, subscribe, unsubscribe } = usePushNotifications(vapidPublicKey);
+    const { permission, isSubscribed, isLoading, isSupported, error, subscribe, unsubscribe } = usePushNotifications(auth.user?.id, vapidPublicKey);
 
     if (!isSupported || permission === 'denied') return null;
 

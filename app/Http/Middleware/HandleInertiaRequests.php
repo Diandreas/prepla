@@ -131,7 +131,7 @@ class HandleInertiaRequests extends Middleware
                 // « Mon code » : seulement pour qui est delegue (son compte porte un code).
                 'monCode' => $user !== null && \App\Models\Delegue::where('user_id', $user->id)->exists(),
             ],
-            'vapidPublicKey' => config('webpush.vapid.public_key'),
+            'vapidPublicKey' => filled(config('webpush.vapid.private_key')) ? config('webpush.vapid.public_key') : null,
             'flash' => [
                 'correction' => $request->session()->get('correction'),
                 'success' => $request->session()->get('success'),

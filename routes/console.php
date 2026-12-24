@@ -10,7 +10,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 // Send practice reminders every day at 18h00 (local time)
-Schedule::command(SendPracticeReminders::class)->dailyAt('18:00');
+Schedule::command(SendPracticeReminders::class)->dailyAt('18:00')->withoutOverlapping();
 
 // Releves des centres, le 1er du mois, sur le mois civil ECOULE (fuseau
 // Africa/Douala). A decommenter par le lot qui livre la commande :

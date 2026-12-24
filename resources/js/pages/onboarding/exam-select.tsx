@@ -1,3 +1,4 @@
+import { studyCity } from '@/components/study-city';
 import { Link, router } from '@inertiajs/react';
 import { instanceCourante } from '@/lib/instance';
 import OnboardingLayout, { choiceClass, OnboardingCta, OnboardingTitle } from '@/layouts/onboarding-layout';
@@ -130,6 +131,7 @@ export default function ExamSelect({ languages }: Props) {
 
     const conseil = selectedLanguage && raison ? examenConseille(selectedLanguage, raison) : null;
     const examId = indecis ? conseil?.id ?? null : selectedExamId;
+    const city = studyCity(selectedLanguage?.slug, selectedLanguage?.exams.find((exam) => exam.id === examId)?.slug);
 
     function choisirLangue(lang: LanguageWithExams) {
         if (selectedLanguage?.id !== lang.id) {
@@ -195,7 +197,7 @@ export default function ExamSelect({ languages }: Props) {
         >
             {ecran === 'langue' && (
                 <>
-                    <OnboardingTitle mascotte="/illustrations/onboarding/bonjour.webp" title={t('Quelle langue veux-tu préparer ?')} hint={t('Tu pourras en ajouter une autre plus tard.')} />
+                    <OnboardingTitle city={city} mascotte="/illustrations/onboarding/bonjour.webp" title={t('Quelle langue veux-tu préparer ?')} hint={t('Tu pourras en ajouter une autre plus tard.')} />
                     <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-3">
                         {languages.map((lang) => {
                             const isSelected = selectedLanguage?.id === lang.id;
@@ -234,6 +236,7 @@ export default function ExamSelect({ languages }: Props) {
             {ecran === 'examen' && selectedLanguage && (
                 <>
                     <OnboardingTitle
+                        city={city}
                         mascotte="/illustrations/onboarding/objectif.webp"
                         title={t(QUEL_EXAMEN[selectedLanguage.slug] ?? `Quel examen ${article(langueMin)}${langueMin} ?`)}
                         hint={t('Ton parcours se construit sur ses épreuves.')}
@@ -285,7 +288,7 @@ export default function ExamSelect({ languages }: Props) {
 
             {ecran === 'raison' && selectedLanguage && (
                 <>
-                    <OnboardingTitle mascotte="/illustrations/prepla-guide/reflechit.webp" title={t(POURQUOI_LANGUE[selectedLanguage.slug] ?? `Pourquoi apprends-tu ${avecArticle(selectedLanguage)} ?`)} hint={t('On te conseille l’examen qui y répond.')} />
+                    <OnboardingTitle city={city} mascotte="/illustrations/prepla-guide/reflechit.webp" title={t(POURQUOI_LANGUE[selectedLanguage.slug] ?? `Pourquoi apprends-tu ${avecArticle(selectedLanguage)} ?`)} hint={t('On te conseille l’examen qui y répond.')} />
                     <div className="grid grid-cols-2 gap-2.5">
                         {RAISONS.map((r) => (
                             <button

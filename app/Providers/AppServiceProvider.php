@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Listeners\HandleCashierWebhook;
 use App\Listeners\SendWelcomeEmail;
+use App\Services\NotificationsPush;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\Event;
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Cashier\Events\WebhookHandled;
+use NotificationChannels\WebPush\Events\NotificationFailed;
+use NotificationChannels\WebPush\Events\NotificationSent;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,7 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(NotificationsPush::class);
     }
 
     /**
@@ -34,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
 
         Event::listen(Registered::class, SendWelcomeEmail::class);
         Event::listen(WebhookHandled::class, HandleCashierWebhook::class);
+        Event::listen([NotificationSent::class, NotificationFailed::class], [NotificationsPush::class, 'rapport']);
 
         // Commission de parrainage (lot D) : sans modifier HandleCashierWebhook,
         // un listener sur WebhookReceived (et non WebhookHandled, que Cashier

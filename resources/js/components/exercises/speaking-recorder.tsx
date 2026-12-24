@@ -3,7 +3,7 @@ import { Renard } from '@/components/renard';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAudioRecorder } from '@/hooks/use-audio-recorder';
 import { useTts } from '@/hooks/use-tts';
-import { illustrationUrl } from '@/lib/illustration';
+import { ExerciseImage, ImageCredit, exerciseImageUrl } from './exercise-image';
 import { nomFichierAudio } from '@/lib/format-audio';
 import { useT } from '@/lib/i18n/traduire';
 
@@ -16,6 +16,7 @@ interface SpeakingRecorderProps {
         /** Ce que la réponse doit contenir, comme sur la carte de l'examinateur. */
         expected_points?: string[];
         image_url?: string;
+        image_credits?: unknown;
         image_prompt?: string;
     };
     onAnswer: (questionId: string, answer: string | Blob) => void;
@@ -31,6 +32,7 @@ export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled,
     const { t } = useT();
     const prepTime = question.prep_time ?? 30;
     const speakTime = question.speak_time ?? 60;
+    const image = exerciseImageUrl(question);
 
     // Some exam tasks legitimately configure prep_time: 0 (immediate response, no
     // separate prep phase). Starting in 'prep' with a 0:00 countdown would flash
@@ -154,12 +156,15 @@ export function SpeakingRecorder({ question, onAnswer, selectedAnswer, disabled,
             {/* La tache de description d'image (Bildbesprechung OSD B2) montre son
                 visuel : une image deja preparee, ou une illustration fabriquee a
                 partir de la description de la scene. */}
-            {(question.image_url || question.image_prompt) && (
-                <img
-                    src={question.image_url ?? illustrationUrl(question.image_prompt ?? '')}
-                    alt=""
-                    className="mx-auto max-h-64 rounded-xl object-contain"
-                />
+            {image && (
+                <div>
+                    <ExerciseImage
+                        src={image}
+                        alt={t('Décrire une image')}
+                        className="mx-auto h-auto w-full rounded-xl object-contain"
+                    />
+                    <ImageCredit credit={question.image_credits} />
+                </div>
             )}
 
             {sceneInstructions && <p className="max-w-[70ch] whitespace-pre-line text-[0.9375rem] leading-relaxed text-muted-foreground">{sceneInstructions}</p>}

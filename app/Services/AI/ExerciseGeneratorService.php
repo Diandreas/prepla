@@ -198,6 +198,18 @@ class ExerciseGeneratorService
         }
 
         if ($data) {
+            // Une adresse inventee par le modele ne reste nulle part.
+            if (! $this->estUneVraieImage($data['content']['image_url'] ?? null)) {
+                unset($data['content']['image_url']);
+            }
+            $data['questions'] = array_map(function ($q) {
+                if (is_array($q) && array_key_exists('image_url', $q) && ! $this->estUneVraieImage($q['image_url'])) {
+                    $q['image_url'] = null;
+                }
+
+                return $q;
+            }, $data['questions']);
+
             // For visual exercise types (diagram-labeling, graph-description), pick
             // an image from the pre-generated library instead of leaving image_url null.
             $imageCategory = $this->imageLibrary->categoryFor($exerciseType->component_key);
@@ -205,7 +217,7 @@ class ExerciseGeneratorService
                 $exam->loadMissing('language');
                 $examSlug = strtolower($exam->slug ?? $exam->name);
                 $data['questions'] = array_map(function ($q) use ($examSlug, $imageCategory) {
-                    if (empty($q['image_url'])) {
+                    if (! $this->estUneVraieImage($q['image_url'] ?? null)) {
                         $pickedUrl = $this->imageLibrary->pickFor($examSlug, $imageCategory);
                         if ($pickedUrl) {
                             $q['image_url'] = $pickedUrl;
@@ -324,6 +336,16 @@ class ExerciseGeneratorService
         return array_values(array_filter($normalized, fn ($q) => $q !== null));
     }
 
+    /**
+     * Une image a nous. Le modele invente parfois une adresse (« https://example.com/… ») :
+     * seize oraux de FSZ et d'Ascona demandaient de decrire une photo qui n'existait pas.
+     */
+    private function estUneVraieImage(mixed $adresse): bool
+    {
+        return is_string($adresse)
+            && (str_starts_with($adresse, '/') || str_starts_with($adresse, rtrim((string) config('app.url'), '/').'/'));
+    }
+
     private function mentionsChoiceLetter(array $question): bool
     {
         $last = chr(64 + min(26, count($question['options'])));
@@ -338,6 +360,11 @@ class ExerciseGeneratorService
             }
             // Un « A » initial peut désigner un choix (« A montre… ») dans
             // plusieurs langues. Garder aussi les références comme « 选项A ».
+            // Un niveau (« A1 ») n'est pas un choix, ni l'article anglais (« A man is… »).
+            $text = preg_replace('/(?<![a-zA-Z])[A-C][12](?![0-9a-zA-Z])/u', ' ', $text);
+            if (preg_match('/\b(the|is|are|was|and|of)\b/i', $text)) {
+                $text = preg_replace('/(?<!option )(?<!answer )(?<!choice )(?<!picture )(?<![a-zA-Z])A(?=\s+(?!is\b|shows?\b|matches\b|and\b|or\b)[a-z])/u', ' ', $text);
+            }
             if (preg_match("/(?<![a-zA-Z])[A-{$last}](?![a-zA-Z])/u", $text)) {
                 return true;
             }
@@ -789,8 +816,8 @@ class ExerciseGeneratorService
         //    42 oraux et ecrits retires au controle du 13/12.
         if (in_array($skillType, ['speaking', 'writing'], true)) {
             $consignes = (string) json_encode([$content['instructions'] ?? '', array_map(fn ($q) => is_array($q) ? ($q['text'] ?? '') : '', $questions)], JSON_UNESCAPED_UNICODE);
-            $uneImage = ! empty($content['image_url']) || ! empty($content['image_prompt'])
-                || collect($questions)->contains(fn ($q) => is_array($q) && (! empty($q['image_url']) || ! empty($q['image_prompt']) || ! empty($q['image_prompts'])));
+            $uneImage = $this->estUneVraieImage($content['image_url'] ?? null) || ! empty($content['image_prompt'])
+                || collect($questions)->contains(fn ($q) => is_array($q) && ($this->estUneVraieImage($q['image_url'] ?? null) || ! empty($q['image_prompt']) || ! empty($q['image_prompts'])));
             // Seulement quand la consigne demande de REGARDER une image : « ils ont
             // pris des photos » dans un texte chinois n'en reclame aucune.
             $regarder = '/(guarda|osserva|descrivi)\s+(l[\'’]\s*|quest[ae]\s+|le\s+)?(immagin[ei]|foto)|(regardez|regarde|observez|décrivez|decrivez)\s+(l[\'’]\s*|cette\s+|les\s+|la\s+)?(image|photo)|(look at|describe)\s+(the|this|these)\s+(picture|photo|image)s?|(mira|observa|describe)\s+(la|las|esta|estas)\s+(foto|fotografía|imagen)(es|s)?|(fotografía|foto|imagen) de la tarea|(schau|schauen Sie|sieh|sehen Sie|beschreib\w*)\s+(dir\s+)?(das|die|dieses)\s+(Bild|Foto)|看图|看(这张|下面的)?(图片|照片)|(图片|照片)(中|里|上)/iu';

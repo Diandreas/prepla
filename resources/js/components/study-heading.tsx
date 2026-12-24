@@ -9,14 +9,16 @@ export type StudySection = Exclude<MontrealPage, 'home'>;
 
 interface Props {
     page: StudySection;
+    city?: string;
     title: ReactNode;
     subtitle?: ReactNode;
     guide?: ReactNode;
     className?: string;
 }
 
-export function StudyHeading({ page, title, subtitle, guide, className = '' }: Props) {
-    const city = useStudyCity();
+export function StudyHeading({ page, city: selectedCity, title, subtitle, guide, className = '' }: Props) {
+    const profileCity = useStudyCity();
+    const city = selectedCity ?? profileCity;
     const { t } = useT();
     const brand = useInstance();
 

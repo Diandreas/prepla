@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\User;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
+use NotificationChannels\WebPush\Events\NotificationFailed;
+use NotificationChannels\WebPush\Events\NotificationSent;
 use Throwable;
 
 /**
@@ -23,24 +25,55 @@ use Throwable;
  */
 class NotificationsPush
 {
-    public static function envoyer(?User $compte, Notification $notification): bool
+    private int $acceptes = 0;
+
+    // WebPushChannel ne lève pas d'exception lorsque le relais refuse un envoi.
+    // Le rapport du relais confirme l'acceptation, pas l'affichage sur l'écran.
+    public function rapport(NotificationSent|NotificationFailed $event): void
     {
-        if ($compte === null || ! $compte->pushSubscriptions()->exists()) {
-            return false;
+        if ($event instanceof NotificationSent) {
+            $this->acceptes++;
+
+            return;
         }
 
-        try {
-            $compte->notify($notification);
+        Log::warning('Notification push refusee par le relais', [
+            'user_id' => $event->subscription->subscribable_id,
+            'http' => $event->report->getResponse()?->getStatusCode(),
+            'expire' => $event->report->isSubscriptionExpired(),
+        ]);
+    }
 
-            return true;
+    public static function envoyer(?User $compte, Notification $notification): bool
+    {
+        return self::envoyerAuxAppareils($compte, $notification) > 0;
+    }
+
+    public static function envoyerAuxAppareils(?User $compte, Notification $notification): int
+    {
+        if ($compte === null) {
+            return 0;
+        }
+
+        $suivi = app(self::class);
+        $avant = $suivi->acceptes;
+        try {
+            // Charger les abonnements à jour sans les sérialiser dans auth.user.
+            $destinataire = clone $compte;
+            $destinataire->load('pushSubscriptions');
+            if ($destinataire->pushSubscriptions->isEmpty()) {
+                return 0;
+            }
+
+            $destinataire->notify($notification);
         } catch (Throwable $e) {
             Log::warning('Notification push non envoyee', [
                 'user_id' => $compte->id,
                 'notification' => class_basename($notification),
-                'erreur' => $e->getMessage(),
+                'erreur' => $e::class,
             ]);
-
-            return false;
         }
+
+        return $suivi->acceptes - $avant;
     }
 }

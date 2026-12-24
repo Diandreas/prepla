@@ -54,6 +54,7 @@ import { ListenChooseResponse } from './listen-choose-response';
 import { GuidedWriting } from './guided-writing';
 import { SpeakButton } from './speak-button';
 import { ExerciseErrorBoundary } from './exercise-error-boundary';
+import { QuestionImage, questionImageFields } from './exercise-image';
 
 interface ExercisePlayerProps {
     exercise: ExerciseRecord;
@@ -533,7 +534,8 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
     const competence = COMPETENCES[skillType ?? ''];
     const instructions = typeof exercise.content?.instructions === 'string' ? exercise.content.instructions : '';
     // Sur mobile, une longue consigne peut repousser les photos hors écran pendant la préparation.
-    const instructionsSousImage = componentKey === 'speaking-recorder' && !!(question.image_url || question.image_prompt);
+    const visual = questionImageFields(question, exercise.content);
+    const instructionsSousImage = componentKey === 'speaking-recorder' && !!(visual.image_url || visual.image_prompt);
     const description = typeof exercise.content?.description === 'string' ? exercise.content.description : t('Entraînement général, indépendant des sujets officiels d’examen.');
 
     // Precedent / Suivant, sur le modele de la seance de cours : Precedent en
@@ -675,6 +677,7 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                     )}
 
                     <ExerciseErrorBoundary resetKey={question.id} onSkip={() => handleAnswer(question.id, '__skipped__')}>
+                        <QuestionImage componentKey={componentKey} src={visual.image_url} credit={visual.image_credits} />
                         {/* `disabled` verrouille pendant l'envoi ; `revealed` reste faux :
                             la correction n'apparait que sur la page de resultat. Avant,
                             chaque choix fait passait au rouge (« Reponse incorrecte »)
@@ -683,7 +686,7 @@ export function ExercisePlayer({ exercise, submitUrl, essai = false }: ExerciseP
                         <Component
                             key={`${question.id}-${generation}`}
                             sceneInstructions={instructionsSousImage ? instructions : undefined}
-                            question={question}
+                            question={{ ...question, ...visual }}
                             onAnswer={handleAnswer}
                             selectedAnswer={answers[question.id]}
                             lang={lang}

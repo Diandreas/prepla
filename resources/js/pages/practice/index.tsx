@@ -73,7 +73,7 @@ export default function PracticeIndex({ exams, targetExamId }: Props) {
                     </div>
                 ) : (
                     <MontrealBanner page="practice" pose="ecoute">
-                        <h1>{t('Pratiquer')}</h1>
+                        <h1 className="text-xl font-extrabold tracking-tight">{t('Pratiquer')}</h1>
                         <p>{t('Choisis ton examen pour t’entraîner.')}</p>
                     </MontrealBanner>
                 )}

@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { composantDuLecteur } from '@/components/exercises/exercise-player';
+import { QuestionImage, questionImageFields } from '@/components/exercises/exercise-image';
 import { amplifier, memeOrigine } from '@/lib/audio-fort';
 import { getCachedTtsUrl, normalizeTtsLang, prefetchTts } from '@/lib/tts-cache';
 
@@ -112,7 +113,7 @@ function ExamClock({ totalMinutes, elapsed }: { totalMinutes: number; elapsed: n
     return (
         <div
             role="timer"
-            className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-extrabold text-white tabular-nums ${remaining <= total * 0.1 ? 'bg-red-700' : 'bg-[#193b67]'}`}
+            className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-extrabold tabular-nums ${remaining <= total * 0.1 ? 'bg-red-700 text-white' : 'bg-foreground text-background'}`}
         >
             <PreplaIcon name="clock" size={16} variant="ink" aria-hidden />
             {String(Math.floor(remaining / 60)).padStart(2, '0')}:{String(remaining % 60).padStart(2, '0')}
@@ -133,7 +134,6 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
     const [timeSpent, setTimeSpent] = useState(0);
     const [examStarted, setExamStarted] = useState(false);
     const examExpired = examStarted && timeSpent >= totalExamsTime * 60;
-    const OXFORD = '#1A2B48';
 
     const exercise = exercises[currentExerciseIndex];
 
@@ -239,7 +239,8 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
     const setting = exercise.content?.max_ecoutes;
     const limit = setting === 0 || setting === '0' ? Infinity : Number(setting) === 1 ? 1 : 2;
     const instructions = texte(exercise.content?.instructions);
-    const instructionsSousImage = componentKey === 'speaking-recorder' && !!(question.image_url || question.image_prompt);
+    const visual = questionImageFields(question, exercise.content);
+    const instructionsSousImage = componentKey === 'speaking-recorder' && !!(visual.image_url || visual.image_prompt);
 
     const completionPct = ((overallProgressCount + 1) / totalQuestionsInSession) * 100;
 
@@ -371,8 +372,7 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
                         <h2 className="text-xl font-black">{t('practice.exam_expired_title', 'Temps écoulé !')}</h2>
                         <p className="text-muted-foreground mt-2 text-sm">{t('practice.exam_expired_desc', 'Tu as atteint la limite de temps.')}</p>
                         <button
-                            className="mt-5 w-full rounded-xl py-3 text-sm font-black text-white"
-                            style={{ background: OXFORD }}
+                            className="mt-5 w-full rounded-xl bg-primary py-3 text-sm font-black text-primary-foreground"
                             onClick={() => submitExam()}
                         >
                             {t('practice.exam_expired_cta', 'Soumettre mon examen')}
@@ -410,9 +410,10 @@ export default function ExamSimulator({ exam, exercises, totalExamsTime, submitU
                             )}
 
                             <div className="bg-card border-border rounded-2xl border p-3 shadow-sm sm:p-6">
+                                <QuestionImage componentKey={componentKey} src={visual.image_url} credit={visual.image_credits} />
                                 <Component
                                     key={`${exercise.id}-${question.id ?? currentQuestionIndex}`}
-                                    question={{ ...exercise.content, ...question }}
+                                    question={{ ...exercise.content, ...question, ...visual }}
                                     sceneInstructions={instructionsSousImage ? instructions : undefined}
                                     lang={exam.language?.slug ?? 'en'}
                                     onAnswer={(childId: string, ans: FormDataConvertible) =>

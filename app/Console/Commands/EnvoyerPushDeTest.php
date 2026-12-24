@@ -30,17 +30,17 @@ class EnvoyerPushDeTest extends Command
             return self::FAILURE;
         }
 
-        if (! NotificationsPush::envoyer($compte, new NotificationDeTest)) {
-            $this->error('Envoi impossible : voir storage/logs/laravel.log.');
-
-            return self::FAILURE;
-        }
-
+        $acceptes = NotificationsPush::envoyerAuxAppareils($compte, new NotificationDeTest);
         $restants = $compte->pushSubscriptions()->count();
-        $this->info("Notification envoyee a {$appareils} appareil(s).");
         if ($restants < $appareils) {
             $this->warn(($appareils - $restants).' abonnement(s) expire(s) supprime(s) : reactiver les notifications sur cet appareil.');
         }
+        if (! $acceptes) {
+            $this->error('Aucun envoi accepte par le relais. Voir storage/logs/laravel.log.');
+
+            return self::FAILURE;
+        }
+        $this->info("Envoi accepte par le relais pour {$acceptes} appareil(s) sur {$appareils}.");
 
         return self::SUCCESS;
     }

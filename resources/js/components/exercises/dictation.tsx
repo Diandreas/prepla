@@ -1,12 +1,14 @@
 import { PreplaIcon } from '@/components/prepla-icons';
 import { useState } from 'react';
 import { useT } from '@/lib/i18n/traduire';
+import { useTts } from '@/hooks/use-tts';
 
 interface DictationProps {
-    question: { id: string; audio_url: string; text?: string; hint?: string };
+    question: { id: string; audio_url?: string; audio_text?: string; text?: string; hint?: string };
     onAnswer: (questionId: string, answer: string) => void;
     selectedAnswer?: string;
     disabled?: boolean;
+    lang?: string;
 }
 
 /**
@@ -18,18 +20,34 @@ interface DictationProps {
  * la signalait : le bouton s'arrêtait de tourner, sans un mot. L'apprenant peut
  * maintenant passer la question, qui sort alors du score.
  */
-export function Dictation({ question, onAnswer, selectedAnswer, disabled }: DictationProps) {
+export function Dictation({ question, onAnswer, selectedAnswer, disabled, lang = 'en' }: DictationProps) {
     const { t } = useT();
+    const { speak, stop, isSpeaking } = useTts();
     const [playing, setPlaying] = useState(false);
     const [playCount, setPlayCount] = useState(0);
     const [audioFailed, setAudioFailed] = useState(false);
 
     const skipped = selectedAnswer === '__skipped__';
     const value = skipped ? '' : (selectedAnswer ?? '');
-    const hasAudio = !!question.audio_url;
+    const texte = question.audio_text?.trim() ?? '';
+    const hasAudio = !!question.audio_url || !!texte;
+
+    // Pas de fichier, ou un fichier illisible : la voix du site dit le texte.
+    const lireLeTexte = () => {
+        speak(texte, lang);
+        setPlayCount((count) => count + 1);
+    };
 
     const playAudio = () => {
         if (playing) return;
+        if (isSpeaking) {
+            stop();
+            return;
+        }
+        if (!question.audio_url) {
+            lireLeTexte();
+            return;
+        }
         setPlaying(true);
         setAudioFailed(false);
         const audio = new Audio(question.audio_url);
@@ -37,14 +55,16 @@ export function Dictation({ question, onAnswer, selectedAnswer, disabled }: Dict
             setPlaying(false);
             setPlayCount((count) => count + 1);
         };
-        audio.onerror = () => {
+        let echec = false;
+        const enPanne = () => {
+            if (echec) return;
+            echec = true;
             setPlaying(false);
-            setAudioFailed(true);
+            if (texte) lireLeTexte();
+            else setAudioFailed(true);
         };
-        audio.play().catch(() => {
-            setPlaying(false);
-            setAudioFailed(true);
-        });
+        audio.onerror = enPanne;
+        audio.play().catch(enPanne);
     };
 
     const unavailable = !hasAudio || audioFailed;
@@ -62,7 +82,7 @@ export function Dictation({ question, onAnswer, selectedAnswer, disabled }: Dict
                 >
                     <PreplaIcon name="listening" size={24} />
                     <span className="font-medium">
-                        {playing ? t('Lecture…') : playCount === 0 ? t('Écouter') : t('Réécouter ({n})', { n: playCount })}
+                        {playing || isSpeaking ? t('Lecture…') : playCount === 0 ? t('Écouter') : t('Réécouter ({n})', { n: playCount })}
                     </span>
                 </button>
             )}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useT } from '@/lib/i18n/traduire';
-import { illustrationUrl } from '@/lib/illustration';
+import { ExerciseImage, exerciseImageUrl } from './exercise-image';
 
 interface ChartDataset {
     label: string;
@@ -148,6 +148,12 @@ function PieChart({ data }: { data: ChartData }) {
 export function GraphDescription({ question, onAnswer, selectedAnswer, disabled }: GraphDescriptionProps) {
     const { t } = useT();
     const [value, setValue] = useState(selectedAnswer ?? '');
+    // Un chart_data vide reste vrai en JavaScript et masquait l'image de secours.
+    const chart = question.chart_data;
+    const hasChart = Array.isArray(chart?.labels) && chart.labels.length > 0
+        && Array.isArray(chart.datasets) && chart.datasets.length > 0
+        && chart.datasets.every((series) => Array.isArray(series?.data) && series.data.length > 0);
+    const image = hasChart ? null : exerciseImageUrl(question);
     const minWords = question.min_words ?? 150;
     const maxWords = question.max_words ?? 250;
     const wordCount = value.trim() ? value.trim().split(/\s+/).length : 0;
@@ -164,15 +170,10 @@ export function GraphDescription({ question, onAnswer, selectedAnswer, disabled 
 
             {/* Chart or image */}
             <div className="rounded-xl border bg-background p-5">
-                {question.chart_data ? (
-                    <SimpleChart data={question.chart_data} />
-                ) : question.image_url ? (
-                    <img src={question.image_url} alt={t('Graphique')} className="mx-auto max-h-64 rounded-lg object-contain" />
-                ) : question.image_prompt ? (
-                    /* Ni donnees ni image preparee : l'illustration est fabriquee a
-                       partir de la description de la scene, plutot que de laisser un
-                       cadre vide sous « decrivez le graphique ». */
-                    <img src={illustrationUrl(question.image_prompt)} alt="" className="mx-auto max-h-64 rounded-lg object-contain" />
+                {hasChart && chart ? (
+                    <SimpleChart data={chart} />
+                ) : image ? (
+                    <ExerciseImage src={image} alt={t('Graphique')} className="mx-auto max-h-64 rounded-lg object-contain" />
                 ) : (
                     <p className="py-8 text-center text-sm text-muted-foreground">{t('Aucun graphique disponible')}</p>
                 )}

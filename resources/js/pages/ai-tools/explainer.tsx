@@ -1,3 +1,4 @@
+import { MontrealBanner } from '@/components/montreal-banner';
 import { coachStarters } from '@/lib/coach-starters';
 import { ArtIcon } from '@/components/art-icon';
 import { Markdown } from '@/components/markdown';
@@ -8,9 +9,16 @@ import { instanceCourante } from '@/lib/instance';
 import { nomDeLangue } from '@/lib/types-exercice';
 import { Head, Link, usePage } from '@inertiajs/react';
 import axios from 'axios';
-import { ArrowLeft, Send, Trash2 } from '@/components/prepla-icons';
+import { ArrowLeft, ChevronRight, Send, Trash2 } from '@/components/prepla-icons';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from '@/lib/i18n/traduire';
+
+const topics = [
+    { question: coachStarters.bilan, icon: 'statistics', tone: 'blue' },
+    { question: coachStarters.suite, icon: 'target', tone: 'mint' },
+    { question: coachStarters.oral, icon: 'mic', tone: 'rose' },
+    { question: coachStarters.grammaire, icon: 'book', tone: 'amber' },
+] as const;
 
 interface Message {
     role: 'user' | 'assistant';
@@ -175,6 +183,7 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
         }
     }
 
+    const starting = messages.length === 1 && !sending;
     const envoiImpossible = !input.trim() || sending || mediaBusy;
 
     return (
@@ -191,6 +200,7 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
                     >
                         <ArrowLeft className="size-5" aria-hidden="true" />
                     </Link>
+                    {!starting && <Avatar />}
                     <div className="min-w-0 flex-1 leading-tight">
                         <h1 className="truncate text-[15px] font-semibold">{t('Ton coach')}</h1>
                         <p className="text-muted-foreground truncate text-xs">
@@ -215,13 +225,27 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
                 </div>
             </header>
 
-            {/* Les messages, directement sur le fond : pas de carte autour. */}
             <main
                 className="text-foreground mx-auto max-w-2xl px-4 pt-[calc(3.75rem+env(safe-area-inset-top))]"
                 style={{ paddingBottom: hauteurBarre + 12 }}
             >
+                {starting && (
+                    <MontrealBanner page="tools" pose="reflechit">
+                        <h2 className="text-[21px] font-extrabold leading-tight tracking-tight sm:text-2xl">
+                            {languePratiquee ? t('Quelle notion veux-tu travailler ?') : t('Langue à choisir')}
+                        </h2>
+                        {languePratiquee ? (
+                            <p className="inline-flex rounded-full bg-white/15 px-2.5 py-1 font-semibold">
+                                {[languePratiquee, tutorContext.level].filter(Boolean).join(' · ')}
+                            </p>
+                        ) : <Link href="/settings/profile" className="mt-2 block text-sm underline">{GREETING.content}</Link>}
+                    </MontrealBanner>
+                )}
+                {!starting && (
+                    <p className="text-muted-foreground mb-3 text-[13px] leading-snug">{t('L’IA peut se tromper : vérifie l’important dans tes cours. Audio et photos sont envoyés au service IA pour en lire le texte.')}</p>
+                )}
                 <div className="space-y-4" role="log" aria-label={t('Conversation avec le tuteur')} aria-live="polite" aria-relevant="additions text">
-                    {messages.map((msg, i) => (
+                    {messages.slice(1).map((msg, i) => (
                         <div key={i}>
                             <div className={`flex items-end gap-2 ${msg.role === 'user' ? 'justify-end' : ''}`}>
                                 {msg.role === 'assistant' && <Avatar />}
@@ -229,18 +253,13 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
                                     className={`max-w-[85%] min-w-0 overflow-x-hidden rounded-2xl px-3.5 py-2.5 text-[15px] leading-relaxed break-words ${
                                         msg.role === 'user'
                                             ? 'bg-primary text-primary-foreground rounded-br-md whitespace-pre-wrap'
-                                            : 'bg-muted text-foreground rounded-bl-md'
+                                            : 'bg-card text-card-foreground border-border rounded-bl-md border shadow-sm'
                                     }`}
                                 >
                                     {msg.role === 'assistant' ? <Markdown content={msg.content} /> : msg.content}
                                 </div>
                             </div>
-                            {/* Un seul rappel, sous le premier message. */}
-                            {i === 0 && (
-                                <p className="text-muted-foreground mt-2 pl-11 text-[13px] leading-snug">
-                                    {t('L’IA peut se tromper : vérifie l’important dans tes cours. Audio et photos sont envoyés au service IA pour en lire le texte.')}
-                                </p>
-                            )}
+
                         </div>
                     ))}
                     {sending && (
@@ -251,24 +270,30 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
                             </p>
                         </div>
                     )}
-                    {messages.length === 1 && !sending && (
-                        <div className="pl-11">
-                            <p className="text-muted-foreground mb-2 text-[13px] font-semibold">{t('Pour commencer :')}</p>
-                            <div className="flex flex-wrap gap-2">
-                                {Object.values(coachStarters).map((question) => (
+                    {starting && (
+                        <div className="pt-4">
+                            <h2 className="mb-2 text-base font-bold tracking-tight">{t('Pour commencer :')}</h2>
+                            <div className="grid gap-2 sm:grid-cols-2">
+                                {topics.map(({ question, icon, tone }) => (
                                     <button
                                         key={question}
                                         type="button"
+                                        aria-pressed={input === t(question)}
                                         onClick={() => {
                                             setInput(t(question));
                                             inputRef.current?.focus();
                                         }}
-                                        className="border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring min-h-11 rounded-2xl border px-3.5 py-2 text-left text-[15px] leading-snug transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                                        className="border-border bg-card text-card-foreground hover:border-primary/60 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-primary/5 flex min-h-14 items-center gap-3 rounded-2xl border px-3 py-2.5 text-left text-[15px] leading-snug font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none"
                                     >
-                                        {t(question)}
+                                        <ArtIcon name={icon} tone={tone} size={36} className="shrink-0" />
+                                        <span className="min-w-0 flex-1">{t(question)}</span>
+                                        <ChevronRight aria-hidden className="text-muted-foreground size-4 shrink-0" />
                                     </button>
                                 ))}
                             </div>
+                            <p className="text-muted-foreground mt-4 px-1 text-[13px] leading-snug">
+                                {t('L’IA peut se tromper : vérifie l’important dans tes cours. Audio et photos sont envoyés au service IA pour en lire le texte.')}
+                            </p>
                         </div>
                     )}
                     <div ref={endRef} style={{ scrollMarginBottom: hauteurBarre + 12 }} />
@@ -288,7 +313,7 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
                         </p>
                     )}
                     <form
-                        className="flex items-end gap-1"
+                        className="bg-card border-border focus-within:border-primary focus-within:ring-primary/20 flex items-end gap-0.5 rounded-[26px] border p-1 shadow-sm focus-within:ring-2"
                         onSubmit={(event) => {
                             event.preventDefault();
                             void handleSend();
@@ -300,7 +325,7 @@ function Tutor({ tutorContext }: { tutorContext: TutorContext }) {
                             rows={1}
                             aria-label={t('Ta question au tuteur')}
                             disabled={sending}
-                            className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 max-h-[136px] min-h-12 min-w-0 flex-1 resize-none rounded-3xl border px-4 py-3 text-base leading-snug focus:ring-2 focus:outline-none"
+                            className="text-foreground placeholder:text-muted-foreground max-h-[136px] min-h-12 min-w-0 flex-1 resize-none bg-transparent px-1 py-3 text-base leading-snug focus:outline-none"
                             placeholder={t('Ta question…')}
                             value={input}
                             onChange={(e) => setInput(e.target.value)}

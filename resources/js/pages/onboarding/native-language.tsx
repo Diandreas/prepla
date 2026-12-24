@@ -50,6 +50,7 @@ export default function NativeLanguage({ currentNativeLanguage, langueDeLExamen 
             }
         >
             <OnboardingTitle
+                page="words"
                 mascotte="/illustrations/prepla-guide/welcome.webp"
                 title={t('Quelle est ta langue maternelle ?')}
                 hint={t('Tes leçons seront expliquées dans cette langue.')}

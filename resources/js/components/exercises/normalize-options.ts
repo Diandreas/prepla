@@ -17,6 +17,18 @@ export function normalizeOptions(raw: unknown): string[] {
     return optionList(raw);
 }
 
+// Comme pour les libellés, une carte { B: …, A: … } suit l'ordre des lettres.
+// Ne jamais filtrer les trous : l'image C se retrouverait devant la réponse B.
+export function imageOptionList(raw: unknown): string[] {
+    if (!raw || typeof raw !== 'object') return [];
+    if (Array.isArray(raw)) return Array.from(raw, (s) => typeof s === 'string' ? s.trim() : '');
+
+    const map = raw as Record<string, unknown>;
+    const keys = Object.keys(map).sort((a, b) => a.toUpperCase().localeCompare(b.toUpperCase()));
+    if (!keys.every((key, i) => key.toUpperCase() === String.fromCharCode(65 + i))) return [];
+    return imageOptionList(keys.map((key) => map[key]));
+}
+
 // Une seule regle de lecture, partagee avec les deux correcteurs : l'ecran
 // affichait un choix que la correction ne savait pas lire, et inversement.
 /**

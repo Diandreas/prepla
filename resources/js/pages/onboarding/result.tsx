@@ -3,7 +3,7 @@ import { PreplaIcon } from '@/components/prepla-icons';
 import { router } from '@inertiajs/react';
 import OnboardingLayout, { OnboardingCta } from '@/layouts/onboarding-layout';
 import PushNotificationToggle from '@/components/push-notification-toggle';
-import { Renard } from '@/components/renard';
+import { StudyHeading } from '@/components/study-heading';
 import { instanceCourante } from '@/lib/instance';
 import { useEffect, useState } from 'react';
 import * as Flags from 'country-flag-icons/react/3x2';
@@ -172,45 +172,37 @@ export default function Result({ profile, exam, program: initialProgram }: Props
             }
         >
             {/* Le resume tient en un ecran : niveau, objectif, analyse. Le detail se deplie. */}
-            {/* Le renard porte le resultat : c'est lui qui annonce le niveau. Sans
-                mascotte (marque blanche), on garde la tuile de couleur. */}
-            <div className="flex flex-col items-center pt-1 text-center">
-                {instanceCourante().mascotte ? (
-                    <div className="relative">
-                        <img
-                            src={level === 'A0' ? '/illustrations/prepla-guide/encourage.webp' : '/illustrations/onboarding/niveau-revele.webp'}
-                            alt={level === 'A0' ? t('Le renard PrePla t’encourage') : t('Le renard PrePla révèle ton niveau')}
-                            width={140}
-                            height={140}
-                            decoding="async"
-                            className="renard-entree h-[140px] w-[140px] object-contain"
-                        />
+            <StudyHeading
+                page="results"
+                className="flex-none!"
+                guide={instanceCourante().mascotte && (
+                    <img
+                        src={level === 'A0' ? '/illustrations/prepla-guide/encourage.webp' : '/illustrations/onboarding/niveau-revele.webp'}
+                        alt=""
+                        width={80}
+                        height={80}
+                        decoding="async"
+                        className="renard-entree size-16 object-contain sm:size-20"
+                    />
+                )}
+                title={
+                    <>
+                        <span className="block">{level === 'A0' ? t('Parfait point de départ !') : profile.level_source === 'tested' ? t('Ton niveau estimé') : t('Ton point de départ')}</span>
                         {level !== 'A0' && (
-                            <span className={`absolute -right-3 bottom-2 rounded-xl px-2.5 py-1 text-xl font-bold text-white shadow-sm ring-4 ring-background ${color}`}>
+                            <span className={`mt-1.5 inline-flex rounded-xl px-3 py-1 text-2xl font-black text-white shadow-sm ring-2 ring-white/70 ${color}`}>
                                 {level}
                             </span>
                         )}
-                    </div>
-                ) : (
-                    <div className={`flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-2xl text-white animate-in zoom-in-75 duration-500 ${color}`}>
-                        {level === 'A0' ? (
-                            <PreplaIcon name="rocket" className="h-9 w-9 text-white" variant="ink" />
-                        ) : (
-                            <span className="text-3xl font-bold tracking-tight">{level}</span>
-                        )}
-                    </div>
-                )}
-                <h1 className="mt-2 text-[22px] leading-tight font-bold tracking-tight">
-                    {level === 'A0' ? t('Parfait point de départ !') : profile.level_source === 'tested' ? t('Ton niveau estimé') : t('Ton point de départ')}
-                </h1>
-                {profile.target_exam && (
-                    <p className="mt-1 inline-flex flex-wrap items-center justify-center gap-1.5 text-[14px] text-muted-foreground">
+                    </>
+                }
+                subtitle={profile.target_exam && (
+                    <span className="inline-flex flex-wrap items-center gap-1.5">
                         <FlagImg flag={profile.target_exam.language.flag} size={18} />
                         {profile.target_exam.name}
                         {profile.target_score && !viseUnNiveau ? t(' · score visé {score}', { score: profile.target_score }) : ''}
-                    </p>
+                    </span>
                 )}
-            </div>
+            />
 
             {level === 'A0' ? (
                 <p className="mt-3 text-center text-[15px] leading-snug text-muted-foreground">
@@ -242,7 +234,7 @@ export default function Result({ profile, exam, program: initialProgram }: Props
                 </div>
             )}
 
-            <div className="mt-2 flex items-center gap-2 rounded-xl bg-muted px-3.5 py-3">
+            <div className="mt-2 flex items-center gap-2 rounded-2xl bg-primary/10 px-3.5 py-3 [.prepla-original_&]:bg-orange-400/15">
                 <PreplaIcon name="flame" className="h-5 w-5 shrink-0" />
                 <p className="text-[15px] font-semibold">
                     {level === 'A0' ? t('Objectif : premiers pas vers A1') : t('Objectif : niveau {niveau}', { niveau: targetLevel })}
@@ -251,8 +243,7 @@ export default function Result({ profile, exam, program: initialProgram }: Props
 
             {loadingProgram && (
                 <div className="mt-4 flex items-center gap-3" role="status">
-                    {/* Le renard reflechit pendant que l'IA prepare le programme. */}
-                    <Renard pose="reflechit" size={56} decoratif />
+                    <span className="border-primary size-7 shrink-0 animate-spin rounded-full border-[3px] border-t-transparent" aria-hidden />
                     <div>
                         <p className="text-[15px] font-semibold text-foreground">{t('Préparation de ton programme…')}</p>
                         <p className="text-[13px] text-muted-foreground">{t('On bâtit ta feuille de route à partir de ton niveau.')}</p>

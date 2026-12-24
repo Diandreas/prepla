@@ -60,7 +60,7 @@ export function LessonTrail({ action, level, goal, following, progress, lostStre
                     )
                 }
             >
-                <h1 id="daily-mission-title">{titreDeMission(action.title, t)}</h1>
+                <h1 id="daily-mission-title" className="text-xl font-extrabold tracking-tight">{titreDeMission(action.title, t)}</h1>
             </MontrealBanner>
             <p className="trail-focus text-muted-foreground">{goal ?? t(action.description)}</p>
             <div className="trail-map" data-links={links}>

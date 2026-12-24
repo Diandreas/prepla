@@ -328,3 +328,19 @@
         opacity: 0.32;
     }
 }
+
+/* Le bouton de la prochaine leçon : blanc sur le paysage, aux couleurs de l'école ailleurs. */
+.mission-bouton {
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+.mission-bouton:hover {
+    background: color-mix(in srgb, var(--primary) 90%, black);
+}
+.montreal .mission-bouton {
+    background: white;
+    color: #193b67;
+}
+.montreal .mission-bouton:hover {
+    background: #eff6ff;
+}

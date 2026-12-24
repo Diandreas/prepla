@@ -7,6 +7,8 @@ import { ArrowRight, Check, CheckCircle2, Clock, RotateCcw, Sparkles, TrendingUp
 import { CeQuilFautRetenir } from '@/components/exercises/ce-quil-faut-retenir';
 import { cn } from '@/lib/utils';
 import { Renard } from '@/components/renard';
+import { StudyHeading } from '@/components/study-heading';
+import { studyCity } from '@/components/study-city';
 import { langueEnFrancais } from '@/lib/types-exercice';
 import { useT } from '@/lib/i18n/traduire';
 
@@ -41,7 +43,8 @@ interface Props {
         title: string;
         exam?: {
             name: string;
-            language?: { name: string }
+            slug?: string;
+            language?: { name: string; slug?: string }
         }
     };
     report: {
@@ -75,7 +78,7 @@ function AnneauDeScore({ pourcentage, reussi, seuil }: { pourcentage: number; re
     const part = Math.max(0, Math.min(1, pourcentage / 100));
 
     return (
-        <div className="relative h-20 w-20 shrink-0 sm:h-32 sm:w-32" role="img" aria-label={t('Précision : {pourcentage} %, seuil de validation {seuil} %', { pourcentage, seuil })}>
+        <div className="relative size-20 shrink-0 sm:size-28" role="img" aria-label={t('Précision : {pourcentage} %, seuil de validation {seuil} %', { pourcentage, seuil })}>
             <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
                 <circle cx="60" cy="60" r={rayon} fill="none" strokeWidth="10" className="stroke-muted" />
                 <circle
@@ -91,7 +94,7 @@ function AnneauDeScore({ pourcentage, reussi, seuil }: { pourcentage: number; re
                 />
             </svg>
             <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className={cn(POLICE_TITRES, 'text-[22px] font-extrabold tabular-nums leading-none sm:text-4xl')}>{pourcentage}<span className="text-sm sm:text-2xl">%</span></span>
+                <span className={cn(POLICE_TITRES, 'text-[22px] font-extrabold tabular-nums leading-none sm:text-3xl')}>{pourcentage}<span className="text-sm sm:text-xl">%</span></span>
                 <span className="mt-0.5 hidden text-xs font-semibold text-muted-foreground sm:block">{t('seuil {seuil} %', { seuil })}</span>
             </div>
         </div>
@@ -211,46 +214,40 @@ export default function SessionReport({ node, report, userLevel, lessonId }: Pro
                     variants={container}
                     initial="hidden"
                     animate="show"
-                    className="space-y-4 sm:space-y-8"
+                    className="space-y-4 sm:space-y-5"
                 >
-                    {/* En-tete : statut, titre, message, anneau de score */}
-                    <motion.section variants={item} className="relative sm:overflow-hidden sm:rounded-3xl sm:border sm:border-border sm:bg-card sm:p-8">
-                        {/* Téléphone : le renard (petit) et le titre sur une ligne, puis l'anneau et le message. */}
-                        <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-3 md:flex md:gap-8">
-                            {/* La mascotte réagit au score, comme à la fin d'une leçon : elle
-                                applaudit, fête, ou encourage. */}
-                            <Renard
-                                pose={accuracy >= 80 ? 'bravo' : passed ? 'lecon-finie' : 'encourage'}
-                                size={120}
-                                decoratif
-                                className="mx-0 h-14 w-14 shrink-0 sm:h-28 sm:w-28"
-                            />
-                            <div className="min-w-0 flex-1 md:text-left">
-                                <span
-                                    className={cn(
-                                        'mb-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[13px] font-bold sm:mb-3',
-                                        passed
-                                            ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-100'
-                                            : 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-100',
-                                    )}
-                                >
-                                    {passed ? <Check aria-hidden="true" className="h-4 w-4" /> : <TriangleAlert aria-hidden="true" className="h-4 w-4" />}
+                    <motion.section variants={item} className="bg-card ring-border rounded-2xl shadow-sm ring-1">
+                        <StudyHeading
+                            page="results"
+                            city={studyCity(node?.exam?.language?.slug, node?.exam?.slug)}
+                            className="rounded-b-none! p-3 [.prepla-original_&]:p-0!"
+                            guide={
+                                <Renard
+                                    pose={accuracy >= 80 ? 'bravo' : passed ? 'lecon-finie' : 'encourage'}
+                                    size={80}
+                                    decoratif
+                                    className="mx-0 size-16 shrink-0 sm:size-20"
+                                />
+                            }
+                            title={nodeTitle || t('Résultats de la séance')}
+                            subtitle={
+                                <span className={cn(
+                                    'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-bold [text-shadow:none]',
+                                    passed ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900',
+                                )}>
+                                    {passed ? <Check aria-hidden className="size-4 shrink-0" /> : <TriangleAlert aria-hidden className="size-4 shrink-0" />}
                                     {statut}
                                 </span>
-                                <h1 className={cn(POLICE_TITRES, 'text-[20px] font-extrabold leading-tight tracking-tight text-foreground sm:text-3xl')}>
-                                    {nodeTitle}
-                                </h1>
-                                <p className="mt-2 hidden text-base leading-relaxed text-muted-foreground md:block">{message}</p>
-                            </div>
-                            <div className="col-span-2 flex items-center gap-3 md:contents">
-                                <AnneauDeScore pourcentage={Math.round(accuracy)} reussi={passed} seuil={threshold} />
-                                <p className="min-w-0 flex-1 text-[15px] leading-snug text-muted-foreground md:hidden">{message}</p>
-                            </div>
+                            }
+                        />
+                        <div className="flex items-center gap-3 p-3 sm:gap-5 sm:px-5">
+                            <AnneauDeScore pourcentage={Math.round(accuracy)} reussi={passed} seuil={threshold} />
+                            <p className="text-foreground min-w-0 flex-1 text-[15px] leading-snug sm:text-base">{message}</p>
                         </div>
                     </motion.section>
 
                     {/* Chiffres de la seance */}
-                    <motion.div variants={item} className="grid grid-cols-2 gap-x-3 border-y border-border lg:grid-cols-4">
+                    <motion.div variants={item} className="bg-card border-border grid grid-cols-2 gap-x-3 rounded-2xl border px-3 lg:grid-cols-4">
                         <Chiffre
                             icone={Clock}
                             libelle={t('Temps total')}

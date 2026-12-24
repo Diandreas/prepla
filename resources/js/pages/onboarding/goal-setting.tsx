@@ -147,6 +147,7 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
             {ecran === 'niveau' ? (
                 <>
                     <OnboardingTitle
+                        page="tools"
                         mascotte="/illustrations/prepla-guide/reflechit.webp"
                         title={t('Quel est ton niveau actuel ?')}
                         hint={exam ? t('Pour le {examen}. Choisis ce qui te ressemble le plus.', { examen: exam.name }) : t('Choisis ce qui te ressemble le plus.')}
@@ -192,7 +193,7 @@ export default function GoalSetting({ exam, profile, niveauxProposes = [], cecrl
                             {exam.name}
                         </div>
                     )}
-                    <OnboardingTitle mascotte="/illustrations/onboarding/objectif.webp" title={t('Ton objectif')} hint={t('Facultatif : on répartit ton travail jusqu’au jour J.')} />
+                    <OnboardingTitle page="tools" mascotte="/illustrations/onboarding/objectif.webp" title={t('Ton objectif')} hint={t('Facultatif : on répartit ton travail jusqu’au jour J.')} />
                     <div className="space-y-5">
                         {exam?.max_score && (
                             <div className="space-y-2">

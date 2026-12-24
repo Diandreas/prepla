@@ -25,6 +25,10 @@ class DeepgramTtsService
         'es'      => 'aura-2-carina-es',
         'it'      => 'aura-2-livia-it',
         'zh'      => 'flux-wenjing-zh',
+        'ja'      => 'aura-2-izanami-ja',
+        'pt'      => 'flux-claudia-pt',
+        'ru'      => 'flux-olga-ru',
+        'ko'      => 'flux-mikyung-ko',
         'english' => 'aura-2-thalia-en',
         'french'  => 'aura-2-agathe-fr',
         'german'  => 'aura-2-julius-de',
@@ -57,23 +61,6 @@ class DeepgramTtsService
     /**
      * Generate speech from text. Returns the public URL of the cached audio file.
      */
-    /**
-     * Une voix par locuteur dans un dialogue. Retour des centres : « c'est une
-     * seule personne qui parle, qui dit A… puis B… » — la voix lisait aussi les
-     * etiquettes « A: » / « B: ». Voix Aura-2 natives, une feminine et une
-     * masculine par langue, pour que l'on distingue bien qui parle.
-     *
-     * @var array<string, list<string>>
-     */
-    public const VOIX_DIALOGUE = [
-        'de' => ['aura-2-viktoria-de', 'aura-2-julius-de'],
-        'fr' => ['aura-2-agathe-fr', 'aura-2-hector-fr'],
-        'en' => ['aura-2-thalia-en', 'aura-2-apollo-en'],
-        'es' => ['aura-2-carina-es', 'aura-2-nestor-es'],
-        'it' => ['aura-2-livia-it', 'aura-2-dionisio-it'],
-        'zh' => ['flux-wenjing-zh', 'flux-jian-zh'],
-    ];
-
     public function speak(string $text, string $lang = 'en', ?string $voice = null): ?string
     {
         if (empty($this->apiKey) || empty(trim($text))) {
@@ -154,41 +141,43 @@ class DeepgramTtsService
             'es', 'es-es', 'spanish', 'espagnol', 'español', 'espanol' => 'es',
             'it', 'it-it', 'italian', 'italien', 'italiano' => 'it',
             'zh', 'zh-cn', 'chinese', 'chinois', 'chinois mandarin', 'mandarin', '中文' => 'zh',
+            'ja', 'ja-jp', 'japanese', 'japonais' => 'ja',
+            'pt', 'pt-br', 'portuguese', 'portugais' => 'pt',
+            'ru', 'ru-ru', 'russian', 'russe' => 'ru',
+            'ko', 'ko-kr', 'korean', 'coréen' => 'ko',
             default => 'en',
         };
     }
 
     /**
-     * Un dialogue (« A: … / B: … », ou tirets) rendu avec une voix par locuteur,
-     * sans lire les etiquettes. Null si le texte n'est pas un dialogue, ou si une
-     * replique echoue : l'appelant retombe alors sur une seule voix.
+     * Un texte a plusieurs personnages, rendu avec une voix par personne et sans
+     * lire les etiquettes (voir RepartitionDesVoix). Null si le texte est un
+     * monologue, ou si une replique echoue : l'appelant retombe sur une seule voix.
      */
     public function parlerDialogue(string $texte, string $lang): ?string
     {
-        $decoupe = app(ElevenLabsTtsService::class);
-        if (! $decoupe->estUnDialogue($texte)) {
+        $langue = self::langueCourte($lang);
+        $repliques = app(RepartitionDesVoix::class)->repartir($texte, $langue);
+        if ($repliques === null) {
             return null;
         }
 
-        $langue = self::langueCourte($lang);
-        $voix = self::VOIX_DIALOGUE[$langue];
-        $nom = 'tts/dg-dialogue-'.md5($texte.$langue.implode(',', $voix)).'.mp3';
+        // Le nom porte la distribution : changer une voix refait le fichier.
+        $nom = 'tts/dg-dialogue-'.md5('v2'.json_encode($repliques)).'.mp3';
         if (Storage::disk('public')->exists($nom)) {
             return Storage::url($nom);
         }
 
+        // Une courte respiration entre deux repliques : sans elle, la seconde
+        // voix coupe la premiere.
+        $silence = (string) @file_get_contents(resource_path('audio/silence-450ms.mp3'));
         $audio = '';
-        foreach ($decoupe->repliques($texte) as $replique) {
-            $morceau = $this->synthese($replique['texte'], $voix[$replique['locuteur'] % count($voix)])
-                // Une voix refusee par l'API : la replique reste dite, par la voix par defaut.
-                ?? $this->synthese($replique['texte'], $this->voices[$langue] ?? 'aura-2-thalia-en');
+        foreach ($repliques as $replique) {
+            $morceau = $this->synthese($replique['texte'], $replique['voix']);
             if ($morceau === null) {
                 return null;
             }
-            $audio .= $morceau;
-        }
-        if ($audio === '') {
-            return null;
+            $audio .= ($audio === '' ? '' : $silence).$morceau;
         }
 
         Storage::disk('public')->makeDirectory('tts');

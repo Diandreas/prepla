@@ -1,6 +1,7 @@
 import * as PP from '@/components/prepla-icons';
+import { StudyHeading } from '@/components/study-heading';
 import { router } from '@inertiajs/react';
-import OnboardingLayout, { OnboardingCta } from '@/layouts/onboarding-layout';
+import OnboardingLayout, { choiceClass, OnboardingCta } from '@/layouts/onboarding-layout';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { ExamWithLanguage } from '@/types';
 import { useTts } from '@/hooks/use-tts';
@@ -197,9 +198,7 @@ function MCQBlock({
                             data-option={letter}
                             disabled={disabled}
                             onClick={() => onAnswer(question.id, letter)}
-                            className={`flex min-h-12 items-center gap-3 rounded-xl border-2 px-3 py-2 text-left text-[15px] transition-colors disabled:opacity-40 ${
-                                isSelected ? 'border-primary bg-primary/8' : 'border-border bg-white hover:border-primary/40 dark:bg-card'
-                            }`}
+                            className={choiceClass(isSelected, 'flex min-h-12 items-center gap-3 px-3 py-2 text-[15px] disabled:opacity-40')}
                         >
                             <span
                                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] font-bold transition-colors ${
@@ -383,8 +382,8 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
                     </OnboardingCta>
                 }
             >
-                <p className="text-[13px] font-semibold text-primary">{t('Expression écrite · dernière partie')}</p>
-                <p className="mt-1 text-[17px] leading-snug font-semibold text-foreground">{sectionC.prompt}</p>
+                <StudyHeading page="practice" className="mb-3 flex-none!" title={t('Expression écrite · dernière partie')} />
+                <p className="text-[17px] leading-snug font-semibold text-foreground">{sectionC.prompt}</p>
 
                 <textarea
                     value={essayText}
@@ -438,14 +437,19 @@ export default function PlacementTest({ exam, sectionA, sectionB, sectionC }: Pr
                 </OnboardingCta>
             }
         >
-            <div className="mb-3 flex items-center justify-between gap-2 text-[13px]">
-                <span className="font-semibold text-primary">
-                    {sectionLabel} · {currentQ + 1}/{totalInSection}
-                </span>
-                {question?.level && (
-                    <span className={`rounded-full border px-2 py-0.5 text-[12px] font-bold ${levelColors[question.level] ?? ''}`}>{question.level}</span>
-                )}
-            </div>
+            <StudyHeading
+                page="practice"
+                className="mb-3 flex-none! min-h-14! [&_.mt-copy]:py-2!"
+                title={sectionLabel}
+                subtitle={
+                    <span className="inline-flex items-center gap-2 font-semibold tabular-nums">
+                        {currentQ + 1}/{totalInSection}
+                        {question?.level && (
+                            <span className={`rounded-full border px-2 text-xs font-bold ${levelColors[question.level] ?? ''}`}>{question.level}</span>
+                        )}
+                    </span>
+                }
+            />
 
             {ecoute && question?.audio_text && (
                 <div className="mb-4 flex items-center gap-3 rounded-xl bg-muted px-3.5 py-3">

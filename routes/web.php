@@ -468,6 +468,7 @@ require __DIR__.'/auth.php';
 
 // Web Push subscription management
 Route::middleware('auth')->group(function () {
+    Route::post('push/status', [PushSubscriptionController::class, 'status'])->name('push.status');
     Route::post('push/subscribe', [PushSubscriptionController::class, 'store'])->name('push.subscribe');
     Route::delete('push/unsubscribe', [PushSubscriptionController::class, 'destroy'])->name('push.unsubscribe');
 });

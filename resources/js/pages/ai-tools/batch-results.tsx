@@ -1,13 +1,13 @@
-import { StudyHeading } from '@/components/study-heading';
-import { ArtIcon } from '@/components/art-icon';
+import { ArrowRight, ChevronRight, X } from '@/components/prepla-icons';
 import { Renard } from '@/components/renard';
+import { StudyHeading } from '@/components/study-heading';
+import { ToolSkillIcon } from '@/components/tools-sheet';
 import AppLayout from '@/layouts/app-layout';
+import { useT } from '@/lib/i18n/traduire';
 import { competence } from '@/lib/suivi';
 import { nomDuType } from '@/lib/types-exercice';
 import type { ExamRecord, ExerciseRecord } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowRight, ChevronRight, X } from '@/components/prepla-icons';
-import { useT } from '@/lib/i18n/traduire';
 
 interface Props {
     exercises: ExerciseRecord[];
@@ -15,18 +15,17 @@ interface Props {
     difficulty: string;
 }
 
-const ICONES: Record<string, { icone: string; ton: 'blue' | 'mint' | 'amber' | 'rose' }> = {
-    reading: { icone: 'book', ton: 'blue' },
-    listening: { icone: 'listening', ton: 'mint' },
-    writing: { icone: 'writing', ton: 'rose' },
-    speaking: { icone: 'speaking', ton: 'amber' },
-};
-
 export default function BatchResults({ exercises, exam, difficulty }: Props) {
     const { t } = useT();
     const total = exercises.length;
     const premier = exercises[0];
-    const resume = [total > 1 ? t('{n} exercices', { n: total }) : t('{n} exercice', { n: total }), exam?.name, difficulty ? t('Niveau {niveau}', { niveau: difficulty }) : null].filter(Boolean).join(' · ');
+    const resume = [
+        total > 1 ? t('{n} exercices', { n: total }) : t('{n} exercice', { n: total }),
+        exam?.name,
+        difficulty ? t('Niveau {niveau}', { niveau: difficulty }) : null,
+    ]
+        .filter(Boolean)
+        .join(' · ');
 
     return (
         <AppLayout focusMode>
@@ -59,26 +58,32 @@ export default function BatchResults({ exercises, exam, difficulty }: Props) {
                     <ul className="border-border divide-border bg-card divide-y overflow-hidden rounded-2xl border" aria-label={t('Tes exercices')}>
                         {exercises.map((ex) => {
                             const skill = ex.exercise_type?.skill_type ?? '';
-                            const icone = ICONES[skill] ?? { icone: 'puzzle', ton: 'blue' as const };
                             const nbQuestions = ex.questions?.length ?? 0;
                             return (
-                                <li key={ex.id}>
+                                <li key={ex.id} className="first:bg-primary/5 [.prepla-original_&]:first:bg-violet-500/10">
                                     <Link
                                         href={route('exercise.show', ex.id)}
                                         className="hover:bg-muted/50 focus-visible:ring-ring flex min-h-[68px] items-center gap-3 px-3 py-2.5 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
                                     >
-                                        <ArtIcon name={icone.icone} size={40} tone={icone.ton} className="shrink-0" />
+                                        <ToolSkillIcon skill={skill} />
                                         <span className="min-w-0 flex-1">
-                                            <span className="block truncate text-base leading-tight font-semibold">
-                                                {t(nomDuType(ex.exercise_type))}
-                                            </span>
+                                            <span className="block text-[15px] leading-tight font-bold">{t(nomDuType(ex.exercise_type))}</span>
                                             <span className="text-muted-foreground mt-0.5 block truncate text-[13px]">
-                                                {[competence(skill) ? t(competence(skill)!) : null, nbQuestions > 1 ? t('{n} questions', { n: nbQuestions }) : t('{n} question', { n: nbQuestions })]
+                                                {[
+                                                    competence(skill) ? t(competence(skill)!) : null,
+                                                    nbQuestions > 1 ? t('{n} questions', { n: nbQuestions }) : t('{n} question', { n: nbQuestions }),
+                                                ]
                                                     .filter(Boolean)
                                                     .join(' · ')}
                                             </span>
                                         </span>
-                                        <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
+                                        {ex.id === premier?.id ? (
+                                            <span className="bg-primary text-primary-foreground grid size-8 shrink-0 place-items-center rounded-full [.prepla-original_&]:bg-violet-700 [.prepla-original_&]:text-white">
+                                                <ArrowRight className="size-4" aria-hidden="true" />
+                                            </span>
+                                        ) : (
+                                            <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
+                                        )}
                                     </Link>
                                 </li>
                             );
@@ -88,7 +93,10 @@ export default function BatchResults({ exercises, exam, difficulty }: Props) {
             </main>
 
             {/* Barre d'action collée en bas : l'action secondaire courte, la principale en pleine largeur. */}
-            <nav className="border-border/70 bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl" aria-label={t('Et maintenant ?')}>
+            <nav
+                className="border-border/70 bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl"
+                aria-label={t('Et maintenant ?')}
+            >
                 <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
                     <Link
                         href={route('ai-tools.generator')}

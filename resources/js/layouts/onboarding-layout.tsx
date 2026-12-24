@@ -1,4 +1,6 @@
 import * as PP from '@/components/prepla-icons';
+import { StudyHeading, type StudySection } from '@/components/study-heading';
+import { useT } from '@/lib/i18n/traduire';
 import { instanceCourante } from '@/lib/instance';
 import { cn } from '@/lib/utils';
 import { Head, Link, usePage } from '@inertiajs/react';
@@ -11,7 +13,7 @@ import { ButtonHTMLAttributes, PropsWithChildren, ReactNode } from 'react';
  *   - en haut, une barre de 56 px : retour (44 px), progression fine, « 2/5 » ;
  *   - au milieu, la question et ses choix ;
  *   - en bas, le bouton principal colle (48 px, pleine largeur, safe-area).
- * Fond blanc uni : pas de halo, pas de degrade, pas d'animation qui tourne.
+ * Le décor tient dans le titre, sans ajouter une deuxième illustration.
  * Le contenu prend toute la hauteur restante (100svh), si bien qu'un ecran
  * court ne defile pas et que le bouton reste dans la zone du pouce.
  */
@@ -65,22 +67,23 @@ export default function OnboardingLayout({
     // n'est pas encore disponible dans cette langue ») doit etre lu, sinon l'eleve
     // est renvoye a l'etape precedente sans comprendre pourquoi.
     const flashError = (usePage().props as { flash?: { error?: string | null } }).flash?.error;
+    const { t } = useT();
     const ratio = Math.min(1, Math.max(0, (step - 1 + Math.min(1, Math.max(0, progress))) / totalSteps));
 
     return (
         <>
             <Head title={`${title} - ${instanceCourante().nom}`} />
-            <div className="flex min-h-[100svh] flex-col bg-white text-foreground dark:bg-background">
-                <header className="sticky top-0 z-20 bg-white/95 backdrop-blur dark:bg-background/95">
+            <div className="bg-background text-foreground flex min-h-[100svh] flex-col">
+                <header className={cn('study-bar sticky top-0 z-20 border-b border-border/60 bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur', step === 3 && 'study-bar-tools', step === 5 && 'study-bar-results')}>
                     <div className="mx-auto flex h-14 w-full max-w-lg items-center gap-2 px-2 sm:px-4">
                         {hideBack ? (
                             <span className="h-11 w-11 shrink-0" aria-hidden />
                         ) : onBack ? (
-                            <button type="button" onClick={onBack} className={BACK_CLASS} aria-label="Retour">
+                            <button type="button" onClick={onBack} className={BACK_CLASS} aria-label={t('Retour')}>
                                 <BackIcon />
                             </button>
                         ) : backHref ? (
-                            <Link href={backHref} className={BACK_CLASS} aria-label="Retour">
+                            <Link href={backHref} className={BACK_CLASS} aria-label={t('Retour')}>
                                 <BackIcon />
                             </Link>
                         ) : (
@@ -89,9 +92,9 @@ export default function OnboardingLayout({
                             </Link>
                         )}
                         <div
-                            className="h-2 flex-1 overflow-hidden rounded-full bg-muted"
+                            className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted ring-1 ring-border/50"
                             role="progressbar"
-                            aria-label={`Étape ${step} sur ${totalSteps}`}
+                            aria-label={t('Étape {n} sur {total}', { n: step, total: totalSteps })}
                             aria-valuemin={0}
                             aria-valuemax={100}
                             aria-valuenow={Math.round(ratio * 100)}
@@ -107,7 +110,7 @@ export default function OnboardingLayout({
                 <main
                     key={screenKey}
                     className={cn(
-                        'mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-2 pb-4 sm:flex-none sm:pt-10 sm:pb-6 animate-in fade-in slide-in-from-bottom-1 duration-300',
+                        'mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-3 pb-4 sm:flex-none sm:py-5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 duration-200',
                         fill && 'min-h-0 sm:min-h-[420px]',
                     )}
                 >
@@ -120,7 +123,7 @@ export default function OnboardingLayout({
                 </main>
 
                 {footer && (
-                    <footer className="sticky bottom-0 z-20 bg-white dark:bg-background">
+                    <footer className="sticky bottom-0 z-20 bg-background/95 backdrop-blur">
                         <div className="mx-auto w-full max-w-lg px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>
                     </footer>
                 )}
@@ -129,25 +132,27 @@ export default function OnboardingLayout({
     );
 }
 
-/** Titre d'ecran : une question, une ligne d'aide. */
-/**
- * Titre d'une etape. `mascotte` : une pose du renard (chemin d'image) posee a
- * gauche du titre. 64 px de large, sur la hauteur du titre : elle donne une
- * presence a chaque etape sans ajouter de scroll. Une instance en marque
- * blanche sans mascotte retombe sur le titre seul.
- */
-export function OnboardingTitle({ title, hint, mascotte, className }: { title: ReactNode; hint?: ReactNode; mascotte?: string; className?: string }) {
-    const avecMascotte = Boolean(mascotte) && instanceCourante().mascotte;
+interface OnboardingTitleProps {
+    title: ReactNode;
+    hint?: ReactNode;
+    mascotte?: string;
+    className?: string;
+    page?: StudySection;
+    city?: string;
+}
+
+export function OnboardingTitle({ title, hint, mascotte, className, page = 'practice', city }: OnboardingTitleProps) {
     return (
-        <div className={cn('mb-4', avecMascotte && 'flex items-center gap-3', className)}>
-            {avecMascotte && (
-                <img src={mascotte} alt="" aria-hidden width={72} height={72} decoding="async" className="renard-entree h-[72px] w-[72px] shrink-0 object-contain" />
+        <StudyHeading
+            page={page}
+            city={city}
+            className={cn('mb-3 flex-none!', className)}
+            title={title}
+            subtitle={hint}
+            guide={mascotte && instanceCourante().mascotte && (
+                <img src={mascotte} alt="" aria-hidden width={64} height={64} decoding="async" className="renard-entree size-14 shrink-0 object-contain sm:size-16" />
             )}
-            <div className="min-w-0">
-                <h1 className="text-[22px] leading-tight font-bold tracking-tight text-foreground">{title}</h1>
-                {hint && <p className="mt-1.5 text-[15px] leading-snug text-muted-foreground">{hint}</p>}
-            </div>
-        </div>
+        />
     );
 }
 
@@ -157,6 +162,7 @@ export function OnboardingCta({ className, loading, children, ...props }: Button
         <button
             type="button"
             data-cta
+            data-action-principale
             {...props}
             className={cn(
                 'flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-base font-semibold text-primary-foreground transition-[opacity,transform] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40',
@@ -172,8 +178,8 @@ export function OnboardingCta({ className, loading, children, ...props }: Button
 /** Classe d'un choix (carte selectionnable), claire et sombre. */
 export function choiceClass(selected: boolean, extra?: string) {
     return cn(
-        'rounded-xl border-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-        selected ? 'border-primary bg-primary/8 text-foreground' : 'border-border bg-white hover:border-primary/40 dark:bg-card',
+        'appui rounded-2xl border-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+        selected ? 'border-primary bg-primary/10 text-foreground shadow-sm' : 'border-border bg-card hover:border-primary/40',
         extra,
     );
 }
